@@ -307,6 +307,7 @@ PC09 的 agent 在动手前发现两处契约缺口并按规则停下（证据�
 - write: `Sources/LabsDesign/Settings/Alpha*.swift`、`Pages.swift` 中账号页的 Alpha 区块
 - 依赖: PC04
 - 内容: 设置窗口「账号」页：登录状态、导入授权配置、各角色工作流可用性检查（对应源 `/api/health`、`AlphaAccessDialog`）；画布中不可用节点的提示指向此处。
+- 补充（2026-12-08，对照 alphamate 技能 `scripts/authenticate.sh` 核实）：**账号登录流程**归本卡，源为 `apps/desktop/src/alpha/alpha-login.cjs`，与技能脚本协议一致：`POST /webapi/signin/session` 取 `{token, oneTimeToken}` → 用系统浏览器打开 `/webapi/seaauth/login?token=<oneTimeToken>` → `POST /webapi/signin/session/poll`（body `{token}`）轮询，`state` 为 `AUTHENTICATING` 继续等，`AUTHENTICATED` 时从响应 `Set-Cookie` 取 `session=` → `GET /webapi/profile`（cookie `session=`）返回 200 即有效。源参数：轮询间隔 1.5 s、总超时 180 s、单请求 12 s；状态 restoring / signedOut / waiting / signedIn / signingOut，问题码 expired / restoreFailed / timeout / sessionOnly / clearFailed。会话交给 PC04 的 `AlphaSession` 存 Keychain。**不得**照技能脚本把会话写进 `.env`（违反「账号会话只进 Keychain」）。
 - 验收: 未配置、已配置但无权限、可用三态截图；凭证只在 Keychain。
 - 估时: 2 天
 

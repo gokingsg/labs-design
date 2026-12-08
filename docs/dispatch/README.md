@@ -75,3 +75,11 @@ scripts/dispatch-pi.sh PC09 llm-gateway--gpt-6.1-terra
 | PC06 | gpt-6.2-sol | `Graph/CanvasPage.swift`、`Graph/Panels/**`、Shell 一行 | 只用画布现有公开 API；运行、历史、发布、导入导出置灰待接入 |
 
 PC11（账号与设置）与 PC06 同改应用壳，等 PC06 合入后再派。
+
+## 参考：alphamate 技能（2026-12-08 核对）
+
+用户提供的 alphamate 技能（`~/.claude/skills/alphamate`）与本仓库实现逐项核对：
+- 令牌路径端点一致：`/api/workflows/<id>/run[/<version>|/dev]`、`/upload`、`/api/files?id=`，`Authorization: Bearer`；PC04 实现与之相符。
+- 账号登录协议与 `apps/desktop/src/alpha/alpha-login.cjs` 一致，已补进 PC11 卡；会话只进 Keychain，不照技能脚本写 `.env`。
+- 平台错误码表（429 限流、`*_PUBLISH_REQUIRED`、HTTP 200 内的 `NODE_EXECUTION_ERROR` / `BUDGET_LIMIT_EXCEEDED` 等）：PC04 照源只特殊处理了 `FILE_EXPIRED` 与 `aborted`，其余按通用错误透出。是否加中文映射待定（原生增强，非迁移必需）。
+- SSE 事件表（`auth.init`、`auth.consent.required`、`input.required` 等）与 `workflow-stream.js` 的终止规则相符，无需改动。
