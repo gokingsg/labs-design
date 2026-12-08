@@ -249,7 +249,7 @@ struct SettingsView: View {
             settingRow("数据来源", store.sourceLabel)
             HStack { Text("\(store.projects.count) 个项目").font(Labs.micro).foregroundStyle(Labs.quiet); Spacer(); LabsButton(title: "重新读取") { store.load(); model.show("已重新读取工作区") } }.padding(.top, 16)
         case "模型": settingRow("默认模型", "未配置"); description("模型选择与密钥输入将在账号能力接入后提供。")
-        case "账号": settingRow("Alpha", "未连接"); description("授权会话将保存于 Keychain。当前预览不发起登录。")
+        case "账号": AlphaSettingsView()
         case "团队": settingRow("共享状态", "未开启"); description("团队加入与共享排期尚未接入；不展示虚构的成员身份。")
         case "浏览器": settingRow("内容渲染", "系统 WebKit"); description("WebKit 只渲染设计内容或抓取网页，不承载应用界面。抓取降级策略仍待业务验收。")
         default:

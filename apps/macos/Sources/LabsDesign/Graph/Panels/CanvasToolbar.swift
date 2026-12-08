@@ -9,6 +9,7 @@ struct CanvasToolbar: View {
     var toggleInspector: () -> Void
     var confirmClear: () -> Void
     @State private var showMore = false
+    @Environment(\.openSettings) private var openSettings
 
     var body: some View {
         VStack(spacing: 0) {
@@ -38,7 +39,10 @@ struct CanvasToolbar: View {
 
     private var inspectorAction: String { showInspector ? "收起节点属性" : "展开节点属性" }
     private var history: some View { pending("运行历史", symbol: "clock", reason: "运行历史待接入：历史面板尚未合并") }
-    private var access: some View { pending("Alpha 访问", reason: "Alpha 访问待接入：账号与访问校验尚未合并") }
+    private var access: some View {
+        LabsButton(title: "Alpha 访问") { AlphaSettingsLink.openAccount { openSettings() } }
+            .help("打开设置「账号」页管理 Alpha 登录与凭据")
+    }
     private var publish: some View { pending("封装为应用", reason: "应用发布待接入：应用库尚未合并", kind: .primary) }
 
     private func pending(_ title: String, symbol: String? = nil, reason: String, kind: LabsButtonStyle.Kind = .secondary) -> some View {
@@ -51,7 +55,10 @@ struct CanvasToolbar: View {
             if compact {
                 moreItem("运行历史", reason: "历史面板待接入")
                 moreItem("封装为应用", reason: "应用发布待接入")
-                moreItem("Alpha 访问", reason: "账号与访问校验待接入")
+                LabsButton(title: "Alpha 访问", kind: .quiet) {
+                    showMore = false
+                    AlphaSettingsLink.openAccount { openSettings() }
+                }
                 Divider()
             }
             moreItem("导入工作流", reason: "草稿导入待接入")
