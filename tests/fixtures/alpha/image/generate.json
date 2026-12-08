@@ -1,0 +1,51 @@
+{
+  "workflowId": "wf-gen-1",
+  "access": "accepted",
+  "run": {
+    "status": "succeeded",
+    "elapsed_time_ms": 8200,
+    "request_id": "req-gen-1",
+    "outputs": {
+      "cand_1": [
+        {
+          "id": "plat-cand-1",
+          "mime_type": "image/png",
+          "file_name": "cand-1.png",
+          "size": 132
+        }
+      ],
+      "cand_2": [
+        {
+          "id": "plat-cand-2",
+          "mime_type": "image/png",
+          "file_name": "cand-2.png",
+          "size": 132
+        }
+      ],
+      "prompt_1": "提示词一：蓝金主视觉",
+      "prompt_2": "提示词二：同行群像",
+      "plan": "方向：蓝金年会主视觉",
+      "titles": [
+        "候选 1",
+        "候选 2"
+      ],
+      "usage": {
+        "tokens": 120
+      }
+    }
+  },
+  "upload": {
+    "fileId": "upload-gen-1"
+  },
+  "files": {
+    "plat-cand-1": {
+      "mime": "image/png",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGNQcGj4j4wZSBcAAONpHfG/AzBtAAAAAElFTkSuQmCC"
+    },
+    "plat-cand-2": {
+      "mime": "image/png",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGNQcGj4j4wZSBcAAONpHfG/AzBtAAAAAElFTkSuQmCC"
+    }
+  },
+  "notes": "手写样例，不是真实平台输出；形状照 apps/node-canvas 对应服务的响应。"
+}
