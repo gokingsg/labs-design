@@ -30,6 +30,13 @@ final class WorkspaceStore: ObservableObject {
 
     init() { load() }
 
+    /// 只在内存中构造，不读取数据目录（测试与离屏快照用，集成补充 2026-12-08）。
+    init(projects: [Project], sourceLabel: String = "示例数据", isSample: Bool = true) {
+        self.projects = projects
+        self.sourceLabel = sourceLabel
+        self.isSample = isSample
+    }
+
     private var candidates: [URL] {
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         return [
