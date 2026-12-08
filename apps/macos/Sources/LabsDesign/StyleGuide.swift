@@ -215,6 +215,7 @@ struct SettingsView: View {
     @EnvironmentObject private var store: WorkspaceStore
     @EnvironmentObject private var model: AppModel
     @State private var tab = "通用"
+    @ObservedObject private var alphaCenter = AlphaAccountCenter.shared
     private let tabs: [(String, String)] = [("通用", "slider.horizontal.3"), ("模型", "cpu"), ("账号", "person.crop.circle"), ("团队", "person.2"), ("浏览器", "safari"), ("诊断", "stethoscope")]
     var body: some View {
         HStack(spacing: 0) {
@@ -240,6 +241,12 @@ struct SettingsView: View {
             }.padding(28).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
                 .background(Labs.paper)
         }.frame(width: Labs.settingsWidth, height: Labs.settingsHeight).preferredColorScheme(.light)
+            // 画布「Alpha 访问」与属性栏提示请求打开「账号」页（PC11 集成接线）。
+            .onReceive(alphaCenter.$settingsTabRequest) { request in
+                guard let request else { return }
+                tab = request
+                alphaCenter.clearTabRequest()
+            }
     }
     @ViewBuilder private var settingsContent: some View {
         switch tab {

@@ -168,6 +168,8 @@ final class AlphaAccountCenter: ObservableObject {
     // MARK: - 设置跳转请求
 
     func requestAccountTab() { settingsTabRequest = "账号" }
+    /// SettingsView 切到请求的分页后清除请求（集成接线，2026-12-08）。
+    func clearTabRequest() { settingsTabRequest = nil }
 
     // MARK: - 登录状态联动
 

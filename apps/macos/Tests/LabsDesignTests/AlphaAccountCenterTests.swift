@@ -195,3 +195,14 @@ final class AlphaAccountCenterTests: XCTestCase {
         XCTAssertEqual(shared.loginState.status, .restoring)
     }
 }
+
+@MainActor
+final class AlphaSettingsTabRequestTests: XCTestCase {
+    func testTabRequestIsClearedAfterConsumption() {
+        let center = AlphaAccountCenter.shared
+        center.requestAccountTab()
+        XCTAssertEqual(center.settingsTabRequest, "账号")
+        center.clearTabRequest()
+        XCTAssertNil(center.settingsTabRequest)
+    }
+}
