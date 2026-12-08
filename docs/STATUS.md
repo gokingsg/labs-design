@@ -348,5 +348,5 @@
 | PC08 联动与持久化 | todo | — | PC01、D1/D2、X04 | |
 | PC09 本地资源与本地节点 | done | — | PC00、D4 | pi agent 交付，集成审查后合入 `main`（`f6e07ae`）；29 项测试通过；[验收](evidence/PC09/验收.md)；[试跑记录](dispatch/README.md) |
 | PC10 发布与应用库 | todo | — | PC01、PC05a、PC08 | |
-| PC11 账号与设置接入 | todo | — | PC04 | |
+| PC11 账号与设置接入 | done | apps/macos/Sources/LabsAlpha、apps/macos/Sources/LabsDesign | PC04 | AlphaLogin 登录客户端+设置「账号」页（可用性/导入）+画布 Alpha 入口；162 测试全过、零警告；真实登录链路待 D6 |
 | PC12 集成与总验收 | todo | — | 全部 | |

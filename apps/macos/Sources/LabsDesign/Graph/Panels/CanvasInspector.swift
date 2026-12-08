@@ -32,6 +32,9 @@ struct CanvasInspector: View {
         VStack(alignment: .leading, spacing: 12) {
             Text(definition.title).font(Labs.title)
             executor(definition.executor)
+            if case .alpha(let role) = definition.executor {
+                AlphaRoleAccessHint(role: role)
+            }
             if !definition.summary.isEmpty {
                 Text(definition.summary).font(Labs.body).foregroundStyle(Labs.muted)
             }
