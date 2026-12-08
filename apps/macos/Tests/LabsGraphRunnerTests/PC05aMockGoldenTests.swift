@@ -5,7 +5,7 @@ import LabsGraphCore
 import LabsGraphRunner
 
 /// PC05a 模拟试跑黄金样例对拍。
-/// `tests/fixtures/graph/mock-golden.json` 由 `export-mock-golden.mjs` 运行网页版
+/// `tests/fixtures/alpha/image/mock-golden/mock-golden.json` 由 `export-mock-golden.mjs` 运行网页版
 /// `engine.js run()` 导出；这里把同一张图交给 `WorkflowRunner(.simulate)` 逐字段对拍。
 /// `durationMs`/`at` 不参与（原生关闭模拟延迟）；`value` 按 JSONValue 结构相等比较。
 final class PC05aMockGoldenTests: XCTestCase {
@@ -55,9 +55,9 @@ final class PC05aMockGoldenTests: XCTestCase {
     }
 
     func testMockGoldenScenarios() async throws {
-        let url = root.appendingPathComponent("tests/fixtures/graph/mock-golden.json")
+        let url = root.appendingPathComponent("tests/fixtures/alpha/image/mock-golden/mock-golden.json")
         let golden = try JSONDecoder().decode(Golden.self, from: Data(contentsOf: url))
-        XCTAssertEqual(golden.scenarios.count, 5, "黄金样例场景数（重跑 export-mock-golden.mjs 后应同步）")
+        XCTAssertEqual(golden.scenarios.count, 15, "黄金样例场景数：5 个手写场景 + 5 个模板各两种（重跑 export-mock-golden.mjs 后应同步）")
         for scenario in golden.scenarios {
             try await check(scenario, projectId: golden.projectId)
         }

@@ -1,19 +1,19 @@
 import { registerHooks } from 'node:module';
-import { writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 // 模拟试跑黄金样例导出：直接运行网页版 engine.js 的 run()（只读源码），逐节点捕获信封，
 // 供 apps/macos 的 PC05aMockGoldenTests 对拍。图形与参数是手写样例，不代表真实平台输出。
-// 用法：node tests/fixtures/graph/export-mock-golden.mjs
+// 用法：node tests/fixtures/alpha/image/mock-golden/export-mock-golden.mjs
 registerHooks({
   resolve(specifier, context, next) {
-    if (specifier === 'react' && context.parentURL === new URL('../../../apps/node-canvas/src/i18n.js', import.meta.url).href) {
+    if (specifier === 'react' && context.parentURL === new URL('../../../../../apps/node-canvas/src/i18n.js', import.meta.url).href) {
       return { url: 'data:text/javascript,export function useSyncExternalStore(){throw Error("Unexpected UI hook")}', shortCircuit: true };
     }
     return next(specifier, context);
   },
 });
 globalThis.localStorage = { getItem: key => (key === 'sea-flow-lang' ? 'zh' : null) };
-const root = '../../../apps/node-canvas/';
+const root = '../../../../../apps/node-canvas/';
 const source = path => import(new URL(root + path, import.meta.url));
 const { getDef } = await source('src/flow/registry.js');
 const { run } = await source('src/flow/engine.js');
@@ -197,6 +197,25 @@ const scenarios = [
     edges: [E('e1', 'n1', 'answer', 'n2', 'query'), E('e2', 'n2', 'answer', 'n1', 'query')],
   },
 ];
+
+// 5 个内置模板（PC01 从 src/labs-templates.js 导出的 tests/fixtures/graph/templates.json）：
+// 「原样插入」即用户插入模板后直接点「模拟试跑」；「填入输入」把需求与参考图填上再跑。
+// 集成负责人补充（2026-12-08），对应 PC05a 验收「对 5 个模板逐个跑一遍」。
+const templates = JSON.parse(readFileSync(new URL('../../../graph/templates.json', import.meta.url), 'utf8'));
+for (const template of templates) {
+  const toScenario = fill => ({
+    name: `template:${template.id}${fill ? '+inputs' : ''}`,
+    comment: `模板「${template.name}」${fill ? '填入需求与参考图后' : '原样插入后'}模拟试跑。`,
+    nodes: template.draft.nodes.map(node => {
+      const params = { ...node.data.params };
+      if (fill && node.data.defId === 'io.brief') params.value = BRIEF;
+      if (fill && node.data.defId === 'io.image') params.images = [imgA];
+      return N(node.id, node.data.defId, params, node.data.bypass ? { bypass: true } : {});
+    }),
+    edges: template.draft.edges.map(edge => E(edge.id, edge.source, edge.sourceHandle, edge.target, edge.targetHandle)),
+  });
+  scenarios.push(toScenario(false), toScenario(true));
+}
 
 const results = [];
 for (const scenario of scenarios) {

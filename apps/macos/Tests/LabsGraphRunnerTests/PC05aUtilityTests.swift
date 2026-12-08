@@ -72,7 +72,7 @@ final class PC05aUtilityTests: XCTestCase {
     }
 
     func testReferenceKeyAndHashVectors() throws {
-        let url = root.appendingPathComponent("tests/fixtures/graph/mock-golden.json")
+        let url = root.appendingPathComponent("tests/fixtures/alpha/image/mock-golden/mock-golden.json")
         struct Vectors: Decodable {
             struct Signature: Decodable {
                 let brief: String

@@ -248,10 +248,14 @@ final class PC05aSchedulerTests: XCTestCase {
         let lock = NSLock()
         var started: [String: Date] = [:]
         var ended: [String: Date] = [:]
+        // 同步函数里加锁，避免在异步上下文直接调用 NSLock（Swift 6 报错，现阶段是警告）。
+        private func mark(_ table: inout [String: Date], _ id: String) {
+            lock.withLock { table[id] = Date() }
+        }
         func run(node: GraphNode, inputs: [String: [PortInput]], context: RunContext) async throws -> NodeOutput {
-            lock.lock(); started[node.id] = Date(); lock.unlock()
+            mark(&started, node.id)
             try? await Task.sleep(nanoseconds: 150_000_000)
-            lock.lock(); ended[node.id] = Date(); lock.unlock()
+            mark(&ended, node.id)
             return NodeOutput(status: .done, ports: ["candidates": "ok"], mock: false)
         }
     }

@@ -1112,6 +1112,1002 @@
         "error": "图中存在环,无法执行。请检查连线。"
       },
       "outputs": {}
+    },
+    {
+      "name": "template:labs-fusion",
+      "comment": "模板「主视觉融合与强化」原样插入后模拟试跑。",
+      "nodes": [
+        {
+          "id": "ioimage_m4fjxc006",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "ioimage_m4fjxc007",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "imagefusion_m4fjxc008",
+          "defId": "image.fusion",
+          "params": {
+            "instruction": "",
+            "background": null,
+            "foreground": null
+          }
+        },
+        {
+          "id": "m2finish_m4fjxc009",
+          "defId": "M2.finish",
+          "params": {
+            "instruction": "修复细节错误，强化质感风格"
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0010",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0011",
+          "from": "ioimage_m4fjxc006",
+          "fromPort": "image",
+          "to": "imagefusion_m4fjxc008",
+          "toPort": "background"
+        },
+        {
+          "id": "e_m4fjxc0012",
+          "from": "ioimage_m4fjxc007",
+          "fromPort": "image",
+          "to": "imagefusion_m4fjxc008",
+          "toPort": "foreground"
+        },
+        {
+          "id": "e_m4fjxc0013",
+          "from": "imagefusion_m4fjxc008",
+          "fromPort": "image",
+          "to": "m2finish_m4fjxc009",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0014",
+          "from": "m2finish_m4fjxc009",
+          "fromPort": "image",
+          "to": "iooutput_m4fjxc0010",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 5,
+        "failed": 5,
+        "review": 0,
+        "skipped": 0
+      },
+      "outputs": {
+        "ioimage_m4fjxc006": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "输入节点未填写内容。",
+          "mock": false
+        },
+        "ioimage_m4fjxc007": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "输入节点未填写内容。",
+          "mock": false
+        },
+        "imagefusion_m4fjxc008": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "m2finish_m4fjxc009": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0010": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-fusion+inputs",
+      "comment": "模板「主视觉融合与强化」填入需求与参考图后模拟试跑。",
+      "nodes": [
+        {
+          "id": "ioimage_m4fjxc006",
+          "defId": "io.image",
+          "params": {
+            "images": [
+              "data:image/png;base64,AAAA"
+            ]
+          }
+        },
+        {
+          "id": "ioimage_m4fjxc007",
+          "defId": "io.image",
+          "params": {
+            "images": [
+              "data:image/png;base64,AAAA"
+            ]
+          }
+        },
+        {
+          "id": "imagefusion_m4fjxc008",
+          "defId": "image.fusion",
+          "params": {
+            "instruction": "",
+            "background": null,
+            "foreground": null
+          }
+        },
+        {
+          "id": "m2finish_m4fjxc009",
+          "defId": "M2.finish",
+          "params": {
+            "instruction": "修复细节错误，强化质感风格"
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0010",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0011",
+          "from": "ioimage_m4fjxc006",
+          "fromPort": "image",
+          "to": "imagefusion_m4fjxc008",
+          "toPort": "background"
+        },
+        {
+          "id": "e_m4fjxc0012",
+          "from": "ioimage_m4fjxc007",
+          "fromPort": "image",
+          "to": "imagefusion_m4fjxc008",
+          "toPort": "foreground"
+        },
+        {
+          "id": "e_m4fjxc0013",
+          "from": "imagefusion_m4fjxc008",
+          "fromPort": "image",
+          "to": "m2finish_m4fjxc009",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0014",
+          "from": "m2finish_m4fjxc009",
+          "fromPort": "image",
+          "to": "iooutput_m4fjxc0010",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 5,
+        "failed": 3,
+        "review": 0,
+        "skipped": 0
+      },
+      "outputs": {
+        "ioimage_m4fjxc006": {
+          "status": "done",
+          "portType": "image",
+          "value": [
+            "data:image/png;base64,AAAA"
+          ],
+          "notes": "用户提供的输入。",
+          "mock": false
+        },
+        "ioimage_m4fjxc007": {
+          "status": "done",
+          "portType": "image",
+          "value": [
+            "data:image/png;base64,AAAA"
+          ],
+          "notes": "用户提供的输入。",
+          "mock": false
+        },
+        "imagefusion_m4fjxc008": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "测试节点还没有真实执行结果(先在节点上运行一次「生成预览 / 精修」)。",
+          "mock": false
+        },
+        "m2finish_m4fjxc009": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0010": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-presentation",
+      "comment": "模板「品牌演示」原样插入后模拟试跑。",
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0015",
+          "defId": "io.brief",
+          "params": {}
+        },
+        {
+          "id": "designslidestyle_m4fjxc0016",
+          "defId": "design.slideStyle",
+          "params": {
+            "brief": ""
+          }
+        },
+        {
+          "id": "designpresentation_m4fjxc0017",
+          "defId": "design.presentation",
+          "params": {
+            "brief": "",
+            "pageCount": 10
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0018",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0019",
+          "from": "iobrief_m4fjxc0015",
+          "fromPort": "text",
+          "to": "designslidestyle_m4fjxc0016",
+          "toPort": "brief"
+        },
+        {
+          "id": "e_m4fjxc0020",
+          "from": "iobrief_m4fjxc0015",
+          "fromPort": "text",
+          "to": "designpresentation_m4fjxc0017",
+          "toPort": "brief"
+        },
+        {
+          "id": "e_m4fjxc0021",
+          "from": "designslidestyle_m4fjxc0016",
+          "fromPort": "style",
+          "to": "designpresentation_m4fjxc0017",
+          "toPort": "style"
+        },
+        {
+          "id": "e_m4fjxc0022",
+          "from": "designpresentation_m4fjxc0017",
+          "fromPort": "presentation",
+          "to": "iooutput_m4fjxc0018",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 4,
+        "failed": 4,
+        "review": 0,
+        "skipped": 0
+      },
+      "outputs": {
+        "iobrief_m4fjxc0015": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "输入节点未填写内容。",
+          "mock": false
+        },
+        "designslidestyle_m4fjxc0016": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "designpresentation_m4fjxc0017": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0018": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-presentation+inputs",
+      "comment": "模板「品牌演示」填入需求与参考图后模拟试跑。",
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0015",
+          "defId": "io.brief",
+          "params": {
+            "value": "2026 年会主视觉，主题「同行」，需要 KV 与 Banner。"
+          }
+        },
+        {
+          "id": "designslidestyle_m4fjxc0016",
+          "defId": "design.slideStyle",
+          "params": {
+            "brief": ""
+          }
+        },
+        {
+          "id": "designpresentation_m4fjxc0017",
+          "defId": "design.presentation",
+          "params": {
+            "brief": "",
+            "pageCount": 10
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0018",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0019",
+          "from": "iobrief_m4fjxc0015",
+          "fromPort": "text",
+          "to": "designslidestyle_m4fjxc0016",
+          "toPort": "brief"
+        },
+        {
+          "id": "e_m4fjxc0020",
+          "from": "iobrief_m4fjxc0015",
+          "fromPort": "text",
+          "to": "designpresentation_m4fjxc0017",
+          "toPort": "brief"
+        },
+        {
+          "id": "e_m4fjxc0021",
+          "from": "designslidestyle_m4fjxc0016",
+          "fromPort": "style",
+          "to": "designpresentation_m4fjxc0017",
+          "toPort": "style"
+        },
+        {
+          "id": "e_m4fjxc0022",
+          "from": "designpresentation_m4fjxc0017",
+          "fromPort": "presentation",
+          "to": "iooutput_m4fjxc0018",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 4,
+        "failed": 3,
+        "review": 0,
+        "skipped": 0
+      },
+      "outputs": {
+        "iobrief_m4fjxc0015": {
+          "status": "done",
+          "portType": "text",
+          "value": "2026 年会主视觉，主题「同行」，需要 KV 与 Banner。",
+          "notes": "用户提供的输入。",
+          "mock": false
+        },
+        "designslidestyle_m4fjxc0016": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "测试节点还没有真实执行结果(先在节点上运行一次「生成预览 / 精修」)。",
+          "mock": false
+        },
+        "designpresentation_m4fjxc0017": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0018": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-kv",
+      "comment": "模板「主视觉生成与精修」原样插入后模拟试跑。",
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0023",
+          "defId": "io.brief",
+          "params": {}
+        },
+        {
+          "id": "m1_m4fjxc0024",
+          "defId": "M1",
+          "params": {}
+        },
+        {
+          "id": "m2_m4fjxc0025",
+          "defId": "M2",
+          "params": {}
+        },
+        {
+          "id": "iooutput_m4fjxc0026",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0027",
+          "from": "iobrief_m4fjxc0023",
+          "fromPort": "text",
+          "to": "m1_m4fjxc0024",
+          "toPort": "brief"
+        },
+        {
+          "id": "e_m4fjxc0028",
+          "from": "m1_m4fjxc0024",
+          "fromPort": "candidates",
+          "to": "m2_m4fjxc0025",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0029",
+          "from": "m2_m4fjxc0025",
+          "fromPort": "image",
+          "to": "iooutput_m4fjxc0026",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 4,
+        "failed": 4,
+        "review": 0,
+        "skipped": 0
+      },
+      "outputs": {
+        "iobrief_m4fjxc0023": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "输入节点未填写内容。",
+          "mock": false
+        },
+        "m1_m4fjxc0024": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "m2_m4fjxc0025": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0026": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-kv+inputs",
+      "comment": "模板「主视觉生成与精修」填入需求与参考图后模拟试跑。",
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0023",
+          "defId": "io.brief",
+          "params": {
+            "value": "2026 年会主视觉，主题「同行」，需要 KV 与 Banner。"
+          }
+        },
+        {
+          "id": "m1_m4fjxc0024",
+          "defId": "M1",
+          "params": {}
+        },
+        {
+          "id": "m2_m4fjxc0025",
+          "defId": "M2",
+          "params": {}
+        },
+        {
+          "id": "iooutput_m4fjxc0026",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0027",
+          "from": "iobrief_m4fjxc0023",
+          "fromPort": "text",
+          "to": "m1_m4fjxc0024",
+          "toPort": "brief"
+        },
+        {
+          "id": "e_m4fjxc0028",
+          "from": "m1_m4fjxc0024",
+          "fromPort": "candidates",
+          "to": "m2_m4fjxc0025",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0029",
+          "from": "m2_m4fjxc0025",
+          "fromPort": "image",
+          "to": "iooutput_m4fjxc0026",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": true,
+        "total": 4,
+        "failed": 0,
+        "review": 2,
+        "skipped": 0
+      },
+      "outputs": {
+        "iobrief_m4fjxc0023": {
+          "status": "done",
+          "portType": "text",
+          "value": "2026 年会主视觉，主题「同行」，需要 KV 与 Banner。",
+          "notes": "用户提供的输入。",
+          "mock": false
+        },
+        "m1_m4fjxc0024": {
+          "status": "review",
+          "portType": "image",
+          "value": {
+            "placeholder": true,
+            "module": "M1",
+            "received": {
+              "brief": "2026 年会主视觉，主题「同行」，需要 KV 与 Banner。"
+            }
+          },
+          "notes": "本地 mock 占位:模块内部由 K1 → G1 → E3 执行,含 AI 能力,需复核;真实执行由 alphamate 工作流承担。",
+          "mock": false
+        },
+        "m2_m4fjxc0025": {
+          "status": "review",
+          "portType": "image",
+          "value": {
+            "placeholder": true,
+            "module": "M2",
+            "received": {
+              "image": "[data 占位]"
+            }
+          },
+          "notes": "本地 mock 占位:模块内部由 G1 → G3 → G4 → V4 执行,含 AI 能力,需复核;真实执行由 alphamate 工作流承担。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0026": {
+          "status": "done",
+          "portType": "any",
+          "value": {
+            "placeholder": true,
+            "module": "M2",
+            "received": {
+              "image": "[data 占位]"
+            }
+          },
+          "notes": "最终结果(来源:m2_m4fjxc0025)。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-rationale",
+      "comment": "模板「主视觉与英文设计说明」原样插入后模拟试跑。",
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0030",
+          "defId": "io.brief",
+          "params": {}
+        },
+        {
+          "id": "m1_m4fjxc0031",
+          "defId": "M1",
+          "params": {}
+        },
+        {
+          "id": "designrationale_m4fjxc0032",
+          "defId": "design.rationale",
+          "params": {
+            "context": "",
+            "image": null
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0033",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0034",
+          "from": "iobrief_m4fjxc0030",
+          "fromPort": "text",
+          "to": "m1_m4fjxc0031",
+          "toPort": "brief"
+        },
+        {
+          "id": "e_m4fjxc0035",
+          "from": "m1_m4fjxc0031",
+          "fromPort": "candidates",
+          "to": "designrationale_m4fjxc0032",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0036",
+          "from": "designrationale_m4fjxc0032",
+          "fromPort": "description",
+          "to": "iooutput_m4fjxc0033",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 4,
+        "failed": 4,
+        "review": 0,
+        "skipped": 0
+      },
+      "outputs": {
+        "iobrief_m4fjxc0030": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "输入节点未填写内容。",
+          "mock": false
+        },
+        "m1_m4fjxc0031": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "designrationale_m4fjxc0032": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0033": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-rationale+inputs",
+      "comment": "模板「主视觉与英文设计说明」填入需求与参考图后模拟试跑。",
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0030",
+          "defId": "io.brief",
+          "params": {
+            "value": "2026 年会主视觉，主题「同行」，需要 KV 与 Banner。"
+          }
+        },
+        {
+          "id": "m1_m4fjxc0031",
+          "defId": "M1",
+          "params": {}
+        },
+        {
+          "id": "designrationale_m4fjxc0032",
+          "defId": "design.rationale",
+          "params": {
+            "context": "",
+            "image": null
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0033",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0034",
+          "from": "iobrief_m4fjxc0030",
+          "fromPort": "text",
+          "to": "m1_m4fjxc0031",
+          "toPort": "brief"
+        },
+        {
+          "id": "e_m4fjxc0035",
+          "from": "m1_m4fjxc0031",
+          "fromPort": "candidates",
+          "to": "designrationale_m4fjxc0032",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0036",
+          "from": "designrationale_m4fjxc0032",
+          "fromPort": "description",
+          "to": "iooutput_m4fjxc0033",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 4,
+        "failed": 2,
+        "review": 1,
+        "skipped": 0
+      },
+      "outputs": {
+        "iobrief_m4fjxc0030": {
+          "status": "done",
+          "portType": "text",
+          "value": "2026 年会主视觉，主题「同行」，需要 KV 与 Banner。",
+          "notes": "用户提供的输入。",
+          "mock": false
+        },
+        "m1_m4fjxc0031": {
+          "status": "review",
+          "portType": "image",
+          "value": {
+            "placeholder": true,
+            "module": "M1",
+            "received": {
+              "brief": "2026 年会主视觉，主题「同行」，需要 KV 与 Banner。"
+            }
+          },
+          "notes": "本地 mock 占位:模块内部由 K1 → G1 → E3 执行,含 AI 能力,需复核;真实执行由 alphamate 工作流承担。",
+          "mock": false
+        },
+        "designrationale_m4fjxc0032": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "请在英文设计说明节点上生成或复制说明。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0033": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-vector",
+      "comment": "模板「设计稿转 SVG」原样插入后模拟试跑。",
+      "nodes": [
+        {
+          "id": "ioimage_m4fjxc0037",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "imagevectorize_m4fjxc0038",
+          "defId": "image.vectorize",
+          "params": {
+            "image": null
+          }
+        },
+        {
+          "id": "designpalette_m4fjxc0039",
+          "defId": "design.palette",
+          "params": {
+            "image": null
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0040",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0041",
+          "from": "ioimage_m4fjxc0037",
+          "fromPort": "image",
+          "to": "imagevectorize_m4fjxc0038",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0042",
+          "from": "ioimage_m4fjxc0037",
+          "fromPort": "image",
+          "to": "designpalette_m4fjxc0039",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0043",
+          "from": "imagevectorize_m4fjxc0038",
+          "fromPort": "image",
+          "to": "iooutput_m4fjxc0040",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 4,
+        "failed": 4,
+        "review": 0,
+        "skipped": 0
+      },
+      "outputs": {
+        "ioimage_m4fjxc0037": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "输入节点未填写内容。",
+          "mock": false
+        },
+        "imagevectorize_m4fjxc0038": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "designpalette_m4fjxc0039": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0040": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
+    },
+    {
+      "name": "template:labs-vector+inputs",
+      "comment": "模板「设计稿转 SVG」填入需求与参考图后模拟试跑。",
+      "nodes": [
+        {
+          "id": "ioimage_m4fjxc0037",
+          "defId": "io.image",
+          "params": {
+            "images": [
+              "data:image/png;base64,AAAA"
+            ]
+          }
+        },
+        {
+          "id": "imagevectorize_m4fjxc0038",
+          "defId": "image.vectorize",
+          "params": {
+            "image": null
+          }
+        },
+        {
+          "id": "designpalette_m4fjxc0039",
+          "defId": "design.palette",
+          "params": {
+            "image": null
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0040",
+          "defId": "io.output",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0041",
+          "from": "ioimage_m4fjxc0037",
+          "fromPort": "image",
+          "to": "imagevectorize_m4fjxc0038",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0042",
+          "from": "ioimage_m4fjxc0037",
+          "fromPort": "image",
+          "to": "designpalette_m4fjxc0039",
+          "toPort": "image"
+        },
+        {
+          "id": "e_m4fjxc0043",
+          "from": "imagevectorize_m4fjxc0038",
+          "fromPort": "image",
+          "to": "iooutput_m4fjxc0040",
+          "toPort": "result"
+        }
+      ],
+      "summary": {
+        "ok": false,
+        "total": 4,
+        "failed": 3,
+        "review": 0,
+        "skipped": 0
+      },
+      "outputs": {
+        "ioimage_m4fjxc0037": {
+          "status": "done",
+          "portType": "image",
+          "value": [
+            "data:image/png;base64,AAAA"
+          ],
+          "notes": "用户提供的输入。",
+          "mock": false
+        },
+        "imagevectorize_m4fjxc0038": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "测试节点还没有真实执行结果(先在节点上运行一次「生成预览 / 精修」)。",
+          "mock": false
+        },
+        "designpalette_m4fjxc0039": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "请使用节点内的生成按钮；本地 mock 运行不会调用 PPT 或取色。",
+          "mock": false
+        },
+        "iooutput_m4fjxc0040": {
+          "status": "error",
+          "portType": null,
+          "value": null,
+          "notes": "已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。",
+          "mock": false
+        }
+      }
     }
   ],
   "signatureVectors": [

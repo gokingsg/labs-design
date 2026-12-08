@@ -137,6 +137,8 @@ public final class WorkflowRunner {
             var cancelled = false
             func enqueue(_ id: String, group: inout TaskGroup<NodeRunResult>) {
                 guard let node = nodesById[id] else { return }
+                // engine.js run()：执行前先回报 running（集成补充，2026-12-08）。
+                observer?.runner(id, status: .running)
                 group.addTask { await self.process(node: node, document: document, docNodes: docNodes,
                                                    edges: planned.edges, mode: mode, context: context,
                                                    state: state) }
@@ -247,6 +249,7 @@ public final class WorkflowRunner {
             ?? GraphRules.executionEdges(nodes: document.nodes, edges: document.edges, registry: registry,
                                          unavailableNodeIDs: unavailableNodeIDs)
         let state = RunState()
+        observer?.runner(nodeID, status: .running)
         let result = await process(node: node, document: document, docNodes: docNodes,
                                    edges: plannedEdges, mode: .live, context: context, state: state)
         await state.record(nodeID, output: result.output, patch: result.paramPatch)
