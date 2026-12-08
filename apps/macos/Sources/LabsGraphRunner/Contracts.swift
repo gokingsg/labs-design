@@ -26,9 +26,25 @@ public struct RunContext {
     }
 }
 
+/// 一条连入输入端口的上游数据，带来源与模拟标记（docs/19 §3.7）。
+public struct PortInput: Equatable, Sendable {
+    public var value: JSONValue
+    public var sourceNode: String
+    public var sourcePort: String?
+    /// 上游结果是否为模拟；调度器据此把下游输出也标为模拟。
+    public var mock: Bool
+
+    public init(value: JSONValue, sourceNode: String, sourcePort: String?, mock: Bool) {
+        self.value = value; self.sourceNode = sourceNode; self.sourcePort = sourcePort; self.mock = mock
+    }
+}
+
+/// 执行器只报告**自身**是否真实执行（`NodeOutput.mock`）。
+/// 调度器（PC05a）负责：上游缺失或出错时不调用执行器、直接给出错误；
+/// 任一输入 `mock == true` 时把输出 `mock` 置真并在 notes 追加说明。执行器不必自己合并上游标记。
 public protocol NodeExecutor {
-    /// inputs 以输入端口名为键；multi 端口可有多个上游，故为数组。
-    func run(node: GraphNode, inputs: [String: [JSONValue]], context: RunContext) async throws -> NodeOutput
+    /// inputs 以输入端口名为键；multi 端口可有多个上游，故为数组（单端口最多一项）。
+    func run(node: GraphNode, inputs: [String: [PortInput]], context: RunContext) async throws -> NodeOutput
 }
 
 public protocol RunObserver: AnyObject {
@@ -44,7 +60,7 @@ public struct UnavailableExecutor: NodeExecutor {
 
     public init(reason: String = "该节点尚未接入原生执行器，未运行。") { self.reason = reason }
 
-    public func run(node: GraphNode, inputs: [String: [JSONValue]], context: RunContext) async throws -> NodeOutput {
+    public func run(node: GraphNode, inputs: [String: [PortInput]], context: RunContext) async throws -> NodeOutput {
         NodeOutput(status: .skipped, ports: [:], notes: reason, mock: false, durationMs: 0)
     }
 }

@@ -21,6 +21,9 @@ fail=0
 if grep -rnE '^import (AppKit|SwiftUI|LabsAlpha|LabsGraphRunner|LabsGraphCanvas)' Sources/LabsGraphCore; then fail=1; fi
 if grep -rnE 'URLSession' Sources/LabsGraphCore Sources/LabsGraphCanvas; then fail=1; fi
 if grep -rnE '^import (LabsAlpha|LabsGraphRunner)' Sources/LabsGraphCanvas; then fail=1; fi
-if grep -rnE '^import (SwiftUI|AppKit|LabsGraphCanvas)' Sources/LabsAlpha Sources/LabsGraphRunner; then fail=1; fi
+if grep -rnE '^import (SwiftUI|AppKit|LabsGraphCanvas)' Sources/LabsAlpha; then fail=1; fi
+# LabsGraphRunner 只允许 Local/ 为图像转换（NSImage 读 SVG）引用 AppKit，不得引用 SwiftUI 与画布。
+if grep -rnE '^import (SwiftUI|LabsGraphCanvas)' Sources/LabsGraphRunner; then fail=1; fi
+if grep -rnE '^import AppKit' Sources/LabsGraphRunner --exclude-dir=Local; then fail=1; fi
 (( fail == 0 )) || { echo '依赖方向违规（见上）' >&2; exit 1; }
 echo '全部通过'

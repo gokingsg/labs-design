@@ -23,3 +23,13 @@ final class RunnerContractTests: XCTestCase {
         XCTAssertTrue(token.isCancelled)
     }
 }
+
+final class PortInputContractTests: XCTestCase {
+    func testPortInputCarriesProvenanceAndOutputCarriesResult() {
+        let input = PortInput(value: "主视觉", sourceNode: "iobrief_1", sourcePort: "text", mock: true)
+        XCTAssertTrue(input.mock)
+        let output = NodeOutput(status: .done, notes: "最终结果(来源:iobrief_1)。", mock: false, result: input.value, resultType: .any)
+        XCTAssertTrue(output.ports.isEmpty, "终端节点没有输出端口，结果放在 result")
+        XCTAssertEqual(output.result, "主视觉")
+    }
+}

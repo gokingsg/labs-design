@@ -308,9 +308,15 @@ public struct NodeOutput: Equatable, Sendable {
     /// 没有真实执行的结果必须为 true 并在 notes 写明原因，界面显示「模拟」（AGENTS 硬规则 4）。
     public var mock: Bool
     public var durationMs: Int
+    /// 节点自身展示的结果，对应网页版执行信封 `data: {portType, value}`。
+    /// 有输出端口的节点通常等于主输出端口的值；没有输出端口的终端节点（io.output）只填这里。
+    public var result: JSONValue?
+    public var resultType: PortType?
 
-    public init(status: RunStatus, ports: [String: JSONValue] = [:], notes: String? = nil, mock: Bool, durationMs: Int = 0) {
+    public init(status: RunStatus, ports: [String: JSONValue] = [:], notes: String? = nil, mock: Bool, durationMs: Int = 0,
+                result: JSONValue? = nil, resultType: PortType? = nil) {
         self.status = status; self.ports = ports; self.notes = notes; self.mock = mock; self.durationMs = durationMs
+        self.result = result; self.resultType = resultType
     }
 }
 

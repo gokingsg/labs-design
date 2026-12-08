@@ -181,6 +181,17 @@ public enum GraphCommand { case addNodes([GraphNode]), removeNodes(Set<String>),
 10. **未接入节点**：`UnavailableExecutor` 返回 `skipped`、无端口数据、`mock = false`、`notes` 写原因（没有伪造结果，所以不算模拟）。
 11. **回放夹具格式** 见 `tests/fixtures/alpha/README.md`。
 
+### 3.7 契约修订二（2026-12-08，PC09 试跑发现）
+
+PC09 的 agent 在动手前发现两处契约缺口并按规则停下（证据见分支 `pc09-agent` 首次提交）。修订如下，代码已改：
+
+1. **`NodeOutput.result` / `resultType`**：对应网页版执行信封 `data: {portType, value}`。`io.output` 没有输出端口，结果只能放这里；其它节点通常等于主输出端口值。
+2. **执行器输入改为 `[String: [PortInput]]`**：`PortInput{value, sourceNode, sourcePort, mock}`。
+3. **职责划分**：执行器只报告自身是否真实执行；调度器（PC05a）负责上游缺失或出错时直接给错误（文案同 engine.js「已连接的上游没有可用数据，请检查跳过状态或先运行上游节点。」），以及任一输入为模拟时把输出标为模拟并在 notes 说明。
+4. **`io.output` 本地执行状态为 `done`**，notes「最终结果(来源:<上游节点 id>)。」，与 engine.js 一致；`review` 只出现在真实生成结果直达输出的路径（PC05a）。
+5. **`io.brief` 读 `params.value`**：网页版界面（Inspector、SeaNode）写的是 `value`，registry 的 `param.key: 'text'` 只是区分用的标签，不是存储键。
+6. **依赖检查放宽**：`LabsGraphRunner/Local/` 可以 `import AppKit`（NSImage 读取 SVG），Runner 其余目录仍禁止。
+
 ## 4. 任务卡
 
 通用要求（每张卡都适用）：遵守 AGENTS.md（中文文案、无 emoji、mock 标注、只用 LabsTokens/LabsUI、不加依赖、不碰源项目与 SpaceDesign）；只写本卡 `write:` 范围；改契约（§3）须先在本文提修订并通知集成负责人；交付时在 `docs/evidence/<任务号>/验收.md` 写清做了什么、怎么验证、没验证什么，并更新 `docs/STATUS.md`。
@@ -268,7 +279,7 @@ public enum GraphCommand { case addNodes([GraphNode]), removeNodes(Set<String>),
 - 依赖: PC00、D4
 - 参考: `server/illustrations/`、`server/styles/`、`shared/design-md/`、`shared/palette.js`、`server/vectorize.js`、`server/pose-composite.js`、`index.js` 中 sips 调用
 - 内容: 资源打包与清单加载；io.brief / io.image / io.output / design.palette 本地执行（色板提取与源算法一致）；插画与风格目录浏览与本地筛选；SVG→PNG 与 JPEG 转换的原生实现。
-- 验收: 色板对同一图片与源 JS 输出一致（黄金样例）；资源清单条目数一致（插画 271 元素、风格清单）；包体积变化写入证据。
+- 验收: 色板对同一图片与源 JS 输出一致（黄金样例）；资源清单条目数一致（以源文件为准：插画清单 121 个素材、16 个角色；风格清单 271 个素材，2026-12-08 PC09 核实）；包体积变化写入证据。
 - 估时: 2–3 天
 
 ### PC10 · 发布与应用库
