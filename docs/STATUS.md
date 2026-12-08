@@ -340,7 +340,7 @@
 | PC01 GraphCore | todo | — | PC00 | 黄金样例对齐源 JS |
 | PC02 画布视口与绘制 | todo | — | PC00 | |
 | PC03 画布编辑交互 | todo | — | PC02、PC01 | |
-| PC04 LabsAlpha | todo | — | PC00、D3 | |
+| PC04 LabsAlpha | done | — | PC00、D3 | pi agent 交付，分支 `pc04-agent`；45 项 LabsAlpha 测试通过（全套 70 项）；[验收](evidence/PC04/验收.md)；真实平台调用待 D6 |
 | PC05a Runner 与图像执行器 | todo | — | PC01、PC04 | 真实运行待 D6 |
 | PC05b 演示文稿链 | todo | — | PC01、PC04、PC09 | 真实运行待 D6 |
 | PC06 画布页面与面板 | todo | — | PC00 | |
