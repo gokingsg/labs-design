@@ -1,0 +1,2767 @@
+[
+  {
+    "name": "空图",
+    "nodes": [],
+    "edges": [],
+    "error": "工作流需要 1–30 个节点及连线。"
+  },
+  {
+    "name": "超限",
+    "nodes": [
+      {
+        "id": "n0",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n1",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n2",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n3",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n4",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n5",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n6",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n7",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n8",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n9",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n10",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n11",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n12",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n13",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n14",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n15",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n16",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n17",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n18",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n19",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n20",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n21",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n22",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n23",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n24",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n25",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n26",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n27",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n28",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n29",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "n30",
+        "defId": "M1",
+        "params": {}
+      }
+    ],
+    "edges": [],
+    "error": "工作流需要 1–30 个节点及连线。"
+  },
+  {
+    "name": "30 节点及 ID 边界",
+    "nodes": [
+      {
+        "id": "n_-0",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-1",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-2",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-3",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-4",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-5",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-6",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-7",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-8",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-9",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-10",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-11",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-12",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-13",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-14",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-15",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-16",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-17",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-18",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-19",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-20",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-21",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-22",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-23",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-24",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-25",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-26",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-27",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-28",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "n_-29",
+        "defId": "image.vectorize",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "n_-0",
+        "sourceHandle": "image",
+        "target": "n_-1",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "n_-1",
+        "sourceHandle": "image",
+        "target": "n_-2",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "n_-2",
+        "sourceHandle": "image",
+        "target": "n_-3",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e3",
+        "source": "n_-3",
+        "sourceHandle": "image",
+        "target": "n_-4",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e4",
+        "source": "n_-4",
+        "sourceHandle": "image",
+        "target": "n_-5",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e5",
+        "source": "n_-5",
+        "sourceHandle": "image",
+        "target": "n_-6",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e6",
+        "source": "n_-6",
+        "sourceHandle": "image",
+        "target": "n_-7",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e7",
+        "source": "n_-7",
+        "sourceHandle": "image",
+        "target": "n_-8",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e8",
+        "source": "n_-8",
+        "sourceHandle": "image",
+        "target": "n_-9",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e9",
+        "source": "n_-9",
+        "sourceHandle": "image",
+        "target": "n_-10",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e10",
+        "source": "n_-10",
+        "sourceHandle": "image",
+        "target": "n_-11",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e11",
+        "source": "n_-11",
+        "sourceHandle": "image",
+        "target": "n_-12",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e12",
+        "source": "n_-12",
+        "sourceHandle": "image",
+        "target": "n_-13",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e13",
+        "source": "n_-13",
+        "sourceHandle": "image",
+        "target": "n_-14",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e14",
+        "source": "n_-14",
+        "sourceHandle": "image",
+        "target": "n_-15",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e15",
+        "source": "n_-15",
+        "sourceHandle": "image",
+        "target": "n_-16",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e16",
+        "source": "n_-16",
+        "sourceHandle": "image",
+        "target": "n_-17",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e17",
+        "source": "n_-17",
+        "sourceHandle": "image",
+        "target": "n_-18",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e18",
+        "source": "n_-18",
+        "sourceHandle": "image",
+        "target": "n_-19",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e19",
+        "source": "n_-19",
+        "sourceHandle": "image",
+        "target": "n_-20",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e20",
+        "source": "n_-20",
+        "sourceHandle": "image",
+        "target": "n_-21",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e21",
+        "source": "n_-21",
+        "sourceHandle": "image",
+        "target": "n_-22",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e22",
+        "source": "n_-22",
+        "sourceHandle": "image",
+        "target": "n_-23",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e23",
+        "source": "n_-23",
+        "sourceHandle": "image",
+        "target": "n_-24",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e24",
+        "source": "n_-24",
+        "sourceHandle": "image",
+        "target": "n_-25",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e25",
+        "source": "n_-25",
+        "sourceHandle": "image",
+        "target": "n_-26",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e26",
+        "source": "n_-26",
+        "sourceHandle": "image",
+        "target": "n_-27",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e27",
+        "source": "n_-27",
+        "sourceHandle": "image",
+        "target": "n_-28",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e28",
+        "source": "n_-28",
+        "sourceHandle": "image",
+        "target": "n_-29",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "expected": {
+      "nodes": [
+        {
+          "id": "n_-0",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-1",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-2",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-3",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-4",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-5",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-6",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-7",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-8",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-9",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-10",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-11",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-12",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-13",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-14",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-15",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-16",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-17",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-18",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-19",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-20",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-21",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-22",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-23",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-24",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-25",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-26",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-27",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-28",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "n_-29",
+          "defId": "image.vectorize",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "from": "n_-0",
+          "fromPort": "image",
+          "to": "n_-1",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-1",
+          "fromPort": "image",
+          "to": "n_-2",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-2",
+          "fromPort": "image",
+          "to": "n_-3",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-3",
+          "fromPort": "image",
+          "to": "n_-4",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-4",
+          "fromPort": "image",
+          "to": "n_-5",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-5",
+          "fromPort": "image",
+          "to": "n_-6",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-6",
+          "fromPort": "image",
+          "to": "n_-7",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-7",
+          "fromPort": "image",
+          "to": "n_-8",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-8",
+          "fromPort": "image",
+          "to": "n_-9",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-9",
+          "fromPort": "image",
+          "to": "n_-10",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-10",
+          "fromPort": "image",
+          "to": "n_-11",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-11",
+          "fromPort": "image",
+          "to": "n_-12",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-12",
+          "fromPort": "image",
+          "to": "n_-13",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-13",
+          "fromPort": "image",
+          "to": "n_-14",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-14",
+          "fromPort": "image",
+          "to": "n_-15",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-15",
+          "fromPort": "image",
+          "to": "n_-16",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-16",
+          "fromPort": "image",
+          "to": "n_-17",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-17",
+          "fromPort": "image",
+          "to": "n_-18",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-18",
+          "fromPort": "image",
+          "to": "n_-19",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-19",
+          "fromPort": "image",
+          "to": "n_-20",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-20",
+          "fromPort": "image",
+          "to": "n_-21",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-21",
+          "fromPort": "image",
+          "to": "n_-22",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-22",
+          "fromPort": "image",
+          "to": "n_-23",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-23",
+          "fromPort": "image",
+          "to": "n_-24",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-24",
+          "fromPort": "image",
+          "to": "n_-25",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-25",
+          "fromPort": "image",
+          "to": "n_-26",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-26",
+          "fromPort": "image",
+          "to": "n_-27",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-27",
+          "fromPort": "image",
+          "to": "n_-28",
+          "toPort": "image"
+        },
+        {
+          "from": "n_-28",
+          "fromPort": "image",
+          "to": "n_-29",
+          "toPort": "image"
+        }
+      ],
+      "order": [
+        "n_-0",
+        "n_-1",
+        "n_-2",
+        "n_-3",
+        "n_-4",
+        "n_-5",
+        "n_-6",
+        "n_-7",
+        "n_-8",
+        "n_-9",
+        "n_-10",
+        "n_-11",
+        "n_-12",
+        "n_-13",
+        "n_-14",
+        "n_-15",
+        "n_-16",
+        "n_-17",
+        "n_-18",
+        "n_-19",
+        "n_-20",
+        "n_-21",
+        "n_-22",
+        "n_-23",
+        "n_-24",
+        "n_-25",
+        "n_-26",
+        "n_-27",
+        "n_-28",
+        "n_-29"
+      ],
+      "fields": [
+        {
+          "key": "n_-0",
+          "label": "参考图片",
+          "type": "image",
+          "required": true
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "非法 ID",
+    "nodes": [
+      {
+        "id": "有 空格",
+        "defId": "M1",
+        "params": {}
+      }
+    ],
+    "edges": [],
+    "error": "节点 ID 无效或重复。"
+  },
+  {
+    "name": "空 ID",
+    "nodes": [
+      {
+        "id": "",
+        "defId": "M1",
+        "params": {}
+      }
+    ],
+    "edges": [],
+    "error": "节点 ID 无效或重复。"
+  },
+  {
+    "name": "重复 ID",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      }
+    ],
+    "edges": [],
+    "error": "节点 ID 无效或重复。"
+  },
+  {
+    "name": "没有生成节点",
+    "nodes": [
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "请包含生成、精修或前景背景融合模块。"
+  },
+  {
+    "name": "创意模式错误",
+    "nodes": [
+      {
+        "id": "p",
+        "defId": "prompt.creative",
+        "params": {
+          "designMode": "wrong"
+        }
+      },
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      }
+    ],
+    "edges": [],
+    "error": "创意设计模式无效，请选择 general 或 logo。"
+  },
+  {
+    "name": "创意模式不能为 null",
+    "nodes": [
+      {
+        "id": "p",
+        "defId": "prompt.creative",
+        "params": {
+          "designMode": null
+        }
+      },
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      }
+    ],
+    "edges": [],
+    "error": "创意设计模式无效，请选择 general 或 logo。"
+  },
+  {
+    "name": "端口不存在",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "b",
+        "sourceHandle": "missing",
+        "target": "m",
+        "targetHandle": "brief",
+        "type": "default"
+      }
+    ],
+    "error": "连线端口不存在或类型不匹配。"
+  },
+  {
+    "name": "空端口",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "b",
+        "sourceHandle": null,
+        "target": "m",
+        "targetHandle": "brief",
+        "type": "default"
+      }
+    ],
+    "error": "连线端口不存在或类型不匹配。"
+  },
+  {
+    "name": "端口类型不符",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "b",
+        "sourceHandle": "text",
+        "target": "m",
+        "targetHandle": "refs",
+        "type": "default"
+      }
+    ],
+    "error": "连线端口不存在或类型不匹配。"
+  },
+  {
+    "name": "节点不存在",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "b",
+        "sourceHandle": "text",
+        "target": "m",
+        "targetHandle": "brief",
+        "type": "default"
+      }
+    ],
+    "error": "连线端口不存在或类型不匹配。"
+  },
+  {
+    "name": "多输入不允许",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "a",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.image",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "m",
+        "targetHandle": "refs",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "m",
+        "targetHandle": "refs",
+        "type": "default"
+      }
+    ],
+    "error": "发布版每个输入端口只支持一条连线。"
+  },
+  {
+    "name": "发布环",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "r",
+        "defId": "M2",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "m",
+        "sourceHandle": "candidates",
+        "target": "r",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "r",
+        "sourceHandle": "image",
+        "target": "m",
+        "targetHandle": "refs",
+        "type": "default"
+      }
+    ],
+    "error": "工作流存在循环连线。"
+  },
+  {
+    "name": "多个末端",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "发布版需要一个最终结果；请连接或移除未使用的节点。"
+  },
+  {
+    "name": "末端模块限制",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "s",
+        "defId": "prompt.creative",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "m",
+        "sourceHandle": "candidates",
+        "target": "s",
+        "targetHandle": "refs",
+        "type": "default"
+      }
+    ],
+    "error": "发布版需要一个最终结果；请连接或移除未使用的节点。"
+  },
+  {
+    "name": "末端输出须图像",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      },
+      {
+        "id": "o",
+        "defId": "io.output",
+        "params": {}
+      },
+      {
+        "id": "p",
+        "defId": "prompt.creative",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "m",
+        "sourceHandle": "candidates",
+        "target": "p",
+        "targetHandle": "refs",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "b",
+        "sourceHandle": "text",
+        "target": "p",
+        "targetHandle": "brief",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "p",
+        "sourceHandle": "prompt",
+        "target": "o",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "error": "最终输出必须连接图像结果。"
+  },
+  {
+    "name": "生成后输出",
+    "nodes": [
+      {
+        "id": "o",
+        "defId": "io.output",
+        "params": {}
+      },
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "b",
+        "sourceHandle": "text",
+        "target": "m",
+        "targetHandle": "brief",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "m",
+        "sourceHandle": "candidates",
+        "target": "o",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "expected": {
+      "nodes": [
+        {
+          "id": "o",
+          "defId": "io.output",
+          "params": {}
+        },
+        {
+          "id": "m",
+          "defId": "M1",
+          "params": {}
+        },
+        {
+          "id": "b",
+          "defId": "io.brief",
+          "params": {
+            "value": "年会"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "b",
+          "fromPort": "text",
+          "to": "m",
+          "toPort": "brief"
+        },
+        {
+          "from": "m",
+          "fromPort": "candidates",
+          "to": "o",
+          "toPort": "result"
+        }
+      ],
+      "order": [
+        "b",
+        "m",
+        "o"
+      ],
+      "fields": [
+        {
+          "key": "m.refs",
+          "label": "参考图片",
+          "type": "image",
+          "required": false
+        },
+        {
+          "key": "b",
+          "label": "活动需求",
+          "type": "text",
+          "required": true,
+          "default": "年会"
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "发布排序每步重新扫描",
+    "nodes": [
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      },
+      {
+        "id": "i",
+        "defId": "io.brief",
+        "params": {}
+      },
+      {
+        "id": "r",
+        "defId": "M2",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "b",
+        "sourceHandle": "text",
+        "target": "m",
+        "targetHandle": "brief",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "m",
+        "sourceHandle": "candidates",
+        "target": "r",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "i",
+        "sourceHandle": "text",
+        "target": "r",
+        "targetHandle": "instruction",
+        "type": "default"
+      }
+    ],
+    "expected": {
+      "nodes": [
+        {
+          "id": "m",
+          "defId": "M1",
+          "params": {}
+        },
+        {
+          "id": "b",
+          "defId": "io.brief",
+          "params": {
+            "value": "年会"
+          }
+        },
+        {
+          "id": "i",
+          "defId": "io.brief",
+          "params": {}
+        },
+        {
+          "id": "r",
+          "defId": "M2",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "from": "b",
+          "fromPort": "text",
+          "to": "m",
+          "toPort": "brief"
+        },
+        {
+          "from": "m",
+          "fromPort": "candidates",
+          "to": "r",
+          "toPort": "image"
+        },
+        {
+          "from": "i",
+          "fromPort": "text",
+          "to": "r",
+          "toPort": "instruction"
+        }
+      ],
+      "order": [
+        "b",
+        "m",
+        "i",
+        "r"
+      ],
+      "fields": [
+        {
+          "key": "m.refs",
+          "label": "参考图片",
+          "type": "image",
+          "required": false
+        },
+        {
+          "key": "b",
+          "label": "活动需求",
+          "type": "text",
+          "required": true,
+          "default": "年会"
+        },
+        {
+          "key": "i",
+          "label": "修改说明",
+          "type": "text",
+          "required": true,
+          "default": ""
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "人物经图片中转",
+    "nodes": [
+      {
+        "id": "r",
+        "defId": "M2",
+        "params": {}
+      },
+      {
+        "id": "i",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "c",
+        "defId": "io.character",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "c",
+        "sourceHandle": "image",
+        "target": "i",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "i",
+        "sourceHandle": "image",
+        "target": "r",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "expected": {
+      "nodes": [
+        {
+          "id": "r",
+          "defId": "M2",
+          "params": {}
+        },
+        {
+          "id": "i",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "c",
+          "defId": "io.character",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "from": "c",
+          "fromPort": "image",
+          "to": "i",
+          "toPort": "image"
+        },
+        {
+          "from": "i",
+          "fromPort": "image",
+          "to": "r",
+          "toPort": "image"
+        }
+      ],
+      "order": [
+        "c",
+        "i",
+        "r"
+      ],
+      "fields": [
+        {
+          "key": "r.instruction",
+          "label": "修改说明",
+          "type": "text",
+          "required": false,
+          "default": ""
+        },
+        {
+          "key": "c.brief",
+          "label": "人物场景描述",
+          "type": "text",
+          "required": false,
+          "default": ""
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "人物保留原图",
+    "nodes": [
+      {
+        "id": "r",
+        "defId": "M2",
+        "params": {
+          "referenceBehavior": "refine"
+        }
+      },
+      {
+        "id": "c",
+        "defId": "io.character",
+        "params": {
+          "brief": "已填写"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "c",
+        "sourceHandle": "image",
+        "target": "r",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "expected": {
+      "nodes": [
+        {
+          "id": "r",
+          "defId": "M2",
+          "params": {
+            "referenceBehavior": "refine"
+          }
+        },
+        {
+          "id": "c",
+          "defId": "io.character",
+          "params": {
+            "brief": "已填写"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "c",
+          "fromPort": "image",
+          "to": "r",
+          "toPort": "image"
+        }
+      ],
+      "order": [
+        "c",
+        "r"
+      ],
+      "fields": [
+        {
+          "key": "r.instruction",
+          "label": "修改说明",
+          "type": "text",
+          "required": true,
+          "default": ""
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "直连图像素材",
+    "nodes": [
+      {
+        "id": "r",
+        "defId": "M2",
+        "params": {}
+      },
+      {
+        "id": "i",
+        "defId": "io.image",
+        "params": {}
+      },
+      {
+        "id": "b",
+        "defId": "io.brief",
+        "params": {
+          "value": "年会"
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "i",
+        "sourceHandle": "image",
+        "target": "r",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "b",
+        "sourceHandle": "text",
+        "target": "r",
+        "targetHandle": "instruction",
+        "type": "default"
+      }
+    ],
+    "expected": {
+      "nodes": [
+        {
+          "id": "r",
+          "defId": "M2",
+          "params": {}
+        },
+        {
+          "id": "i",
+          "defId": "io.image",
+          "params": {}
+        },
+        {
+          "id": "b",
+          "defId": "io.brief",
+          "params": {
+            "value": "年会"
+          }
+        }
+      ],
+      "edges": [
+        {
+          "from": "i",
+          "fromPort": "image",
+          "to": "r",
+          "toPort": "image"
+        },
+        {
+          "from": "b",
+          "fromPort": "text",
+          "to": "r",
+          "toPort": "instruction"
+        }
+      ],
+      "order": [
+        "i",
+        "b",
+        "r"
+      ],
+      "fields": [
+        {
+          "key": "i",
+          "label": "参考图片",
+          "type": "image",
+          "required": true
+        },
+        {
+          "key": "b",
+          "label": "修改说明",
+          "type": "text",
+          "required": true,
+          "default": "年会"
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "分离默认字段",
+    "nodes": [
+      {
+        "id": "s",
+        "defId": "image.separate",
+        "params": {
+          "image": {
+            "assetId": "fixture"
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "expected": {
+      "nodes": [
+        {
+          "id": "s",
+          "defId": "image.separate",
+          "params": {
+            "image": {
+              "assetId": "fixture"
+            }
+          }
+        }
+      ],
+      "edges": [],
+      "order": [
+        "s"
+      ],
+      "fields": [
+        {
+          "key": "s.subjects",
+          "label": "前景元素",
+          "type": "text",
+          "required": false,
+          "default": "主要主体、所有人物、标题文字"
+        },
+        {
+          "key": "s.image",
+          "label": "原图",
+          "type": "image",
+          "required": true,
+          "default": {
+            "assetId": "fixture"
+          }
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "风格与创意默认字段",
+    "nodes": [
+      {
+        "id": "s",
+        "defId": "io.style",
+        "params": {}
+      },
+      {
+        "id": "m",
+        "defId": "M1",
+        "params": {}
+      },
+      {
+        "id": "p",
+        "defId": "prompt.creative",
+        "params": {}
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "s",
+        "sourceHandle": "style",
+        "target": "m",
+        "targetHandle": "style",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "p",
+        "sourceHandle": "prompt",
+        "target": "m",
+        "targetHandle": "brief",
+        "type": "default"
+      }
+    ],
+    "expected": {
+      "nodes": [
+        {
+          "id": "s",
+          "defId": "io.style",
+          "params": {}
+        },
+        {
+          "id": "m",
+          "defId": "M1",
+          "params": {}
+        },
+        {
+          "id": "p",
+          "defId": "prompt.creative",
+          "params": {}
+        }
+      ],
+      "edges": [
+        {
+          "from": "s",
+          "fromPort": "style",
+          "to": "m",
+          "toPort": "style"
+        },
+        {
+          "from": "p",
+          "fromPort": "prompt",
+          "to": "m",
+          "toPort": "brief"
+        }
+      ],
+      "order": [
+        "s",
+        "p",
+        "m"
+      ],
+      "fields": [
+        {
+          "key": "s.brief",
+          "label": "风格场景描述",
+          "type": "text",
+          "required": false,
+          "default": ""
+        },
+        {
+          "key": "m.refs",
+          "label": "参考图片",
+          "type": "image",
+          "required": false
+        },
+        {
+          "key": "p.brief",
+          "label": "创意原始需求",
+          "type": "text",
+          "required": true,
+          "default": ""
+        },
+        {
+          "key": "p.refs",
+          "label": "创意参考图片",
+          "type": "image",
+          "required": false
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "白名单 prompt.creative",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "prompt.creative",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "请包含生成、精修或前景背景融合模块。"
+  },
+  {
+    "name": "白名单 io.style",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.style",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "请包含生成、精修或前景背景融合模块。"
+  },
+  {
+    "name": "白名单 io.character",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.character",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "请包含生成、精修或前景背景融合模块。"
+  },
+  {
+    "name": "白名单 io.brief",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.brief",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "请包含生成、精修或前景背景融合模块。"
+  },
+  {
+    "name": "白名单 io.image",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.image",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "请包含生成、精修或前景背景融合模块。"
+  },
+  {
+    "name": "白名单 io.config",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.config",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "io.config 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 io.file",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.file",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "io.file 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 io.output",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.output",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "请包含生成、精修或前景背景融合模块。"
+  },
+  {
+    "name": "白名单 io.m1lab",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.m1lab",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "io.m1lab 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 io.m2lab",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "io.m2lab",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "io.m2lab 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 G1",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "G1",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "G1 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 G2",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "G2",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "G2 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 G3",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "G3",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "G3 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 G4",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "G4",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "G4 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 V1",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "V1",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "V1 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 V2",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "V2",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "V2 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 V3",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "V3",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "V3 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 V4",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "V4",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "V4 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 K1",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "K1",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "K1 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 K2",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "K2",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "K2 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 K3",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "K3",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "K3 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 K4",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "K4",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "K4 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 E1",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "E1",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "E1 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 E2",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "E2",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "E2 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 E3",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "E3",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "E3 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 E4",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "E4",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "E4 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 M1",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M1",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "expected": {
+      "nodes": [
+        {
+          "id": "module",
+          "defId": "M1",
+          "params": {
+            "instruction": "示例"
+          }
+        }
+      ],
+      "edges": [],
+      "order": [
+        "module"
+      ],
+      "fields": [
+        {
+          "key": "module.brief",
+          "label": "活动需求",
+          "type": "text",
+          "required": true
+        },
+        {
+          "key": "module.refs",
+          "label": "参考图片",
+          "type": "image",
+          "required": false
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "白名单 M2",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M2",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "expected": {
+      "nodes": [
+        {
+          "id": "module",
+          "defId": "M2",
+          "params": {
+            "instruction": "示例"
+          }
+        }
+      ],
+      "edges": [],
+      "order": [
+        "module"
+      ],
+      "fields": [
+        {
+          "key": "module.image",
+          "label": "需要修改的图片",
+          "type": "image",
+          "required": true
+        },
+        {
+          "key": "module.instruction",
+          "label": "修改说明",
+          "type": "text",
+          "required": true,
+          "default": "示例"
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "白名单 M3",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M3",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "M3 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 M4",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M4",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "M4 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 M5",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M5",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "M5 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 M6",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M6",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "M6 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 M7",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M7",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "M7 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 M8",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M8",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "M8 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 M9",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M9",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "M9 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 design.palette",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "design.palette",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "design.palette 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 design.presentation",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "design.presentation",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "design.presentation 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 design.slideStyle",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "design.slideStyle",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "design.slideStyle 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 design.slideStyleAuto",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "design.slideStyleAuto",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "design.slideStyleAuto 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 design.rationale",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "design.rationale",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "error": "design.rationale 尚未接通真实执行，不能发布。当前支持 M1、M2、PNG 转 SVG、前景背景分离、前景背景融合、终稿细节强化与输入 / 输出节点。"
+  },
+  {
+    "name": "白名单 image.vectorize",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "image.vectorize",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "expected": {
+      "nodes": [
+        {
+          "id": "module",
+          "defId": "image.vectorize",
+          "params": {
+            "instruction": "示例"
+          }
+        }
+      ],
+      "edges": [],
+      "order": [
+        "module"
+      ],
+      "fields": [
+        {
+          "key": "module.image",
+          "label": "PNG 原图",
+          "type": "image",
+          "required": true
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "白名单 image.separate",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "image.separate",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "expected": {
+      "nodes": [
+        {
+          "id": "module",
+          "defId": "image.separate",
+          "params": {
+            "instruction": "示例"
+          }
+        }
+      ],
+      "edges": [],
+      "order": [
+        "module"
+      ],
+      "fields": [
+        {
+          "key": "module.subjects",
+          "label": "前景元素",
+          "type": "text",
+          "required": false,
+          "default": "主要主体、所有人物、标题文字"
+        },
+        {
+          "key": "module.image",
+          "label": "原图",
+          "type": "image",
+          "required": true
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "白名单 image.fusion",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "image.fusion",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "expected": {
+      "nodes": [
+        {
+          "id": "module",
+          "defId": "image.fusion",
+          "params": {
+            "instruction": "示例"
+          }
+        }
+      ],
+      "edges": [],
+      "order": [
+        "module"
+      ],
+      "fields": [
+        {
+          "key": "module.instruction",
+          "label": "融合要求",
+          "type": "text",
+          "required": false,
+          "default": "示例"
+        },
+        {
+          "key": "module.background",
+          "label": "背景图",
+          "type": "image",
+          "required": true
+        },
+        {
+          "key": "module.foreground",
+          "label": "前景图",
+          "type": "image",
+          "required": true
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  },
+  {
+    "name": "白名单 M2.finish",
+    "nodes": [
+      {
+        "id": "module",
+        "defId": "M2.finish",
+        "params": {
+          "instruction": "示例"
+        }
+      }
+    ],
+    "edges": [],
+    "expected": {
+      "nodes": [
+        {
+          "id": "module",
+          "defId": "M2.finish",
+          "params": {
+            "instruction": "修复细节错误，强化质感风格"
+          }
+        }
+      ],
+      "edges": [],
+      "order": [
+        "module"
+      ],
+      "fields": [
+        {
+          "key": "module.image",
+          "label": "需要修改的图片",
+          "type": "image",
+          "required": true
+        }
+      ],
+      "output": {
+        "type": "image_candidates",
+        "reviewRequired": true
+      }
+    }
+  }
+]

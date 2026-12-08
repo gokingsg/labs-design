@@ -1,0 +1,314 @@
+[
+  {
+    "ids": [
+      "c",
+      "a",
+      "b",
+      "d"
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "c",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "d",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "topology": {
+      "ok": true,
+      "order": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ]
+    },
+    "cycles": [
+      {
+        "from": "a",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "a",
+        "to": "b",
+        "expected": false
+      },
+      {
+        "from": "b",
+        "to": "a",
+        "expected": false
+      },
+      {
+        "from": "c",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "c",
+        "to": "d",
+        "expected": false
+      },
+      {
+        "from": "a",
+        "to": "absent",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "ids": [
+      "a",
+      "b",
+      "c"
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "c",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "b",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "absent",
+        "sourceHandle": "image",
+        "target": "a",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "topology": {
+      "ok": true,
+      "order": [
+        "a",
+        "c",
+        "b"
+      ]
+    },
+    "cycles": [
+      {
+        "from": "a",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "a",
+        "to": "b",
+        "expected": false
+      },
+      {
+        "from": "b",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "c",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "c",
+        "to": "d",
+        "expected": false
+      },
+      {
+        "from": "a",
+        "to": "absent",
+        "expected": true
+      }
+    ]
+  },
+  {
+    "ids": [
+      "a",
+      "b",
+      "c"
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "b",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "c",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "c",
+        "sourceHandle": "image",
+        "target": "a",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "topology": {
+      "ok": false,
+      "error": "图中存在环,无法执行。请检查连线。"
+    },
+    "cycles": [
+      {
+        "from": "a",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "a",
+        "to": "b",
+        "expected": true
+      },
+      {
+        "from": "b",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "c",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "c",
+        "to": "d",
+        "expected": false
+      },
+      {
+        "from": "a",
+        "to": "absent",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "ids": [
+      "a",
+      "b"
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "b",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "b",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "topology": {
+      "ok": true,
+      "order": [
+        "a",
+        "b"
+      ]
+    },
+    "cycles": [
+      {
+        "from": "a",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "a",
+        "to": "b",
+        "expected": false
+      },
+      {
+        "from": "b",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "c",
+        "to": "a",
+        "expected": false
+      },
+      {
+        "from": "c",
+        "to": "d",
+        "expected": false
+      },
+      {
+        "from": "a",
+        "to": "absent",
+        "expected": false
+      }
+    ]
+  },
+  {
+    "ids": [],
+    "edges": [],
+    "topology": {
+      "ok": true,
+      "order": []
+    },
+    "cycles": [
+      {
+        "from": "a",
+        "to": "a",
+        "expected": true
+      },
+      {
+        "from": "a",
+        "to": "b",
+        "expected": false
+      },
+      {
+        "from": "b",
+        "to": "a",
+        "expected": false
+      },
+      {
+        "from": "c",
+        "to": "a",
+        "expected": false
+      },
+      {
+        "from": "c",
+        "to": "d",
+        "expected": false
+      },
+      {
+        "from": "a",
+        "to": "absent",
+        "expected": false
+      }
+    ]
+  }
+]
