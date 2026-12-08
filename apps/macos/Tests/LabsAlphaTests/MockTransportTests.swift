@@ -64,3 +64,22 @@ final class MockTransportTests: XCTestCase {
         XCTAssertNotNil(AlphaStreamEvent(name: "input.required", data: [:]).terminalResult(requestId: nil, mock: false))
     }
 }
+
+final class StreamMockFlagTests: XCTestCase {
+    func testReplayStreamFramesCarryMockFlag() async throws {
+        let transport = MockAlphaTransport(fixtures: ["wf-s": ["workflowId": "wf-s", "stream": [
+            ["event": "node.debug", "data": ["id": "n1"]],
+            ["event": "workflow.completed", "data": ["status": "completed", "outputs": ["a": 1]]]]]])
+        XCTAssertTrue(transport.producesMockResults)
+        var frames: [AlphaStreamEvent] = []
+        for try await frame in transport.runStream(workflowId: "wf-s", input: [:], credential: .token("tok-test")) { frames.append(frame) }
+        XCTAssertFalse(frames.isEmpty)
+        XCTAssertTrue(frames.allSatisfy(\.mock), "回放的每一帧都必须标为模拟")
+        XCTAssertEqual(frames.last?.terminalResult(requestId: nil)?.mock, true)
+    }
+
+    func testRealFrameDefaultsToNotMock() {
+        XCTAssertFalse(AlphaStreamEvent(name: "workflow.completed", data: [:]).mock)
+        XCTAssertFalse(URLSessionAlphaTransport().producesMockResults, "真实传输不得标为模拟")
+    }
+}

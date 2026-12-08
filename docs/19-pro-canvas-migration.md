@@ -204,6 +204,15 @@ PC09 的 agent 在动手前发现两处契约缺口并按规则停下（证据�
 4. **连线规则以源为准**（PC03 卡修正）：网页版 `isValidConnection`（App.jsx 约 168 行）对非 `multi` 的输入口，已有连线时**拒绝**新连线并提示「无法连接:类型不匹配 / 输入口已占用 / 会形成环。」（i18n `toast.cantConnect`）；PC01 的 `GraphEditor.connect` 同样拒绝。原卡「单输入端口替换旧线」与源冲突，改为拒绝并给出具体原因。
 5. **令牌名称**：原生端设计令牌是 `DesignSystem.swift` 里的 `Labs` 枚举与 `Labs*` 组件（`LabsButton`、`LabsPanel`、`LabsToolbar`、`LabsTextField` 等），文档里写的「LabsTokens/LabsUI」即指它们。
 
+### 3.9 契约修订四（2026-12-08，PC05b 发现）
+
+PC05b 开工两分钟按规则停下：源 `alphaStreamRun` 要消费 `node.debug` 中间帧（`slide-style.js` 的 `slotOutputs` 在结束输出缺失时靠它保住已完成的风格方向），但流式帧不带来源，执行器无法正确标注模拟。修订如下，代码已改：
+
+1. **`AlphaStreamEvent.mock`**：由传输层填写；`MockAlphaTransport` 的每一帧为真，真实传输为假（`init` 参数默认 `false`）。新增 `terminalResult(requestId:)`，取本帧标记。
+2. **`AlphaTransport.producesMockResults`**：协议要求，扩展默认 `false`，`MockAlphaTransport` 为 `true`；供只上传下载、不经运行结果的路径标注 `mock`。
+3. **测试与 Keychain**：`test-all.sh` 中 PC04 的 Keychain 测试使用独立的测试 service 并自行清理，各 agent 运行验收脚本属于允许范围，不算「改动目录外文件」。
+4. **WebRender 拦截的验证方法**：导航代理看不到图片、脚本、样式等子资源，不能用它计数。改为：`WKContentRuleList`（先 `url-filter: ".*"` 阻止，再对 `^(file|data|about):` 用 `ignore-previous-rules` 放行）加禁用 JavaScript 加导航策略拒绝非本地跳转；测试用一个自定义 scheme 的 `WKURLSchemeHandler` 当探针，页面引用该 scheme 的图片、脚本、样式，装了规则时探针收到 0 次请求，不装规则的对照组收到请求，以此证明子资源被拦截。
+
 ## 4. 任务卡
 
 通用要求（每张卡都适用）：遵守 AGENTS.md（中文文案、无 emoji、mock 标注、只用 LabsTokens/LabsUI、不加依赖、不碰源项目与 SpaceDesign）；只写本卡 `write:` 范围；改契约（§3）须先在本文提修订并通知集成负责人；交付时在 `docs/evidence/<任务号>/验收.md` 写清做了什么、怎么验证、没验证什么，并更新 `docs/STATUS.md`。
