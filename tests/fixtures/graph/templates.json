@@ -1,0 +1,552 @@
+[
+  {
+    "id": "labs-fusion",
+    "name": "主视觉融合与强化",
+    "summary": "背景与前景融合后做终稿强化，输出候选图。",
+    "draft": {
+      "nodes": [
+        {
+          "id": "ioimage_m4fjxc006",
+          "type": "sea",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "style": {
+            "width": 248
+          },
+          "data": {
+            "defId": "io.image",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "ioimage_m4fjxc007",
+          "type": "sea",
+          "position": {
+            "x": 0,
+            "y": 260
+          },
+          "style": {
+            "width": 248
+          },
+          "data": {
+            "defId": "io.image",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "imagefusion_m4fjxc008",
+          "type": "sea",
+          "position": {
+            "x": 330,
+            "y": 110
+          },
+          "style": {
+            "width": 380
+          },
+          "data": {
+            "defId": "image.fusion",
+            "params": {
+              "instruction": "",
+              "background": null,
+              "foreground": null
+            },
+            "bypass": false
+          }
+        },
+        {
+          "id": "m2finish_m4fjxc009",
+          "type": "sea",
+          "position": {
+            "x": 660,
+            "y": 110
+          },
+          "style": {
+            "width": 300
+          },
+          "data": {
+            "defId": "M2.finish",
+            "params": {
+              "instruction": "修复细节错误，强化质感风格"
+            },
+            "bypass": false
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0010",
+          "type": "sea",
+          "position": {
+            "x": 990,
+            "y": 130
+          },
+          "style": {
+            "width": 208
+          },
+          "data": {
+            "defId": "io.output",
+            "params": {},
+            "bypass": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0011",
+          "source": "ioimage_m4fjxc006",
+          "sourceHandle": "image",
+          "target": "imagefusion_m4fjxc008",
+          "targetHandle": "background",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0012",
+          "source": "ioimage_m4fjxc007",
+          "sourceHandle": "image",
+          "target": "imagefusion_m4fjxc008",
+          "targetHandle": "foreground",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0013",
+          "source": "imagefusion_m4fjxc008",
+          "sourceHandle": "image",
+          "target": "m2finish_m4fjxc009",
+          "targetHandle": "image",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0014",
+          "source": "m2finish_m4fjxc009",
+          "sourceHandle": "image",
+          "target": "iooutput_m4fjxc0010",
+          "targetHandle": "result",
+          "type": "default"
+        }
+      ],
+      "viewport": null
+    }
+  },
+  {
+    "id": "labs-presentation",
+    "name": "品牌演示",
+    "summary": "需求文字同时用于样式探索和整套演示稿，先定风格再生成。",
+    "draft": {
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0015",
+          "type": "sea",
+          "position": {
+            "x": 0,
+            "y": 120
+          },
+          "style": {
+            "width": 248
+          },
+          "data": {
+            "defId": "io.brief",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "designslidestyle_m4fjxc0016",
+          "type": "sea",
+          "position": {
+            "x": 330,
+            "y": 0
+          },
+          "style": {
+            "width": 380
+          },
+          "data": {
+            "defId": "design.slideStyle",
+            "params": {
+              "brief": ""
+            },
+            "bypass": false
+          }
+        },
+        {
+          "id": "designpresentation_m4fjxc0017",
+          "type": "sea",
+          "position": {
+            "x": 660,
+            "y": 120
+          },
+          "style": {
+            "width": 380
+          },
+          "data": {
+            "defId": "design.presentation",
+            "params": {
+              "brief": "",
+              "pageCount": 10
+            },
+            "bypass": false
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0018",
+          "type": "sea",
+          "position": {
+            "x": 990,
+            "y": 140
+          },
+          "style": {
+            "width": 208
+          },
+          "data": {
+            "defId": "io.output",
+            "params": {},
+            "bypass": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0019",
+          "source": "iobrief_m4fjxc0015",
+          "sourceHandle": "text",
+          "target": "designslidestyle_m4fjxc0016",
+          "targetHandle": "brief",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0020",
+          "source": "iobrief_m4fjxc0015",
+          "sourceHandle": "text",
+          "target": "designpresentation_m4fjxc0017",
+          "targetHandle": "brief",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0021",
+          "source": "designslidestyle_m4fjxc0016",
+          "sourceHandle": "style",
+          "target": "designpresentation_m4fjxc0017",
+          "targetHandle": "style",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0022",
+          "source": "designpresentation_m4fjxc0017",
+          "sourceHandle": "presentation",
+          "target": "iooutput_m4fjxc0018",
+          "targetHandle": "result",
+          "type": "default"
+        }
+      ],
+      "viewport": null
+    }
+  },
+  {
+    "id": "labs-kv",
+    "name": "主视觉生成与精修",
+    "summary": "需求文字生成三张主视觉方案，选中后精修。",
+    "draft": {
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0023",
+          "type": "sea",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "style": {
+            "width": 248
+          },
+          "data": {
+            "defId": "io.brief",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "m1_m4fjxc0024",
+          "type": "sea",
+          "position": {
+            "x": 330,
+            "y": 0
+          },
+          "style": {
+            "width": 208
+          },
+          "data": {
+            "defId": "M1",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "m2_m4fjxc0025",
+          "type": "sea",
+          "position": {
+            "x": 660,
+            "y": 0
+          },
+          "style": {
+            "width": 300
+          },
+          "data": {
+            "defId": "M2",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0026",
+          "type": "sea",
+          "position": {
+            "x": 990,
+            "y": 20
+          },
+          "style": {
+            "width": 208
+          },
+          "data": {
+            "defId": "io.output",
+            "params": {},
+            "bypass": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0027",
+          "source": "iobrief_m4fjxc0023",
+          "sourceHandle": "text",
+          "target": "m1_m4fjxc0024",
+          "targetHandle": "brief",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0028",
+          "source": "m1_m4fjxc0024",
+          "sourceHandle": "candidates",
+          "target": "m2_m4fjxc0025",
+          "targetHandle": "image",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0029",
+          "source": "m2_m4fjxc0025",
+          "sourceHandle": "image",
+          "target": "iooutput_m4fjxc0026",
+          "targetHandle": "result",
+          "type": "default"
+        }
+      ],
+      "viewport": null
+    }
+  },
+  {
+    "id": "labs-rationale",
+    "name": "主视觉与英文设计说明",
+    "summary": "生成主视觉后自动写出英文设计说明，便于对外交付。",
+    "draft": {
+      "nodes": [
+        {
+          "id": "iobrief_m4fjxc0030",
+          "type": "sea",
+          "position": {
+            "x": 0,
+            "y": 0
+          },
+          "style": {
+            "width": 248
+          },
+          "data": {
+            "defId": "io.brief",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "m1_m4fjxc0031",
+          "type": "sea",
+          "position": {
+            "x": 330,
+            "y": 0
+          },
+          "style": {
+            "width": 208
+          },
+          "data": {
+            "defId": "M1",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "designrationale_m4fjxc0032",
+          "type": "sea",
+          "position": {
+            "x": 660,
+            "y": 0
+          },
+          "style": {
+            "width": 380
+          },
+          "data": {
+            "defId": "design.rationale",
+            "params": {
+              "context": "",
+              "image": null
+            },
+            "bypass": false
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0033",
+          "type": "sea",
+          "position": {
+            "x": 990,
+            "y": 20
+          },
+          "style": {
+            "width": 208
+          },
+          "data": {
+            "defId": "io.output",
+            "params": {},
+            "bypass": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0034",
+          "source": "iobrief_m4fjxc0030",
+          "sourceHandle": "text",
+          "target": "m1_m4fjxc0031",
+          "targetHandle": "brief",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0035",
+          "source": "m1_m4fjxc0031",
+          "sourceHandle": "candidates",
+          "target": "designrationale_m4fjxc0032",
+          "targetHandle": "image",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0036",
+          "source": "designrationale_m4fjxc0032",
+          "sourceHandle": "description",
+          "target": "iooutput_m4fjxc0033",
+          "targetHandle": "result",
+          "type": "default"
+        }
+      ],
+      "viewport": null
+    }
+  },
+  {
+    "id": "labs-vector",
+    "name": "设计稿转 SVG",
+    "summary": "把 PNG 设计稿转成可编辑的 SVG，并提取五色色板。",
+    "draft": {
+      "nodes": [
+        {
+          "id": "ioimage_m4fjxc0037",
+          "type": "sea",
+          "position": {
+            "x": 0,
+            "y": 60
+          },
+          "style": {
+            "width": 248
+          },
+          "data": {
+            "defId": "io.image",
+            "params": {},
+            "bypass": false
+          }
+        },
+        {
+          "id": "imagevectorize_m4fjxc0038",
+          "type": "sea",
+          "position": {
+            "x": 330,
+            "y": 0
+          },
+          "style": {
+            "width": 380
+          },
+          "data": {
+            "defId": "image.vectorize",
+            "params": {
+              "image": null
+            },
+            "bypass": false
+          }
+        },
+        {
+          "id": "designpalette_m4fjxc0039",
+          "type": "sea",
+          "position": {
+            "x": 330,
+            "y": 260
+          },
+          "style": {
+            "width": 380
+          },
+          "data": {
+            "defId": "design.palette",
+            "params": {
+              "image": null
+            },
+            "bypass": false
+          }
+        },
+        {
+          "id": "iooutput_m4fjxc0040",
+          "type": "sea",
+          "position": {
+            "x": 660,
+            "y": 20
+          },
+          "style": {
+            "width": 208
+          },
+          "data": {
+            "defId": "io.output",
+            "params": {},
+            "bypass": false
+          }
+        }
+      ],
+      "edges": [
+        {
+          "id": "e_m4fjxc0041",
+          "source": "ioimage_m4fjxc0037",
+          "sourceHandle": "image",
+          "target": "imagevectorize_m4fjxc0038",
+          "targetHandle": "image",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0042",
+          "source": "ioimage_m4fjxc0037",
+          "sourceHandle": "image",
+          "target": "designpalette_m4fjxc0039",
+          "targetHandle": "image",
+          "type": "default"
+        },
+        {
+          "id": "e_m4fjxc0043",
+          "source": "imagevectorize_m4fjxc0038",
+          "sourceHandle": "image",
+          "target": "iooutput_m4fjxc0040",
+          "targetHandle": "result",
+          "type": "default"
+        }
+      ],
+      "viewport": null
+    }
+  }
+]

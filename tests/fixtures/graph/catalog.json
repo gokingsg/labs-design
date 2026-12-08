@@ -1,0 +1,1499 @@
+{
+  "count": 44,
+  "definitions": [
+    {
+      "id": "prompt.creative",
+      "title": "Prompt 创意",
+      "group": "m",
+      "kind": "input",
+      "summary": "选择通用或 Logo 模式，由 Alpha 整理需求与创意意图，输出交给 M1 的提示词；不是成品 Logo。",
+      "boundary": null,
+      "inputs": [
+        {
+          "name": "brief",
+          "type": "text",
+          "optional": true,
+          "multi": false
+        },
+        {
+          "name": "refs",
+          "type": "image",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "prompt",
+          "type": "text",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "brief": "",
+        "designMode": "general",
+        "creativeHistory": []
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "creative",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "io.style",
+      "title": "输入 · 插画风格",
+      "group": "io",
+      "kind": "input",
+      "summary": "内置 Sea 插画规范，根据需求从271个元素中检索 PNG 参考。",
+      "boundary": null,
+      "inputs": [
+        {
+          "name": "brief",
+          "type": "text",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "style",
+          "type": "config",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "mode": "auto",
+        "limit": 3,
+        "elementIds": [],
+        "brief": ""
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "style",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "io.character",
+      "title": "输入 · 人物参考",
+      "group": "io",
+      "kind": "input",
+      "summary": "通过头像单选、多选或随机选人，默认传入原始人物模板，结合上游需求创作新画面。",
+      "boundary": null,
+      "inputs": [
+        {
+          "name": "brief",
+          "type": "text",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "selectionMode": "single",
+        "characterIds": [
+          "robert"
+        ],
+        "randomCount": 1,
+        "referenceMode": "sheet",
+        "action": "Stand",
+        "view": "Front",
+        "brief": ""
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "illustration",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "io.brief",
+      "title": "输入 · Brief 文本",
+      "group": "io",
+      "kind": "input",
+      "summary": "活动需求原文,作为工作流的起点输入。",
+      "boundary": null,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "text",
+          "type": "text",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": {
+        "key": "text",
+        "label": "Brief 内容",
+        "kind": "textarea",
+        "placeholder": "例如:2026 年会主视觉,主题「同行」,中文为主,需要 KV + Banner + EDM…"
+      },
+      "executor": "local",
+      "defaultWidth": 248,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "io.image",
+      "title": "输入 · 参考图 / 素材",
+      "group": "io",
+      "kind": "input",
+      "summary": "上传一张或多张参考图/素材(本地预览;「真实试跑 M1」时上传至 alphamate 平台)。",
+      "boundary": null,
+      "inputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": true,
+          "multi": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": {
+        "key": "image",
+        "label": "图像文件(可多选)",
+        "kind": "file",
+        "accept": "image/*",
+        "multi": true
+      },
+      "executor": "local",
+      "defaultWidth": 248,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "io.config",
+      "title": "输入 · 品牌 / 输出配置",
+      "group": "io",
+      "kind": "input",
+      "summary": "BU、色板、安全区、目标尺寸等约束配置(JSON)。",
+      "boundary": null,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "config",
+          "type": "config",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": {
+        "key": "config",
+        "label": "配置 JSON",
+        "kind": "textarea",
+        "placeholder": "{ \"bu\": \"sea\", \"sizes\": [\"1920x1080\"] }"
+      },
+      "executor": "unavailable",
+      "defaultWidth": 248,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "io.file",
+      "title": "输入 · 设计文件",
+      "group": "io",
+      "kind": "input",
+      "summary": "源文件或待检查文件(本地引用,不上传服务器)。",
+      "boundary": null,
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "file",
+          "type": "file",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": {
+        "key": "file",
+        "label": "文件",
+        "kind": "file",
+        "accept": "*/*"
+      },
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "io.output",
+      "title": "输出 · 结果",
+      "group": "io",
+      "kind": "output",
+      "summary": "收集工作流的最终结果并展示。",
+      "boundary": null,
+      "inputs": [
+        {
+          "name": "result",
+          "type": "any",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "local",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "io.m1lab",
+      "title": "测试 · KV 预览生成",
+      "group": "lab",
+      "kind": "lab",
+      "summary": "免连线的 M1 真实执行测试节点:节点内直接填 Brief、传多张参考图、调用 alphamate 生成 KV 候选预览。结果标「待复核」。",
+      "boundary": "调用所选项目的主视觉生成工作流，消耗平台额度;结果是草案,需 Labs 复核。",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "candidates",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "alpha",
+      "role": "generate",
+      "defaultWidth": 340,
+      "component": "lab",
+      "internal": false
+    },
+    {
+      "id": "io.m2lab",
+      "title": "测试 · 视觉精修",
+      "group": "lab",
+      "kind": "lab",
+      "summary": "免连线的 M2 真实执行测试节点:节点内上传底图、填写修改指令(局部修改 / 添加文字 / 删除指定元素),调用 alphamate 输出精修图。结果标「待复核」。",
+      "boundary": "调用所选项目的图像精修工作流，消耗平台额度;结果是草案,需 Labs 复核,不能直接视为已批准资产。",
+      "inputs": [],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "alpha",
+      "role": "refine",
+      "defaultWidth": 340,
+      "component": "refine",
+      "internal": false
+    },
+    {
+      "id": "G1",
+      "title": "G1 · 概念与参考图生成",
+      "group": "g",
+      "kind": "ai",
+      "summary": "以主题、参考图和品牌示例生成 KV、插画及装饰素材候选。",
+      "boundary": "参考图可改善风格和主体一致性，但不等于锁定品牌。文字、Logo 和精确版式由已审资产与排版引擎负责；版权与适用性仍需审核。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "G2",
+      "title": "G2 · 生成式图层分解",
+      "group": "g",
+      "kind": "ai",
+      "summary": "通过分层生成模型，把图像分解为可独立组合和编辑的 RGBA 图层。",
+      "boundary": "当前已有专用模型，例如 Qwen-Image-Layered。生成图层不是原始 PSD/AI 工程，不保证完全还原遮挡内容、可编辑字体或矢量路径；不同图像需评测重合成误差与语义分层质量。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "G3",
+      "title": "G3 · 遮罩编辑与局部重绘",
+      "group": "g",
+      "kind": "ai",
+      "summary": "对指定区域进行替换、删除或细节精修。",
+      "boundary": "不同模型对遮罩的遵守程度不同，不能默认区域外像素不变。需要严格保留时，用确定性合成将未编辑区域贴回。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "G4",
+      "title": "G4 · 扩图与背景补全",
+      "group": "g",
+      "kind": "ai",
+      "summary": "为不同画幅生成缺失背景，辅助适配。",
+      "boundary": "扩图是生成，裁切是几何计算，二者分开。新增内容并非恢复真实原图，需检查接缝、重复与结构错误。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "V1",
+      "title": "V1 · OCR 与版面识别",
+      "group": "v",
+      "kind": "ai",
+      "summary": "读取画面文字、信息层级与区域位置。",
+      "boundary": "小字、旋转文字和复杂背景可能误读。精确坐标应来自 OCR/检测器或源文件，而非仅靠多模态模型估计。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "V2",
+      "title": "V2 · 主体与 Logo 定位",
+      "group": "v",
+      "kind": "ai",
+      "summary": "寻找主体、Logo 与品牌元素的位置候选。",
+      "boundary": "视觉识别不能证明 Logo 文件真实、授权有效或净空间准确。精确度量要结合源资产与 E3 规则。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "V3",
+      "title": "V3 · 对象分割与抠图",
+      "group": "v",
+      "kind": "ai",
+      "summary": "提取人物、道具或前景对象的像素区域。",
+      "boundary": "遮罩不是原始 PSD/AI 图层。不能无损恢复被遮挡内容、字体对象、矢量路径或原始分层语义。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "V4",
+      "title": "V4 · 视觉质量与一致性评估",
+      "group": "v",
+      "kind": "ai",
+      "summary": "检查明显瑕疵、参考偏离与跨物料视觉差异。",
+      "boundary": "AI 评价是辅助证据，不是客观合规分数。与尺寸、颜色、文字等确定性检查分开，无法判断时应返回待复核。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "K1",
+      "title": "K1 · Brief 结构化解析",
+      "group": "k",
+      "kind": "ai",
+      "summary": "提取主题、受众、时间、地点、语种与交付规格。",
+      "boundary": "格式正确不代表内容真实。未知日期、预算、BU 或尺寸应保留为空并追问，不补造事实。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "K2",
+      "title": "K2 · 文案生成与本地化",
+      "group": "k",
+      "kind": "ai",
+      "summary": "生成标题、说明及不同 BU / 语种的文案候选。",
+      "boundary": "活动事实、品牌名与术语不可自由改写；翻译长度会影响排版。规范文案只能表述已有规则，不能自动发明政策。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "K3",
+      "title": "K3 · 知识与资产检索",
+      "group": "k",
+      "kind": "ai",
+      "summary": "检索有效版本的品牌规范、模板与素材。",
+      "boundary": "Embedding 是实现手段，不是完整能力。文字可混合关键词与语义检索；图像资产检索需另接图像索引，不能默认文件检索已覆盖。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "K4",
+      "title": "K4 · 证据约束生成",
+      "group": "k",
+      "kind": "ai",
+      "summary": "基于已检索规则回答问题或撰写说明。",
+      "boundary": "检索与生成并不自动消除幻觉。无来源、版本冲突或超出规范的问题应拒绝定论并交由品牌负责人确认。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "E1",
+      "title": "E1 · 源文件与元数据解析",
+      "group": "e",
+      "kind": "deterministic",
+      "summary": "读取可访问的图层、文字、字体、尺寸和颜色配置。",
+      "boundary": "依赖格式支持和原文件完整性。扁平 JPG/PNG 不能提供真实图层；截图色值不能用于判断原文件色彩空间。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "E2",
+      "title": "E2 · 约束排版与几何适配",
+      "group": "e",
+      "kind": "deterministic",
+      "summary": "按模板完成文字排版、组合、裁切与安全区适配。",
+      "boundary": "规则执行不是 AI 灵感生成。没有可行解时应报告溢出或冲突，不应强行缩字或裁掉主体；自由排版仍需设计师。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "E3",
+      "title": "E3 · Token 绑定与规则校验",
+      "group": "e",
+      "kind": "deterministic",
+      "summary": "将 BU 资产、品牌色与规则绑定到生成和检查流程。",
+      "boundary": "规则库是数据，执行与验证才是能力。净空间、最小尺寸等需来自正式规范；字体授权需查许可记录，不能靠识图确认。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "E4",
+      "title": "E4 · 色彩管理与印前检查",
+      "group": "e",
+      "kind": "deterministic",
+      "summary": "按输出条件检查颜色、字体、尺寸、分辨率及交付格式。",
+      "boundary": "不是一律禁止 RGB，也不是改后缀为 CMYK。按印厂工作流转换或保留；出血、字体嵌入、墨量、透明度与 PDF 要求按项目检查，最终需供应商确认。",
+      "inputs": [],
+      "outputs": [],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": true
+    },
+    {
+      "id": "M1",
+      "title": "M1 · Brief 与 KV 草案",
+      "group": "m",
+      "kind": "module",
+      "summary": "辅助 Labs Design Team 将 Sea HR Team 的活动需求转成多个 KV 候选，由 Labs 提案并根据 HR 反馈收敛方向。",
+      "boundary": "草案数量按任务配置；全部设计制作、修正和审查由 Labs 负责。原有“3–5 天压缩到小时级”缺少基线，移除承诺。",
+      "inputs": [
+        {
+          "name": "brief",
+          "type": "text",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "refs",
+          "type": "image",
+          "optional": true,
+          "multi": true
+        },
+        {
+          "name": "style",
+          "type": "config",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "candidates",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "alpha",
+      "role": "generate",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M2",
+      "title": "M2 · 视觉精修",
+      "group": "m",
+      "kind": "module",
+      "summary": "辅助 Labs Design Team 围绕已选方向编辑、扩图，并根据 Sea HR Team 的反馈完成修正与精修。",
+      "boundary": "Labs 负责所有设计修正、审查和最终创意判断，生成结果不能直接视为已批准资产。",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "instruction",
+          "type": "text",
+          "optional": true,
+          "multi": false
+        },
+        {
+          "name": "style",
+          "type": "config",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "alpha",
+      "role": "refine",
+      "defaultWidth": 300,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M3",
+      "title": "M3 · 素材提取与组织",
+      "group": "m",
+      "kind": "module",
+      "summary": "优先读取真实源文件。只有扁平图时，可采用生成式分层或对象分割，按质量检查结果组织素材。",
+      "boundary": "分层模型输出可编辑 RGBA 图层，但不承诺恢复原始字体、矢量路径或设计工程。",
+      "inputs": [
+        {
+          "name": "file",
+          "type": "file",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "assets",
+          "type": "layers",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M4",
+      "title": "M4 · 活动规范编排",
+      "group": "m",
+      "kind": "module",
+      "summary": "辅助 Labs Design Team 把已批准规则、结构信息和示例编排成活动专属 Guideline。",
+      "boundary": "规则需来自有效的正式规范；活动 Guideline 的设计修正、审查和输出由 Labs 完成，不能让模型创造官方规范。",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "text",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "evidence",
+          "type": "assets",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "draft",
+          "type": "text",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M5",
+      "title": "M5 · BU 变体适配",
+      "group": "m",
+      "kind": "module",
+      "summary": "从已审资产库调用对应 BU 的 Logo、颜色、字体和文案，按模板生成变体。",
+      "boundary": "BU 集合与数量从配置读取，不硬编码为“四套”；Logo 不由生图模型重绘。",
+      "inputs": [
+        {
+          "name": "asset",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "config",
+          "type": "config",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "variants",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M6",
+      "title": "M6 · 多尺寸物料适配",
+      "group": "m",
+      "kind": "module",
+      "summary": "以排版引擎完成尺寸和文字重排，需要时生成延展背景，并核对信息是否完整。",
+      "boundary": "自动化限于已定义模板与规格；不适配的画幅进入人工处理。",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "config",
+          "type": "config",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "materials",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M7",
+      "title": "M7 · 印前检查与导出",
+      "group": "m",
+      "kind": "module",
+      "summary": "辅助 Labs Design Team 按目标输出配置检查颜色与文件；最终导出、复核和交付由 Labs 完成。",
+      "boundary": "未确定印厂配置或字体许可时只能生成待确认报告，不标记“印刷就绪”。供应商提供输出条件，不替代 Labs 的设计审查与文件输出责任。",
+      "inputs": [
+        {
+          "name": "file",
+          "type": "file",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "config",
+          "type": "config",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report",
+          "type": "report",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M8",
+      "title": "M8 · 品牌合规检查",
+      "group": "m",
+      "kind": "module",
+      "summary": "将 AI 的视觉问题线索与可计算的规则检查分开，返回逐条结果与复核项。",
+      "boundary": "沿用项目既有能力标记，未核验实际服务；新补充的检查不代表现有实现已覆盖。",
+      "inputs": [
+        {
+          "name": "target",
+          "type": "any",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "config",
+          "type": "config",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "report",
+          "type": "report",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M9",
+      "title": "M9 · 品牌知识服务",
+      "group": "m",
+      "kind": "module",
+      "summary": "用检索、版本过滤、权限和带引用生成组成完整品牌知识服务。",
+      "boundary": "RAG 是组合服务，不再作为单个原子能力；既有上线状态沿用原项目记录。",
+      "inputs": [
+        {
+          "name": "query",
+          "type": "text",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "answer",
+          "type": "text",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {},
+      "param": null,
+      "executor": "unavailable",
+      "defaultWidth": 208,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "design.palette",
+      "title": "品牌 · 五色色板",
+      "group": "m",
+      "kind": "module",
+      "summary": "从图像提取五个参考色，区分主色与辅助色，可手动调整。",
+      "boundary": "确定性像素取色，不是完整品牌规范；使用前复核对比度。",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "palette",
+          "type": "palette",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "image": null
+      },
+      "param": null,
+      "executor": "local",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "design.presentation",
+      "title": "生成 · PPT 演示文稿",
+      "group": "m",
+      "kind": "module",
+      "summary": "接上游 PPT 样式节点选用的风格，按目标页数从 Sea 模版 52 个版式中逐页挑选，写大纲后并行生成每页 HTML；再由设计总监按画术 huashu-design 与 frontend-design 准则审查整套，只重写被标出的页面，输出整套演示（可对比初稿）。",
+      "boundary": "风格来自上游样式节点（同一台电脑上已生成并选用）；版式只取 Sea 模版的结构，不带 Sea 视觉。输出 HTML，事实仍需复核。",
+      "inputs": [
+        {
+          "name": "brief",
+          "type": "text",
+          "optional": true,
+          "multi": false
+        },
+        {
+          "name": "style",
+          "type": "slideStyle",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "logo",
+          "type": "image",
+          "optional": true,
+          "multi": false
+        },
+        {
+          "name": "attachments",
+          "type": "image",
+          "optional": true,
+          "multi": true
+        }
+      ],
+      "outputs": [
+        {
+          "name": "presentation",
+          "type": "presentation",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "brief": "",
+        "pageCount": 10
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "deck",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "design.slideStyle",
+      "title": "PPT · 样式探索",
+      "group": "m",
+      "kind": "module",
+      "summary": "每次从 74 个设计系统风格库（awesome-design-md）随机抽 3 个，结合参考图与文字迁移到 Sea 模版的 6 个关键页；只有封面生图。选用一个传给下游。",
+      "boundary": "字体限于本机字体；只借鉴设计语言，不使用原品牌名称与标识。需人工复核。",
+      "inputs": [
+        {
+          "name": "brief",
+          "type": "text",
+          "optional": true,
+          "multi": false
+        },
+        {
+          "name": "refs",
+          "type": "image",
+          "optional": true,
+          "multi": true
+        },
+        {
+          "name": "palette",
+          "type": "palette",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "style",
+          "type": "slideStyle",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "brief": ""
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "slideStyle",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "design.slideStyleAuto",
+      "title": "PPT · 风格自拟（对比）",
+      "group": "m",
+      "kind": "module",
+      "summary": "对比调试用：不预选风格，由工作流理解提示词与参考图后自己构思 3 个风格（可借鉴 awesome-design-md 的设计语言），各写一份 DESIGN.md，再迁移到同样的 6 个关键页。",
+      "boundary": "字体限于本机字体；需人工复核。",
+      "inputs": [
+        {
+          "name": "brief",
+          "type": "text",
+          "optional": true,
+          "multi": false
+        },
+        {
+          "name": "refs",
+          "type": "image",
+          "optional": true,
+          "multi": true
+        },
+        {
+          "name": "palette",
+          "type": "palette",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "style",
+          "type": "slideStyle",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "brief": ""
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "slideStyleAuto",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "design.rationale",
+      "title": "英文设计说明",
+      "group": "m",
+      "kind": "module",
+      "summary": "结合当前画面与首次创作需求，生成面向非专业读者的英文说明。",
+      "boundary": "请复核说明是否符合画面与真实用途。",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "description",
+          "type": "text",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "context": "",
+        "image": null
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "rationale",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "image.vectorize",
+      "title": "编辑 · PNG 转 SVG",
+      "group": "m",
+      "kind": "module",
+      "summary": "固定主色、闭合色块、修正曲线，输出可编辑 SVG。",
+      "boundary": "试验版；五官、手指与文字需放大复核。",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "image": null
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "vectorize",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "image.separate",
+      "title": "前景背景分离",
+      "group": "m",
+      "kind": "module",
+      "summary": "将主体、人物、标题文字提取为纯白底前景图，并补全背景。",
+      "boundary": "AI 可能重绘细节，前景文字与背景补全需复核。",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "foreground",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "background",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "image": null,
+        "subjects": "主要主体、所有人物、标题文字"
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "separation",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "image.fusion",
+      "title": "前景背景融合",
+      "group": "m",
+      "kind": "module",
+      "summary": "选择背景图与前景图，自然协调比例、光影与边缘，生成一张融合图。",
+      "boundary": "AI 融合会重绘局部细节，输出需复核。",
+      "inputs": [
+        {
+          "name": "background",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "foreground",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "instruction": "",
+        "background": null,
+        "foreground": null
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "fusion",
+      "defaultWidth": 380,
+      "component": "sea",
+      "internal": false
+    },
+    {
+      "id": "M2.finish",
+      "title": "终稿 · 细节强化",
+      "group": "m",
+      "kind": "module",
+      "summary": "优化已生成图像的细节与质感，完成输出前的最后打磨。",
+      "boundary": "强化后仍需人工复核，不等同于已批准的交付资产。",
+      "inputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "style",
+          "type": "config",
+          "optional": true,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "image",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "defaultParams": {
+        "instruction": "修复细节错误，强化质感风格"
+      },
+      "param": null,
+      "executor": "alpha",
+      "role": "refine",
+      "defaultWidth": 300,
+      "component": "sea",
+      "internal": false
+    }
+  ],
+  "types": [
+    "palette",
+    "presentation",
+    "slideStyle",
+    "brief",
+    "text",
+    "image",
+    "layers",
+    "mask",
+    "regions",
+    "report",
+    "assets",
+    "config",
+    "file",
+    "any"
+  ],
+  "compatibility": [
+    [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      false,
+      true
+    ],
+    [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      true,
+      true
+    ],
+    [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  ]
+}

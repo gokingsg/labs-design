@@ -337,7 +337,7 @@
 | 任务 | 状态 | 占用 | 依赖 | 备注 |
 |---|---|---|---|---|
 | PC00 工程骨架与契约 | done | — | D0、D1、D5 | 分支 `pc00-targets`；19 项测试通过；[验收](evidence/PC00/验收.md) |
-| PC01 GraphCore | todo | — | PC00 | 黄金样例对齐源 JS |
+| PC01 GraphCore | done | — | PC00 | `pc01-agent`：44 个定义、图规则、发布编译、编辑与草稿；40 项测试通过。规格修正：源 JS 有 15 个 Alpha 定义；待集成 PC03/PC05/PC06/PC08/PC10。[验收](evidence/PC01/验收.md) |
 | PC02 画布视口与绘制 | todo | — | PC00 | |
 | PC03 画布编辑交互 | todo | — | PC02、PC01 | |
 | PC04 LabsAlpha | todo | — | PC00、D3 | |

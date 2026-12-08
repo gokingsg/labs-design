@@ -1,0 +1,787 @@
+[
+  {
+    "name": "无旁路",
+    "nodes": [
+      {
+        "id": "a",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "z",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.output",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "unavailable": [],
+    "expected": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "active": [
+      "a",
+      "z"
+    ],
+    "unblocked": [
+      "e0"
+    ]
+  },
+  {
+    "name": "串联旁路及多路来源",
+    "nodes": [
+      {
+        "id": "a",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "b",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "x",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": true,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "y",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": true,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "z",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "single",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.output",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "x",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "x",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "x",
+        "sourceHandle": "image",
+        "target": "y",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e3",
+        "source": "y",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e4",
+        "source": "y",
+        "sourceHandle": "image",
+        "target": "single",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "unavailable": [],
+    "expected": [
+      {
+        "id": "e3",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e3:bypass:1",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e4",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "single",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "active": [
+      "a",
+      "b",
+      "z",
+      "single"
+    ],
+    "unblocked": [
+      "e3",
+      "e3:bypass:1",
+      "e4"
+    ]
+  },
+  {
+    "name": "同名优先，否则注册顺序",
+    "nodes": [
+      {
+        "id": "a",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "b",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "x",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "image.fusion",
+          "params": {},
+          "bypass": true,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "z",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.output",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "x",
+        "targetHandle": "foreground",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "x",
+        "targetHandle": "background",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "x",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "unavailable": [],
+    "expected": [
+      {
+        "id": "e2",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "active": [
+      "a",
+      "b",
+      "z"
+    ],
+    "unblocked": [
+      "e2"
+    ]
+  },
+  {
+    "name": "同名胜过精确类型，精确类型胜过端口顺序",
+    "nodes": [
+      {
+        "id": "a",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "b",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "x",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "fixture.relay",
+          "params": {},
+          "bypass": true,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "z",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.output",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "x",
+        "targetHandle": "any",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "x",
+        "targetHandle": "exact",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "x",
+        "sourceHandle": "matched",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e3",
+        "source": "x",
+        "sourceHandle": "any",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "unavailable": [],
+    "custom": {
+      "id": "fixture.relay",
+      "inputs": [
+        {
+          "name": "any",
+          "type": "any",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "exact",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ],
+      "outputs": [
+        {
+          "name": "matched",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        },
+        {
+          "name": "any",
+          "type": "image",
+          "optional": false,
+          "multi": false
+        }
+      ]
+    },
+    "expected": [
+      {
+        "id": "e2",
+        "source": "b",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e3",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "active": [
+      "a",
+      "b",
+      "z"
+    ],
+    "unblocked": [
+      "e2",
+      "e3"
+    ]
+  },
+  {
+    "name": "未接入与缺失来源保留空线",
+    "nodes": [
+      {
+        "id": "a",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": false,
+          "unavailable": true
+        }
+      },
+      {
+        "id": "x",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "M2",
+          "params": {},
+          "bypass": true,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "y",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "M2",
+          "params": {},
+          "bypass": true,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "z",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.output",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "w",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.output",
+          "params": {},
+          "bypass": false,
+          "unavailable": true
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "x",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "x",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "y",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e3",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e4",
+        "source": "a",
+        "sourceHandle": "image",
+        "target": "w",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "unavailable": [
+      "a",
+      "w"
+    ],
+    "expected": [
+      {
+        "id": "e1",
+        "source": null,
+        "sourceHandle": null,
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": null,
+        "sourceHandle": null,
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e3",
+        "source": null,
+        "sourceHandle": null,
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      }
+    ],
+    "active": [
+      "z"
+    ],
+    "unblocked": []
+  },
+  {
+    "name": "旁路环与最终类型过滤",
+    "nodes": [
+      {
+        "id": "a",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.brief",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "x",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": true,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "y",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.image",
+          "params": {},
+          "bypass": true,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "z",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "io.output",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      },
+      {
+        "id": "w",
+        "type": "sea",
+        "position": {
+          "x": 0,
+          "y": 0
+        },
+        "data": {
+          "defId": "M2",
+          "params": {},
+          "bypass": false,
+          "unavailable": false
+        }
+      }
+    ],
+    "edges": [
+      {
+        "id": "e0",
+        "source": "y",
+        "sourceHandle": "image",
+        "target": "x",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e1",
+        "source": "x",
+        "sourceHandle": "image",
+        "target": "y",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e2",
+        "source": "x",
+        "sourceHandle": "image",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e3",
+        "source": "a",
+        "sourceHandle": "text",
+        "target": "x",
+        "targetHandle": "image",
+        "type": "default"
+      },
+      {
+        "id": "e4",
+        "source": "x",
+        "sourceHandle": "image",
+        "target": "w",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "unavailable": [],
+    "expected": [
+      {
+        "id": "e2",
+        "source": "a",
+        "sourceHandle": "text",
+        "target": "z",
+        "targetHandle": "result",
+        "type": "default"
+      },
+      {
+        "id": "e4",
+        "source": null,
+        "sourceHandle": null,
+        "target": "w",
+        "targetHandle": "image",
+        "type": "default"
+      }
+    ],
+    "active": [
+      "a",
+      "z",
+      "w"
+    ],
+    "unblocked": [
+      "e2"
+    ]
+  }
+]
