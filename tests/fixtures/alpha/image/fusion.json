@@ -1,0 +1,29 @@
+{
+  "workflowId": "wf-fus-1",
+  "access": "accepted",
+  "run": {
+    "status": "succeeded",
+    "elapsed_time_ms": 6400,
+    "request_id": "req-fus-1",
+    "outputs": {
+      "image": [
+        {
+          "id": "plat-fus-1",
+          "mime_type": "image/png",
+          "file_name": "fusion-1.png",
+          "size": 132
+        }
+      ]
+    }
+  },
+  "upload": {
+    "fileId": "upload-fus-1"
+  },
+  "files": {
+    "plat-fus-1": {
+      "mime": "image/png",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGNQcGj4j4wZSBcAAONpHfG/AzBtAAAAAElFTkSuQmCC"
+    }
+  },
+  "notes": "手写样例，不是真实平台输出；形状照 apps/node-canvas 对应服务的响应。"
+}

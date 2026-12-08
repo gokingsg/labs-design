@@ -1,0 +1,16 @@
+{
+  "workflowId": "wf-rat-1",
+  "access": "accepted",
+  "run": {
+    "status": "succeeded",
+    "elapsed_time_ms": 1800,
+    "request_id": "req-rat-1",
+    "outputs": {
+      "description": "This KV pairs a deep blue stage with gold accents to celebrate the annual theme."
+    }
+  },
+  "notes": "手写样例，不是真实平台输出；形状照 apps/node-canvas 对应服务的响应。",
+  "upload": {
+    "fileId": "upload-rat-1"
+  }
+}

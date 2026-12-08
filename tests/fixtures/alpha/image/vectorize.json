@@ -1,0 +1,18 @@
+{
+  "workflowId": "wf-vec-1",
+  "access": "accepted",
+  "run": {
+    "status": "succeeded",
+    "elapsed_time_ms": 3600,
+    "request_id": "req-vec-1",
+    "outputs": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"4\" height=\"4\" viewBox=\"0 0 4 4\"><rect width=\"4\" height=\"4\" fill=\"#204080\"/></svg>",
+      "report": "{\"ok\":true,\"score\":92,\"palette\":[\"#204080\"]}",
+      "annotations": "{\"regions\":[{\"id\":\"r1\",\"label\":\"text\",\"note\":\"标题文字区域\"}]}"
+    }
+  },
+  "upload": {
+    "fileId": "upload-vec-1"
+  },
+  "notes": "手写样例，不是真实平台输出；形状照 apps/node-canvas 对应服务的响应。"
+}

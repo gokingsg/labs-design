@@ -1,0 +1,60 @@
+{
+  "workflowId": "wf-canvas-1",
+  "access": "accepted",
+  "notes": "手写样例，不是真实平台输出。canvas 统一工作流同时回放 generate（cand_*）与 refine（image）两种键，由请求的 mode 字段区分；真实平台按 mode 只返回其中一组。",
+  "run": {
+    "status": "succeeded",
+    "elapsed_time_ms": 6000,
+    "request_id": "req-canvas-1",
+    "outputs": {
+      "cand_1": [
+        {
+          "id": "plat-cand-1",
+          "mime_type": "image/png",
+          "file_name": "cand-1.png",
+          "size": 132
+        }
+      ],
+      "cand_2": [
+        {
+          "id": "plat-cand-2",
+          "mime_type": "image/png",
+          "file_name": "cand-2.png",
+          "size": 132
+        }
+      ],
+      "prompt_1": "提示词一：蓝金主视觉",
+      "prompt_2": "提示词二：同行群像",
+      "plan": "方向：蓝金年会主视觉",
+      "titles": [
+        "候选 1",
+        "候选 2"
+      ],
+      "image": [
+        {
+          "id": "plat-m2-1",
+          "mime_type": "image/png",
+          "file_name": "m2-1.png",
+          "size": 132
+        }
+      ]
+    }
+  },
+  "upload": {
+    "fileId": "upload-canvas-1"
+  },
+  "files": {
+    "plat-cand-1": {
+      "mime": "image/png",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGNQcGj4j4wZSBcAAONpHfG/AzBtAAAAAElFTkSuQmCC"
+    },
+    "plat-cand-2": {
+      "mime": "image/png",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGNQcGj4j4wZSBcAAONpHfG/AzBtAAAAAElFTkSuQmCC"
+    },
+    "plat-m2-1": {
+      "mime": "image/png",
+      "base64": "iVBORw0KGgoAAAANSUhEUgAAAAQAAAAECAYAAACp8Z5+AAAAEklEQVR4nGNQcGj4j4wZSBcAAONpHfG/AzBtAAAAAElFTkSuQmCC"
+    }
+  }
+}

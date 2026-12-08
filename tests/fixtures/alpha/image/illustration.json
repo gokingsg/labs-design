@@ -1,0 +1,16 @@
+{
+  "workflowId": "wf-ill-1",
+  "access": "accepted",
+  "run": {
+    "status": "succeeded",
+    "elapsed_time_ms": 900,
+    "request_id": "req-ill-1",
+    "outputs": {
+      "selected_asset_ids": [
+        "sheet_robert"
+      ],
+      "reason": "单选默认人物"
+    }
+  },
+  "notes": "手写样例，不是真实平台输出；形状照 apps/node-canvas 对应服务的响应。"
+}
