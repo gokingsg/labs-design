@@ -120,7 +120,7 @@ public final class KeychainCredentialStore: CredentialStore, @unchecked Sendable
     private func remove(account: String) { SecItemDelete(query(account) as CFDictionary) }
 
     private func listAccounts() -> Set<String> {
-        var item = [kSecClass as String: kSecClassGenericPassword,
+        let item = [kSecClass as String: kSecClassGenericPassword,
                     kSecAttrService as String: service,
                     kSecReturnAttributes as String: true,
                     kSecMatchLimit as String: kSecMatchLimitAll] as [String: Any]
