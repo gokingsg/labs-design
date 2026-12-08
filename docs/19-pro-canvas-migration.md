@@ -191,6 +191,8 @@ PC09 的 agent 在动手前发现两处契约缺口并按规则停下（证据�
 4. **`io.output` 本地执行状态为 `done`**，notes「最终结果(来源:<上游节点 id>)。」，与 engine.js 一致；`review` 只出现在真实生成结果直达输出的路径（PC05a）。
 5. **`io.brief` 读 `params.value`**：网页版界面（Inspector、SeaNode）写的是 `value`，registry 的 `param.key: 'text'` 只是区分用的标签，不是存储键。
 6. **依赖检查放宽**：`LabsGraphRunner/Local/` 可以 `import AppKit`（NSImage 读取 SVG），Runner 其余目录仍禁止。
+7. **`RunContext.projectId` 指 Alpha 项目**（4076 / 4336，网页版 `selectedProject()`），不是 Labs 项目 id。色板签名、凭证选择都用它；Labs 项目 id 如需使用，由 PC05a 另加字段并提修订。
+8. **`AlphaAccessStatus` 增加 `missing`、`denied`**：令牌路径的检查结果（index.js `checkAlphaToken`），与账号路径的 `accountDenied` 区分。
 
 ## 4. 任务卡
 

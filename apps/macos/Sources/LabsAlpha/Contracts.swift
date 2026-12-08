@@ -63,8 +63,11 @@ public struct AlphaStreamEvent: Equatable, Sendable {
     }
 }
 
+/// 账号路径的状态与文案见 alpha-session.js；令牌路径见 index.js `checkAlphaToken`（missing / denied / accepted / unreachable）。
 public enum AlphaAccessStatus: String, Equatable, Sendable {
     case accepted, accountExpired, webAppDisabled, accountDenied, noPublishedVersion, unreachable
+    case missing                             // 令牌未配置
+    case denied                              // 令牌被拒（HTTP 401 / 403）
 }
 
 public enum AlphaError: Error, Equatable, CustomStringConvertible {
