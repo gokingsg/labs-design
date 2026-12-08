@@ -1,0 +1,11 @@
+{
+  "workflowId": "pc05b-style",
+  "notes": "手写样例，不是真实平台输出",
+  "upload": {"fileId": "uploaded-ref"},
+  "files": {"hero-1": {"mime": "image/png", "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+nmQAAAABJRU5ErkJggg=="}},
+  "run": {"status": "succeeded", "request_id": "style-example", "elapsed_time_ms": 40, "outputs": {
+    "s1_name": "示例风格", "s1_keywords": "克制,明亮", "s1_palette": "#123456 primary 主色", "s1_theme_css": ".slide{background:#10253d;color:#ffffff;font:700 54px -apple-system,BlinkMacSystemFont,sans-serif;display:flex;align-items:center;justify-content:center}[data-page=\"cover\"]{box-shadow:inset 0 -24px #34b8a2;background-image:linear-gradient(135deg,#10253d,#315d79),var(--asset-hero)}", "s1_page_notes": "注意对比", "s1_cover": "```html\n<section class=\"slide\" data-page=\"cover\">模拟样例封面</section>\n```", "s1_three": "<section class=\"slide\" data-page=\"three\">模拟样例三栏</section>", "s1_kpi": "<section class=\"slide\" data-page=\"kpi\">模拟样例指标</section>", "s1_hero": [{"id": "hero-1"}],
+    "s2_name": "示例二", "s2_cover": "<section class=\"slide\">二</section>",
+    "s3_name": "示例三", "s3_cover": "<section class=\"slide\">三</section>"
+  }}
+}

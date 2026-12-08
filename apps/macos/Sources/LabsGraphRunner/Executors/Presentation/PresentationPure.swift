@@ -9,8 +9,55 @@ public enum PresentationPure {
     public init(_ message: String) { self.message = message }
   }
 
+  static func truthy(_ value: JSONValue?) -> Bool {
+    guard let value else { return false }
+    switch value {
+    case .null: return false
+    case .bool(let b): return b
+    case .number(let n): return n != 0 && !n.isNaN
+    case .string(let s): return !s.isEmpty
+    case .array, .object: return true
+    }
+  }
+
+  static func jsString(_ value: JSONValue) -> String {
+    switch value {
+    case .null: return "null"
+    case .bool(let b): return b ? "true" : "false"
+    case .number(let n):
+      if n == 0 { return "0" }
+      if n.rounded(.towardZero) == n, abs(n) < 1e21 { return String(format: "%.0f", n) }
+      return String(n)
+    case .string(let s): return s
+    case .object: return "[object Object]"
+    case .array(let a): return a.map { $0 == .null ? "" : jsString($0) }.joined(separator: ",")
+    }
+  }
+
+  private static func jsNumber(_ text: String) -> Double? {
+    let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    if trimmed.isEmpty { return 0 }
+    let lower = trimmed.lowercased()
+    for (prefix, radix) in [("0x", 16), ("0b", 2), ("0o", 8)] where lower.hasPrefix(prefix) {
+      return UInt64(lower.dropFirst(2), radix: radix).map { Double($0) }
+    }
+    return Double(trimmed)
+  }
+
+  static func jsNumber(_ value: JSONValue?) -> Double? {
+    guard let value else { return nil }
+    switch value {
+    case .number(let n): return n
+    case .string(let s): return jsNumber(s)
+    case .bool(let b): return b ? 1 : 0
+    case .null: return 0
+    case .array: return jsNumber(jsString(value))
+    case .object: return nil
+    }
+  }
+
   private static func palette(_ value: JSONValue?) throws -> JSONValue {
-    guard let value, value != .null, value != .bool(false) else { return .null }
+    guard truthy(value), let value else { return .null }
     guard let colors = value["colors"]?.arrayValue, !colors.isEmpty else {
       throw ValidationError("色板格式无效，请重新生成色板。")
     }
@@ -40,14 +87,7 @@ public enum PresentationPure {
   public static func validateDeck(_ input: [String: JSONValue]) throws -> JSONValue {
     let brief = (input["brief"]?.stringValue ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     if brief.isEmpty || brief.utf16.count > 30000 { throw ValidationError("请填写整套演示内容（最多 30000 字）。") }
-    let count: Double?
-    switch input["pageCount"] {
-    case .number(let n): count = n
-    case .string(let s): count = s.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ? 0 : Double(s)
-    case .bool(let b): count = b ? 1 : 0
-    case .null: count = 0
-    default: count = nil
-    }
+    let count = jsNumber(input["pageCount"])
     guard let count, count.isFinite, count.rounded(.towardZero) == count, (2...30).contains(count) else {
       throw ValidationError("整套幻灯片页数须为 2–30。")
     }
@@ -62,7 +102,7 @@ public enum PresentationPure {
     }
     return .object(["brief": .string(brief), "pageCount": .number(count),
       "style": .object(["historyId": .string(history), "direction": .string(direction)]),
-      "logo": input["logo"] ?? .null, "attachments": .array(attachments), "palette": try palette(input["palette"])])
+      "logo": truthy(input["logo"]) ? input["logo"]! : .null, "attachments": .array(attachments), "palette": try palette(input["palette"])])
   }
   private static func matches(_ pattern: String, _ text: String, options: NSRegularExpression.Options = []) -> [(NSTextCheckingResult, NSString)] {
     let source = text as NSString
@@ -82,10 +122,13 @@ public enum PresentationPure {
   }
 
   public static func specFromFields(_ fields: [String: JSONValue]) -> JSONValue {
-    func text(_ key: String) -> String { fields[key]?.stringValue ?? "" }
+    func field(_ key: String, fallback: JSONValue = "") -> JSONValue {
+      truthy(fields[key]) ? fields[key]! : fallback
+    }
+    func text(_ key: String) -> String { jsString(field(key)) }
     let roles = ["background", "surface", "primary", "secondary", "accent", "text", "muted"]
     let palette: [JSONValue] = text("palette").components(separatedBy: "\n").compactMap { line in
-      guard let (match, source) = matches("#[0-9a-f]{6}\\b", line, options: .caseInsensitive).first else { return nil }
+      guard let (match, source) = matches("#[0-9a-f]{6}(?![A-Za-z0-9_])", line, options: .caseInsensitive).first else { return nil }
       let hex = source.substring(with: match.range)
       let tail = source.substring(from: match.range.location + match.range.length).trimmingCharacters(in: .whitespacesAndNewlines)
       let role = roles.first { tail.lowercased().hasPrefix($0) } ?? "accent"
@@ -101,12 +144,12 @@ public enum PresentationPure {
     let keywords = text("keywords").components(separatedBy: CharacterSet(charactersIn: "，,、"))
       .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.map(JSONValue.string)
     return .object([
-      "name": .string(text("name").isEmpty ? "未命名风格" : text("name")),
-      "mood": .object(["keywords": .array(keywords), "summary": .string(text("philosophy"))]),
+      "name": field("name", fallback: "未命名风格"),
+      "mood": .object(["keywords": .array(keywords), "summary": field("philosophy")]),
       "palette": .array(palette),
       "typography": .object([
-        "heading": .object(["family": .string(first(text("heading_font"))), "fallback": .string(text("heading_font")), "note": .string(text("font_note"))]),
-        "body": .object(["family": .string(first(text("body_font"))), "fallback": .string(text("body_font"))])
+        "heading": .object(["family": .string(first(text("heading_font"))), "fallback": field("heading_font"), "note": field("font_note")]),
+        "body": .object(["family": .string(first(text("body_font"))), "fallback": field("body_font")])
       ])
     ])
   }
@@ -116,11 +159,29 @@ public enum PresentationPure {
     for (match, source) in matches("([^{}]*)\\{([^{}]*)\\}", themeCss) {
       let selector = source.substring(with: match.range(at: 1))
       let body = source.substring(with: match.range(at: 2))
-      let pages = matches("data-page=[\"']?([\\w-]+)", selector).map { $0.1.substring(with: $0.0.range(at: 1)) }
+      let pages = matches("data-page=[\"']?([A-Za-z0-9_-]+)", selector).map { $0.1.substring(with: $0.0.range(at: 1)) }
       if !pages.isEmpty && !pages.contains(pageId) { continue }
       for key in keys where body.contains("--asset-" + key) { used.insert(key) }
     }
     return keys.filter { used.contains($0) }
+  }
+
+  /// 按网页 deck.js 将整套页面写成一个自包含文档。
+  public static func deckDocument(themeCss: String, pages: [String], title: String, assets: [(String, String)]) -> String {
+    var css = themeCss, body = pages.joined(separator: "\n"), variables: [String] = []
+    for (key, value) in assets where css.contains("--asset-" + key) || body.contains("--asset-" + key) {
+      let url = "url(\"\(value)\")"
+      if url.utf16.count < 1_900_000 { variables.append("--asset-\(key):\(url)") }
+      else if let re = try? NSRegularExpression(pattern: "var\\(\\s*--asset-" + NSRegularExpression.escapedPattern(for: key) + "\\s*\\)") {
+        let replacement = NSRegularExpression.escapedTemplate(for: url)
+        css = re.stringByReplacingMatches(in: css, range: NSRange(location: 0, length: (css as NSString).length), withTemplate: replacement)
+        body = re.stringByReplacingMatches(in: body, range: NSRange(location: 0, length: (body as NSString).length), withTemplate: replacement)
+      }
+    }
+    let root = variables.isEmpty ? "" : ":root{\(variables.joined(separator: ";"))}"
+    let cleanTitle = title.replacingOccurrences(of: "[<&\"]", with: "", options: .regularExpression)
+    let csp = "default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:"
+    return "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"\(csp)\"><meta name=\"viewport\" content=\"width=1008\"><title>\(cleanTitle)</title><style>html,body{margin:0;padding:0}body{background:#1d1d1f;display:flex;flex-direction:column;align-items:center;gap:24px;padding:24px 0}.slide{position:relative;width:960px;height:540px;overflow:hidden;box-sizing:border-box;flex:none}\(root)\(css)</style></head><body>\(body)</body></html>"
   }
 
   /// 按调用者提供的顺序写入素材变量，保持与 JS Object.entries 一致。

@@ -19,6 +19,18 @@ final class PresentationStreamTests: XCTestCase {
     XCTAssertEqual(transport.calls.first?.input["brief"], "示例")
   }
 
+  func testInterruptedStreamKeepsNodeOutput() async throws {
+    let stream = AsyncThrowingStream<AlphaStreamEvent, Error> { continuation in
+      continuation.yield(AlphaStreamEvent(name: "node.debug", data: ["id": "cover_1", "groups": [["id": "llm:output:page", "children": [["type": "text", "title": "已完成"]]]]], mock: true))
+      continuation.finish(throwing: AlphaTransportError.streamEnded)
+    }
+    let result = try await PresentationStream.collect(stream)
+    XCTAssertEqual(result.terminal.status, .aborted)
+    XCTAssertEqual(result.terminal.errorMessage, "平台连接提前结束，未收到完成事件。")
+    XCTAssertTrue(result.terminal.mock)
+    XCTAssertEqual(result.nodes["cover_1"]?["text"], "已完成")
+  }
+
   func testMixedFrameMockIsPreserved() async throws {
     let stream = AsyncThrowingStream<AlphaStreamEvent, Error> { continuation in
       continuation.yield(AlphaStreamEvent(name: "node.debug", data: ["id": "art_1"], mock: true))

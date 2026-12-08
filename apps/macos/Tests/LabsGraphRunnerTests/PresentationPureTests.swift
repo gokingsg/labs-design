@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import LabsGraphCore
 import LabsGraphRunner
@@ -11,6 +12,10 @@ final class PresentationPureTests: XCTestCase {
   func testSourceGoldenPureFunctions() throws {
     let url = root.appendingPathComponent("tests/fixtures/alpha/presentation/golden/pure.json")
     let golden = try JSONValue.parse(Data(contentsOf: url))
+    XCTAssertEqual(.object(try PresentationResources.skeletons()), golden["skeletons"])
+    let layouts = try PresentationResources.layouts()
+    XCTAssertEqual(layouts.count, 52)
+    XCTAssertEqual(.array(layouts.map { .object(["id": $0["id"] ?? .null, "example": $0["example"] ?? .null]) }), golden["layouts"])
     for example in try XCTUnwrap(golden["specs"]?.arrayValue) {
       XCTAssertEqual(PresentationPure.specFromFields(try XCTUnwrap(example["input"]?.objectValue)), example["output"])
     }
@@ -42,9 +47,23 @@ final class PresentationPureTests: XCTestCase {
         if let error = example["error"]?.stringValue {
           XCTAssertThrowsError(try validate(input)) { XCTAssertEqual($0.localizedDescription, error) }
         } else {
-          XCTAssertEqual(try validate(input), example["output"])
+          XCTAssertEqual(try validate(input), example["output"], "输入：\(input)")
         }
       }
+    }
+  }
+
+  func testLargeAssetMatchesSourceGolden() throws {
+    let url = root.appendingPathComponent("tests/fixtures/alpha/presentation/golden/pure.json")
+    let golden = try JSONValue.parse(Data(contentsOf: url))
+    for example in try XCTUnwrap(golden["large"]?.arrayValue) {
+      let count = try XCTUnwrap(example["count"]?.doubleValue).rounded()
+      let image = "data:image/png;base64," + String(repeating: "A", count: Int(count))
+      let html = PresentationPure.pageDocument(themeCss: ".slide{background:var(--asset-hero)}", html: "<div class=\"slide\"></div>", title: "大图", assets: [("hero", image)], pageId: "cover")
+      let hash = SHA256.hash(data: Data(html.utf8)).map { String(format: "%02x", $0) }.joined()
+      XCTAssertEqual(hash, example["sha256"]?.stringValue)
+      XCTAssertEqual(html.utf16.count, Int(try XCTUnwrap(example["length"]?.doubleValue)))
+      XCTAssertEqual(html.contains(":root{"), example["hasVariable"]?.boolValue)
     }
   }
 

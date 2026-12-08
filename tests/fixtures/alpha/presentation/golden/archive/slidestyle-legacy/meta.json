@@ -1,0 +1,8 @@
+{
+  "id": "slidestyle-legacy",
+  "kind": "slideStyle",
+  "historyId": "slidestyle-legacy",
+  "projectId": "4076",
+  "notes": "手写样例，不是真实平台输出",
+  "candidates": [{"id": "legacy", "label": "旧格式示例", "ok": true, "spec": {"name": "旧格式风格"}}]
+}

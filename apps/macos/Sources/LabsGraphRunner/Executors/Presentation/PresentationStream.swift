@@ -7,15 +7,19 @@ public struct PresentationStreamResult {
   public var terminal: AlphaRunResult
   public var nodes: [String: JSONValue]
   public var timing: [String: Double]
+  public var usage: JSONValue?
 }
 
 public enum PresentationStream {
-  public static func collect(_ stream: AsyncThrowingStream<AlphaStreamEvent, Error>) async throws -> PresentationStreamResult {
+  public static func collect(_ stream: AsyncThrowingStream<AlphaStreamEvent, Error>, cancellation: CancellationToken? = nil) async throws -> PresentationStreamResult {
     var nodes: [String: JSONValue] = [:]
     var timing: [String: Double] = [:]
     var requestID: String?
     var isMock = false
+    do {
     for try await event in stream {
+      try Task.checkCancellation()
+      if cancellation?.isCancelled == true { throw CancellationError() }
       requestID = requestID ?? event.data["request_id"]?.stringValue
       isMock = isMock || event.mock
       if event.name == "node.debug", let id = event.data["id"]?.stringValue {
@@ -30,10 +34,19 @@ public enum PresentationStream {
       }
       if var terminal = event.terminalResult(requestId: requestID) {
         terminal.mock = isMock
-        return PresentationStreamResult(terminal: terminal, nodes: nodes, timing: timing)
+        return PresentationStreamResult(terminal: terminal, nodes: nodes, timing: timing, usage: event.data["usage"])
       }
     }
-    throw AlphaError.aborted("平台连接提前结束，未收到完成事件。")
+    } catch AlphaTransportError.streamEnded {
+      // `readWorkflowStream` 把无终止帧的 EOF 作为 aborted 返回，保留已经收到的节点。
+    } catch AlphaTransportError.http(let status, let detail) {
+      let terminal = AlphaRunResult(status: .failed, requestId: requestID,
+        errorMessage: detail.isEmpty ? "HTTP \(status)" : detail, mock: isMock)
+      return PresentationStreamResult(terminal: terminal, nodes: nodes, timing: timing, usage: nil)
+    }
+    let terminal = AlphaRunResult(status: .aborted, requestId: requestID,
+      errorMessage: "平台连接提前结束，未收到完成事件。", mock: isMock)
+    return PresentationStreamResult(terminal: terminal, nodes: nodes, timing: timing, usage: nil)
   }
 
   private static func walk(_ value: JSONValue, into node: inout [String: JSONValue]) {
