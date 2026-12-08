@@ -124,6 +124,12 @@ final class AppModel: ObservableObject {
     @Published var toast: String?
     @Published var search = ""
     @Published var styleGuideTab = "控件"
+    @Published var canvasRequest: CanvasOpenRequest?
+
+    func openCanvas(_ target: CanvasOpenRequest.Target) {
+        canvasRequest = CanvasOpenRequest(target: target)
+        route = .canvas
+    }
 
     func show(_ text: String) {
         toast = text

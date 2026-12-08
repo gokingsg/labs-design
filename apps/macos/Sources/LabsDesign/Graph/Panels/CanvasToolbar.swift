@@ -13,7 +13,7 @@ struct CanvasToolbar: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            LabsToolbar(title: "专业工作台", subtitle: "\(model.document.nodes.count) 个节点 / \(model.document.edges.count) 条连线 · 未保存（草稿保存待接入）") {
+            LabsToolbar(title: "专业工作台", subtitle: "\(model.document.nodes.count) 个节点 / \(model.document.edges.count) 条连线 · \(model.saveStatus.label)") {
                 runButton
                 if !compact { history }
                 LabsButton(title: "更多", symbol: "chevron.down") { showMore.toggle() }
@@ -22,19 +22,42 @@ struct CanvasToolbar: View {
                 LabsButton(title: "", symbol: "sidebar.right", kind: .icon, action: toggleInspector)
                     .accessibilityLabel(inspectorAction).help(inspectorAction)
             }
-            if let status {
-                let counts = CanvasRunCounts(status: status, nodeIDs: Set(model.document.nodes.map(\.id)))
-                HStack {
+            HStack(spacing: Labs.gridGap) {
+                projectMenu
+                if let status {
+                    let counts = CanvasRunCounts(status: status, nodeIDs: Set(model.document.nodes.map(\.id)))
                     LabsBadge(text: "运行中 \(counts.running)", tone: .accent)
                     LabsBadge(text: "完成 \(counts.completed)", tone: .success)
                     LabsBadge(text: "失败 \(counts.failed)", tone: .danger)
                 }
-                .padding(.horizontal, Labs.pagePadding).padding(.vertical, Labs.radiusS)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(Labs.paper)
-                .overlay(alignment: .bottom) { Rectangle().fill(Labs.hairline).frame(height: Labs.hairlineWidth) }
+                Spacer(minLength: 0)
             }
+            .padding(.horizontal, Labs.pagePadding).padding(.vertical, Labs.radiusS)
+            .background(Labs.paper)
+            .overlay(alignment: .bottom) { Rectangle().fill(Labs.hairline).frame(height: Labs.hairlineWidth) }
         }
+    }
+
+    private var projectMenu: some View {
+        Menu {
+            Button { model.switchProject(nil) } label: {
+                if model.projectID == nil { Label("未归属项目", systemImage: "checkmark") }
+                else { Text("未归属项目") }
+            }
+            if !model.projects.isEmpty { Divider() }
+            ForEach(model.projects) { project in
+                let title = project.isSample ? project.name + "（示例）" : project.name
+                Button { model.switchProject(project.id) } label: {
+                    if model.projectID == project.id { Label(title, systemImage: "checkmark") }
+                    else { Text(title) }
+                }
+            }
+        } label: {
+            Label("项目：\(model.projectLabel)", systemImage: "folder")
+                .font(Labs.caption).lineLimit(1)
+        }
+        .fixedSize()
+        .help("切换 Labs 项目；每个项目有独立的草稿和撤销历史。")
     }
 
     // 源 App.jsx 顶栏「模拟试跑」：运行中禁用；原生在整图运行时改为「停止」。
@@ -73,8 +96,14 @@ struct CanvasToolbar: View {
                 }
                 Divider()
             }
-            moreItem("导入工作流", reason: "草稿导入待接入")
-            moreItem("导出工作流 JSON", reason: "草稿导出待接入")
+            LabsButton(title: "导入工作流", kind: .quiet) {
+                showMore = false; model.chooseWorkflowImport()
+            }.disabled(model.runs.isRunning)
+                .help("从 JSON 导入并替换当前草稿，可撤销；运行中不可导入。")
+            LabsButton(title: "导出工作流 JSON", kind: .quiet) {
+                showMore = false; model.chooseWorkflowExport()
+            }
+            moreItem("存入素材", reason: UnavailableCanvasProjectAssetWriter.reason)
             moreItem("导出 alphamate 草案", reason: "发布交接待接入")
             moreItem("Alpha 项目与凭证", reason: "账号与项目设置待接入")
             Divider()

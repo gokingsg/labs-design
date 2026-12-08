@@ -139,7 +139,9 @@ struct ProjectDetailPage: View {
             LabsToolbar(title: project?.name ?? "项目", subtitle: "项目概览") {
                 LabsButton(title: "返回", symbol: "chevron.left") { model.route = .projects }
                 LabsButton(title: "文档", symbol: "doc.text") { model.route = .documents }
-                LabsButton(title: "打开专业画布", symbol: "point.3.connected.trianglepath.dotted", kind: .primary) { model.route = .canvas }
+                LabsButton(title: "打开专业画布", symbol: "point.3.connected.trianglepath.dotted", kind: .primary) {
+                    model.openCanvas(.project(projectID))
+                }.disabled(project == nil)
             }
         } content: {
             if let project {
@@ -175,7 +177,7 @@ struct ProjectDetailPage: View {
                                     metric("区块", project.sectionCount)
                                     Spacer(minLength: 0)
                                 }.padding(.top, 18)
-                                LabsHint(text: "原生画布尚未接入，统计不代表当前浏览器草稿。")
+                                LabsHint(text: "此处为历史工作区统计，不代表当前原生草稿。")
                                     .padding(.top, 16)
                             }
                             LabsPanel {
@@ -476,6 +478,16 @@ struct CalendarPage: View {
 // MARK: - 任务记录
 
 struct TasksPage: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var store: WorkspaceStore
+    @StateObject private var jobs: CanvasJobs
+    private let projectsOverride: [Project]?
+
+    init(projectsOverride: [Project]? = nil, jobs: CanvasJobs? = nil) {
+        self.projectsOverride = projectsOverride
+        _jobs = StateObject(wrappedValue: jobs ?? CanvasJobs.appDefault())
+    }
+
     private let tasks: [(title: String, project: String, status: String, tone: LabsBadge.Tone, updated: String)] = [
         ("主视觉 v2 评审", "品牌开放日", "等待选择", .warning, "12月1日 23:41"),
         ("内容填充与双宽渲染", "GPU 集群落地页", "进行中", .accent, "12月1日 22:10"),
@@ -485,11 +497,18 @@ struct TasksPage: View {
 
     var body: some View {
         PageContainer {
-            LabsToolbar(title: "任务记录", subtitle: "运行状态与结果采用") { LabsBadge(text: "示例", tone: .warning) }
+            LabsToolbar(title: "任务记录", subtitle: "运行状态与结果") { EmptyView() }
         } content: {
             ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    LabsHint(text: "以下为示例任务，不代表真实 Alpha 运行记录。")
+                VStack(alignment: .leading, spacing: Labs.gridGap) {
+                    CanvasJobsSection(jobs: jobs, projects: projectsOverride ?? store.projects) {
+                        model.openCanvas(.record($0))
+                    }
+                    Divider().padding(.vertical, Labs.radiusS)
+                    HStack {
+                        LabsSectionHeader("示例任务", subtitle: "以下示例不代表真实 Alpha 运行记录")
+                        LabsBadge(text: "示例", tone: .warning)
+                    }
                     LabsPanel(padding: 0) {
                         ForEach(tasks.indices, id: \.self) { index in
                             let task = tasks[index]
