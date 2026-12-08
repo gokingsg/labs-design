@@ -11,6 +11,7 @@ struct CanvasToolbar: View {
     var confirmClear: () -> Void
     @State private var showMore = false
     @State private var publishing: PublishSheet?
+    @State private var showHistory = false
     @EnvironmentObject private var navigation: AppModel
     @Environment(\.openSettings) private var openSettings
 
@@ -55,6 +56,7 @@ struct CanvasToolbar: View {
                 AppsPublishDialog(graph: sheet.graph, selectedID: sheet.node, library: .appDefault()) { navigation.route = .apps }
             }
         }
+        .sheet(isPresented: $showHistory) { CanvasBodyHistoryDialog(model: model) }
     }
 
     private var projectMenu: some View {
@@ -92,7 +94,9 @@ struct CanvasToolbar: View {
     }
 
     private var inspectorAction: String { showInspector ? "收起节点属性" : "展开节点属性" }
-    private var history: some View { pending("运行历史", symbol: "clock", reason: "运行历史待接入：历史面板尚未合并") }
+    private var history: some View {
+        LabsButton(title: "运行历史", symbol: "clock") { showHistory = true }
+    }
     private var access: some View {
         LabsButton(title: "Alpha 访问") { AlphaSettingsLink.openAccount { openSettings() } }
             .help("打开设置「账号」页管理 Alpha 登录与凭据")
@@ -117,7 +121,9 @@ struct CanvasToolbar: View {
     private var more: some View {
         VStack(alignment: .leading, spacing: Labs.radiusXS) {
             if compact {
-                moreItem("运行历史", reason: "历史面板待接入")
+                LabsButton(title: "运行历史", symbol: "clock", kind: .quiet) {
+                    showMore = false; showHistory = true
+                }
                 LabsButton(title: "封装为应用", kind: .quiet) { openPublish(export: false) }
                 LabsButton(title: "Alpha 访问", kind: .quiet) {
                     showMore = false

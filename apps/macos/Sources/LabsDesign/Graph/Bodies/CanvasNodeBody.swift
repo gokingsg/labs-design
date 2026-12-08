@@ -17,7 +17,7 @@ struct CanvasNodeBody: View {
     var node: GraphNode? { model.document.nodes.first { $0.id == id } }
     var params: [String: JSONValue] { node?.data.params ?? [:] }
     var history: URL { model.runs.environment.historyDirectory }
-    var output: NodeOutput? { model.runs.outputs[id] }
+    var output: NodeOutput? { model.runs.outputs[id] ?? CanvasBodyHistoryRestore.display(node) }
     var status: RunStatus { model.runs.statuses[id] ?? .idle }
     var active: Bool { model.runs.activity == .node(id) || (model.runs.activity == .simulate && [.running, .queued].contains(status)) }
     var canGenerate: Bool { if case .alpha = definition.executor { return true }; return definition.id == "design.palette" }
@@ -61,7 +61,7 @@ struct CanvasNodeBody: View {
             if canGenerate {
                 Button(active ? "取消运行" : "生成本节点") { generateOrCancel() }
                     .buttonStyle(LabsPlainPressStyle()).foregroundStyle(Labs.link)
-                    .disabled(running && !active)
+                    .disabled(!active && (running || !CanvasBodyPresentation.canRun(self)))
             }
             if let output = visibleOutput, let label = CanvasBodyResult.badge(output) {
                 Text(label).foregroundStyle(output.mock ? Labs.warning : Labs.success)
@@ -109,7 +109,7 @@ struct CanvasNodeBody: View {
                 LabsButton(title: "取消", kind: .quiet, action: generateOrCancel)
             } else {
                 LabsButton(title: generateTitle, symbol: "play.fill", kind: .primary, action: generateOrCancel)
-                    .disabled(running)
+                    .disabled(running || !CanvasBodyPresentation.canRun(self))
             }
         }
     }
@@ -121,6 +121,9 @@ struct CanvasNodeBody: View {
             else { hint("将 Brief 文本接入 brief 后生成候选图。") }
         case "io.image":
             imageInput("images", "点击或拖入图片（可多选）", count: 6, legacy: true, wired: upstreamPictures("image"))
+            CanvasBodyAssetButton(model: model, id: id)
+        case "design.slideStyle", "design.slideStyleAuto", "design.presentation":
+            CanvasBodyPresentation.inputs(self)
         case "io.m1lab":
             editor("brief", "活动 Brief", placeholder: "活动 Brief:主题、受众、风格、所需物料…", rows: 3)
             imageInput("images", "添加参考图", count: 6)
@@ -322,12 +325,13 @@ struct CanvasNodeBody: View {
     var visibleOutput: NodeOutput? {
         if let output, key != "io.output" || output.status == .error { return output }
         guard key == "io.output" else { return output }
-        guard let source = incoming("result").first else { return nil }
+        guard let source = incoming("result").first else { return output }
         if let upstream = model.runs.outputs[source.source.id] {
             var result = upstream
             result.result = value(from: source)
             return result
         }
+        if let output, output.result?["archiveMockKnown"] != nil { return output }
         if let value = value(from: source), value != .null {
             return NodeOutput(status: .done, notes: "来自上游输入。", mock: false, result: value)
         }
@@ -336,20 +340,22 @@ struct CanvasNodeBody: View {
 
     @ViewBuilder private func resultView(_ output: NodeOutput) -> some View {
         let result = CanvasBodyResult(output.result)
-        let badge = CanvasBodyResult.badge(output)
+        let badge = output.result?["archiveMockKnown"] == false ? "来源未标注" : CanvasBodyResult.badge(output)
         HStack(spacing: Labs.radiusS) {
             let status = active ? RunStatus.running : output.status
             LabsBadge(text: CanvasRunSection.label(status), tone: CanvasRunSection.tone(status))
-            if let badge { LabsBadge(text: badge, tone: output.mock ? .warning : .success) }
+            if let badge { LabsBadge(text: badge, tone: output.mock || badge == "来源未标注" ? .warning : .success) }
         }
         if let notes = output.notes, !notes.isEmpty {
             Text(notes).font(Labs.caption).foregroundStyle(output.status == .error ? Labs.error : Labs.muted)
                 .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
         }
-        if !result.candidates.isEmpty {
+        if let presentation = output.result, presentation["type"] == "slideStyle" || presentation["type"] == "deck" {
+            CanvasBodyPresentationResults(bodyModel: self, output: output, result: presentation)
+        } else if !result.candidates.isEmpty {
             Text("候选 \(result.candidates.count) 张").font(Labs.caption).foregroundStyle(Labs.muted)
             pictureGrid(result.candidates, label: "候选图", mockLabel: badge, selectable: !["io.output", "image.separate"].contains(key),
-                        canDerive: ["M1", "io.m1lab"].contains(key), plan: result.text, before: beforePicture)
+                        canDerive: ["M1", "io.m1lab"].contains(key), plan: result.text, before: beforePicture, allowExport: true)
             if ["M2", "io.m2lab", "image.fusion"].contains(key) {
                 LabsButton(title: "继续精修", symbol: "plus", kind: .quiet) { model.deriveBodyNode(from: id) }.disabled(running)
             }
@@ -379,7 +385,7 @@ struct CanvasNodeBody: View {
     }
 
     func pictureGrid(_ pictures: [CanvasBodyPicture], label: String, mockLabel: String?, selectable: Bool = false,
-                     canDerive: Bool = false, plan: String? = nil, before: CanvasBodyPicture? = nil) -> some View {
+                     canDerive: Bool = false, plan: String? = nil, before: CanvasBodyPicture? = nil, allowExport: Bool = false) -> some View {
         let images = before.map { [$0] } ?? []
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: canDerive ? Labs.listRowHeight + Labs.gridGap : Labs.listRowHeight), spacing: Labs.radiusS)],
                          alignment: .leading, spacing: Labs.radiusS) {
@@ -398,6 +404,10 @@ struct CanvasNodeBody: View {
                         LabsButton(title: selected ? "已选用" : "选用", kind: .quiet) {
                             model.selectBodyCandidate(id, index: selected ? nil : index)
                         }.disabled(running)
+                    }
+                    if allowExport, case let .reference(reference) = pictures[index].source,
+                       let parts = CanvasBodyArchiveFile.parts(reference) {
+                        CanvasBodyCandidateExport(history: history, id: parts.id, filename: parts.name) { model.showNotice($0) }
                     }
                     if canDerive {
                         LabsButton(title: "派生 M2", kind: .quiet) { model.deriveBodyNode(from: id, candidate: index) }.disabled(running)
