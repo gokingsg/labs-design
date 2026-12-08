@@ -101,3 +101,14 @@ PC05b 返工时为「隔离钥匙串」把测试进程的 `HOME` 改到 worktree
 **PC05b（`gpt-6.1-terra`，14:41–15:21，含 3 轮续接）**：首轮发现流式帧缺模拟来源（契约修订四）；第 2 轮把测试进程 `HOME` 改到空目录引发钥匙串弹窗（见事故记录）；之后两轮各只做约 2 分钟就阶段汇报，续接时写明「完成全部验收前不要结束本轮」后一次做完。交付三个执行器（上传、下载重试一次、部分分支失败保留已完成页、历史图片优先）、样式存档与 deck 读回、52 版式与 6 个关键页骨架、`pageDocument` 组装、WebRender（禁脚本 + 规则先全拦再放行 `file:`/`data:`/`about:` + 导航拒绝；自定义 scheme 探针对照组 >0、规则组 =0）、源纯函数黄金样例。合入后 150 项测试通过、零警告、钥匙串无测试残留。遗留：品牌模板整链目前按节点顺序回放，待 PC05a 调度器合入后用调度器重跑。
 
 **PC11（`kimi-k3`，14:55–15:49，一次通过）**：`AlphaLogin`（照 `alpha-login.cjs`：签发→浏览器→轮询→`Set-Cookie`→Keychain；恢复、退出、取消、运行中失效；问题码按源另补 `unavailable`、`accessDenied`）、设置「账号」页与「我的账号」共用 `AlphaAccountCenter`、env 导入、12 角色 × 两项目可用性（同一凭证只查一次）、画布入口两处；新增 36 项测试、四态快照。安全审查：会话工具调用只读过 `.env.example` 模板，未碰真实凭证、未联网；生产 service 无条目、测试无残留；测试进程内共享实例自动惰性（不触 Keychain、不联网、不恢复会话）。集成负责人接线：设置窗口响应「切到账号页」请求（`AlphaSettingsTabRequestTests`）。合并后 187 项测试通过、零警告。
+
+## 第 3 批（2026-12-08 晚，用户冒烟反馈驱动）
+
+冒烟反馈：节点上不能直接输入和看结果（PC07 拆为 PC07a / PC07b）；退出后图丢失、画布运行要进任务记录（PC08）。X04 未做，PC08 的运行记录先写原生 `<数据目录>/canvas/jobs.json`（与 `workspace.json` 的 `source:'canvas'` 任务同构），存入素材只留接口。
+
+| 任务 | 模型 | 写作用域要点 | 顺序与冲突处理 |
+|---|---|---|---|
+| PC07a 节点体框架与图像类 | gpt-6.2-sol | `Graph/Bodies/**`；`CanvasPage.swift` 只加 `bodyViewFor` 委托与入口 | 先行 |
+| PC08 联动与持久化 | 待定 | `Graph/Integration/**`；`CanvasPage`、`CanvasRunController`、工具栏、`TasksPage` 接线 | 同改 `CanvasPage`，PC07a 合入后派 |
+| PC07b 演示文稿类、历史、导出、素材 | 待定 | `Graph/Bodies/**` 新增文件；工具栏「运行历史」 | PC08 合入后与 PC10 并行 |
+| PC10 发布与应用库 | 待定 | `Apps/**`、`LabsGraphRunner/Publish/**`；Shell 一行；工具栏发布与草案导出 | 与 PC07b 并行（工具栏改不同按钮） |
