@@ -11,10 +11,27 @@ public protocol GraphCanvasDelegate: AnyObject {
     func canvas(_ view: GraphCanvasView, bodyViewFor node: GraphNode) -> NSView?
     /// 视口变化不进撤销栈，但要写回草稿（与网页版一致）。
     func canvas(_ view: GraphCanvasView, viewportChanged viewport: Viewport)
+    func canvasCopy(_ view: GraphCanvasView, selection: Set<String>)
+    func canvasPaste(_ view: GraphCanvasView)
+    func canvasUndo(_ view: GraphCanvasView)
+    func canvasRedo(_ view: GraphCanvasView)
+    /// 拖线松手后报告原因；取消、悬停预判不触发。命令执行失败由宿主处理。
+    func canvas(_ view: GraphCanvasView, connectionRejected reason: String)
+    /// 可选的项目级可用性判断。静态未接入定义总是不可连。
+    func canvas(_ view: GraphCanvasView, canConnect node: GraphNode) -> Bool
+    /// 连线独立选中；原 selectionChanged 仍只报告节点选区。
+    func canvas(_ view: GraphCanvasView, edgeSelectionChanged id: String?)
 }
 
 extension GraphCanvasDelegate {
     public func canvas(_ view: GraphCanvasView, selectionChanged ids: Set<String>) {}
     public func canvas(_ view: GraphCanvasView, bodyViewFor node: GraphNode) -> NSView? { nil }
     public func canvas(_ view: GraphCanvasView, viewportChanged viewport: Viewport) {}
+    public func canvasCopy(_ view: GraphCanvasView, selection: Set<String>) {}
+    public func canvasPaste(_ view: GraphCanvasView) {}
+    public func canvasUndo(_ view: GraphCanvasView) {}
+    public func canvasRedo(_ view: GraphCanvasView) {}
+    public func canvas(_ view: GraphCanvasView, connectionRejected reason: String) {}
+    public func canvas(_ view: GraphCanvasView, canConnect node: GraphNode) -> Bool { true }
+    public func canvas(_ view: GraphCanvasView, edgeSelectionChanged id: String?) {}
 }

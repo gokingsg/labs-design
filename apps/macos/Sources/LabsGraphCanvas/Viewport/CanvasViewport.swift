@@ -48,10 +48,10 @@ extension GraphCanvasView {
 
     /// 把所有节点放进视图，四周留 10% 边距；没有节点时回到原点、100%。
     public func zoomToFit() {
-        guard let first = scene.nodes.first, bounds.width > 0, bounds.height > 0 else {
+        let box = scene.nodeBounds
+        guard !box.isNull, bounds.width > 0, bounds.height > 0 else {
             setViewport(Viewport()); return
         }
-        let box = scene.nodes.dropFirst().reduce(first.frame) { $0.union($1.frame) }
         let usable = CGSize(width: bounds.width * (1 - 2 * Self.fitPadding), height: bounds.height * (1 - 2 * Self.fitPadding))
         let raw = min(usable.width / max(box.width, 1), usable.height / max(box.height, 1))
         let zoom = min(max(raw, Self.zoomRange.lowerBound), Self.zoomRange.upperBound)
@@ -70,11 +70,16 @@ extension GraphCanvasView {
         let gesture = event.hasPreciseScrollingDeltas && (!event.phase.isEmpty || !event.momentumPhase.isEmpty)
         if gesture && event.modifierFlags.intersection([.command, .control]).isEmpty {
             pan(by: CGPoint(x: event.scrollingDeltaX, y: event.scrollingDeltaY))
-        } else if event.scrollingDeltaY != 0 {
-            // 连续滚动与离散滚轮分别使用点量与刻度量，保持指数缩放。
-            let sensitivity: CGFloat = event.hasPreciseScrollingDeltas ? 0.002 : 0.12
-            setZoom(viewport.zoom * exp(event.scrollingDeltaY * sensitivity), anchor: point)
+        } else {
+            zoomForScrollWheel(event, anchor: point)
         }
         refreshHover()
+    }
+
+    func zoomForScrollWheel(_ event: NSEvent, anchor: CGPoint) {
+        guard event.scrollingDeltaY != 0 else { return }
+        // 连续滚动与离散滚轮分别使用点量与刻度量，保持指数缩放。
+        let sensitivity: CGFloat = event.hasPreciseScrollingDeltas ? 0.002 : 0.12
+        setZoom(viewport.zoom * exp(event.scrollingDeltaY * sensitivity), anchor: anchor)
     }
 }

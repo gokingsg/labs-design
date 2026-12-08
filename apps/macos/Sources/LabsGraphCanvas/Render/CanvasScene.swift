@@ -79,13 +79,15 @@ struct CanvasNodeLayout {
         let rows = max(inputs.count, outputs.count)
         let headerBottom = frame.minY + min(frame.height, theme.headerHeight)
         let footerBottom = max(headerBottom, frame.maxY - theme.footerInset)
-        // 即使导入稿只有 PC00 默认高度，也先给摘要保留一行；多端口节点压紧行距。
+        // 极矮节点优先留出端口空间，摘要可省略；避免缩到源最小值时端口挤在同一点。
+        let minPortSpace = CGFloat(rows) * min(theme.portRowHeight, 2 * theme.portRadius)
         let contentStart = min(footerBottom, headerBottom + theme.contentTop)
         let available = footerBottom - contentStart
-        let summarySpace = min(theme.summarySize, available)
-        let step = min(theme.portRowHeight, (available - summarySpace) / CGFloat(max(rows, 1)))
+        let summarySpace = available >= minPortSpace + theme.summarySize ? theme.summarySize : 0
+        let portStart = available >= minPortSpace ? contentStart : headerBottom
+        let step = min(theme.portRowHeight, (footerBottom - portStart - summarySpace) / CGFloat(max(rows, 1)))
         let footerTop = footerBottom - CGFloat(rows) * step
-        let bodyY = contentStart
+        let bodyY = min(contentStart, footerTop)
         bodyFrame = CGRect(x: frame.minX + theme.contentInset, y: bodyY, width: contentWidth, height: footerTop - bodyY)
         let labelWidth = contentWidth / (inputs.isEmpty || outputs.isEmpty ? 1 : 2)
         func layout(_ specs: [PortSpec], direction: GraphCanvasPortDirection, x: CGFloat) -> [CanvasPortLayout] {
@@ -97,6 +99,19 @@ struct CanvasNodeLayout {
             }
         }
         ports = layout(inputs, direction: .input, x: frame.minX) + layout(outputs, direction: .output, x: frame.maxX)
+    }
+
+    init(translating cached: CanvasNodeLayout, to node: GraphNode) {
+        self.node = node
+        let dx = node.position.x - cached.node.position.x, dy = node.position.y - cached.node.position.y
+        var translation = CGAffineTransform(translationX: dx, y: dy)
+        frame = cached.frame.offsetBy(dx: dx, dy: dy)
+        outline = cached.outline.copy(using: &translation) ?? cached.outline
+        paintBounds = cached.paintBounds.offsetBy(dx: dx, dy: dy)
+        executor = cached.executor
+        title = cached.title; executorLabel = cached.executorLabel; summary = cached.summary
+        bodyFrame = cached.bodyFrame.offsetBy(dx: dx, dy: dy)
+        ports = cached.ports.map { CanvasPortLayout(id: $0.id, center: $0.center.applying(translation), label: $0.label) }
     }
 
     func port(_ direction: GraphCanvasPortDirection, _ name: String?) -> CanvasPortLayout? {
@@ -132,10 +147,22 @@ struct CanvasScene {
     let edges: [CanvasEdgeLayout]
     let nodeByID: [String: CanvasNodeLayout]
     let edgeByID: [String: CanvasEdgeLayout]
+    let nodeBounds: CGRect
 
-    init(document: GraphDocument = GraphDocument(), old: CanvasScene? = nil, registry: NodeRegistry, theme: GraphCanvasTheme) {
-        let nodes = document.nodes.map { node in
-            if let cached = old?.nodeByID[node.id], cached.node == node { return cached }
+    init(document: GraphDocument = GraphDocument(), old: CanvasScene? = nil, registry: NodeRegistry, theme: GraphCanvasTheme,
+         moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil) {
+        let nodes = document.nodes.map { original in
+            var node = original
+            if let position = moving[node.id] { node.position = position }
+            if let resizing, resizing.id == node.id {
+                node.width = resizing.size.width; node.height = resizing.size.height
+            }
+            if let cached = old?.nodeByID[node.id] {
+                if cached.node == node { return cached }
+                var originalAtNewPosition = cached.node
+                originalAtNewPosition.position = node.position
+                if originalAtNewPosition == node { return CanvasNodeLayout(translating: cached, to: node) }
+            }
             let definition = registry.definition(node.data.defId)
             return CanvasNodeLayout(node: node, frame: Self.frame(of: node, definition: definition, theme: theme),
                                     definition: definition, theme: theme)
@@ -151,6 +178,7 @@ struct CanvasScene {
             return CanvasEdgeLayout(id: edge.id, start: start, end: end)
         }
         self.nodes = nodes
+        nodeBounds = nodes.reduce(CGRect.null) { $0.union($1.frame) }
         self.edges = edges
         nodeByID = index
         edgeByID = Dictionary(edges.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })

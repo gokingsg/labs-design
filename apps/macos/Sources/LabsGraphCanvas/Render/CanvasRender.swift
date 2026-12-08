@@ -57,6 +57,7 @@ extension GraphCanvasView {
         ctx.clip(to: dirty)
         ctx.setFillColor(theme.background.cgColor)
         ctx.fill(dirty)
+        ctx.saveGState()
         let v = viewport
         ctx.translateBy(x: v.x, y: v.y)
         ctx.scaleBy(x: v.zoom, y: v.zoom)
@@ -76,6 +77,8 @@ extension GraphCanvasView {
         for node in scene.nodes where node.paintBounds.intersects(canvasDirty) {
             drawNode(node, in: ctx)
         }
+        ctx.restoreGState()
+        if chromeOverlay == nil { drawInteraction(in: ctx) }
     }
 
     private func drawNode(_ node: CanvasNodeLayout, in ctx: CGContext) {
@@ -106,7 +109,7 @@ extension GraphCanvasView {
         ctx.clip()
         let left = rect.minX + t.contentInset
         let titleY = rect.minY + t.headerTop + t.titleSize / 2
-        let captionY = titleY + (t.titleSize + t.labelSize) / 2
+        let captionY = titleY + (t.titleSize + t.labelSize) / 2 + t.titleCaptionGap
         node.title.draw(in: ctx, x: left, centerY: titleY, color: t.ink)
         var drawsExecutor = true
         // 「未接入」本身就是执行方标签；优先用角标展示，窄节点才回退为普通标签。
@@ -141,7 +144,14 @@ extension GraphCanvasView {
         for port in node.ports {
             let hover = hoveredItem == .port(port.id)
             let radius = t.portRadius * (hover ? t.portHoverScale : 1)
+            let connectable: Bool
+            if case .wire(let wire) = editGesture { connectable = wire.highlights(port.id) }
+            else { connectable = false }
             let point = port.center
+            if connectable {
+                ctx.setFillColor(t.connectionColor.cgColor)
+                ctx.fillEllipse(in: circle(point, radius: t.portRadius + t.connectionHalo))
+            }
             ctx.setFillColor((hover ? t.accent : t.portOutline).cgColor)
             ctx.fillEllipse(in: circle(point, radius: radius + t.nodeLineWidth / 2))
             ctx.setFillColor(fill.cgColor)
