@@ -1,0 +1,163 @@
+import Foundation
+import LabsGraphCore
+
+public struct LocalNodeExecutor: NodeExecutor {
+  private static let pixelError =
+    "无法读取图片像素（跨域限制或图片格式不支持），请下载 PNG/JPEG/WebP 后上传。"
+  private static let svgError = "请使用 PNG、JPEG 或 WebP 原图取色，不支持 SVG。"
+  private static let remoteError = "远程图片或 Alpha 文件引用需由调度器先下载到本地。"
+
+  public init() {}
+
+  private func error(_ text: String) -> NodeOutput {
+    NodeOutput(status: .error, notes: text, mock: false)
+  }
+
+  private func success(_ value: JSONValue, port: String, type: PortType, notes: String)
+    -> NodeOutput
+  {
+    NodeOutput(
+      status: .done, ports: [port: value], notes: notes, mock: false, result: value,
+      resultType: type)
+  }
+
+  private func localReference(_ value: JSONValue) -> JSONValue {
+    if let path = value.stringValue {
+      if let url = URL(string: path), url.isFileURL {
+        return .object(["kind": "local", "path": .string(url.path)])
+      }
+      if !path.hasPrefix("data:"), !path.contains("://") {
+        return .object(["kind": "local", "path": .string(path)])
+      }
+    }
+    return value
+  }
+
+  private enum ImageSourceError: Error {
+    case invalid, svg, remote
+  }
+
+  /// 仅接受本地文件或历史 data URL，不在执行器中下载远程图片。
+  private func imageData(_ image: JSONValue) throws -> (data: Data, identifier: String) {
+    if image["kind"]?.stringValue == "local", let path = image["path"]?.stringValue, !path.isEmpty {
+      if path.lowercased().hasSuffix(".svg") {
+        throw ImageSourceError.svg
+      }
+      guard !path.contains("://") else {
+        throw ImageSourceError.remote
+      }
+      do {
+        return (try Data(contentsOf: URL(fileURLWithPath: path)), path)
+      } catch {
+        throw ImageSourceError.invalid
+      }
+    }
+    if let value = image.stringValue, value.lowercased().hasPrefix("data:") {
+      guard let comma = value.firstIndex(of: ",") else {
+        throw ImageSourceError.invalid
+      }
+      let header = value[...comma].lowercased()
+      if header.hasPrefix("data:image/svg") {
+        throw ImageSourceError.svg
+      }
+      guard
+        ["data:image/png;base64,", "data:image/jpeg;base64,", "data:image/webp;base64,"].contains(
+          header),
+        let data = Data(base64Encoded: String(value[value.index(after: comma)...]))
+      else {
+        throw ImageSourceError.invalid
+      }
+      return (data, value)
+    }
+    throw ImageSourceError.remote
+  }
+
+  private func runPalette(image: JSONValue, context: RunContext) -> NodeOutput {
+    let source: (data: Data, identifier: String)
+    do {
+      source = try imageData(image)
+    } catch ImageSourceError.svg {
+      return error(Self.svgError)
+    } catch ImageSourceError.remote {
+      return error(Self.remoteError)
+    } catch {
+      return self.error(Self.pixelError)
+    }
+    if let prefix = String(data: source.data.prefix(4096), encoding: .utf8)?
+      .trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+      prefix.hasPrefix("<svg") || (prefix.hasPrefix("<?xml") && prefix.contains("<svg"))
+    {
+      return error(Self.svgError)
+    }
+    let pixels: RGBAPixels
+    do {
+      pixels = try LocalImages.decode(source.data, maxDimension: 256)
+    } catch {
+      return self.error(Self.pixelError)
+    }
+    do {
+      let colors = try LocalPalette.extract(pixels.rgba)
+      let colorValue = try JSONValue.parse(JSONEncoder().encode(colors))
+      let formatter = ISO8601DateFormatter()
+      formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+      let value: JSONValue = .object([
+        "colors": colorValue,
+        "signature": .string(
+          PaletteReferenceKey.make(imageURL: source.identifier, project: context.projectId)),
+        "projectId": .string(context.projectId),
+        "method": "local",
+        "real": true,
+        "module": "design.palette",
+        "at": .string(formatter.string(from: Date())),
+      ])
+      return success(value, port: "palette", type: .palette, notes: "本地五色提取；角色为建议，可手动调整。")
+    } catch let failure as PaletteError {
+      return error(failure.errorDescription ?? "色板提取失败。")
+    } catch {
+      return self.error("色板提取失败。")
+    }
+  }
+
+  public func run(node: GraphNode, inputs: [String: [PortInput]], context: RunContext) async throws
+    -> NodeOutput
+  {
+    let params = node.data.params
+    switch node.data.defId {
+    case "io.brief":
+      guard let value = params["value"], value != .null, value != .string("") else {
+        return error("输入节点未填写内容。")
+      }
+      return success(value, port: "text", type: .text, notes: "用户提供的输入。")
+    case "io.image":
+      if let upstream = inputs["image"]?.first {
+        return success(upstream.value, port: "image", type: .image, notes: "继承上游参考图。")
+      }
+      var value = params["value"]
+      if let images = params["images"]?.arrayValue, !images.isEmpty {
+        value = .array(images.map(localReference))
+      }
+      if let value, value != .null, value != .string(""), value != .array([]) {
+        return success(localReference(value), port: "image", type: .image, notes: "用户提供的输入。")
+      }
+      return error("输入节点未填写内容。")
+    case "io.output":
+      guard let input = inputs["result"]?.first else {
+        return error("输出节点没有连入任何结果。")
+      }
+      return NodeOutput(
+        status: .done,
+        notes: "最终结果(来源:\(input.sourceNode))。",
+        mock: false,
+        result: input.value,
+        resultType: .any
+      )
+    case "design.palette":
+      guard let input = inputs["image"]?.first else {
+        return error("请选择图片，或先运行上游节点。")
+      }
+      return runPalette(image: input.value.arrayValue?.first ?? input.value, context: context)
+    default:
+      return error("未知本地节点类型：\(node.data.defId)。")
+    }
+  }
+}
