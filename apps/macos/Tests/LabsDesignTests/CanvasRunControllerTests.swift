@@ -1,4 +1,6 @@
+import AppKit
 import Foundation
+import SwiftUI
 import LabsAlpha
 import LabsGraphCore
 import LabsGraphRunner
@@ -125,5 +127,42 @@ final class CanvasRunControllerTests: XCTestCase {
         XCTAssertNil(CanvasRunResult.localFile(for: "/api/history/run-1/%2E%2E/x.png", history: base))
         XCTAssertNil(CanvasRunResult.localFile(for: "/api/file/123?workflowId=1", history: base))
         XCTAssertNil(CanvasRunResult.localFile(for: "https://example.com/a.png", history: base))
+    }
+}
+
+/// 回归（2026-12-08 冒烟发现）：运行中切到其他侧栏页再回来，图和运行结果都丢了。
+/// 画布模型改由 RootView 持有；页面销毁后运行结果仍落回同一模型，重建页面看到同一张图。
+@MainActor
+final class CanvasPageLifetimeTests: XCTestCase {
+    private var root: URL { (0..<5).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() } }
+
+    func testRootViewOwnsCanvasModel() {
+        let child = Mirror(reflecting: RootView()).children.first { $0.label == "_canvasModel" }
+        XCTAssertTrue(child.map { $0.value is StateObject<CanvasPageModel> } ?? false, "画布模型必须由 RootView 以 @StateObject 持有")
+    }
+
+    func testRunFinishesAfterPageIsGone() async throws {
+        let history = root.appendingPathComponent("apps/macos/.build/integration-tmp/lifetime-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: history) }
+        let transport = try MockAlphaTransport(directory: root.appendingPathComponent("tests/fixtures/alpha/image"))
+        let store = InMemoryCredentialStore([InMemoryCredentialStore.key(role: "generate", project: "4076"): ("wf-gen-1", .token("test"))])
+        let model = CanvasPageModel(environment: CanvasRunEnvironment(
+            projectId: { "4076" }, historyDirectory: history, liveTransport: { transport },
+            credentials: { store }, executors: StandardExecutors.all))
+        var host: NSHostingView<CanvasPage>? = NSHostingView(rootView: CanvasPage(model: model))
+        host?.frame = CGRect(x: 0, y: 0, width: 1280, height: 800)
+        host?.layoutSubtreeIfNeeded()
+        let brief = GraphNode(id: "b1", position: .zero, data: NodeData(defId: "io.brief", params: ["value": "需求"]))
+        let m1 = GraphNode(id: "m1", position: CGPoint(x: 300, y: 0), data: NodeData(defId: "M1", params: [:]))
+        model.apply(.batch([.addNodes([brief, m1]),
+                            .connect(GraphEdge(id: "e1", source: "b1", sourceHandle: "text", target: "m1", targetHandle: "brief"))]))
+        model.runNode("m1")
+        host = nil   // 切走页面
+        for _ in 0..<500 where model.runs.isRunning { try await Task.sleep(nanoseconds: 10_000_000) }
+        XCTAssertEqual(model.runs.outputs["m1"]?.status, .review, "离开页面后运行结果仍落回模型")
+        let back = NSHostingView(rootView: CanvasPage(model: model))
+        back.frame = CGRect(x: 0, y: 0, width: 1280, height: 800)
+        back.layoutSubtreeIfNeeded()
+        XCTAssertEqual(model.document.nodes.count, 2, "回到画布看到同一张图")
     }
 }

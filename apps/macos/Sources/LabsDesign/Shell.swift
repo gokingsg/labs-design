@@ -4,6 +4,9 @@ struct RootView: View {
     @EnvironmentObject private var store: WorkspaceStore
     @EnvironmentObject private var model: AppModel
     @Environment(\.accessibilityReduceMotion) private var reduced
+    /// 专业画布的图与运行状态随窗口存活：切换侧栏不丢图，运行中离开页面结果仍会落回（集成修正，2026-12-08）。
+    /// 草稿落盘仍归 PC08，退出应用后不保留。
+    @StateObject private var canvasModel = CanvasPageModel()
 
     var body: some View {
         HStack(spacing: 0) {
@@ -38,7 +41,7 @@ struct RootView: View {
         case .tasks: TasksPage()
         case .account: AccountPage()
         case .styleguide: StyleGuidePage()
-        case .canvas: CanvasPage()
+        case .canvas: CanvasPage(model: canvasModel)
         case .apps:
             PlaceholderPage(title: "应用库", subtitle: "让工作流成为随手可用的工具", items: [
                 ("square.grid.2x2", "运行应用", "从表单填写输入，在人工选择点作出选择。"),
