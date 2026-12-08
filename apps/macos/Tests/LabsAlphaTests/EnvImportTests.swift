@@ -5,7 +5,7 @@ import LabsAlpha
 // 令牌全部是满足格式正则的假字符串；导入后临时目录与 UserDefaults 不得残留明文。
 final class EnvImportTests: XCTestCase {
     // 每个测试类用独立 service 名，避免并行执行时互相污染
-    private let service = "io.insea.labs-design.alpha.tests.env-import"
+    private let service = "io.insea.labs-design.alpha.tests.env-import." + UUID().uuidString  // 同上
     private var store: KeychainCredentialStore!
     private var tempDir: URL!
 

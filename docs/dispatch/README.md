@@ -83,3 +83,9 @@ PC11（账号与设置）与 PC06 同改应用壳，等 PC06 合入后再派。
 - 账号登录协议与 `apps/desktop/src/alpha/alpha-login.cjs` 一致，已补进 PC11 卡；会话只进 Keychain，不照技能脚本写 `.env`。
 - 平台错误码表（429 限流、`*_PUBLISH_REQUIRED`、HTTP 200 内的 `NODE_EXECUTION_ERROR` / `BUDGET_LIMIT_EXCEEDED` 等）：PC04 照源只特殊处理了 `FILE_EXPIRED` 与 `aborted`，其余按通用错误透出。是否加中文映射待定（原生增强，非迁移必需）。
 - SSE 事件表（`auth.init`、`auth.consent.required`、`input.required` 等）与 `workflow-stream.js` 的终止规则相符，无需改动。
+
+## 事故记录：钥匙串弹窗（2026-12-08 14:49）
+
+PC05b 返工时为「隔离钥匙串」把测试进程的 `HOME` 改到 worktree 内的空目录，系统找不到登录钥匙串，弹出「Keychain Not Found … Reset To Defaults」。处理：结束该测试与 agent 进程，提醒用户点「取消」（点「重置为默认」会替换登录钥匙串）；用户钥匙串列表未变、无测试残留。同时把 PC04 两个钥匙串测试类的 service 名改为每次运行唯一（加 UUID），避免多个 worktree 并发跑验收时互相清除。
+
+此后提示词「卫生要求」统一追加：**不得修改 `HOME`、`CFFIXED_USER_HOME` 等用户目录环境变量，不得创建或切换钥匙串**；验收脚本按原样运行。
