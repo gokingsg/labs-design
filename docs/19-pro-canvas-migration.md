@@ -194,6 +194,16 @@ PC09 的 agent 在动手前发现两处契约缺口并按规则停下（证据�
 7. **`RunContext.projectId` 指 Alpha 项目**（4076 / 4336，网页版 `selectedProject()`），不是 Labs 项目 id。色板签名、凭证选择都用它；Labs 项目 id 如需使用，由 PC05a 另加字段并提修订。
 8. **`AlphaAccessStatus` 增加 `missing`、`denied`**：令牌路径的检查结果（index.js `checkAlphaToken`），与账号路径的 `accountDenied` 区分。
 
+### 3.8 契约修订三（2026-12-08，第 2 批派发前）
+
+派发 PC05a/PC05b 前核对发现执行器取不到凭证，另有几处与并行写作用域相关的约定。代码已改：
+
+1. **`RunContext.credentials: CredentialStore`**：执行器按 `credentials.credential(role:project: context.projectId)` 取工作流 id 与凭证；真实运行注入 `KeychainCredentialStore`（PC04），测试注入 `InMemoryCredentialStore`。取不到时报错，不得伪造结果。`init` 增加的参数带默认值，已有调用不受影响。
+2. **依赖检查**：`LabsGraphRunner/Executors/Presentation/WebRender/` 允许 `import AppKit` 与 `import WebKit`（WKWebView 离屏快照）；Runner 其它目录禁止 WebKit，AppKit 仍只允许 `Local/` 与 `WebRender/`。
+3. **回放夹具分目录**：PC05a 的夹具放 `tests/fixtures/alpha/image/`，PC05b 放 `tests/fixtures/alpha/presentation/`，用 `MockAlphaTransport(directory:)` 分别加载，避免并行任务互相覆盖；根目录两份 PC00 夹具不动。
+4. **连线规则以源为准**（PC03 卡修正）：网页版 `isValidConnection`（App.jsx 约 168 行）对非 `multi` 的输入口，已有连线时**拒绝**新连线并提示「无法连接:类型不匹配 / 输入口已占用 / 会形成环。」（i18n `toast.cantConnect`）；PC01 的 `GraphEditor.connect` 同样拒绝。原卡「单输入端口替换旧线」与源冲突，改为拒绝并给出具体原因。
+5. **令牌名称**：原生端设计令牌是 `DesignSystem.swift` 里的 `Labs` 枚举与 `Labs*` 组件（`LabsButton`、`LabsPanel`、`LabsToolbar`、`LabsTextField` 等），文档里写的「LabsTokens/LabsUI」即指它们。
+
 ## 4. 任务卡
 
 通用要求（每张卡都适用）：遵守 AGENTS.md（中文文案、无 emoji、mock 标注、只用 LabsTokens/LabsUI、不加依赖、不碰源项目与 SpaceDesign）；只写本卡 `write:` 范围；改契约（§3）须先在本文提修订并通知集成负责人；交付时在 `docs/evidence/<任务号>/验收.md` 写清做了什么、怎么验证、没验证什么，并更新 `docs/STATUS.md`。
@@ -223,9 +233,9 @@ PC09 的 agent 在动手前发现两处契约缺口并按规则停下（证据�
 
 ### PC03 · GraphCanvas：编辑交互
 - 集成补充（2026-12-08 PC02 审查）：节点标题与执行方小字间距过紧（见 docs/evidence/PC02 快照），本卡一并调整 `GraphCanvasTheme` 的标题区布局。
-- write: `Sources/LabsGraphCanvas/Interaction/**`、对应测试
+- write: `Sources/LabsGraphCanvas/**`（新代码放 `Interaction/`；为接入事件可改 `GraphCanvasView.swift`、`Render/` 与 `GraphCanvasTheme`，`Contracts.swift` 已有公开签名不改）、对应测试（2026-12-08 修订：原 scope 只含 `Interaction/`，接不进事件）
 - 依赖: PC02、PC01（命令与撤销）
-- 内容: 拖拽连线（只高亮可连端口、单输入端口替换旧线、成环拒绝并提示）；节点拖动与 8 pt 吸附、对齐辅助线；框选与 Shift 多选；删除、复制粘贴、全选；节点尺寸调整；小地图与适应窗口、缩放控件；键盘快捷键（与网页版一致并补齐 macOS 习惯：⌘Z/⇧⌘Z/⌘C/⌘V/⌘A/Delete）；空态引导。
+- 内容: 拖拽连线（只高亮可连端口、非 multi 输入口已占用时拒绝（§3.8-4，原写「替换旧线」与源冲突）、成环拒绝并提示）；节点拖动与 8 pt 吸附、对齐辅助线；框选与 Shift 多选；删除、复制粘贴、全选；节点尺寸调整；小地图与适应窗口、缩放控件；键盘快捷键（与网页版一致并补齐 macOS 习惯：⌘Z/⇧⌘Z/⌘C/⌘V/⌘A/Delete）；空态引导。
 - 验收: 交互测试覆盖每条规则；与网页版逐项对照表；撤销重做与画布状态一致。
 - 估时: 4–5 天
 
@@ -238,7 +248,7 @@ PC09 的 agent 在动手前发现两处契约缺口并按规则停下（证据�
 - 估时: 3–4 天
 
 ### PC05a · Runner 与图像类执行器
-- write: `Sources/LabsGraphRunner/Runner/**`、`Executors/Image/**`、`Tests/LabsGraphRunnerTests/**`（对应文件）
+- write: `Sources/LabsGraphRunner/Runner/**`、`Executors/Image/**`、`Tests/LabsGraphRunnerTests/**`（对应文件）、`tests/fixtures/alpha/image/**`
 - 依赖: PC01、PC04（开发期用 MockAlphaTransport）
 - 参考: `engine.js` run、`realRun.js`、`m1Run.js`、`referenceJobs.js`、`server/index.js` executeGenerate/executeRefine/历史存档、`creative.js`、`fusion.js`、`separation.js`、`vectorize.js`、`rationale.js`、`styles.js`、`illustrations.js`（select 部分）、`shared/provenance.js`、`shared/refinement.js`
 - 内容: `WorkflowRunner`（拓扑序、旁路、并发上限、取消、单节点运行、失败节点定位、重试）；generate、refine（含终稿强化）、creative、style、illustration、rationale、fusion、separation、vectorize 九个执行器；历史存档写入 `<数据目录>/node-canvas/history`，格式与源一致以便新旧互读；来源追溯（provenance）。
@@ -246,7 +256,7 @@ PC09 的 agent 在动手前发现两处契约缺口并按规则停下（证据�
 - 估时: 5–6 天
 
 ### PC05b · 演示文稿链执行器
-- write: `Sources/LabsGraphRunner/Executors/Presentation/**`、对应测试
+- write: `Sources/LabsGraphRunner/Executors/Presentation/**`（WKWebView 只放 `WebRender/`，§3.8-2）、对应测试、`tests/fixtures/alpha/presentation/**`
 - 依赖: PC01、PC04、PC09（版式资源）
 - 参考: `server/slide-style.js`、`deck.js`、`presentation.js`、`presentation-fast.js`、`presentation-quality.js`、`presentation-render.js`、`presentation-archive.js`、`presentation-agent.js`、`shared/slide-style*.js|json`、`shared/deck*.js|json`、`shared/presentation*.js|json`
 - 内容: slideStyle、slideStyleAuto、deck 三个执行器；52 种版式选择；HTML 生成与设计复核；HTML 渲染改为 WKWebView 离屏快照（只加载本地文件，拦截其它导航）；存档。

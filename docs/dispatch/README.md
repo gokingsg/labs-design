@@ -62,3 +62,16 @@ scripts/dispatch-pi.sh PC09 llm-gateway--gpt-6.1-terra
 - 临时文件只放 `apps/macos/.build/<任务号小写>-tmp/`，不得写 `/tmp`。
 - 用 `timeout` 排查挂起时，超时后结束本 worktree 的 `xctest` 子进程。
 - 涉及 Keychain 的测试跑完须确认对应 service 无残留（只查存在性）。
+
+## 第 2 批（2026-12-08 派发）
+
+派发前核对源码，发现执行器取不到凭证，做了契约修订三（docs/19 §3.8）：`RunContext.credentials`、`WebRender/` 允许 WebKit、回放夹具分目录、PC03 连线规则改为「已占用即拒绝」（以 App.jsx 为准）、令牌名称说明。PC05b 核对出画布演示文稿链只走 `deck.js` + `slide-style.js`，`presentation*.js` 不移植。
+
+| 任务 | 模型 | 写作用域要点 | 并行冲突处理 |
+|---|---|---|---|
+| PC03 | gpt-6.2-sol | `LabsGraphCanvas/**`（原卡只含 `Interaction/`，接不进事件，已放宽） | 复制粘贴、撤销重做经新增的 delegate 可选方法交给宿主 |
+| PC05a | kimi-k3 | `Runner/**`、`Executors/Image/**`、夹具 `alpha/image/` | 演示文稿执行器以可注入表接入，测试用桩 |
+| PC05b | gpt-6.1-terra | `Executors/Presentation/**`、夹具 `alpha/presentation/` | 与 PC05a 重复的小工具各写一份，集成时合并 |
+| PC06 | gpt-6.2-sol | `Graph/CanvasPage.swift`、`Graph/Panels/**`、Shell 一行 | 只用画布现有公开 API；运行、历史、发布、导入导出置灰待接入 |
+
+PC11（账号与设置）与 PC06 同改应用壳，等 PC06 合入后再派。

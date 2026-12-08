@@ -33,3 +33,13 @@ final class PortInputContractTests: XCTestCase {
         XCTAssertEqual(output.result, "主视觉")
     }
 }
+
+final class RunContextCredentialTests: XCTestCase {
+    func testContextCarriesCredentialStore() {
+        let store = InMemoryCredentialStore([InMemoryCredentialStore.key(role: "generate", project: "4076"): (workflowId: "wf-g", credential: .token("tok-test"))])
+        let context = RunContext(projectId: "4076", historyDirectory: FileManager.default.temporaryDirectory,
+                                 alpha: MockAlphaTransport(fixtures: [:]), credentials: store)
+        XCTAssertEqual(context.credentials.credential(role: "generate", project: "4076")?.workflowId, "wf-g")
+        XCTAssertNil(context.credentials.credential(role: "refine", project: "4076"), "未配置的角色取不到凭证")
+    }
+}

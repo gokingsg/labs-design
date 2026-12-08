@@ -20,9 +20,14 @@ public struct RunContext {
     public var historyDirectory: URL
     public var alpha: AlphaTransport
     public var cancellation: CancellationToken
+    /// 按「项目 × 角色」取工作流 id 与凭证（契约修订三）。真实运行注入 Keychain 存储（PC04），测试注入内存表。
+    /// 取不到时执行器应报错「未配置…」，不得伪造结果。
+    public var credentials: CredentialStore
 
-    public init(projectId: String, historyDirectory: URL, alpha: AlphaTransport, cancellation: CancellationToken = CancellationToken()) {
+    public init(projectId: String, historyDirectory: URL, alpha: AlphaTransport, cancellation: CancellationToken = CancellationToken(),
+                credentials: CredentialStore = InMemoryCredentialStore()) {
         self.projectId = projectId; self.historyDirectory = historyDirectory; self.alpha = alpha; self.cancellation = cancellation
+        self.credentials = credentials
     }
 }
 
