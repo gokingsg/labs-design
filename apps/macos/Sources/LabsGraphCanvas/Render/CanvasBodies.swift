@@ -1,0 +1,110 @@
+import AppKit
+import QuartzCore
+
+/// 独立容器把 AppKit 节点体保持在画布坐标尺寸中，避免缩放时重新排列表单控件。
+final class CanvasBodyHost: NSView {
+    let body: NSView
+    var acceptsInput = true
+    private var occlusion: CGPath?
+    override var isFlipped: Bool { true }
+
+    init(body: NSView) {
+        self.body = body
+        super.init(frame: .zero)
+        clipsToBounds = true
+        addSubview(body)
+    }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    func place(in rect: CGRect, canvasSize: CGSize) {
+        if frame != rect { frame = rect }
+        if bounds.size != canvasSize { setBoundsSize(canvasSize) }
+        if body.frame != bounds { body.frame = bounds }
+        if let mask = layer?.mask, mask.frame != bounds {
+            CATransaction.begin()
+            CATransaction.setDisableActions(true)
+            mask.frame = bounds
+            CATransaction.commit()
+        }
+    }
+
+    func setOcclusion(_ path: CGPath?) {
+        occlusion = path
+        guard let path else { layer?.mask = nil; return }
+        wantsLayer = true
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        let mask = CAShapeLayer()
+        mask.frame = bounds
+        mask.path = path
+        layer?.mask = mask
+        CATransaction.commit()
+    }
+
+    override func hitTest(_ point: NSPoint) -> NSView? {
+        guard acceptsInput, occlusion?.contains(convert(point, from: superview)) != false else { return nil }
+        // 节点体的空白区域仍应选中节点，不吞掉画布的鼠标事件。
+        let hit = super.hitTest(point)
+        return hit === self ? nil : hit
+    }
+}
+
+extension GraphCanvasView {
+    /// 由节点体提供方在外部数据变化时调用；只请求当前可见的节点。
+    public func reloadBodyViews() {
+        for id in Array(requestedBodies) { removeBody(for: id) }
+        updateBodyViews()
+    }
+
+    func removeBody(for id: String) {
+        requestedBodies.remove(id)
+        if let old = bodies.removeValue(forKey: id) {
+            old.removeFromSuperview()
+            invalidate(item: .node(id))
+        }
+    }
+
+    func updateBodyViews(geometryChanged: Bool = false) {
+        let visible = viewportVisibleRect
+        guard delegate != nil, viewport.zoom >= 0.5, !visible.isEmpty else {
+            for id in Array(requestedBodies) { removeBody(for: id) }
+            return
+        }
+        let visibleOnCanvas = CGRect(origin: canvasPoint(fromView: visible.origin),
+                                     size: CGSize(width: visible.width / viewport.zoom, height: visible.height / viewport.zoom))
+        let eligible = scene.nodes.enumerated().filter {
+            !$0.element.frame.intersection(visibleOnCanvas).isEmpty && !$0.element.bodyFrame.isEmpty
+        }
+        let ids = Set(eligible.map { $0.element.id })
+        for id in requestedBodies.subtracting(ids) { removeBody(for: id) }
+        for (index, node) in eligible {
+            var mounted = false
+            if requestedBodies.insert(node.id).inserted, let body = delegate?.canvas(self, bodyViewFor: node.node) {
+                let host = CanvasBodyHost(body: body)
+                bodies[node.id] = host
+                addSubview(host)
+                invalidate(item: .node(node.id))
+                mounted = true
+            }
+            guard let host = bodies[node.id] else { continue }
+            host.place(in: viewRect(fromCanvas: node.bodyFrame), canvasSize: node.bodyFrame.size)
+            let unavailable = node.executor == .unavailable, bypass = node.node.data.bypass
+            host.acceptsInput = !unavailable && !bypass
+            host.alphaValue = unavailable ? theme.unavailableOpacity : bypass ? theme.bypassOpacity : 1
+            if mounted || geometryChanged { updateOcclusion(of: host, nodeIndex: index, body: node.bodyFrame) }
+        }
+    }
+
+    private func updateOcclusion(of host: CanvasBodyHost, nodeIndex: Int, body: CGRect) {
+        // 子视图总在自绘画布之后合成，只在几何改变时裁掉更上层节点覆盖的区域。
+        var visible: CGPath?
+        for node in scene.nodes.suffix(from: nodeIndex + 1) where body.intersects(node.paintBounds) {
+            let overlap = body.intersection(node.paintBounds).offsetBy(dx: -body.minX, dy: -body.minY)
+            let region = visible ?? CGPath(rect: CGRect(origin: .zero, size: body.size), transform: nil)
+            visible = region.subtracting(CGPath(rect: overlap, transform: nil))
+        }
+        host.setOcclusion(visible)
+    }
+}
