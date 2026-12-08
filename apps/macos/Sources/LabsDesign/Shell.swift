@@ -38,11 +38,7 @@ struct RootView: View {
         case .tasks: TasksPage()
         case .account: AccountPage()
         case .styleguide: StyleGuidePage()
-        case .canvas:
-            PlaceholderPage(title: "专业画布", subtitle: "把灵感连接成工作流", items: [
-                ("point.3.connected.trianglepath.dotted", "节点与连线", "原生节点编辑、类型化端口与画布缩放。"),
-                ("play", "运行与发布", "单节点试跑、整图运行与应用发布。"),
-                ("clock.arrow.circlepath", "版本与历史", "保留每一次探索，按项目恢复工作。")])
+        case .canvas: CanvasPage()
         case .apps:
             PlaceholderPage(title: "应用库", subtitle: "让工作流成为随手可用的工具", items: [
                 ("square.grid.2x2", "运行应用", "从表单填写输入，在人工选择点作出选择。"),

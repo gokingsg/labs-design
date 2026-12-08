@@ -63,7 +63,8 @@ public struct GraphCanvasTheme {
     public var dividerWidth: CGFloat = 0.5
     // 原生几何与交互：兼容 PC00 尺寸；命中宽度采用 RF 默认 20 pt 交互带（半宽 10）。
     public var fallbackWidth: CGFloat = 208
-    public var headerHeight: CGFloat = 48
+    public var headerHeight: CGFloat = 52
+    public var titleCaptionGap: CGFloat = 4
     public var portRowHeight: CGFloat = 18
     public var footerInset: CGFloat = 8
     public var contentTop: CGFloat = 8
@@ -71,6 +72,47 @@ public struct GraphCanvasTheme {
     public var portHoverScale: CGFloat = 1.3  // styles.css .port-dot:hover
     public var portHitRadius: CGFloat = 8
     public var edgeHitRadius: CGFloat = 10
+
+    // 交互令牌：缩放不改变视图空间中的拖动阈值、描边与控件尺寸。
+    public var dragThreshold: CGFloat = 3
+    public var snapStep: CGFloat = 8
+    public var alignmentTolerance: CGFloat = 2
+    public var guideColor = color(0x1861ff).withAlphaComponent(0.72)
+    public var guideWidth: CGFloat = 1
+    public var guideExtension: CGFloat = 10
+    public var marqueeFill = color(0x1861ff).withAlphaComponent(0.12)
+    public var marqueeLineWidth: CGFloat = 1
+    public var connectionColor = color(0x2e6a3b)
+    public var connectionDash: [CGFloat] = [5, 4]
+    public var connectionLineWidth: CGFloat = 1.6
+    public var connectionHalo: CGFloat = 3
+    public var resizeHandleSize: CGFloat = 7
+    public var resizeHitSize: CGFloat = 16
+    public var resizeHandleRadius: CGFloat = 2
+    // SeaNode、LabNode、RefineNode 的 NodeResizer 下限。
+    public var compactMinimum = CGSize(width: 208, height: 84)
+    public var uploadMinimum = CGSize(width: 208, height: 150)
+    public var textMinimum = CGSize(width: 248, height: 160)
+    public var multiMinimumWidth: CGFloat = 248
+    public var refinementMinimum = CGSize(width: 300, height: 300)
+    public var wideMinimum = CGSize(width: 360, height: 320)
+    public var fusionMinimum = CGSize(width: 360, height: 720)
+    public var labMinimum = CGSize(width: 320, height: 330)
+
+    public var widgetInset: CGFloat = 12
+    public var widgetRadius: CGFloat = 8
+    public var widgetLineWidth: CGFloat = 1
+    public var minimapSize = CGSize(width: 156, height: 100)
+    public var minimapMinimumViewHeight: CGFloat = 240
+    public var minimapPadding: CGFloat = 8
+    public var minimapNodeFill = color(0xc9c4bb)
+    public var minimapViewportFill = color(0x1861ff).withAlphaComponent(0.10)
+    public var zoomButtonSize: CGFloat = 30
+    public var zoomSymbolSize: CGFloat = 16
+    public var zoomStep: CGFloat = 1.25
+    public var emptyTitleSize: CGFloat = 16
+    public var emptyDetailSize: CGFloat = 13
+    public var emptyLineGap: CGFloat = 26
 
     public init(background: NSColor = GraphCanvasTheme.color(0xf9f8f6), nodeFill: NSColor = GraphCanvasTheme.color(0xffffff),
                 nodeStroke: NSColor = GraphCanvasTheme.color(0xe7e4de), nodeCornerRadius: CGFloat = 12, placeholderHeight: CGFloat = 120) {
@@ -86,7 +128,7 @@ public struct GraphCanvasTheme {
     }
 
     var nodeBleed: CGFloat {
-        max(selectedNodeLineWidth / 2, nodeLineWidth / 2, portRadius * max(1, portHoverScale) + nodeLineWidth / 2)
+        max(selectedNodeLineWidth / 2, nodeLineWidth / 2, portRadius * max(1, portHoverScale) + nodeLineWidth / 2, portRadius + connectionHalo)
     }
 
     var edgeBleed: CGFloat { max(edgeLineWidth, highlightedEdgeLineWidth) / 2 }

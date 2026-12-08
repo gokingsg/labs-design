@@ -58,7 +58,9 @@ extension GraphCanvasView {
     }
 
     func refreshHover() {
-        let hit = hoverPoint.flatMap { hitTest(at: $0) }
+        let hit: GraphCanvasHit?
+        if case .wire = editGesture { hit = nil }
+        else { hit = hoverPoint.flatMap { editChromeContains($0) ? nil : hitTest(at: $0) } }
         guard hit != hoveredItem else { return }
         invalidate(item: hoveredItem)
         hoveredItem = hit

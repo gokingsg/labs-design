@@ -67,6 +67,7 @@ extension GraphCanvasView {
     }
 
     func updateBodyViews(geometryChanged: Bool = false) {
+        defer { updateChromeOverlay() }
         let visible = viewportVisibleRect
         guard delegate != nil, viewport.zoom >= 0.5, !visible.isEmpty else {
             for id in Array(requestedBodies) { removeBody(for: id) }
@@ -84,7 +85,7 @@ extension GraphCanvasView {
             if requestedBodies.insert(node.id).inserted, let body = delegate?.canvas(self, bodyViewFor: node.node) {
                 let host = CanvasBodyHost(body: body)
                 bodies[node.id] = host
-                addSubview(host)
+                addSubview(host, positioned: chromeOverlay == nil ? .above : .below, relativeTo: chromeOverlay)
                 invalidate(item: .node(node.id))
                 mounted = true
             }
@@ -94,6 +95,25 @@ extension GraphCanvasView {
             host.acceptsInput = !unavailable && !bypass
             host.alphaValue = unavailable ? theme.unavailableOpacity : bypass ? theme.bypassOpacity : 1
             if mounted || geometryChanged { updateOcclusion(of: host, nodeIndex: index, body: node.bodyFrame) }
+        }
+    }
+
+    private func updateChromeOverlay() {
+        if bodies.isEmpty {
+            if let chromeOverlay {
+                chromeOverlay.removeFromSuperview()
+                self.chromeOverlay = nil
+                needsDisplay = true
+            }
+        } else {
+            let overlay = chromeOverlay ?? CanvasChromeOverlay(frame: bounds)
+            if chromeOverlay == nil {
+                chromeOverlay = overlay
+                addSubview(overlay, positioned: .above, relativeTo: nil)
+                needsDisplay = true
+            }
+            if overlay.frame != bounds { overlay.frame = bounds }
+            overlay.needsDisplay = true
         }
     }
 
