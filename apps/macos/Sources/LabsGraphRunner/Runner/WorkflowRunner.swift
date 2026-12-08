@@ -315,6 +315,9 @@ public final class WorkflowRunner {
             }
             guard let upstreamOutput, upstreamOutput.status != .error else { problem = true; continue }
             guard var value = RunnerInputs.portValue(upstreamOutput, sourceHandle: edge.sourceHandle) else { continue }
+            if let sourceNode = docNodes[source] {
+                value = RunnerInputs.resolveSlideStyle(value, output: upstreamOutput, upstream: sourceNode)
+            }
             if mode == .live, let sourceNode = docNodes[source],
                let targetDef = registry.definition(node.data.defId),
                let port = targetDef.inputs.first(where: { $0.name == edge.targetHandle }),
