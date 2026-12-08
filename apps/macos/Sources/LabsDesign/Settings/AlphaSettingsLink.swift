@@ -15,7 +15,7 @@ enum AlphaSettingsLink {
 /// 属性栏提示：执行方为 Alpha、但当前项目该角色不可用的节点显示一行提示并提供跳转。
 struct AlphaRoleAccessHint: View {
     var role: String
-    var center: AlphaAccountCenter = .shared
+    @ObservedObject var center: AlphaAccountCenter = .shared
     @Environment(\.openSettings) private var openSettings
 
     private var item: AlphaRoleAvailabilityItem? {

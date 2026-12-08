@@ -2,7 +2,7 @@ import SwiftUI
 
 /// 「我的账号」页的 Alpha 区块：与设置「账号」页共用 `AlphaAccountCenter` 与登录状态组件。
 struct AlphaAccountSection: View {
-    var center: AlphaAccountCenter = .shared
+    @ObservedObject var center: AlphaAccountCenter = .shared
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {

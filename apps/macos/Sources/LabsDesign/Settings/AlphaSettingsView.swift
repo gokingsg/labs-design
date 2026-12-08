@@ -5,7 +5,7 @@ import SwiftUI
 /// 设置窗口「账号」页内容（StyleGuide.swift 的 `case "账号":` 分支）。
 /// 布局对照 `AlphaAccessDialog.jsx`：登录状态区、导入授权配置、各角色可用性。
 struct AlphaSettingsView: View {
-    var center: AlphaAccountCenter = .shared
+    @ObservedObject var center: AlphaAccountCenter = .shared
 
     var body: some View {
         ScrollView {
@@ -25,7 +25,7 @@ struct AlphaSettingsView: View {
 /// 登录状态区：未登录 / 等待浏览器授权（可取消）/ 已登录 / 退出登录。
 /// 「我的账号」页复用同一组件，不写两份逻辑。
 struct AlphaLoginStateView: View {
-    var center: AlphaAccountCenter
+    @ObservedObject var center: AlphaAccountCenter
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -76,7 +76,7 @@ struct AlphaLoginStateView: View {
 /// 导入授权配置：NSOpenPanel 选文件 → 读取一次 → AlphaEnvImport 写入 Keychain。
 /// 不保留文件副本，不显示令牌；报告只含角色名与键名。
 struct AlphaImportSection: View {
-    var center: AlphaAccountCenter
+    @ObservedObject var center: AlphaAccountCenter
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
@@ -132,7 +132,7 @@ struct AlphaImportSection: View {
 /// 各角色可用性：按项目列出 12 个角色，状态照搬 /api/alpha-access/status。
 /// 检查在后台任务执行，不阻塞 UI。
 struct AlphaAvailabilityView: View {
-    var center: AlphaAccountCenter
+    @ObservedObject var center: AlphaAccountCenter
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
