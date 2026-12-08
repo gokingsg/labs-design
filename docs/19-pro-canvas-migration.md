@@ -41,6 +41,8 @@
 
 ## 2. 开工前需负责人确认的决策
 
+> 2026-12-08 负责人确认：D0–D6 全部按「建议」列执行。D0 已完成（初始提交 `e36d40c`，分支开发）；D1 已写入 docs/04 §9.1；D6 无账号，执行类任务只用回放夹具验收，不得宣称真实可用。
+
 | 编号 | 决策 | 建议 | 影响 |
 |---|---|---|---|
 | D0 | 版本管理 | **先 `git init` 并提交现状**；每个 agent 在自己的分支或 worktree 上工作，由集成负责人合并。当前目录不是 git 仓库，多人并行无法隔离与回滚。 | 全部 |
@@ -162,6 +164,22 @@ public enum GraphCommand { case addNodes([GraphNode]), removeNodes(Set<String>),
 ```
 
 节点外框、标题、端口、状态角标、连线由 `GraphCanvasView` 用 Core Graphics 绘制；节点体（表单、候选图、预览）是 `bodyViewFor` 返回的 `NSHostingView`，只为可见且缩放 ≥ 50% 的节点挂载，其余显示占位摘要。撤销栈与命令应用在 `LabsGraphCore` 的 `GraphEditor`（PC01）中，画布只发命令。
+
+### 3.6 PC00 落地修订（2026-12-08）
+
+代码以 `apps/macos/Sources/*/Contracts.swift` 为准，以下是相对上文的修订，后续任务按代码执行：
+
+1. **未知字段保留**：`GraphDocument`、`GraphNode`、`NodeStyle`、`NodeData`、`GraphEdge` 增加 `extra: [String: JSONValue]`。网页版把 React Flow 连线对象原样入盘（含 `type: "default"` 等），不保留会在往返时丢字段。`NodeData` 丢弃运行态 `status`/`output`/`unavailable`，`GraphEdge` 丢弃 `selected`。
+2. **`sourceHandle` / `targetHandle` 改为 `String?`**：React Flow 允许为空。
+3. **`position` 编码为 `{x, y}`**：`CGPoint` 默认 Codable 编码成数组，与网页版不兼容，已改为手写编解码。
+4. **依赖补充**：`LabsAlpha → LabsGraphCore`（平台输入输出用 `JSONValue`），方向仍向下。
+5. **类型归属**：`RunStatus`、`NodeOutput`、`GraphCommand` 在 `LabsGraphCore`（画布与编辑器都要用）；`RunContext`、`NodeExecutor`、`RunObserver`、`CancellationToken` 在 `LabsGraphRunner`。
+6. **Alpha 结果类型**：`AlphaRunResult{status: succeeded/aborted/failed, outputs, elapsedMs, requestId, errorMessage, mock}`；`AlphaStreamEvent{name, data}`，`terminalResult` 的终止规则照搬 `workflow-stream.js`。`AlphaRunResult.mock` 由传输层决定，回放一律为 true，执行器必须把它传到 `NodeOutput.mock`。
+7. **画布代理新增** `canvas(_:viewportChanged:)`（视口不进撤销栈但要写回草稿）；`selectionChanged`、`bodyViewFor`、`viewportChanged` 有空默认实现。
+8. **画布配色注入**：`LabsGraphCanvas` 不能引用应用壳里的 `LabsTokens`，新增 `GraphCanvasTheme`，默认只用系统语义色，由 LabsDesign 在 PC06 按令牌注入。PC02 新增的颜色、尺寸都放进这个结构，不在绘制代码里硬编码。
+9. **缩放范围** 0.25–2、适应视窗边距 10%，与网页版 ReactFlow 一致。
+10. **未接入节点**：`UnavailableExecutor` 返回 `skipped`、无端口数据、`mock = false`、`notes` 写原因（没有伪造结果，所以不算模拟）。
+11. **回放夹具格式** 见 `tests/fixtures/alpha/README.md`。
 
 ## 4. 任务卡
 

@@ -1,0 +1,14 @@
+{
+  "workflowId": "fixture-image",
+  "notes": "PC00 回放样例：手写的最小数据，不是真实平台输出。形状照 workflow-stream.js 的事件与结果。",
+  "access": "accepted",
+  "stream": [
+    { "event": "workflow.started", "data": { "request_id": "fixture-req-1" } },
+    { "event": "node.started", "data": { "node_id": "generate" } },
+    { "event": "node.finished", "data": { "node_id": "generate" } },
+    { "event": "workflow.completed", "data": { "status": "succeeded", "elapsed_time_ms": 1200,
+      "outputs": { "images": [ { "fileId": "fixture-file-1", "file": "candidate-1.png" } ], "text": "回放：候选图 1 张" } } }
+  ],
+  "upload": { "fileId": "fixture-upload-1" },
+  "files": { "fixture-file-1": { "mime": "image/png", "base64": "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGP4+P41AAWgAsyuMzVJAAAAAElFTkSuQmCC" } }
+}

@@ -1,0 +1,26 @@
+#!/bin/zsh
+# 原生端一键构建与测试（PC00）。各 agent 交付前必须本地跑通。
+# 用法：apps/macos/scripts/test-all.sh [--filter <XCTest 过滤>]
+set -euo pipefail
+cd "$(dirname "$0")/.."
+export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
+
+echo '== swift build'
+swift build
+
+echo '== swift test'
+if [[ "${1:-}" == "--filter" && -n "${2:-}" ]]; then
+  swift test --filter "$2"
+else
+  swift test
+fi
+
+echo '== 依赖方向检查'
+# LabsGraphCore 不得依赖 AppKit / SwiftUI / 网络；LabsGraphCanvas 不得依赖执行与网络。
+fail=0
+if grep -rnE '^import (AppKit|SwiftUI|LabsAlpha|LabsGraphRunner|LabsGraphCanvas)' Sources/LabsGraphCore; then fail=1; fi
+if grep -rnE 'URLSession' Sources/LabsGraphCore Sources/LabsGraphCanvas; then fail=1; fi
+if grep -rnE '^import (LabsAlpha|LabsGraphRunner)' Sources/LabsGraphCanvas; then fail=1; fi
+if grep -rnE '^import (SwiftUI|AppKit|LabsGraphCanvas)' Sources/LabsAlpha Sources/LabsGraphRunner; then fail=1; fi
+(( fail == 0 )) || { echo '依赖方向违规（见上）' >&2; exit 1; }
+echo '全部通过'

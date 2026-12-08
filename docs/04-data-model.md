@@ -237,6 +237,22 @@ type ProjectState = {
 | 浏览器存储（同源） | `sea-flow-canvas-v2:<Labs 项目 id>` | 画板草稿按 Labs 项目分开保存。 |
 | 浏览器存储（同源） | `sea-flow-alpha-project` | 画板使用的 Alpha 项目，Labs「服务连接」与画板共用。 |
 
+### 9.1 原生画布草稿（PC00 · D1，2026-12-08 负责人确认）
+
+原生端（`apps/macos`）不读浏览器存储，画板草稿改存文件：
+
+| 项 | 约定 |
+|---|---|
+| 位置 | `<数据目录>/canvas/<Labs 项目 id>.json`；上一版另存 `<Labs 项目 id>.json.bak` |
+| 写入 | 原子写入（先写临时文件再替换），失败不破坏现有文件 |
+| 内容 | 与网页版 `sea-flow-canvas-v2:<项目 id>` 同构：`{schemaVersion, nodes, edges, viewport}`；网页版没有 `schemaVersion`，读取时视为 1，高于当前版本拒绝读取 |
+| 节点 | `{id, type, position:{x,y}, style?, width?, height?, data:{defId, params, bypass}}`；运行态 `status`/`output` 不入盘 |
+| 连线 | React Flow 连线对象原样保存（`id, source, sourceHandle, target, targetHandle` 及 `type` 等其它字段）；选中态不入盘 |
+| 未知字段 | 原样保留并写回（Swift 侧 `extra`），保证网页版草稿往返不丢字段 |
+| 旧草稿 | 网页版不改动（D2）；原生画板提供「导入 JSON」，文件格式同上 |
+
+Swift 类型：`LabsGraphCore.GraphDocument` / `GraphNode` / `GraphEdge`（docs/19 §3.1）。读写实现由 PC08 完成。
+
 ## 10. 已退役字段（T39）
 
 `workspace.json` 中的 `graphs`（Labs 内置编辑器草稿）与 `studio`（本机 Studio 版本）不再读写，旧数据原样保留，`/api/state` 仍会带出但前端不使用。对应接口 `/api/graphs/*`、`/api/studio`、`/api/runs`、`/api/handoff`、`/api/alpha/workflow-check` 已删除。`jobs[]` 中历史的本机 Studio 任务仍可在任务记录查看。

@@ -1,0 +1,8 @@
+{
+  "workflowId": "fixture-denied",
+  "notes": "PC00 回放样例：模拟账号无权限、运行被中止。",
+  "access": "accountDenied",
+  "stream": [
+    { "event": "auth.denied", "data": { "message": "账号无权运行该工作流" } }
+  ]
+}

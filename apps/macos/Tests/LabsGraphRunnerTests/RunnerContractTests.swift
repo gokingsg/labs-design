@@ -1,0 +1,25 @@
+import XCTest
+import LabsGraphCore
+import LabsAlpha
+import LabsGraphRunner
+
+// PC00 占位测试：执行契约可用，未接入节点不伪造输出。
+final class RunnerContractTests: XCTestCase {
+    func testUnavailableExecutorSkipsWithoutFakeOutput() async throws {
+        let context = RunContext(projectId: "p1", historyDirectory: FileManager.default.temporaryDirectory,
+                                 alpha: MockAlphaTransport(fixtures: [:]))
+        let node = GraphNode(id: "n1", position: .zero, data: NodeData(defId: "concept.unknown"))
+        let output = try await UnavailableExecutor().run(node: node, inputs: [:], context: context)
+        XCTAssertEqual(output.status, .skipped)
+        XCTAssertTrue(output.ports.isEmpty, "未接入节点不得产生端口数据")
+        XCTAssertFalse(output.mock)
+        XCTAssertNotNil(output.notes)
+    }
+
+    func testCancellationToken() {
+        let token = CancellationToken()
+        XCTAssertFalse(token.isCancelled)
+        token.cancel()
+        XCTAssertTrue(token.isCancelled)
+    }
+}
