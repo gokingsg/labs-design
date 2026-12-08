@@ -97,6 +97,7 @@ struct CanvasBodyText: View {
     let rows: Int
     var limit: Int? = nil
     var availableHeight: CGFloat? = nil
+    var fillsBody = false
     @State private var draft: String?
     @FocusState private var focused: Bool
 
@@ -116,7 +117,9 @@ struct CanvasBodyText: View {
                     .padding(Labs.radiusS).allowsHitTesting(false).accessibilityHidden(true)
             }
         }
-        .font(Labs.body).frame(height: min(availableHeight ?? .infinity, Labs.listRowHeight / 3 * CGFloat(rows)))
+        .font(Labs.body)
+        .frame(height: fillsBody ? (availableHeight ?? Labs.nodePromptMinimumHeight)
+               : min(availableHeight ?? .infinity, Labs.listRowHeight / 3 * CGFloat(rows)))
         .clipped()
         .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusS))
         .overlay(RoundedRectangle(cornerRadius: Labs.radiusS).stroke(focused ? Labs.link : Labs.hairline, lineWidth: Labs.hairlineWidth))

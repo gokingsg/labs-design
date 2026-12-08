@@ -5,10 +5,11 @@ import SwiftUI
 struct CanvasBodyAssetButton: View {
     let model: CanvasPageModel
     let id: String
+    var title = "从项目素材选择"
     @State private var presenting = false
 
     var body: some View {
-        LabsButton(title: "从项目素材选择", symbol: "folder", kind: .quiet) { presenting = true }
+        LabsButton(title: title, symbol: "folder", kind: .quiet) { presenting = true }
             .disabled(model.runs.isRunning)
             .sheet(isPresented: $presenting) { CanvasBodyAssetPicker(model: model, id: id) }
     }

@@ -29,6 +29,9 @@ public final class GraphCanvasView: NSView {
     public var registry: NodeRegistry {
         didSet { cancelEditing(restoreSelection: false); rebuildScene(reloadAll: true, reloadBodies: true) }
     }
+    /// 节点菜单选中目标后，请宿主显示属性栏；不属于草稿编辑命令。
+    public var onInspectNode: (() -> Void)?
+
     public var runState: [String: RunStatus] = [:] {
         didSet {
             for id in Set(oldValue.keys).union(runState.keys) where oldValue[id] != runState[id] { invalidate(item: .node(id)) }
@@ -90,7 +93,8 @@ public final class GraphCanvasView: NSView {
             return self
         }
         let local = convert(point, from: superview)
-        if editChromeContains(local) || resizeNode(at: local) != nil { return self }
+        if editChromeContains(local) || resizeNode(at: local) != nil || menuNode(at: local) != nil { return self }
+        if hit !== self, case .port = hitTest(at: local) { return self }
         return hit
     }
 
@@ -180,9 +184,13 @@ public final class GraphCanvasView: NSView {
             let nodesReordered = newOrder.filter { old.nodeByID[$0] != nil } != oldOrder.filter { scene.nodeByID[$0] != nil }
             let edgesReordered = newEdges.filter { old.edgeByID[$0] != nil } != oldEdges.filter { scene.edgeByID[$0] != nil }
             for node in old.nodes where nodesReordered || scene.nodeByID[node.id]?.node != node.node
-                || scene.nodeByID[node.id]?.frame != node.frame { invalidate(canvasRect: node.paintBounds) }
+                || scene.nodeByID[node.id]?.frame != node.frame || scene.nodeByID[node.id]?.portStates != node.portStates {
+                invalidate(canvasRect: node.paintBounds)
+            }
             for node in scene.nodes where nodesReordered || old.nodeByID[node.id]?.node != node.node
-                || old.nodeByID[node.id]?.frame != node.frame { invalidate(canvasRect: node.paintBounds) }
+                || old.nodeByID[node.id]?.frame != node.frame || old.nodeByID[node.id]?.portStates != node.portStates {
+                invalidate(canvasRect: node.paintBounds)
+            }
             for edge in old.edges where edgesReordered || scene.edgeByID[edge.id]?.path !== edge.path { invalidateEdge(edge) }
             for edge in scene.edges where edgesReordered || old.edgeByID[edge.id]?.path !== edge.path { invalidateEdge(edge) }
             // 参数、尺寸与旁路变化不会重建正在编辑的表单。其提供方持有绑定，必要时显式刷新。
@@ -324,6 +332,11 @@ public final class GraphCanvasView: NSView {
         window?.makeFirstResponder(self)
         let point = point(for: event)
         if spaceHeld { cancelEditing(); panDrag = (event.buttonNumber, point); return }
+        if !editChromeContains(point), let node = menuNode(at: point) {
+            cancelEditing()
+            NSMenu.popUpContextMenu(nodeMenu(for: node), with: event, for: self)
+            return
+        }
         beginEditing(at: point, modifiers: event.modifierFlags)
     }
     public override func mouseDragged(with event: NSEvent) {

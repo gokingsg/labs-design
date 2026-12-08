@@ -121,6 +121,8 @@ struct CanvasBodyImageInput: View {
     var allowed: [UTType] = [.image]
     var wired: [CanvasBodyPicture] = []
     var replaceConnection = false
+    var nodeFooter = false
+    var measuring = false
     @State private var target = false
     @State private var loading = false
 
@@ -133,37 +135,70 @@ struct CanvasBodyImageInput: View {
     }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Labs.radiusXS) {
-            LabsButton(title: buttonTitle, symbol: "photo.badge.plus", kind: .quiet, action: choose)
-                .disabled(loading || (maxCount > 1 && images.count >= maxCount))
-            let history = model.runs.environment.historyDirectory
-            if !wired.isEmpty || !images.isEmpty {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: Labs.listRowHeight), spacing: Labs.radiusXS)], spacing: Labs.radiusXS) {
-                    ForEach(wired.indices, id: \.self) { index in
-                        CanvasBodyThumbnail(picture: wired[index], history: history, height: Labs.listRowHeight)
-                    }
-                    ForEach(images.indices, id: \.self) { index in
-                        VStack(spacing: 0) {
-                            if allowed != [.item] {
-                                CanvasBodyThumbnail(picture: .init(images[index], title: "参考图 \(index + 1)"), history: history, height: Labs.listRowHeight)
-                            } else {
-                                Text(params["fileName"]?.stringValue ?? "文件已选择").font(Labs.caption).lineLimit(1)
-                            }
-                            LabsButton(title: "移除", kind: .quiet) { remove(index) }
-                                .accessibilityLabel("移除第 \(index + 1) 项")
-                        }
-                    }
+        VStack(alignment: .leading, spacing: nodeFooter ? Labs.nodeFooterGap : Labs.radiusXS) {
+            if nodeFooter {
+                if measuring { preview }
+                else { ScrollView { preview } }
+                HStack(spacing: Labs.radiusXS) {
+                    addButton
+                    Spacer(minLength: 0)
+                    CanvasBodyAssetButton(model: model, id: id, title: "项目素材")
                 }
+            } else {
+                addButton
+                items
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(target ? Labs.accentSoft : Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusS))
+        .background(target ? Labs.accentSoft : nodeFooter ? Labs.clear : Labs.wash,
+                    in: RoundedRectangle(cornerRadius: Labs.radiusS))
         .dropDestination(for: URL.self) { urls, _ in
             let files = urls.filter(\.isFileURL)
             guard !loading, !files.isEmpty, maxCount == 1 || images.count < maxCount else { return false }
             load(files)
             return true
         } isTargeted: { target = $0 }
+    }
+
+    private var addButton: some View {
+        LabsButton(title: buttonTitle, symbol: "photo.badge.plus", kind: .quiet, action: choose)
+            .disabled(loading || (maxCount > 1 && images.count >= maxCount))
+    }
+
+    private var preview: some View {
+        Group {
+            if wired.isEmpty && images.isEmpty {
+                VStack(spacing: Labs.radiusS) {
+                    Image(systemName: "photo").font(Labs.title)
+                    Text("将图片拖到这里，或在下方添加。").font(Labs.caption).multilineTextAlignment(.center)
+                }.foregroundStyle(Labs.muted)
+            } else { items }
+        }
+        .padding(Labs.radiusM)
+        .frame(maxWidth: .infinity, minHeight: Labs.nodePreviewMinimumHeight)
+        .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusXS))
+    }
+
+    @ViewBuilder private var items: some View {
+        let history = model.runs.environment.historyDirectory
+        if !wired.isEmpty || !images.isEmpty {
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: Labs.listRowHeight), spacing: Labs.radiusXS)], spacing: Labs.radiusXS) {
+                ForEach(wired.indices, id: \.self) { index in
+                    CanvasBodyThumbnail(picture: wired[index], history: history, height: Labs.listRowHeight)
+                }
+                ForEach(images.indices, id: \.self) { index in
+                    VStack(spacing: 0) {
+                        if allowed != [.item] {
+                            CanvasBodyThumbnail(picture: .init(images[index], title: "参考图 \(index + 1)"), history: history, height: Labs.listRowHeight)
+                        } else {
+                            Text(params["fileName"]?.stringValue ?? "文件已选择").font(Labs.caption).lineLimit(1)
+                        }
+                        LabsButton(title: "移除", kind: .quiet) { remove(index) }
+                            .accessibilityLabel("移除第 \(index + 1) 项")
+                    }
+                }
+            }
+        }
     }
 
     private var buttonTitle: String {

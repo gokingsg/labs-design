@@ -1,0 +1,58 @@
+import AppKit
+import LabsGraphCore
+
+extension GraphCanvasView {
+    private enum NodeAction: Int, CaseIterable {
+        case bypass, duplicate, delete, inspect
+
+        func title(bypassed: Bool) -> String {
+            switch self {
+            case .bypass: return bypassed ? "恢复节点" : "旁路"
+            case .duplicate: return "复制"
+            case .delete: return "删除"
+            case .inspect: return "在属性栏查看"
+            }
+        }
+    }
+
+    func menuNode(at location: CGPoint) -> CanvasNodeLayout? {
+        guard viewportVisibleRect.contains(location) else { return nil }
+        let point = canvasPoint(fromView: location)
+        guard let node = scene.nodes.last(where: { $0.frame.contains(point) && $0.outline.contains(point) }),
+              node.menuFrame.contains(point) else { return nil }
+        return node
+    }
+
+    func nodeMenu(for node: CanvasNodeLayout) -> NSMenu {
+        let menu = NSMenu()
+        for action in NodeAction.allCases {
+            let item = NSMenuItem(title: action.title(bypassed: node.node.data.bypass),
+                                  action: #selector(performNodeMenuItem(_:)), keyEquivalent: "")
+            item.target = self
+            item.tag = action.rawValue
+            item.representedObject = node.id
+            menu.addItem(item)
+        }
+        return menu
+    }
+
+    @objc func performNodeMenuItem(_ item: NSMenuItem) {
+        guard let action = NodeAction(rawValue: item.tag), let id = item.representedObject as? String,
+              let node = scene.nodeByID[id]?.node else { return }
+        switch action {
+        case .bypass: delegate?.canvas(self, apply: .setBypass([id], !node.data.bypass))
+        case .delete: delegate?.canvas(self, apply: .removeNodes([id]))
+        case .duplicate:
+            var copy = node
+            let prefix = NodeCatalog.idPrefix(for: node.data.defId)
+            repeat { copy.id = GraphIDGenerator.shared.nextId(prefix) }
+            while scene.nodeByID[copy.id] != nil || edgeIDs.contains(copy.id)
+            copy.position.x += theme.duplicateOffset
+            copy.position.y += theme.duplicateOffset
+            delegate?.canvas(self, apply: .addNodes([copy]))
+        case .inspect:
+            setSelection(nodes: [id])
+            onInspectNode?()
+        }
+    }
+}

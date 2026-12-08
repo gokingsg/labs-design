@@ -53,8 +53,9 @@ final class CanvasInteractionTests: XCTestCase {
             // 两端切线非垂直，在中点沿屏幕法线偏移。
             let dy = input.y - port.y, dx = (input.x - port.x - 2 * view.theme.portRadius) / 2
             let normal = CGPoint(x: -dy / hypot(dx, dy), y: dx / hypot(dx, dy))
-            XCTAssertEqual(view.hitTest(at: CGPoint(x: mid.x + 7 * normal.x, y: mid.y + 7 * normal.y)), .edge("ab"))
-            XCTAssertNil(view.hitTest(at: CGPoint(x: mid.x + 13 * normal.x, y: mid.y + 13 * normal.y)))
+            let inside = view.theme.edgeHitRadius - 2, outside = view.theme.edgeHitRadius + 4
+            XCTAssertEqual(view.hitTest(at: CGPoint(x: mid.x + inside * normal.x, y: mid.y + inside * normal.y)), .edge("ab"))
+            XCTAssertNil(view.hitTest(at: CGPoint(x: mid.x + outside * normal.x, y: mid.y + outside * normal.y)))
         }
         view.document.viewport = Viewport(x: -1200)
         let p = try XCTUnwrap(view.portCenter(nodeID: "c", direction: .input, name: "输入"))

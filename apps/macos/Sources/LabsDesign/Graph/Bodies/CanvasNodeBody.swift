@@ -11,6 +11,9 @@ struct CanvasNodeBody: View {
     var measuring = false
     static let textKinds: Set<String> = ["io.brief", "io.config"]
     static var compactThreshold: CGFloat { Labs.controlHeight * 2 }
+    private var minimumUsableBodyHeight: CGFloat {
+        canGenerate ? Labs.controlHeight + Labs.nodeFooterGap + Labs.listRowHeight : Self.compactThreshold
+    }
     @State private var expanded = false
     @State private var lightbox: CanvasBodyLightbox.Selection?
 
@@ -19,7 +22,9 @@ struct CanvasNodeBody: View {
     var history: URL { model.runs.environment.historyDirectory }
     var output: NodeOutput? { model.runs.outputs[id] ?? CanvasBodyHistoryRestore.display(node) }
     var status: RunStatus { model.runs.statuses[id] ?? .idle }
-    var active: Bool { model.runs.activity == .node(id) || (model.runs.activity == .simulate && [.running, .queued].contains(status)) }
+    var active: Bool {
+        model.runs.activity == .node(id) || (running && [.running, .queued].contains(status))
+    }
     var canGenerate: Bool { if case .alpha = definition.executor { return true }; return definition.id == "design.palette" }
     var running: Bool { model.runs.isRunning }
     var editable: Bool { node?.data.bypass == false }
@@ -30,24 +35,28 @@ struct CanvasNodeBody: View {
     }
 
     @ViewBuilder private var measuredContents: some View {
-        if key == "io.brief" || key == "io.config" { textBody(availableHeight: nil) }
-        else { stack }
+        if Self.textKinds.contains(key) { textBody(availableHeight: nil) }
+        else if key == "io.image" { referenceImageBody }
+        else { VStack(spacing: Labs.nodeFooterGap) { content; footer } }
     }
 
     private func textBody(availableHeight: CGFloat?) -> some View {
         editor("value", definition.param?.label ?? "输入文本", placeholder: key == "io.brief"
                ? "例如：年会主视觉，主题「同行」，为活动标题留出空间。" : (definition.param?.placeholder ?? ""),
-               rows: key == "io.brief" ? 3 : 4, availableHeight: availableHeight)
+               rows: key == "io.brief" ? 3 : 4, availableHeight: availableHeight,
+               fillsBody: key == "io.brief")
     }
 
     private var mountedContents: some View {
         GeometryReader { geometry in
-            if key == "io.brief" || key == "io.config" {
+            if Self.textKinds.contains(key) {
                 textBody(availableHeight: geometry.size.height)
-            } else if geometry.size.height < Self.compactThreshold {
+            } else if geometry.size.height < minimumUsableBodyHeight {
                 compact
+            } else if key == "io.image" {
+                referenceImageBody
             } else {
-                scrollContents
+                expandedContents
             }
         }
         .foregroundStyle(Labs.ink)
@@ -56,72 +65,105 @@ struct CanvasNodeBody: View {
     }
 
     private var compact: some View {
-        // 默认画布壳为 120 点；多端口节点有时仅余 12 点。紧凑态保留直接运行和展开入口。
+        // 显式缩小节点时，保留运行按钮与查看完整内容的入口。
         HStack(spacing: Labs.radiusS) {
-            if canGenerate {
-                Button(active ? "取消运行" : "生成本节点") { generateOrCancel() }
-                    .buttonStyle(LabsPlainPressStyle()).foregroundStyle(Labs.link)
-                    .disabled(!active && (running || !CanvasBodyPresentation.canRun(self)))
-            }
-            if let output = visibleOutput, let label = CanvasBodyResult.badge(output) {
-                Text(label).foregroundStyle(output.mock ? Labs.warning : Labs.success)
-            }
-            Button(canGenerate ? "展开" : (key == "io.output" ? "查看结果" : "展开参数")) { expanded = true }
+            Button(key == "io.output" ? "查看结果" : "展开") { expanded = true }
                 .buttonStyle(LabsPlainPressStyle())
+            Spacer(minLength: 0)
+            if canGenerate { runControl }
         }
         .font(Labs.micro).accessibilityElement(children: .contain)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
         .popover(isPresented: $expanded, arrowEdge: .trailing) {
-            scrollContents.padding(Labs.gridGap)
-                .frame(width: max(definition.defaultWidth, Labs.cardWidth), height: Labs.settingsHeight)
-                .background(Labs.paper)
+            Group {
+                if key == "io.image" { referenceImageBody } else { expandedContents }
+            }
+            .padding(Labs.nodeInset)
+            .frame(width: max(definition.defaultWidth, Labs.cardWidth), height: Labs.settingsHeight)
+            .background(Labs.paper)
         }
     }
 
-    private var scrollContents: some View {
-        ScrollView { stack }
+    private var referenceImageBody: some View {
+        CanvasBodyImageInput(model: model, id: id, key: "images", title: "添加图片", maxCount: 6,
+                             clearLegacy: true, wired: upstreamPictures("image"), nodeFooter: true,
+                             measuring: measuring)
     }
 
-    private var stack: some View {
-            VStack(alignment: .leading, spacing: Labs.radiusM) {
-                if canGenerate { runControl }
-                inputs.disabled(active)
-                if let result = visibleOutput { resultView(result) }
-                else if key == "io.output" { hint("连接上游节点，结果将在这里显示。") }
+    private var expandedContents: some View {
+        VStack(spacing: Labs.nodeFooterGap) {
+            ScrollView { content }
+            footer
+        }
+    }
+
+    private var content: some View {
+        VStack(alignment: .leading, spacing: Labs.radiusM) {
+            if canGenerate || key == "io.output" { preview }
+            else if let output = visibleOutput { resultView(output) }
+            inputs.disabled(active)
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var preview: some View {
+        VStack(alignment: .leading, spacing: Labs.radiusS) {
+            if let output = visibleOutput { resultView(output) }
+            else {
+                VStack(spacing: Labs.radiusS) {
+                    Image(systemName: key == "io.output" ? "arrow.up.right.square" : "photo").font(Labs.title)
+                    Text(emptyPreviewText).font(Labs.caption).multilineTextAlignment(.center)
+                }
+                .foregroundStyle(Labs.muted)
+                .frame(maxWidth: .infinity)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(Labs.radiusM)
+        .frame(minHeight: Labs.nodePreviewMinimumHeight)
+        .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusXS))
+    }
+
+    private var emptyPreviewText: String {
+        if key == "io.output" { return "连接上游节点，结果将在这里显示。" }
+        if active { return "正在生成结果…" }
+        if key == "M1", upstreamText("brief")?.isEmpty != false { return "连接并填写设计需求，生成后查看候选图。" }
+        return "尚未生成，结果将在这里显示。"
+    }
+
+    @ViewBuilder private var footer: some View {
+        if canGenerate || key == "io.character" {
+            HStack(spacing: Labs.radiusXS) {
                 if key == "io.character" {
                     LabsButton(title: "接入参考图节点", symbol: "arrow.right", kind: .quiet) { model.deriveBodyNode(from: id) }
+                } else if let result = visibleOutput {
+                    let candidates = CanvasBodyResult(result.result).candidates
+                    if !candidates.isEmpty, ["M1", "io.m1lab"].contains(key) {
+                        let index = candidates.indices.first { params["selectedCand"] == .number(Double($0)) } ?? 0
+                        LabsButton(title: "派生 M2", kind: .quiet) { model.deriveBodyNode(from: id, candidate: index) }.disabled(running)
+                    } else if !candidates.isEmpty, ["M2", "io.m2lab", "image.fusion"].contains(key) {
+                        LabsButton(title: "继续精修", kind: .quiet) { model.deriveBodyNode(from: id) }.disabled(running)
+                    }
                 }
-            }.frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, Labs.radiusXS)
+                Spacer(minLength: 0)
+                if canGenerate { runControl }
+            }
+        }
     }
 
-    var generateTitle: String { key == "design.palette" ? "提取五色" : "生成本节点" }
+    var generateTitle: String { "生成本节点" }
     func generateOrCancel() {
         if active { model.runs.cancel() }
         else if !running { model.generateFromBody(id) }
     }
 
     private var runControl: some View {
-        HStack(spacing: Labs.radiusS) {
-            if active {
-                ProgressView().controlSize(.small).accessibilityLabel("运行中")
-                Text("运行中").font(Labs.caption)
-                LabsButton(title: "取消", kind: .quiet, action: generateOrCancel)
-            } else {
-                LabsButton(title: generateTitle, symbol: "play.fill", kind: .primary, action: generateOrCancel)
-                    .disabled(running || !CanvasBodyPresentation.canRun(self))
-            }
-        }
+        LabsButton(title: active ? "取消" : generateTitle, kind: .primary, action: generateOrCancel)
+            .disabled(!active && (running || !CanvasBodyPresentation.canRun(self)))
     }
 
     @ViewBuilder private var inputs: some View {
         switch key {
-        case "M1":
-            if let brief = upstreamText("brief") { hint(brief) }
-            else { hint("将 Brief 文本接入 brief 后生成候选图。") }
-        case "io.image":
-            imageInput("images", "点击或拖入图片（可多选）", count: 6, legacy: true, wired: upstreamPictures("image"))
-            CanvasBodyAssetButton(model: model, id: id)
+        case "M1", "io.image": EmptyView()
         case "design.slideStyle", "design.slideStyleAuto", "design.presentation":
             CanvasBodyPresentation.inputs(self)
         case "io.m1lab":
@@ -179,7 +221,6 @@ struct CanvasNodeBody: View {
                 picker("referenceBehavior", "参考用途", [("create", "参考创作新画面"), ("refine", "保留原图进行精修")], fallback: "create")
             }
             if base.isEmpty { hint("请连接上游底图。") }
-            else { pictureGrid(base, label: "底图", mockLabel: nil) }
         }
         if key == "M2.finish" { hint("使用预设修改指令：修复细节错误，强化质感风格。") }
         else if let wired = upstreamText("instruction"), !wired.isEmpty { hint("使用连线指令：\(wired)") }
@@ -247,9 +288,10 @@ struct CanvasNodeBody: View {
     }
 
     func editor(_ key: String, _ title: String, placeholder: String, rows: Int, limit: Int? = nil,
-                availableHeight: CGFloat? = nil) -> some View {
+                availableHeight: CGFloat? = nil, fillsBody: Bool = false) -> some View {
         CanvasBodyText(edits: model.bodyEdits, field: .init(id: id, key: key), stored: params[key]?.stringValue ?? "",
-                       label: title, placeholder: placeholder, rows: rows, limit: limit, availableHeight: availableHeight).id(key)
+                       label: title, placeholder: placeholder, rows: rows, limit: limit, availableHeight: availableHeight,
+                       fillsBody: fillsBody).id(key)
     }
 
     func picker(_ key: String, _ title: String, _ options: [(JSONValue, String)], fallback: JSONValue,
@@ -284,8 +326,11 @@ struct CanvasNodeBody: View {
     func incoming(_ port: String) -> [Connection] {
         let document = model.document
         return document.edges.filter { $0.target == id && $0.targetHandle == port }.compactMap { edge in
-            guard let node = document.nodes.first(where: { $0.id == edge.source }), !node.data.bypass else { return nil }
-            return Connection(source: node, port: edge.sourceHandle)
+            guard let node = document.nodes.first(where: { $0.id == edge.source }), !node.data.bypass,
+                  let output = NodeCatalog.standard.definition(node.data.defId)?.outputs.first(where: { edge.sourceHandle == nil || $0.name == edge.sourceHandle }),
+                  let input = definition.inputs.first(where: { $0.name == port }),
+                  NodeCatalog.standard.compatible(output.type, input.type) else { return nil }
+            return Connection(source: node, port: output.name)
         }
     }
 
@@ -355,10 +400,7 @@ struct CanvasNodeBody: View {
         } else if !result.candidates.isEmpty {
             Text("候选 \(result.candidates.count) 张").font(Labs.caption).foregroundStyle(Labs.muted)
             pictureGrid(result.candidates, label: "候选图", mockLabel: badge, selectable: !["io.output", "image.separate"].contains(key),
-                        canDerive: ["M1", "io.m1lab"].contains(key), plan: result.text, before: beforePicture, allowExport: true)
-            if ["M2", "io.m2lab", "image.fusion"].contains(key) {
-                LabsButton(title: "继续精修", symbol: "plus", kind: .quiet) { model.deriveBodyNode(from: id) }.disabled(running)
-            }
+                        plan: result.text, before: beforePicture, allowExport: true)
         } else if !result.images.isEmpty {
             pictureGrid(result.images, label: "参考图", mockLabel: badge, plan: result.text)
         }
@@ -385,9 +427,9 @@ struct CanvasNodeBody: View {
     }
 
     func pictureGrid(_ pictures: [CanvasBodyPicture], label: String, mockLabel: String?, selectable: Bool = false,
-                     canDerive: Bool = false, plan: String? = nil, before: CanvasBodyPicture? = nil, allowExport: Bool = false) -> some View {
+                     plan: String? = nil, before: CanvasBodyPicture? = nil, allowExport: Bool = false) -> some View {
         let images = before.map { [$0] } ?? []
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: canDerive ? Labs.listRowHeight + Labs.gridGap : Labs.listRowHeight), spacing: Labs.radiusS)],
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: Labs.listRowHeight + Labs.gridGap, maximum: Labs.coverHeight), spacing: Labs.radiusS)],
                          alignment: .leading, spacing: Labs.radiusS) {
             ForEach(pictures.indices, id: \.self) { index in
                 let selected = params["selectedCand"] == .number(Double(index))
@@ -396,7 +438,7 @@ struct CanvasNodeBody: View {
                         lightbox = .init(images: images + pictures, index: index + images.count, label: mockLabel, plan: plan)
                     } label: {
                         VStack(spacing: Labs.radiusXS) {
-                            CanvasBodyThumbnail(picture: pictures[index], history: history, height: Labs.listRowHeight)
+                            CanvasBodyThumbnail(picture: pictures[index], history: history, height: Labs.nodeThumbnailHeight)
                             Text(pictures[index].title).font(Labs.micro).lineLimit(1)
                         }
                     }.buttonStyle(LabsPlainPressStyle()).accessibilityLabel("放大\(label) \(index + 1)")
@@ -408,9 +450,6 @@ struct CanvasNodeBody: View {
                     if allowExport, case let .reference(reference) = pictures[index].source,
                        let parts = CanvasBodyArchiveFile.parts(reference) {
                         CanvasBodyCandidateExport(history: history, id: parts.id, filename: parts.name) { model.showNotice($0) }
-                    }
-                    if canDerive {
-                        LabsButton(title: "派生 M2", kind: .quiet) { model.deriveBodyNode(from: id, candidate: index) }.disabled(running)
                     }
                 }
                 .background(selected ? Labs.accentSoft : Labs.clear, in: RoundedRectangle(cornerRadius: Labs.radiusS))

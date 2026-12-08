@@ -4,14 +4,29 @@ import LabsGraphCore
 struct CanvasBadges {
     let statuses: [RunStatus: CanvasText]
     let bypass: CanvasText
-    let unavailable: CanvasText
+    let required: CanvasText
+    let icons: [String: CGImage]
 
     init(theme: GraphCanvasTheme) {
         func text(_ label: String) -> CanvasText { CanvasText(label, size: theme.labelSize) }
         statuses = [.queued: text("排队中"), .running: text("运行中"), .done: text("已完成"),
                     .review: text("待确认"), .error: text("失败"), .skipped: text("已跳过")]
         bypass = text("已旁路")
-        unavailable = text("未接入")
+        required = CanvasText("＊", size: theme.portRequiredSize, weight: .semibold)
+        let names = ["text.alignleft", "photo", "arrow.up.right.square", "paintpalette", "square.stack", "sparkles", "ellipsis"]
+        icons = Dictionary(uniqueKeysWithValues: names.compactMap { name in
+            let size = CGSize(width: theme.titleIconSize, height: theme.titleIconSize)
+            guard let symbol = NSImage(systemSymbolName: name, accessibilityDescription: nil)?
+                .withSymbolConfiguration(.init(pointSize: theme.titleSize, weight: .medium)) else { return nil }
+            let image = NSImage(size: size, flipped: false) { rect in
+                symbol.draw(in: CGRect(x: rect.midX - symbol.size.width / 2, y: rect.midY - symbol.size.height / 2,
+                                       width: symbol.size.width, height: symbol.size.height))
+                theme.ink.setFill()
+                rect.fill(using: .sourceAtop)
+                return true
+            }
+            return image.cgImage(forProposedRect: nil, context: nil, hints: nil).map { (name, $0) }
+        })
     }
 }
 
@@ -68,9 +83,11 @@ extension GraphCanvasView {
         ctx.setLineCap(.round)
         let edgeBleed = theme.edgeBleed
         for edge in scene.edges where edge.bounds.insetBy(dx: -edgeBleed, dy: -edgeBleed).intersects(canvasDirty) {
-            let highlighted = selectedEdgeID == edge.id || hoveredItem == .edge(edge.id)
-            ctx.setLineWidth(highlighted ? theme.highlightedEdgeLineWidth : theme.edgeLineWidth)
-            ctx.setStrokeColor((highlighted ? theme.accent : theme.edge).cgColor)
+            let selected = selectedEdgeID == edge.id
+            let highlighted = selected || hoveredItem == .edge(edge.id)
+            let color = edge.typeError != nil ? theme.errorInk : highlighted ? theme.accent : theme.edge
+            ctx.setLineWidth(selected ? theme.highlightedEdgeLineWidth : theme.edgeLineWidth)
+            ctx.setStrokeColor(color.withAlphaComponent(selected ? 1 : theme.edgeOpacity).cgColor)
             ctx.addPath(edge.path)
             ctx.strokePath()
         }
@@ -82,7 +99,7 @@ extension GraphCanvasView {
     }
 
     private func drawNode(_ node: CanvasNodeLayout, in ctx: CGContext) {
-        let t = theme, rect = node.frame
+        let t = theme
         let unavailable = node.executor == .unavailable, bypass = node.node.data.bypass && !unavailable
         let selected = selectedNodeIDs.contains(node.id)
         let hovered: Bool
@@ -107,65 +124,89 @@ extension GraphCanvasView {
         ctx.saveGState()
         ctx.addPath(node.outline)
         ctx.clip()
-        let left = rect.minX + t.contentInset
-        let titleY = rect.minY + t.headerTop + t.titleSize / 2
-        let captionY = titleY + (t.titleSize + t.labelSize) / 2 + t.titleCaptionGap
-        node.title.draw(in: ctx, x: left, centerY: titleY, color: t.ink)
-        var drawsExecutor = true
-        // 「未接入」本身就是执行方标签；优先用角标展示，窄节点才回退为普通标签。
-        if let badge = badge(status: status, unavailable: unavailable, bypass: bypass) {
-            let width = badge.text.width + 2 * t.badgePadding
-            let x = rect.maxX - t.contentInset - width
-            let height = t.labelSize + 2 * t.dividerWidth
-            if unavailable ? x >= left : x >= left + node.executorLabel.width + t.badgePadding {
-                let badgeRect = CGRect(x: x, y: captionY - height / 2, width: width, height: height)
-                ctx.setFillColor(badge.fill.cgColor)
-                ctx.addPath(CGPath(roundedRect: badgeRect, cornerWidth: t.badgeRadius, cornerHeight: t.badgeRadius, transform: nil))
-                ctx.fillPath()
-                badge.text.draw(in: ctx, x: x + t.badgePadding, centerY: captionY, color: badge.ink)
-                drawsExecutor = !unavailable
+        let left = node.bodyFrame.minX
+        let titleY = node.menuFrame.midY
+        drawSymbol(node.icon, x: left, centerY: titleY, in: ctx)
+        drawSymbol("ellipsis", x: node.menuFrame.minX, centerY: titleY, in: ctx)
+        let titleX = left + t.titleIconSize + t.headerGap
+        let end = node.menuFrame.minX - t.headerGap
+        let labelY = titleY + t.headerCaptionOffset
+        node.title.draw(in: ctx, x: titleX, centerY: titleY - t.headerCaptionOffset, color: t.ink)
+        let executorWidth = node.executorLabel.width + 2 * t.badgePadding
+        if titleX + executorWidth <= end {
+            drawBadge(node.executorLabel, x: titleX, y: labelY, fill: unavailable ? t.unavailableBadgeFill : t.badgeFill,
+                      ink: unavailable ? t.unavailableBadgeInk : t.mutedInk, in: ctx)
+            let stateX = titleX + executorWidth + t.headerGap
+            if let state = badge(status: status, bypass: bypass), stateX + state.text.width + 2 * t.badgePadding <= end {
+                drawBadge(state.text, x: stateX, y: labelY, fill: state.fill, ink: state.ink, in: ctx)
             }
         }
-        if drawsExecutor { node.executorLabel.draw(in: ctx, x: left, centerY: captionY, color: t.mutedInk) }
 
         if node.bodyFrame.height >= t.summarySize, bodies[node.id] == nil {
-            let y = node.bodyFrame.minY - t.contentTop
-            ctx.setFillColor(t.nodeStroke.cgColor)
-            ctx.fill(CGRect(x: left, y: y, width: node.bodyFrame.width, height: t.dividerWidth))
             let opacity: CGFloat = unavailable ? t.unavailableOpacity : bypass ? t.bypassOpacity : 1
             node.summary.draw(in: ctx, x: left, centerY: node.bodyFrame.midY, color: t.mutedInk.withAlphaComponent(opacity))
-        }
-        for port in node.ports {
-            let x = port.id.direction == .input ? left : rect.maxX - t.contentInset - port.label.width
-            port.label.draw(in: ctx, x: x, centerY: port.center.y, color: t.mutedInk)
         }
         ctx.restoreGState()
 
         for port in node.ports {
+            let point = port.center, radius = t.portRadius
             let hover = hoveredItem == .port(port.id)
-            let radius = t.portRadius * (hover ? t.portHoverScale : 1)
             let connectable: Bool
             if case .wire(let wire) = editGesture { connectable = wire.highlights(port.id) }
             else { connectable = false }
-            let point = port.center
-            if connectable {
-                ctx.setFillColor(t.connectionColor.cgColor)
-                ctx.fillEllipse(in: circle(point, radius: t.portRadius + t.connectionHalo))
+            let typeColor = t.portColors[port.id.type] ?? t.unavailablePort
+            let error = port.state.typeError != nil
+            let color = error ? t.errorInk : unavailable ? t.unavailablePort : typeColor
+            // 有连线时只把节点内侧的轮廓挖空，让外侧走线直接进入可见圆环。
+            let plate = port.hitFrame(radius: t.portHitRadius)
+            ctx.saveGState()
+            if port.state.count > 0 {
+                let x = port.id.direction == .input ? point.x : plate.minX
+                ctx.clip(to: CGRect(x: x, y: plate.minY, width: t.portHitRadius, height: plate.height))
             }
-            ctx.setFillColor((hover ? t.accent : t.portOutline).cgColor)
-            ctx.fillEllipse(in: circle(point, radius: radius + t.nodeLineWidth / 2))
-            ctx.setFillColor(fill.cgColor)
-            ctx.fillEllipse(in: circle(point, radius: radius))
-            let color = unavailable ? t.unavailablePort : (t.portColors[port.id.type] ?? t.unavailablePort)
+            ctx.setFillColor(t.background.cgColor)
+            ctx.fillEllipse(in: plate)
+            ctx.restoreGState()
+            if error || connectable || hover {
+                let halo = error ? t.errorInk.withAlphaComponent(t.portErrorOpacity) : (hover ? t.accent : t.connectionColor)
+                ctx.setFillColor(halo.cgColor)
+                ctx.fillEllipse(in: circle(point, radius: radius + (error ? t.portErrorHalo : t.connectionHalo)))
+            }
             ctx.setFillColor(color.cgColor)
-            ctx.fillEllipse(in: circle(point, radius: max(0, radius - t.portBorderWidth)))
+            ctx.fillEllipse(in: circle(point, radius: radius))
+            if port.isRequired {
+                badges.required.draw(in: ctx, x: point.x - badges.required.width / 2, centerY: point.y, color: t.nodeFill)
+            } else if !port.isFilled {
+                ctx.setFillColor(t.background.cgColor)
+                ctx.fillEllipse(in: circle(point, radius: max(0, radius - t.portBorderWidth)))
+            }
+            port.label.draw(in: ctx, x: port.labelFrame.minX, centerY: port.labelFrame.midY, color: typeColor)
         }
     }
 
-    private func badge(status: RunStatus, unavailable: Bool, bypass: Bool) -> (text: CanvasText, fill: NSColor, ink: NSColor)? {
+    private func drawSymbol(_ name: String, x: CGFloat, centerY: CGFloat, in ctx: CGContext) {
+        guard let image = badges.icons[name] else { return }
+        let size = theme.titleIconSize
+        ctx.saveGState()
+        ctx.translateBy(x: x, y: centerY + size / 2)
+        ctx.scaleBy(x: 1, y: -1)
+        ctx.draw(image, in: CGRect(x: 0, y: 0, width: size, height: size))
+        ctx.restoreGState()
+    }
+
+    private func drawBadge(_ text: CanvasText, x: CGFloat, y: CGFloat, fill: NSColor, ink: NSColor, in ctx: CGContext) {
         let t = theme
-        if unavailable { return (badges.unavailable, t.unavailableBadgeFill, t.unavailableBadgeInk) }
-        if bypass { return (badges.bypass, t.badgeFill, t.ink) }
+        let height = t.labelSize + t.badgePadding
+        let rect = CGRect(x: x, y: y - height / 2, width: text.width + 2 * t.badgePadding, height: height)
+        ctx.setFillColor(fill.cgColor)
+        ctx.addPath(CGPath(roundedRect: rect, cornerWidth: t.badgeRadius, cornerHeight: t.badgeRadius, transform: nil))
+        ctx.fillPath()
+        text.draw(in: ctx, x: x + t.badgePadding, centerY: y, color: ink)
+    }
+
+    private func badge(status: RunStatus, bypass: Bool) -> (text: CanvasText, fill: NSColor, ink: NSColor)? {
+        let t = theme
+        if status == .idle && bypass { return (badges.bypass, t.badgeFill, t.ink) }
         guard let text = badges.statuses[status] else { return nil }
         switch status {
         case .running: return (text, t.runningFill, t.accent)

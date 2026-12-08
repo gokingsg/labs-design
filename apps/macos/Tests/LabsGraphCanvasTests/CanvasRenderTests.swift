@@ -86,10 +86,12 @@ final class CanvasRenderTests: XCTestCase {
         XCTAssertEqual(Set(view.scene.nodes.flatMap { $0.ports.map(\.id.type) }), Set(PortType.allCases))
         view.setSelection(nodes: ["alpha"])
         let draws = try capture(view)
-        // 直接采样已接入节点每个端口圆心，确保不是只声明了色表。
+        // 取外侧圆环的中线，避开圆心的星号或内孔以及圆周抗锯齿。
+        let sampleRadius = view.theme.portRadius - view.theme.portBorderWidth / 2
         for node in view.scene.nodes where node.executor != .unavailable {
             for port in node.ports {
-                let point = view.viewPoint(fromCanvas: port.center)
+                let dx = port.id.direction == .input ? -sampleRadius : sampleRadius
+                let point = view.viewPoint(fromCanvas: CGPoint(x: port.center.x + dx, y: port.center.y))
                 XCTAssertTrue(colorsMatch(pixel(draws, x: point.x, y: point.y), rgb(try XCTUnwrap(view.theme.portColors[port.id.type]))),
                               "端口 \(port.id.name) 的颜色不对")
             }

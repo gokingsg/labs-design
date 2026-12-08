@@ -120,10 +120,19 @@ extension GraphCanvasView {
     private func updateOcclusion(of host: CanvasBodyHost, nodeIndex: Int, body: CGRect) {
         // 子视图总在自绘画布之后合成，只在几何改变时裁掉更上层节点覆盖的区域。
         var visible: CGPath?
-        for node in scene.nodes.suffix(from: nodeIndex + 1) where body.intersects(node.paintBounds) {
-            let overlap = body.intersection(node.paintBounds).offsetBy(dx: -body.minX, dy: -body.minY)
+        func cut(_ frame: CGRect) {
+            let overlap = body.intersection(frame)
+            guard !overlap.isEmpty else { return }
             let region = visible ?? CGPath(rect: CGRect(origin: .zero, size: body.size), transform: nil)
-            visible = region.subtracting(CGPath(rect: overlap, transform: nil))
+            visible = region.subtracting(CGPath(rect: overlap.offsetBy(dx: -body.minX, dy: -body.minY), transform: nil))
+        }
+        for node in scene.nodes.suffix(from: nodeIndex + 1) where body.intersects(node.paintBounds) {
+            cut(node.frame)
+            // paintBounds 只做粗筛；不因外侧标签而挖掉标签之间的大块可编辑区域。
+            for port in node.ports {
+                cut(port.hitFrame(radius: theme.portHitRadius))
+                cut(port.labelFrame)
+            }
         }
         host.setOcclusion(visible)
     }

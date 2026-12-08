@@ -47,35 +47,53 @@ public struct GraphCanvasTheme {
     // labs-theme.css：.sea-node / .node-head / .node-kind / .node-status / .port-row / .port-dot / .react-flow__edge-path。
     public var nodeLineWidth: CGFloat = 1
     public var selectedNodeLineWidth: CGFloat = 2
-    public var edgeLineWidth: CGFloat = 1.8
-    public var highlightedEdgeLineWidth: CGFloat = 2.4
+    // PC13：节点解剖令牌；镜像 DesignSystem.swift 的 Labs.node* 与 Labs.caption。
+    public var edgeLineWidth: CGFloat = 2
+    public var highlightedEdgeLineWidth: CGFloat = 4
+    public var edgeOpacity: CGFloat = 0.64
     public var titleSize: CGFloat = 14
     public var labelSize: CGFloat = 11
-    public var portLabelSize: CGFloat = 11.5
+    public var portLabelSize: CGFloat = 12
     public var badgeRadius: CGFloat = 6
-    public var badgePadding: CGFloat = 7
-    public var headerTop: CGFloat = 10
-    public var contentInset: CGFloat = 12
-    public var portRadius: CGFloat = 5
-    public var portBorderWidth: CGFloat = 2
+    public var badgePadding: CGFloat = 4
+    public var headerTop: CGFloat = 16
+    public var contentInset: CGFloat = 16
+    public var nodeAnatomyRadius: CGFloat = 16
+    public var titleIconSize: CGFloat = 24
+    public var menuSize: CGFloat = 24
+    public var headerGap: CGFloat = 6
+    public var headerCaptionOffset: CGFloat = 9
+    public var titleCaptionGap: CGFloat = 0 // PC03 兼容；执行方已移入同一行。
+    public var portRadius: CGFloat = 8
+    public var portBorderWidth: CGFloat = 3
+    public var portFirstY: CGFloat = 91
+    public var portLabelGap: CGFloat = 4
+    public var portLabelLift: CGFloat = 16
+    public var portLabelLimit: CGFloat = 96
+    public var portLabelHeight: CGFloat = 19
+    public var portRequiredSize: CGFloat = 13
+    public var portErrorHalo: CGFloat = 5
+    public var portErrorOpacity: CGFloat = 0.22
     // DesignSystem.swift：Labs.caption、Labs.hairlineWidth。
     public var summarySize: CGFloat = 12
     public var dividerWidth: CGFloat = 0.5
-    // 原生几何与交互：兼容 PC00 尺寸；命中宽度采用 RF 默认 20 pt 交互带（半宽 10）。
+    // PC13 节点框与命中几何（参见本地参考组件）。
     public var fallbackWidth: CGFloat = 208
-    public var headerHeight: CGFloat = 52
-    public var titleCaptionGap: CGFloat = 4
-    public var portRowHeight: CGFloat = 18
-    public var footerInset: CGFloat = 8
-    public var contentTop: CGFloat = 8
+    public var headerHeight: CGFloat = 59
+    // 保留 PC07 公开的高度计算项；边缘端口与标题后无额外行高。
+    public var contentTop: CGFloat = 0
+    public var portRowHeight: CGFloat = 0
+    public var modelPortSpacing: CGFloat = 60
+    public var compactPortSpacing: CGFloat = 40
+    public var footerInset: CGFloat = 16
     public var bypassDash: [CGFloat] = [4, 4]
-    public var portHoverScale: CGFloat = 1.3  // styles.css .port-dot:hover
-    public var portHitRadius: CGFloat = 8
-    public var edgeHitRadius: CGFloat = 10
+    public var portHitRadius: CGFloat = 16
+    public var edgeHitRadius: CGFloat = 20
 
     // 交互令牌：缩放不改变视图空间中的拖动阈值、描边与控件尺寸。
     public var dragThreshold: CGFloat = 3
     public var snapStep: CGFloat = 8
+    public var duplicateOffset: CGFloat = 32 // 现有 GraphEditor.paste 位移。
     public var alignmentTolerance: CGFloat = 2
     public var guideColor = color(0x1861ff).withAlphaComponent(0.72)
     public var guideWidth: CGFloat = 1
@@ -128,7 +146,7 @@ public struct GraphCanvasTheme {
     }
 
     var nodeBleed: CGFloat {
-        max(selectedNodeLineWidth / 2, nodeLineWidth / 2, portRadius * max(1, portHoverScale) + nodeLineWidth / 2, portRadius + connectionHalo)
+        max(selectedNodeLineWidth / 2, nodeLineWidth / 2, portHitRadius, portRadius + max(connectionHalo, portErrorHalo))
     }
 
     var edgeBleed: CGFloat { max(edgeLineWidth, highlightedEdgeLineWidth) / 2 }
