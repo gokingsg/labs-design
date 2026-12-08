@@ -78,6 +78,24 @@ public enum RunnerInputs {
         return .object(ref)
     }
 
+    /// slideStyle.js `selectSlideStyle` / `selectedSlideStyle`：样式节点流向下游的值永远是上游**当前选用**的方案
+    /// （`params.selectedDirection`，不可用时取首个成功方案）。运行器缓存的端口值只代表生成当时的选用，
+    /// 用户在节点上改选后必须按当前参数重新取（集成修正，2026-12-08，PC07b 开工核对发现）。
+    public static func resolveSlideStyle(_ value: JSONValue, output: NodeOutput, upstream: GraphNode) -> JSONValue {
+        guard output.resultType == .slideStyle, let result = output.result,
+              let candidates = result["candidates"]?.arrayValue else { return value }
+        let ok = candidates.filter { $0["ok"] == true }
+        let selected = upstream.data.params["selectedDirection"]
+        guard let chosen = ok.first(where: { selected != nil && $0["id"] == selected }) ?? ok.first else { return value }
+        if chosen["id"] == value["direction"] { return value }
+        var next = value.objectValue ?? [:]
+        next["direction"] = chosen["id"] ?? ""
+        next["spec"] = chosen["spec"] ?? .null
+        next["pages"] = chosen["pages"] ?? []
+        next["notes"] = chosen["notes"] ?? ""
+        return .object(next)
+    }
+
     /// realRun.js `resolveNodeOutputImage` 的候选解析部分：多候选结果按上游节点
     /// `params.selectedCand` 取应流向下游的那一张（真实运行专用，模拟试跑不解析）。
     public static func resolveFlowingImage(_ value: JSONValue, upstream: GraphNode) -> JSONValue {
