@@ -1,0 +1,230 @@
+import AppKit
+import LabsGraphCanvas
+import LabsGraphCore
+import SwiftUI
+import UniformTypeIdentifiers
+
+@MainActor
+struct CanvasPage: View {
+    @StateObject private var model: CanvasPageModel
+    @State private var search: String
+    @State private var inspectorOverride: Bool?
+    @State private var confirmClear = false
+    // PC05a 可注入可观察状态的读取端；nil 表示尚未接入，不展示假计数。
+    private let runStatus: () -> [String: RunStatus]?
+
+    init(model: CanvasPageModel? = nil, initialSearch: String = "",
+         initialInspector: Bool? = nil, runStatus: @escaping () -> [String: RunStatus]? = { nil }) {
+        _model = StateObject(wrappedValue: model ?? CanvasPageModel())
+        _search = State(initialValue: initialSearch)
+        _inspectorOverride = State(initialValue: initialInspector)
+        self.runStatus = runStatus
+    }
+
+    var body: some View {
+        GeometryReader { geometry in
+            let compact = geometry.size.width < Labs.narrowWidth + Labs.cardWidth
+            let showInspector = inspectorOverride ?? !compact
+            let status = runStatus()
+            PageScaffold {
+                CanvasToolbar(model: model, compact: compact, showInspector: showInspector, status: status,
+                              toggleInspector: { inspectorOverride = !showInspector },
+                              confirmClear: { confirmClear = true })
+            } content: {
+                HStack(spacing: 0) {
+                    CanvasPalette(query: $search, addNode: { model.addAtCenter($0) },
+                                  addTemplate: { model.insertTemplate($0) })
+                        .frame(width: Labs.searchWidth + Labs.gridGap)
+                    separator
+                    CanvasSurface(model: model, status: status ?? [:])
+                        .onDrop(of: [CanvasNodeDrag.type], delegate: CanvasNodeDrop(model: model))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    if showInspector && !compact { separator; inspector }
+                }
+                .overlay(alignment: .trailing) {
+                    if showInspector && compact {
+                        HStack(spacing: 0) { separator; inspector }
+                    }
+                }
+                .overlay(alignment: .bottom) {
+                    if let notice = model.notice {
+                        LabsToast(text: notice.text).id(notice.id).padding(.bottom, Labs.gridGap)
+                            .allowsHitTesting(false)
+                            .task(id: notice.id) {
+                                try? await Task.sleep(for: .seconds(3))
+                                if !Task.isCancelled { model.dismissNotice(notice.id) }
+                            }
+                    }
+                }
+            }
+        }
+        .alert("清空画布？", isPresented: $confirmClear) {
+            Button("取消", role: .cancel) {}
+            Button("清空画布", role: .destructive) { model.clear() }
+        } message: {
+            Text("将删除所有节点及连线。可通过「更多 → 撤销」恢复。")
+        }
+    }
+
+    private var separator: some View {
+        Rectangle().fill(Labs.hairline).frame(width: Labs.hairlineWidth)
+    }
+
+    private var inspector: some View {
+        CanvasInspector(model: model).frame(width: Labs.cardWidth)
+    }
+}
+
+@MainActor
+final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelegate {
+    struct Notice { let id = UUID(); let text: String }
+
+    private var editor = GraphEditor()
+    var document: GraphDocument { editor.document }
+    @Published private(set) var selection: Set<String> = []
+    @Published private(set) var notice: Notice?
+    private weak var canvasView: GraphCanvasView?
+
+    var canUndo: Bool { editor.canUndo }
+    var canRedo: Bool { editor.canRedo }
+
+    func attach(_ view: GraphCanvasView) {
+        canvasView = view
+        view.delegate = self
+        view.document = document
+        view.setSelection(nodes: selection)
+    }
+
+    @discardableResult
+    func apply(_ command: GraphCommand) -> Bool {
+        do {
+            guard try editor.apply(command) else { return false }
+            refresh()
+            return true
+        } catch {
+            showNotice(error.localizedDescription)
+            return false
+        }
+    }
+
+    func canvas(_ view: GraphCanvasView, apply command: GraphCommand) { apply(command) }
+    func canvas(_ view: GraphCanvasView, selectionChanged ids: Set<String>) { selection = ids }
+    func canvas(_ view: GraphCanvasView, viewportChanged viewport: Viewport) {
+        // 平移/缩放不触发 SwiftUI 重绘，也不进入撤销历史。
+        editor.setViewport(viewport)
+    }
+
+    func undo() { if editor.undo() { refresh() } }
+    func redo() { if editor.redo() { refresh() } }
+
+    private func refresh() {
+        objectWillChange.send()
+        canvasView?.document = document
+        let remaining = selection.intersection(document.nodes.map(\.id))
+        if selection != remaining { selection = remaining }
+    }
+
+    func showNotice(_ text: String) { notice = Notice(text: text) }
+    func dismissNotice(_ id: UUID) { if notice?.id == id { notice = nil } }
+
+    @discardableResult
+    func addAtCenter(_ id: String) -> Bool {
+        guard let view = canvasView else { return false }
+        let center = view.canvasPoint(fromView: CGPoint(x: view.bounds.midX, y: view.bounds.midY))
+        // App.jsx：以视口中央为基准，x 左移 100，再四舍五入。
+        return add(id, at: CGPoint(x: floor(center.x - 100 + 0.5), y: floor(center.y + 0.5)))
+    }
+
+    @discardableResult
+    func dropNode(_ id: String, atViewPoint point: CGPoint) -> Bool {
+        guard let view = canvasView, view.bounds.contains(point) else { return false }
+        return add(id, at: view.canvasPoint(fromView: point))
+    }
+
+    private func add(_ id: String, at point: CGPoint) -> Bool {
+        guard !NodeCatalog.isInternal(id), let definition = NodeCatalog.standard.definition(id),
+              definition.executor != .unavailable else { return false }
+        let node = NodeCatalog.makeNode(definitionID: id, position: point)
+        guard apply(.addNodes([node])) else { return false }
+        canvasView?.setSelection(nodes: [node.id])
+        return true
+    }
+
+    func insertTemplate(_ template: GraphTemplate) {
+        let view = canvasView
+        let center = view.map { $0.canvasPoint(fromView: CGPoint(x: $0.bounds.midX, y: $0.bounds.midY)) } ?? .zero
+        let rightEdge = document.nodes.map { node in
+            view?.frame(of: node).maxX ?? node.position.x + (node.width ?? node.style?.width ?? 0)
+        }.max()
+        let origin = CGPoint(x: rightEdge.map { max(center.x, $0 + Labs.gridGap) } ?? center.x, y: center.y)
+        let insert = template.makeDocument(origin: origin)
+        guard apply(.batch([.addNodes(insert.nodes)] + insert.edges.map(GraphCommand.connect))) else { return }
+        view?.zoomToFit()
+    }
+
+    func updateParams(_ id: String, patch: [String: JSONValue]) {
+        guard let node = document.nodes.first(where: { $0.id == id }), !node.data.bypass,
+              let definition = NodeCatalog.standard.definition(node.data.defId), definition.executor != .unavailable else { return }
+        apply(.setParams(id, node.data.params.merging(patch) { _, new in new }))
+    }
+
+    func setBypass(_ id: String, enabled: Bool) { apply(.setBypass([id], enabled)) }
+    func deleteSelection() { apply(.removeNodes(selection)) }
+    func clear() { apply(.batch([.removeNodes(Set(document.nodes.map(\.id))), .disconnect(Set(document.edges.map(\.id)))])) }
+}
+
+private struct CanvasSurface: NSViewRepresentable {
+    let model: CanvasPageModel
+    let status: [String: RunStatus]
+
+    func makeNSView(context: Context) -> GraphCanvasView {
+        let view = GraphCanvasView(registry: NodeCatalog.standard, theme: Self.theme)
+        model.attach(view)
+        return view
+    }
+
+    func updateNSView(_ view: GraphCanvasView, context: Context) {
+        if view.runState != status { view.runState = status }
+    }
+
+    private static var theme: GraphCanvasTheme {
+        var theme = GraphCanvasTheme(background: NSColor(Labs.subtle), nodeFill: NSColor(Labs.paper),
+                                     nodeStroke: NSColor(Labs.hairline), nodeCornerRadius: Labs.radiusL)
+        theme.ink = NSColor(Labs.ink)
+        theme.mutedInk = NSColor(Labs.muted)
+        theme.hoverStroke = NSColor(Labs.quiet)
+        theme.accent = NSColor(Labs.link)
+        theme.bypassFill = NSColor(Labs.sidebar)
+        theme.bypassStroke = NSColor(Labs.quiet)
+        theme.unavailableFill = NSColor(Labs.wash)
+        theme.unavailableBadgeInk = NSColor(Labs.muted)
+        theme.unavailableBadgeFill = NSColor(Labs.hairline)
+        theme.unavailablePort = NSColor(Labs.quiet)
+        theme.badgeFill = NSColor(Labs.wash)
+        theme.runningFill = NSColor(Labs.accentSoft)
+        theme.doneFill = NSColor(Labs.successSoft)
+        theme.reviewFill = NSColor(Labs.warningSoft)
+        theme.errorFill = NSColor(Labs.errorSoft)
+        theme.doneInk = NSColor(Labs.success)
+        theme.reviewInk = NSColor(Labs.warning)
+        theme.errorInk = NSColor(Labs.error)
+        theme.dividerWidth = Labs.hairlineWidth
+        return theme
+    }
+}
+
+private struct CanvasNodeDrop: DropDelegate {
+    let model: CanvasPageModel
+
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: .copy) }
+
+    func performDrop(info: DropInfo) -> Bool {
+        guard let provider = info.itemProviders(for: [CanvasNodeDrag.type]).first else { return false }
+        // DropInfo 与 flipped GraphCanvasView 都以接收视图左上角为原点。
+        let point = info.location
+        Task { @MainActor in
+            if let id = await CanvasNodeDrag.definitionID(from: provider) { model.dropNode(id, atViewPoint: point) }
+        }
+        return true
+    }
+}

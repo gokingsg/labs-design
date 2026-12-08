@@ -343,7 +343,7 @@
 | PC04 LabsAlpha | done | — | PC00、D3 | pi agent 交付，分支 `pc04-agent`；46 项 LabsAlpha 测试通过（全套 71 项）；第 2 轮审查修正（Keychain 批量删除、临时文件收敛）已落地；[验收](evidence/PC04/验收.md)；真实平台调用待 D6 |
 | PC05a Runner 与图像执行器 | todo | — | PC01、PC04 | 真实运行待 D6 |
 | PC05b 演示文稿链 | todo | — | PC01、PC04、PC09 | 真实运行待 D6 |
-| PC06 画布页面与面板 | todo | — | PC00 | |
+| PC06 画布页面与面板 | done | — | PC00、PC01、PC02 | `pc06-agent`：原生三栏、节点与模板新增、参数和命令撤销；104 项测试通过、零构建警告、打包成功。按源隐藏内部原子条目；桌面拖放与 PC03 联调、运行、持久化及发布留待集成。[验收](evidence/PC06/验收.md) |
 | PC07 节点体与弹窗 | todo | — | PC06、PC05a | |
 | PC08 联动与持久化 | todo | — | PC01、D1/D2、X04 | |
 | PC09 本地资源与本地节点 | done | — | PC00、D4 | pi agent 交付，集成审查后合入 `main`（`f6e07ae`）；29 项测试通过；[验收](evidence/PC09/验收.md)；[试跑记录](dispatch/README.md) |

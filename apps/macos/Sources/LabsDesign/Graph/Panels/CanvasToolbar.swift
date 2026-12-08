@@ -1,0 +1,99 @@
+import LabsGraphCore
+import SwiftUI
+
+struct CanvasToolbar: View {
+    @ObservedObject var model: CanvasPageModel
+    var compact: Bool
+    var showInspector: Bool
+    var status: [String: RunStatus]?
+    var toggleInspector: () -> Void
+    var confirmClear: () -> Void
+    @State private var showMore = false
+
+    var body: some View {
+        VStack(spacing: 0) {
+            LabsToolbar(title: "专业工作台", subtitle: "\(model.document.nodes.count) 个节点 / \(model.document.edges.count) 条连线 · 未保存（草稿保存待接入）") {
+                pending("模拟试跑", symbol: "play", reason: "运行器待接入")
+                if !compact { history }
+                LabsButton(title: "更多", symbol: "chevron.down") { showMore.toggle() }
+                    .popover(isPresented: $showMore, arrowEdge: .bottom) { more }
+                if !compact { access; publish }
+                LabsButton(title: "", symbol: "sidebar.right", kind: .icon, action: toggleInspector)
+                    .accessibilityLabel(inspectorAction).help(inspectorAction)
+            }
+            if let status {
+                let counts = CanvasRunCounts(status: status, nodeIDs: Set(model.document.nodes.map(\.id)))
+                HStack {
+                    LabsBadge(text: "运行中 \(counts.running)", tone: .accent)
+                    LabsBadge(text: "完成 \(counts.completed)", tone: .success)
+                    LabsBadge(text: "失败 \(counts.failed)", tone: .danger)
+                }
+                .padding(.horizontal, Labs.pagePadding).padding(.vertical, Labs.radiusS)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Labs.paper)
+                .overlay(alignment: .bottom) { Rectangle().fill(Labs.hairline).frame(height: Labs.hairlineWidth) }
+            }
+        }
+    }
+
+    private var inspectorAction: String { showInspector ? "收起节点属性" : "展开节点属性" }
+    private var history: some View { pending("运行历史", symbol: "clock", reason: "运行历史待接入：历史面板尚未合并") }
+    private var access: some View { pending("Alpha 访问", reason: "Alpha 访问待接入：账号与访问校验尚未合并") }
+    private var publish: some View { pending("封装为应用", reason: "应用发布待接入：应用库尚未合并", kind: .primary) }
+
+    private func pending(_ title: String, symbol: String? = nil, reason: String, kind: LabsButtonStyle.Kind = .secondary) -> some View {
+        LabsButton(title: title, symbol: symbol, kind: kind) {}.disabled(true)
+            .help(reason).accessibilityHint(reason)
+    }
+
+    private var more: some View {
+        VStack(alignment: .leading, spacing: Labs.radiusXS) {
+            if compact {
+                moreItem("运行历史", reason: "历史面板待接入")
+                moreItem("封装为应用", reason: "应用发布待接入")
+                moreItem("Alpha 访问", reason: "账号与访问校验待接入")
+                Divider()
+            }
+            moreItem("导入工作流", reason: "草稿导入待接入")
+            moreItem("导出工作流 JSON", reason: "草稿导出待接入")
+            moreItem("导出 alphamate 草案", reason: "发布交接待接入")
+            moreItem("Alpha 项目与凭证", reason: "账号与项目设置待接入")
+            Divider()
+            HStack {
+                LabsButton(title: "撤销", symbol: "arrow.uturn.backward", kind: .quiet) {
+                    showMore = false; model.undo()
+                }.disabled(!model.canUndo)
+                LabsButton(title: "重做", symbol: "arrow.uturn.forward", kind: .quiet) {
+                    showMore = false; model.redo()
+                }.disabled(!model.canRedo)
+            }
+            LabsButton(title: "清空画布", symbol: "trash", kind: .quiet) {
+                showMore = false; confirmClear()
+            }.disabled(model.document.nodes.isEmpty && model.document.edges.isEmpty)
+        }.padding(Labs.gridGap)
+    }
+
+    private func moreItem(_ title: String, reason: String) -> some View {
+        HStack(spacing: Labs.radiusS) {
+            pending(title, reason: reason, kind: .quiet)
+            Text(reason).font(Labs.micro).foregroundStyle(Labs.muted)
+        }
+    }
+}
+
+struct CanvasRunCounts {
+    private(set) var running = 0
+    private(set) var completed = 0
+    private(set) var failed = 0
+
+    init(status: [String: RunStatus], nodeIDs: Set<String>) {
+        for (id, state) in status where nodeIDs.contains(id) {
+            switch state {
+            case .running: running += 1
+            case .done, .review: completed += 1
+            case .error: failed += 1
+            case .idle, .queued, .skipped: break
+            }
+        }
+    }
+}
