@@ -7,6 +7,10 @@ struct CanvasNodeBody: View {
     @ObservedObject var model: CanvasPageModel
     let id: String
     let definition: NodeDefinition
+    /// 量高模式：不套滚动与紧凑态，按完整内容排版，供 `CanvasBodyHeights` 离屏测量节点自然高度。
+    var measuring = false
+    static let textKinds: Set<String> = ["io.brief", "io.config"]
+    static var compactThreshold: CGFloat { Labs.controlHeight * 2 }
     @State private var expanded = false
     @State private var lightbox: CanvasBodyLightbox.Selection?
 
@@ -22,12 +26,25 @@ struct CanvasNodeBody: View {
     var key: String { definition.id }
 
     var body: some View {
+        if measuring { measuredContents } else { mountedContents }
+    }
+
+    @ViewBuilder private var measuredContents: some View {
+        if key == "io.brief" || key == "io.config" { textBody(availableHeight: nil) }
+        else { stack }
+    }
+
+    private func textBody(availableHeight: CGFloat?) -> some View {
+        editor("value", definition.param?.label ?? "输入文本", placeholder: key == "io.brief"
+               ? "例如：年会主视觉，主题「同行」，为活动标题留出空间。" : (definition.param?.placeholder ?? ""),
+               rows: key == "io.brief" ? 3 : 4, availableHeight: availableHeight)
+    }
+
+    private var mountedContents: some View {
         GeometryReader { geometry in
             if key == "io.brief" || key == "io.config" {
-                editor("value", definition.param?.label ?? "输入文本", placeholder: key == "io.brief"
-                       ? "例如：年会主视觉，主题「同行」，为活动标题留出空间。" : (definition.param?.placeholder ?? ""),
-                       rows: key == "io.brief" ? 3 : 4, availableHeight: geometry.size.height)
-            } else if geometry.size.height < Labs.controlHeight * 2 {
+                textBody(availableHeight: geometry.size.height)
+            } else if geometry.size.height < Self.compactThreshold {
                 compact
             } else {
                 scrollContents
@@ -62,7 +79,10 @@ struct CanvasNodeBody: View {
     }
 
     private var scrollContents: some View {
-        ScrollView {
+        ScrollView { stack }
+    }
+
+    private var stack: some View {
             VStack(alignment: .leading, spacing: Labs.radiusM) {
                 if canGenerate { runControl }
                 inputs.disabled(active)
@@ -73,7 +93,6 @@ struct CanvasNodeBody: View {
                 }
             }.frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.bottom, Labs.radiusXS)
-        }
     }
 
     var generateTitle: String { key == "design.palette" ? "提取五色" : "生成本节点" }

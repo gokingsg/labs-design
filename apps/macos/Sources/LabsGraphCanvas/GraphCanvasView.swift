@@ -114,9 +114,15 @@ public final class GraphCanvasView: NSView {
         refreshHover()
     }
 
-    /// 节点在画布坐标中的外框：宽取 width → style.width → 定义默认宽；高取 height → style.height → 占位高。
+    /// 节点在画布坐标中的外框：宽取 width → style.width → 定义默认宽；高取 height → style.height → 内容自然高 → 占位高。
     public func frame(of node: GraphNode) -> CGRect {
-        CanvasScene.frame(of: node, definition: registry.definition(node.data.defId), theme: theme)
+        CanvasScene.frame(of: node, definition: registry.definition(node.data.defId), theme: theme,
+                          contentHeight: contentHeights[node.id])
+    }
+
+    /// 宿主报告的节点体内容高度（画布点）。只影响没有显式高度的节点的布局；不写文档、不进撤销。
+    public var contentHeights: [String: CGFloat] = [:] {
+        didSet { if contentHeights != oldValue { rebuildScene() } }
     }
 
     /// 选中态不入文档；节点和单独选中的连线分别通过代理报告。
@@ -163,7 +169,8 @@ public final class GraphCanvasView: NSView {
     private func rebuildScene(reloadAll: Bool = false, reloadBodies: Bool = false) {
         let old = scene
         edgeIDs = Set(storedDocument.edges.map(\.id))
-        scene = CanvasScene(document: storedDocument, old: reloadAll ? nil : old, registry: registry, theme: theme)
+        scene = CanvasScene(document: storedDocument, old: reloadAll ? nil : old, registry: registry, theme: theme,
+                            contentHeights: contentHeights)
         if reloadAll {
             needsDisplay = true
         } else {
@@ -172,8 +179,10 @@ public final class GraphCanvasView: NSView {
             // 插入/删除不算重排；真正重排时，相对遮挡可能改变。
             let nodesReordered = newOrder.filter { old.nodeByID[$0] != nil } != oldOrder.filter { scene.nodeByID[$0] != nil }
             let edgesReordered = newEdges.filter { old.edgeByID[$0] != nil } != oldEdges.filter { scene.edgeByID[$0] != nil }
-            for node in old.nodes where nodesReordered || scene.nodeByID[node.id]?.node != node.node { invalidate(canvasRect: node.paintBounds) }
-            for node in scene.nodes where nodesReordered || old.nodeByID[node.id]?.node != node.node { invalidate(canvasRect: node.paintBounds) }
+            for node in old.nodes where nodesReordered || scene.nodeByID[node.id]?.node != node.node
+                || scene.nodeByID[node.id]?.frame != node.frame { invalidate(canvasRect: node.paintBounds) }
+            for node in scene.nodes where nodesReordered || old.nodeByID[node.id]?.node != node.node
+                || old.nodeByID[node.id]?.frame != node.frame { invalidate(canvasRect: node.paintBounds) }
             for edge in old.edges where edgesReordered || scene.edgeByID[edge.id]?.path !== edge.path { invalidateEdge(edge) }
             for edge in scene.edges where edgesReordered || old.edgeByID[edge.id]?.path !== edge.path { invalidateEdge(edge) }
             // 参数、尺寸与旁路变化不会重建正在编辑的表单。其提供方持有绑定，必要时显式刷新。

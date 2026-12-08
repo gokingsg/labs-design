@@ -84,7 +84,10 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
 
     init(environment: CanvasRunEnvironment? = nil) {
         runs = CanvasRunController(environment: environment ?? .live())
-        runs.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
+        runs.objectWillChange.sink { [weak self] _ in
+            self?.objectWillChange.send()
+            self?.scheduleBodyHeights()
+        }.store(in: &bag)
         runs.applyPatches = { [weak self] patches in self?.applyRunPatches(patches) }
         runs.notify = { [weak self] text in self?.showNotice(text) }
     }
@@ -101,6 +104,28 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         view.delegate = self
         view.document = document
         view.setSelection(nodes: selection)
+        updateBodyHeights()
+    }
+
+    /// 节点自然高度：文档或运行态变化后合并到下一轮主队列再量，避免同一轮多次重排。
+    let bodyHeights = CanvasBodyHeights()
+    private var heightsScheduled = false
+
+    func scheduleBodyHeights() {
+        guard !heightsScheduled else { return }
+        heightsScheduled = true
+        DispatchQueue.main.async { [weak self] in
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                self.heightsScheduled = false
+                self.updateBodyHeights()
+            }
+        }
+    }
+
+    func updateBodyHeights() {
+        guard let canvasView else { return }
+        canvasView.contentHeights = bodyHeights.heights(for: self, inset: canvasView.theme.contentInset)
     }
 
     @discardableResult
@@ -190,6 +215,7 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     private func refresh() {
         objectWillChange.send()
         canvasView?.document = document
+        scheduleBodyHeights()
         runs.prune(to: Set(document.nodes.map(\.id)))
         let remaining = selection.intersection(document.nodes.map(\.id))
         if selection != remaining { selection = remaining }

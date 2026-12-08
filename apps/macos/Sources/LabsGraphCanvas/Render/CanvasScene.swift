@@ -150,22 +150,22 @@ struct CanvasScene {
     let nodeBounds: CGRect
 
     init(document: GraphDocument = GraphDocument(), old: CanvasScene? = nil, registry: NodeRegistry, theme: GraphCanvasTheme,
-         moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil) {
+         moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil, contentHeights: [String: CGFloat] = [:]) {
         let nodes = document.nodes.map { original in
             var node = original
             if let position = moving[node.id] { node.position = position }
             if let resizing, resizing.id == node.id {
                 node.width = resizing.size.width; node.height = resizing.size.height
             }
-            if let cached = old?.nodeByID[node.id] {
+            let definition = registry.definition(node.data.defId)
+            let frame = Self.frame(of: node, definition: definition, theme: theme, contentHeight: contentHeights[node.id])
+            if let cached = old?.nodeByID[node.id], cached.frame.size == frame.size {
                 if cached.node == node { return cached }
                 var originalAtNewPosition = cached.node
                 originalAtNewPosition.position = node.position
                 if originalAtNewPosition == node { return CanvasNodeLayout(translating: cached, to: node) }
             }
-            let definition = registry.definition(node.data.defId)
-            return CanvasNodeLayout(node: node, frame: Self.frame(of: node, definition: definition, theme: theme),
-                                    definition: definition, theme: theme)
+            return CanvasNodeLayout(node: node, frame: frame, definition: definition, theme: theme)
         }
         let index = Dictionary(nodes.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
         let edges: [CanvasEdgeLayout] = document.edges.compactMap { edge in
@@ -184,9 +184,20 @@ struct CanvasScene {
         edgeByID = Dictionary(edges.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
     }
 
-    static func frame(of node: GraphNode, definition: NodeDefinition?, theme: GraphCanvasTheme) -> CGRect {
+    /// 网页版节点高度由内容决定（React Flow 不写高度）；原生在节点没有显式高度时，用宿主报告的节点体内容高度
+    /// 推出整个节点的自然高度，不写文档、不进撤销。上限 1000 与 useResultAutoSize.js 一致。
+    static let maxContentHeight: CGFloat = 1000
+
+    static func naturalHeight(content: CGFloat, definition: NodeDefinition?, theme: GraphCanvasTheme) -> CGFloat {
+        let rows = CGFloat(max(definition?.inputs.count ?? 0, definition?.outputs.count ?? 0))
+        let height = theme.headerHeight + theme.contentTop + max(0, content) + rows * theme.portRowHeight + theme.footerInset
+        return min(maxContentHeight, max(theme.placeholderHeight, height.rounded(.up)))
+    }
+
+    static func frame(of node: GraphNode, definition: NodeDefinition?, theme: GraphCanvasTheme, contentHeight: CGFloat? = nil) -> CGRect {
         let width = node.width ?? node.style?.width ?? definition?.defaultWidth ?? theme.fallbackWidth
-        let height = node.height ?? node.style?.height ?? theme.placeholderHeight
+        let natural = contentHeight.flatMap { $0.isFinite ? naturalHeight(content: $0, definition: definition, theme: theme) : nil }
+        let height = node.height ?? node.style?.height ?? natural ?? theme.placeholderHeight
         return CGRect(origin: node.position, size: CGSize(width: width.isFinite ? max(0, width) : theme.fallbackWidth,
                                                            height: height.isFinite ? max(0, height) : theme.placeholderHeight))
     }

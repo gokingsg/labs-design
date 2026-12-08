@@ -1,0 +1,69 @@
+import AppKit
+import LabsGraphCore
+import LabsGraphRunner
+import SwiftUI
+
+/// 节点自然高度（集成负责人补，2026-12-08）。
+///
+/// 网页版 React Flow 节点不写高度，由内容撑开；`useResultAutoSize.js` 只在用户拖过尺寸后补足结果区。
+/// 原生画布没有内容驱动的布局，默认 120 点会把节点体压成紧凑态（只剩「展开」），用户就无法在节点上输入。
+/// 这里离屏测量完整节点体的内容高度，交给 `GraphCanvasView.contentHeights`：只影响没有显式高度的节点，
+/// 不写文档、不进撤销；用户拖过尺寸的节点保持其尺寸，内容超出时滚动（与源一致）。
+@MainActor
+final class CanvasBodyHeights {
+    /// 影响节点体排版的全部输入：节点本身、上游节点及其运行结果、本节点运行态。
+    private struct Signature: Equatable {
+        let node: GraphNode
+        let width: CGFloat
+        let upstream: [GraphNode]
+        let upstreamOutputs: [NodeOutput?]
+        let output: NodeOutput?
+        let status: RunStatus?
+        let activity: CanvasRunController.Activity?
+    }
+
+    private var cache: [String: (signature: Signature, height: CGFloat)] = [:]
+    private var host: NSHostingController<AnyView>?
+    private(set) var measurements = 0
+
+    func heights(for model: CanvasPageModel, inset: CGFloat) -> [String: CGFloat] {
+        let document = model.document
+        let byID = Dictionary(document.nodes.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+        var result: [String: CGFloat] = [:]
+        var live: Set<String> = []
+        for node in document.nodes where node.height == nil && node.style?.height == nil {
+            guard let definition = NodeCatalog.standard.definition(node.data.defId),
+                  CanvasBodyFactory.mounts(definition) else { continue }
+            live.insert(node.id)
+            let width = max(0, (node.width ?? node.style?.width ?? definition.defaultWidth) - 2 * inset)
+            let upstream = document.edges.filter { $0.target == node.id }.compactMap { byID[$0.source] }
+            let signature = Signature(node: node, width: width, upstream: upstream,
+                                      upstreamOutputs: upstream.map { model.runs.outputs[$0.id] },
+                                      output: model.runs.outputs[node.id], status: model.runs.statuses[node.id],
+                                      activity: model.runs.activity)
+            if let cached = cache[node.id], cached.signature == signature {
+                result[node.id] = cached.height
+                continue
+            }
+            let height = measure(model: model, id: node.id, definition: definition, width: width)
+            cache[node.id] = (signature, height)
+            result[node.id] = height
+        }
+        cache = cache.filter { live.contains($0.key) }
+        return result
+    }
+
+    private func measure(model: CanvasPageModel, id: String, definition: NodeDefinition, width: CGFloat) -> CGFloat {
+        measurements += 1
+        let view = AnyView(CanvasNodeBody(model: model, id: id, definition: definition, measuring: true).frame(width: width))
+        let controller: NSHostingController<AnyView>
+        if let host { host.rootView = view; controller = host } else { controller = NSHostingController(rootView: view); host = controller }
+        let size = controller.sizeThatFits(in: CGSize(width: width, height: CanvasBodyHeights.limit))
+        let measured = size.height.isFinite ? size.height.rounded(.up) : 0
+        // 挂载时低于两倍控件高会进入紧凑态（CanvasNodeBody），文本节点除外；自然高度至少留够完整表单。
+        let floor = CanvasNodeBody.textKinds.contains(definition.id) ? 0 : CanvasNodeBody.compactThreshold
+        return min(CanvasBodyHeights.limit, max(floor, measured))
+    }
+
+    static let limit: CGFloat = 1000
+}

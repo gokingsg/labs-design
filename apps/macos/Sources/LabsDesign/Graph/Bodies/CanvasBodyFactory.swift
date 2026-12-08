@@ -5,12 +5,15 @@ import SwiftUI
 @MainActor
 enum CanvasBodyFactory {
     static func make(for node: GraphNode, model: CanvasPageModel) -> NSView? {
-        guard let def = NodeCatalog.standard.definition(node.data.defId),
-              (def.executor != .unavailable && kinds.contains(def.id)) || def.param != nil else { return nil }
+        guard let def = NodeCatalog.standard.definition(node.data.defId), mounts(def) else { return nil }
         let host = NSHostingView(rootView: CanvasNodeBody(model: model, id: node.id, definition: def))
         // PC02 控制尺寸与缩放，不向画布宿主安装 SwiftUI 理想尺寸约束。
         host.sizingOptions = []
         return host
+    }
+
+    static func mounts(_ def: NodeDefinition) -> Bool {
+        (def.executor != .unavailable && kinds.contains(def.id)) || def.param != nil
     }
 
     static let kinds: Set<String> = ["io.brief", "io.image", "io.output", "M1", "M2", "M2.finish", "io.m1lab", "io.m2lab",

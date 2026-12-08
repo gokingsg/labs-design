@@ -180,7 +180,8 @@ extension GraphCanvasView {
 
     func previewGeometry(moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil) {
         if baseScene == nil { baseScene = scene }
-        scene = CanvasScene(document: document, old: scene, registry: registry, theme: theme, moving: moving, resizing: resizing)
+        scene = CanvasScene(document: document, old: scene, registry: registry, theme: theme, moving: moving, resizing: resizing,
+                            contentHeights: contentHeights)
         updateBodyViews(geometryChanged: true)
         needsDisplay = true
         invalidateInteraction()
