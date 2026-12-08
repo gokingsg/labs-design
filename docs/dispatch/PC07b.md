@@ -19,6 +19,7 @@
 - `Graph/Panels/CanvasToolbar.swift`：只改「运行历史」按钮（启用并打开历史面板）
 - `apps/macos/Tests/LabsDesignTests/` 下新增文件，文件名以 `CanvasBody` 开头
 - `docs/evidence/PC07b/**`、`docs/STATUS.md` 里 PC07 那一行
+- 授权新增 `Graph/Integration/CanvasProjectAssets.swift`（只读项目素材，集成裁定 2026-12-08）
 
 不归你：`LabsGraphRunner/**`（渲染器和存档读取只调用公开接口；有缺陷停下来报告）、`LabsGraphCanvas/**`、`LabsGraphCore/**`、`LabsAlpha/**`、`Graph/Integration/**`、`Graph/CanvasPage.swift`（需要新入口时停下来说明）、`Settings/**`、任何 `Contracts.swift`、`Package.swift`。
 
