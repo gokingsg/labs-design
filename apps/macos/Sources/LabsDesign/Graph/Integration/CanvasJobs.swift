@@ -18,6 +18,12 @@ struct CanvasJob: Identifiable, Codable {
     }
 
     enum Mode: String, Codable { case node, live, simulate }
+    struct App: Codable, Equatable {
+        let id: String
+        let name: String
+        let version: Int
+        var label: String { "应用 · \(name) v\(version)" }
+    }
     struct Node: Codable { let id: String; let title: String }
     struct Candidate: Codable { let url: String; let title: String }
     struct Output: Codable {
@@ -62,10 +68,12 @@ struct CanvasJob: Identifiable, Codable {
     var candidates: [Candidate] = []
     var outputs: [String: Output] = [:]
     let draft: CanvasDraftSnapshot
+    let app: App?
 
     init(project: String?, mode: Mode, nodeID: String?, document: GraphDocument,
-         alphaProject: String, now: Date) {
-        id = UUID().uuidString.lowercased()
+         alphaProject: String, now: Date, app: App? = nil, id: String? = nil, mock: Bool = false) {
+        self.id = id ?? UUID().uuidString.lowercased()
+        self.app = app
         projectId = project ?? "unassigned"
         self.mode = mode
         nodes = document.nodes.filter { mode != .node || $0.id == nodeID }.map {
@@ -73,19 +81,19 @@ struct CanvasJob: Identifiable, Codable {
         }
         name = switch mode {
         case .node: nodes.first?.title ?? "运行本节点"
-        case .live: "运行整图"
+        case .live: app?.label ?? "运行整图"
         case .simulate: "模拟试跑"
         }
         currentNode = nodes.first?.id
         createdAt = now
-        mock = mode == .simulate
+        self.mock = mock || mode == .simulate
         alphaProjectId = alphaProject
         draft = CanvasDraftSnapshot(document)
     }
 
     private enum CodingKeys: String, CodingKey {
         case id, name, projectId, version, source, status, inputs, nodes, currentNode, completed, createdAt
-        case mode, finishedAt, durationMs, error, mock, alphaProjectId, historyIds, candidates, outputs, draft
+        case mode, finishedAt, durationMs, error, mock, alphaProjectId, historyIds, candidates, outputs, draft, app
     }
 
     func encode(to encoder: Encoder) throws {
@@ -111,6 +119,7 @@ struct CanvasJob: Identifiable, Codable {
         try values.encode(candidates, forKey: .candidates)
         try values.encode(outputs, forKey: .outputs)
         try values.encode(draft, forKey: .draft)
+        try values.encodeIfPresent(app, forKey: .app)
     }
 
     var labsProject: String? { projectId == "unassigned" ? nil : projectId }
@@ -145,6 +154,8 @@ final class CanvasJobs: ObservableObject {
     private let root: URL?
     private var readable = true
     private let now: () -> Date
+    // Retain fields from newer versions when known fields (e.g. status at restart) are rewritten.
+    private var importedRecords: [String: JSONValue] = [:]
     private struct ArchiveBaseline { let directory: URL; let ids: Set<String> }
     private var activeArchives: [String: ArchiveBaseline] = [:]
     private var file: URL? { root.map { CanvasDataDirectory.canvas(in: $0).appendingPathComponent("jobs.json") } }
@@ -163,6 +174,11 @@ final class CanvasJobs: ObservableObject {
                 return try Date.ISO8601FormatStyle().parse(text)
             }
             let decoded = try decoder.decode([CanvasJob].self, from: data)
+            if let raw = try JSONValue.parse(data).arrayValue {
+                for item in raw {
+                    if let id = item["id"]?.stringValue { importedRecords[id] = item }
+                }
+            }
             records = Array(decoded.sorted { $0.createdAt > $1.createdAt }.prefix(500))
             var changed = decoded.count != records.count
             for index in records.indices {
@@ -183,11 +199,15 @@ final class CanvasJobs: ObservableObject {
     }
 
     @discardableResult
-    func start(_ event: CanvasRunStart, project: String?, history: URL) -> String {
+    func start(_ event: CanvasRunStart, project: String?, history: URL, app: CanvasJob.App? = nil,
+               runID: String? = nil, mock: Bool = false, captureArchive: Bool = true) -> String {
+        if let runID, record(runID) != nil {
+            if captureArchive, activeArchives[runID] == nil { captureBaseline(runID, in: history) }
+            return runID
+        }
         let job = CanvasJob(project: project, mode: event.mode, nodeID: event.nodeID, document: event.document,
-                            alphaProject: event.alphaProject, now: now())
-        let existing = (try? FileManager.default.contentsOfDirectory(atPath: history.path)) ?? []
-        activeArchives[job.id] = ArchiveBaseline(directory: history, ids: Set(existing))
+                            alphaProject: event.alphaProject, now: now(), app: app, id: runID, mock: mock)
+        if captureArchive { captureBaseline(job.id, in: history) }
         records.insert(job, at: 0)
         if records.count > 500 { records.removeLast(records.count - 500) }
         persist()
@@ -220,6 +240,11 @@ final class CanvasJobs: ObservableObject {
         persist()
     }
 
+    private func captureBaseline(_ id: String, in history: URL) {
+        let existing = (try? FileManager.default.contentsOfDirectory(atPath: history.path)) ?? []
+        activeArchives[id] = ArchiveBaseline(directory: history, ids: Set(existing))
+    }
+
     func record(_ id: String) -> CanvasJob? { records.first { $0.id == id } }
 
     private func persist() {
@@ -231,13 +256,31 @@ final class CanvasJobs: ObservableObject {
                 var container = encoder.singleValueContainer()
                 try container.encode(date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
             }
-            let data = try encoder.encode(records)
+            let encoded = try encoder.encode(records)
+            let data: Data
+            if !importedRecords.isEmpty, let array = try JSONValue.parse(encoded).arrayValue {
+                let merged = array.map { value in
+                    guard let id = value["id"]?.stringValue, let old = importedRecords[id] else { return value }
+                    return Self.mergingRecord(old, with: value)
+                }
+                data = try CanvasDraftSnapshot.encoder.encode(JSONValue.array(merged))
+            } else { data = encoded }
             try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
             try data.write(to: file, options: .atomic)
             issue = nil
         } catch {
             issue = "保存画布运行记录失败：\(error.localizedDescription)"
         }
+    }
+
+    private static func mergingRecord(_ old: JSONValue, with value: JSONValue) -> JSONValue {
+        if let previous = old.objectValue, let next = value.objectValue {
+            return .object(previous.merging(next) { mergingRecord($0, with: $1) })
+        }
+        if let previous = old.arrayValue, let next = value.arrayValue, previous.count == next.count {
+            return .array(zip(previous, next).map { mergingRecord($0.0, with: $0.1) })
+        }
+        return value
     }
 }
 

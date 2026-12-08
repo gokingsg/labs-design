@@ -42,11 +42,7 @@ struct RootView: View {
         case .account: AccountPage()
         case .styleguide: StyleGuidePage()
         case .canvas: CanvasPage(model: canvasModel)
-        case .apps:
-            PlaceholderPage(title: "应用库", subtitle: "让工作流成为随手可用的工具", items: [
-                ("square.grid.2x2", "运行应用", "从表单填写输入，在人工选择点作出选择。"),
-                ("tray.and.arrow.down", "采用结果", "运行结果关联素材、版本与任务记录。"),
-                ("person.2", "协作范围", "保留原有应用的可见范围与权限语义。")])
+        case .apps: AppsLibraryPage(projectID: canvasModel.projectID)
         case .website:
             PlaceholderPage(title: "网站画布", subtitle: "从结构到双宽交付", items: [
                 ("rectangle.split.2x1", "双宽检查", "1440 与 375 两个宽度通过检查后再导出。"),
