@@ -5,6 +5,7 @@ import LabsGraphCore
 /// 返回的结果一律 `mock = true`，不得当作真实平台输出（docs/19 D6、AGENTS 硬规则 4）。
 /// 夹具格式见 `tests/fixtures/alpha/README.md`。
 public final class MockAlphaTransport: AlphaTransport, @unchecked Sendable {
+    public var producesMockResults: Bool { true }
     public struct Call: Equatable, Sendable {
         public var operation: String
         public var workflowId: String?
@@ -42,9 +43,9 @@ public final class MockAlphaTransport: AlphaTransport, @unchecked Sendable {
 
     private func events(for fixture: [String: JSONValue]) -> [AlphaStreamEvent]? {
         if let stream = fixture["stream"]?.arrayValue {
-            return stream.map { AlphaStreamEvent(name: $0["event"]?.stringValue ?? "", data: $0["data"] ?? .null) }
+            return stream.map { AlphaStreamEvent(name: $0["event"]?.stringValue ?? "", data: $0["data"] ?? .null, mock: true) }
         }
-        if let run = fixture["run"] { return [AlphaStreamEvent(name: "workflow.completed", data: run)] }
+        if let run = fixture["run"] { return [AlphaStreamEvent(name: "workflow.completed", data: run, mock: true)] }
         return nil
     }
 

@@ -42,8 +42,14 @@ public struct AlphaRunResult: Equatable, Sendable {
 public struct AlphaStreamEvent: Equatable, Sendable {
     public var name: String
     public var data: JSONValue
+    /// 这一帧是否来自回放（契约修订四）：由传输层填写，`MockAlphaTransport` 为真，真实传输为假。
+    /// 执行器收集中间帧（如 `node.debug`）拼出的结果，用它标注 `mock`，不得自行假定。
+    public var mock: Bool
 
-    public init(name: String, data: JSONValue) { self.name = name; self.data = data }
+    public init(name: String, data: JSONValue, mock: Bool = false) { self.name = name; self.data = data; self.mock = mock }
+
+    /// 终止帧结果，`mock` 取本帧的来源标记。
+    public func terminalResult(requestId: String?) -> AlphaRunResult? { terminalResult(requestId: requestId, mock: mock) }
 
     /// 是否为终止帧；终止时给出结果。规则照搬 workflow-stream.js 的 `frame()`。
     public func terminalResult(requestId: String?, mock: Bool) -> AlphaRunResult? {
@@ -87,6 +93,8 @@ public enum AlphaError: Error, Equatable, CustomStringConvertible {
 }
 
 public protocol AlphaTransport: Sendable {
+    /// 传输是否只产生回放结果（契约修订四）。执行器对不经 `run`/`runStream` 的结果（如只上传下载）据此标注 `mock`。
+    var producesMockResults: Bool { get }
     func run(workflowId: String, input: [String: JSONValue], credential: AlphaCredential) async throws -> AlphaRunResult
     func runStream(workflowId: String, input: [String: JSONValue], credential: AlphaCredential) -> AsyncThrowingStream<AlphaStreamEvent, Error>
     func upload(workflowId: String, file: URL, credential: AlphaCredential) async throws -> String
@@ -109,4 +117,8 @@ public struct InMemoryCredentialStore: CredentialStore {
     public func credential(role: String, project: String) -> (workflowId: String, credential: AlphaCredential)? {
         entries[Self.key(role: role, project: project)]
     }
+}
+
+extension AlphaTransport {
+    public var producesMockResults: Bool { false }
 }

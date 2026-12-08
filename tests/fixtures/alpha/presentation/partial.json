@@ -1,0 +1,9 @@
+{
+  "workflowId": "pc05b-partial",
+  "notes": "手写样例，不是真实平台输出",
+  "stream": [
+    {"event": "node.debug", "data": {"id": "art_1", "groups": [{"id": "agent:output:art", "children": [{"type": "text", "title": "{\"name\":\"部分完成示例\",\"theme_css\":\".slide{color:#123456}\"}"}]}]}},
+    {"event": "node.debug", "data": {"id": "cover_1", "groups": [{"id": "llm:output:page", "children": [{"type": "text", "title": "<section class=\"slide\">部分完成示例</section>"}]}]}},
+    {"event": "node.aborted", "data": {"message": "其他分支失败"}}
+  ]
+}

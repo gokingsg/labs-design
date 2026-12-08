@@ -527,24 +527,7 @@ struct AccountPage: View {
         } content: {
             ScrollView {
                 VStack(alignment: .leading, spacing: 20) {
-                    LabsHint(text: "演示账号 · 未连接真实身份或团队。")
-                    LabsPanel {
-                        HStack(spacing: 16) {
-                            Circle().fill(Labs.wash).frame(width: 52, height: 52)
-                                .overlay(Image(systemName: "person").font(Labs.font(22)).foregroundStyle(Labs.muted))
-                            VStack(alignment: .leading, spacing: 5) {
-                                Text("尚未登录").font(Labs.font(16, .semibold)).foregroundStyle(Labs.ink)
-                                Text("连接 Alpha 后访问有权限的工作流").font(Labs.caption).foregroundStyle(Labs.muted)
-                            }
-                            Spacer()
-                            LabsButton(title: "登录 Alpha", kind: .primary) { model.show("演示模式：Alpha 登录尚未接入，不会发起授权") }
-                        }
-                    }
-                    LabsPanel(tinted: true) {
-                        LabsSectionHeader("授权与隐私", subtitle: "原生登录将在 X08 接入")
-                        Text("正式接入后通过系统浏览器完成授权，会话仅存入 Keychain。当前演示不会打开授权页面、保存凭证或调用 Agent。")
-                            .font(Labs.caption).foregroundStyle(Labs.muted).padding(.top, 12)
-                    }
+                    AlphaAccountSection()
                 }.frame(maxWidth: 760, alignment: .leading)
                     .padding(Labs.pagePadding).frame(maxWidth: .infinity, alignment: .leading)
             }

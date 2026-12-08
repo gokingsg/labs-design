@@ -1,0 +1,6 @@
+{
+  "style": "legacy",
+  "theme_css": "[data-page=\"cover\"]{color:#112233}",
+  "page_notes": "示例备注",
+  "design_md": "# 旧格式示例规范"
+}

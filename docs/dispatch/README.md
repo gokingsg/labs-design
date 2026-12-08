@@ -75,3 +75,29 @@ scripts/dispatch-pi.sh PC09 llm-gateway--gpt-6.1-terra
 | PC06 | gpt-6.2-sol | `Graph/CanvasPage.swift`、`Graph/Panels/**`、Shell 一行 | 只用画布现有公开 API；运行、历史、发布、导入导出置灰待接入 |
 
 PC11（账号与设置）与 PC06 同改应用壳，等 PC06 合入后再派。
+
+## 参考：alphamate 技能（2026-12-08 核对）
+
+用户提供的 alphamate 技能（`~/.claude/skills/alphamate`）与本仓库实现逐项核对：
+- 令牌路径端点一致：`/api/workflows/<id>/run[/<version>|/dev]`、`/upload`、`/api/files?id=`，`Authorization: Bearer`；PC04 实现与之相符。
+- 账号登录协议与 `apps/desktop/src/alpha/alpha-login.cjs` 一致，已补进 PC11 卡；会话只进 Keychain，不照技能脚本写 `.env`。
+- 平台错误码表（429 限流、`*_PUBLISH_REQUIRED`、HTTP 200 内的 `NODE_EXECUTION_ERROR` / `BUDGET_LIMIT_EXCEEDED` 等）：PC04 照源只特殊处理了 `FILE_EXPIRED` 与 `aborted`，其余按通用错误透出。是否加中文映射待定（原生增强，非迁移必需）。
+- SSE 事件表（`auth.init`、`auth.consent.required`、`input.required` 等）与 `workflow-stream.js` 的终止规则相符，无需改动。
+
+## 事故记录：钥匙串弹窗（2026-12-08 14:49）
+
+PC05b 返工时为「隔离钥匙串」把测试进程的 `HOME` 改到 worktree 内的空目录，系统找不到登录钥匙串，弹出「Keychain Not Found … Reset To Defaults」。处理：结束该测试与 agent 进程，提醒用户点「取消」（点「重置为默认」会替换登录钥匙串）；用户钥匙串列表未变、无测试残留。同时把 PC04 两个钥匙串测试类的 service 名改为每次运行唯一（加 UUID），避免多个 worktree 并发跑验收时互相清除。
+
+此后提示词「卫生要求」统一追加：**不得修改 `HOME`、`CFFIXED_USER_HOME` 等用户目录环境变量，不得创建或切换钥匙串**；验收脚本按原样运行。
+
+## 第 2 批审查记录
+
+**PC03（14:41–14:50，`gpt-6.2-sol`，一次通过）**：拖线与具体拒绝原因（已占用即拒绝，与源一致）、选择、拖动与吸附、对齐线、框选、尺寸调整、小地图与缩放控件、空态，标题区间距修正；新增 17 项测试。`GraphCanvasDelegate` 只新增带默认实现的方法（复制、粘贴、撤销、重做、拒绝原因、可连判断、连线选中）。它尝试运行 `pnpm typecheck` 时工具想访问 npm 仓库，自行中止，工作区无改动。
+
+**PC06（14:41–14:51，`gpt-6.2-sol`，一次通过）**：三栏页面、节点库（搜索、未接入折叠、点击与拖入）、模板插入、属性栏（ParamSpec 表单、旁路、端口、删除）、工具栏（未接入项置灰）；新增 11 项测试，1280/980 快照。令牌审查：颜色、字号、圆角均用 `Labs.*`，内边距数字与现有页面写法一致。Shell 只改一行。
+
+合入 `dca8147`、`fed3a81`；集成负责人接线：页面实现 PC03 新增的复制、粘贴、撤销、重做与拒绝提示（`CanvasPageIntegrationTests` 3 项）。合并后 126 项测试通过、零警告。
+
+**PC05b（`gpt-6.1-terra`，14:41–15:21，含 3 轮续接）**：首轮发现流式帧缺模拟来源（契约修订四）；第 2 轮把测试进程 `HOME` 改到空目录引发钥匙串弹窗（见事故记录）；之后两轮各只做约 2 分钟就阶段汇报，续接时写明「完成全部验收前不要结束本轮」后一次做完。交付三个执行器（上传、下载重试一次、部分分支失败保留已完成页、历史图片优先）、样式存档与 deck 读回、52 版式与 6 个关键页骨架、`pageDocument` 组装、WebRender（禁脚本 + 规则先全拦再放行 `file:`/`data:`/`about:` + 导航拒绝；自定义 scheme 探针对照组 >0、规则组 =0）、源纯函数黄金样例。合入后 150 项测试通过、零警告、钥匙串无测试残留。遗留：品牌模板整链目前按节点顺序回放，待 PC05a 调度器合入后用调度器重跑。
+
+**PC11（`kimi-k3`，14:55–15:49，一次通过）**：`AlphaLogin`（照 `alpha-login.cjs`：签发→浏览器→轮询→`Set-Cookie`→Keychain；恢复、退出、取消、运行中失效；问题码按源另补 `unavailable`、`accessDenied`）、设置「账号」页与「我的账号」共用 `AlphaAccountCenter`、env 导入、12 角色 × 两项目可用性（同一凭证只查一次）、画布入口两处；新增 36 项测试、四态快照。安全审查：会话工具调用只读过 `.env.example` 模板，未碰真实凭证、未联网；生产 service 无条目、测试无残留；测试进程内共享实例自动惰性（不触 Keychain、不联网、不恢复会话）。集成负责人接线：设置窗口响应「切到账号页」请求（`AlphaSettingsTabRequestTests`）。合并后 187 项测试通过、零警告。

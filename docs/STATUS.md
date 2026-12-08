@@ -339,14 +339,14 @@
 | PC00 工程骨架与契约 | done | — | D0、D1、D5 | 分支 `pc00-targets`；19 项测试通过；[验收](evidence/PC00/验收.md) |
 | PC01 GraphCore | done | — | PC00 | `pc01-agent`：44 个定义、图规则、发布编译、编辑与草稿；40 项测试通过。规格修正：源 JS 有 15 个 Alpha 定义；待集成 PC03/PC05/PC06/PC08/PC10。[验收](evidence/PC01/验收.md) |
 | PC02 画布视口与绘制 | done | — | PC00 | `pc02-agent` 交付视口、绘制、命中与节点体按需挂载；39 项测试通过，离屏绘制平均 12.721 ms；待 PC06/PC07 接入后实机复核手势与帧率。[验收](evidence/PC02/验收.md) |
-| PC03 画布编辑交互 | todo | — | PC02、PC01 | |
+| PC03 画布编辑交互 | done（Swift 验收） | — | PC02、PC01 | `pc03-agent` 交付拉线与具体拒绝原因、选择、拖动与调整尺寸、键盘代理、小地图和空态；全套 110 项通过、构建零警告。已释放写作用域；待 PC06 接提示、剪贴板、菜单焦点与项目可用性，PC08 接视口保存。真实手势待实机复核。[验收](evidence/PC03/验收.md) |
 | PC04 LabsAlpha | done | — | PC00、D3 | pi agent 交付，分支 `pc04-agent`；46 项 LabsAlpha 测试通过（全套 71 项）；第 2 轮审查修正（Keychain 批量删除、临时文件收敛）已落地；[验收](evidence/PC04/验收.md)；真实平台调用待 D6 |
 | PC05a Runner 与图像执行器 | done | — | PC01、PC04 | pi agent 交付，分支 `pc05a-agent`；调度器 + 九个图像执行器 + 历史存档 + 黄金样例对拍；全套 135 项测试通过（新增 42）；[验收](evidence/PC05a/验收.md)；真实平台调用待 D6 |
-| PC05b 演示文稿链 | todo | — | PC01、PC04、PC09 | 真实运行待 D6 |
-| PC06 画布页面与面板 | todo | — | PC00 | |
+| PC05b 演示文稿链 | done | 已释放 | PC01、PC04、PC09 | 三个执行器、存档互读、版式示例与安全离屏渲染完成；手写模拟模板链回放、黄金对照和截图通过，全套 150 项通过、零警告。真实平台待 D6；PC05a 需注册并验证调度器整图及过期色板检查，PC07 需接入历史预览。[验收](evidence/PC05b/验收.md) |
+| PC06 画布页面与面板 | done | — | PC00、PC01、PC02 | `pc06-agent`：原生三栏、节点与模板新增、参数和命令撤销；104 项测试通过、零构建警告、打包成功。按源隐藏内部原子条目；桌面拖放与 PC03 联调、运行、持久化及发布留待集成。[验收](evidence/PC06/验收.md) |
 | PC07 节点体与弹窗 | todo | — | PC06、PC05a | |
 | PC08 联动与持久化 | todo | — | PC01、D1/D2、X04 | |
 | PC09 本地资源与本地节点 | done | — | PC00、D4 | pi agent 交付，集成审查后合入 `main`（`f6e07ae`）；29 项测试通过；[验收](evidence/PC09/验收.md)；[试跑记录](dispatch/README.md) |
 | PC10 发布与应用库 | todo | — | PC01、PC05a、PC08 | |
-| PC11 账号与设置接入 | todo | — | PC04 | |
+| PC11 账号与设置接入 | done | apps/macos/Sources/LabsAlpha、apps/macos/Sources/LabsDesign | PC04 | AlphaLogin 登录客户端+设置「账号」页（可用性/导入）+画布 Alpha 入口；162 测试全过、零警告；真实登录链路待 D6 |
 | PC12 集成与总验收 | todo | — | 全部 | |
