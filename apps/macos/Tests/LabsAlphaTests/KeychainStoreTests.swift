@@ -5,7 +5,7 @@ import LabsAlpha
 // KeychainCredentialStore：测试用独立 service 名，每个用例前后清空自己创建的条目。
 final class KeychainStoreTests: XCTestCase {
     // 每个测试类用独立 service 名，避免并行执行时互相污染
-    private let service = "io.insea.labs-design.alpha.tests.keychain"
+    private let service = "io.insea.labs-design.alpha.tests.keychain." + UUID().uuidString  // 每次运行唯一，多个 worktree 并发跑验收也不互相清除
     private var store: KeychainCredentialStore!
 
     override func setUp() {
