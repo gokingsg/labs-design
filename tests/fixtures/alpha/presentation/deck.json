@@ -1,0 +1,12 @@
+{
+  "workflowId": "pc05b-deck",
+  "notes": "手写样例，不是真实平台输出",
+  "upload": {"fileId": "uploaded-deck-image"},
+  "run": {"status": "succeeded", "request_id": "deck-example", "elapsed_time_ms": 80, "outputs": {
+    "deck_title": "示例演示",
+    "plan": "{\"pages\":[{\"layout\":\"cover\",\"title\":\"封面\"},{\"layout\":\"three-column\",\"title\":\"内容\"}]}",
+    "review": "{\"deck_notes\":\"仅供测试\",\"pages\":[{\"n\":1,\"score\":8,\"verdict\":\"keep\",\"issues\":\"\"},{\"n\":2,\"score\":7,\"verdict\":\"revise\",\"issues\":\"示例\"}]}",
+    "pages": ["<section class=\"slide\" data-kind=\"cover\">模拟演示封面</section>", "<section class=\"slide\" data-kind=\"three\">模拟样例内容</section>"],
+    "drafts": ["<section class=\"slide\" data-kind=\"cover\">模拟演示封面</section>", "<section class=\"slide\">模拟样例初稿</section>"]
+  }}
+}

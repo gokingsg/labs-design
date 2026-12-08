@@ -1,0 +1,10 @@
+{
+  "workflowId": "pc05b-auto",
+  "notes": "手写样例，不是真实平台输出",
+  "upload": {"fileId": "uploaded-ref"},
+  "run": {"status": "succeeded", "request_id": "auto-example", "outputs": {
+    "understanding": "示例理解", "style_1_name": "自拟示例", "style_1_brief": "样例方向",
+    "s1_name": "自拟示例", "s1_design_md": "# 自拟规范\n", "s1_theme_css": ".slide{color:#123456}", "s1_cover": "<section class=\"slide\">自拟封面</section>",
+    "s2_cover": "<section class=\"slide\">第二方向</section>", "s3_cover": "<section class=\"slide\">第三方向</section>"
+  }}
+}
