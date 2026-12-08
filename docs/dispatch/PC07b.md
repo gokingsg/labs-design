@@ -4,7 +4,7 @@
 
 1. `AGENTS.md`（硬规则，违反即返工；尤其「mock 必须标注」、SwiftUI 附加规则第 3 条：WKWebView 只作 HTML 渲染器、只加载本地内容）
 2. `docs/19-pro-canvas-migration.md`：§0–§3、§4 的 PC07 卡（含拆分说明）
-3. PC07a 已完成的节点体框架：`Sources/LabsDesign/Graph/Bodies/**` 与 `docs/evidence/PC07a/验收.md`（「留给 PC07b」一节）。新节点体沿用同一套工厂、提交与运行方式，不要另起一套。
+3. PC07a 已完成的节点体框架：`Sources/LabsDesign/Graph/Bodies/**` 与 `docs/evidence/PC07a/验收.md`（「留给 PC07b」一节）。新节点体沿用同一套工厂、提交与运行方式，不要另起一套。节点高度由 `Bodies/CanvasBodyHeights` 离屏测量 `CanvasNodeBody(measuring: true)` 得出（集成后补）：新节点体在量高模式下必须给出完整、有限的内容高度（不要用无限扩展的布局），测试里断言默认尺寸下不进紧凑态。
 4. 已集成：
    - `Graph/CanvasPage.swift`、`Graph/CanvasRunController.swift`
    - `Graph/Integration/`（PC08：数据目录、当前 Labs 项目、运行记录）

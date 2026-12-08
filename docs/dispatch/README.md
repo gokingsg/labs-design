@@ -108,9 +108,9 @@ PC05b 返工时为「隔离钥匙串」把测试进程的 `HOME` 改到 worktree
 
 | 任务 | 模型 | 写作用域要点 | 顺序与冲突处理 |
 |---|---|---|---|
-| PC07a 节点体框架与图像类 | gpt-6.2-sol | `Graph/Bodies/**`；`CanvasPage.swift` 只加 `bodyViewFor` 委托与入口 | 先行 |
-| PC08 联动与持久化 | 待定 | `Graph/Integration/**`；`CanvasPage`、`CanvasRunController`、工具栏、`TasksPage` 接线 | 同改 `CanvasPage`，PC07a 合入后派 |
-| PC07b 演示文稿类、历史、导出、素材 | 待定 | `Graph/Bodies/**` 新增文件；工具栏「运行历史」 | PC08 合入后与 PC10 并行 |
-| PC10 发布与应用库 | 待定 | `Apps/**`、`LabsGraphRunner/Publish/**`；Shell 一行；工具栏发布与草案导出 | 与 PC07b 并行（工具栏改不同按钮） |
+| PC07a 节点体框架与图像类 | gpt-6.2-sol（19:33–19:48，一次通过；集成补内容高度） | `Graph/Bodies/**`；`CanvasPage.swift` 只加 `bodyViewFor` 委托与入口 | 先行 |
+| PC08 联动与持久化 | gpt-6.2-sol（19:57–20:10，一次通过） | `Graph/Integration/**`；`CanvasPage`、`CanvasRunController`、工具栏、`TasksPage` 接线 | 同改 `CanvasPage`，PC07a 合入后派 |
+| PC07b 演示文稿类、历史、导出、素材 | gpt-6.2-sol | `Graph/Bodies/**` 新增文件；工具栏「运行历史」 | PC08 合入后与 PC10 并行 |
+| PC10 发布与应用库 | gpt-6.2-sol | `Apps/**`、`LabsGraphRunner/Publish/**`；Shell 一行；工具栏发布与草案导出 | 与 PC07b 并行（工具栏改不同按钮） |
 
 **额度回退（用户 2026-12-08 指示）**：`ais-switch` 额度用完时，改用 `seawork` 的 `pro`：`scripts/dispatch-pi.sh <任务号> pro seawork`；中断的会话用 `pi -p --provider seawork --model pro --session <会话文件>` 续接。先看日志确认是额度错误再切换。`pro` 无思考模式，单次输出约 32K。
