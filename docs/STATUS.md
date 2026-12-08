@@ -338,7 +338,7 @@
 |---|---|---|---|---|
 | PC00 工程骨架与契约 | done | — | D0、D1、D5 | 分支 `pc00-targets`；19 项测试通过；[验收](evidence/PC00/验收.md) |
 | PC01 GraphCore | todo | — | PC00 | 黄金样例对齐源 JS |
-| PC02 画布视口与绘制 | todo | — | PC00 | |
+| PC02 画布视口与绘制 | done | — | PC00 | `pc02-agent` 交付视口、绘制、命中与节点体按需挂载；39 项测试通过，离屏绘制平均 12.721 ms；待 PC06/PC07 接入后实机复核手势与帧率。[验收](evidence/PC02/验收.md) |
 | PC03 画布编辑交互 | todo | — | PC02、PC01 | |
 | PC04 LabsAlpha | todo | — | PC00、D3 | |
 | PC05a Runner 与图像执行器 | todo | — | PC01、PC04 | 真实运行待 D6 |

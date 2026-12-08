@@ -1,0 +1,67 @@
+import AppKit
+import LabsGraphCore
+
+public enum GraphCanvasPortDirection: Hashable { case input, output }
+
+/// 端口身份来自注册表；未接入的端口可查询，但不可连线。
+public struct GraphCanvasPort: Equatable {
+    public let nodeID: String
+    public let direction: GraphCanvasPortDirection
+    public let name: String
+    public let type: PortType
+    public let isConnectable: Bool
+}
+
+public enum GraphCanvasHit: Equatable {
+    case node(String)
+    case port(GraphCanvasPort)
+    case edge(String)
+}
+
+extension GraphCanvasView {
+    /// 以本视图坐标查询。上层节点（包括端口）优先于下层节点，连线在所有节点之后。
+    public func hitTest(at viewPoint: CGPoint) -> GraphCanvasHit? {
+        guard viewportVisibleRect.contains(viewPoint) else { return nil }
+        let point = canvasPoint(fromView: viewPoint)
+        let portRadius = max(theme.portRadius * theme.portHoverScale, theme.portHitRadius / viewport.zoom)
+        for node in scene.nodes.reversed() where node.frame.insetBy(dx: -portRadius, dy: -portRadius).contains(point) {
+            var nearest: (port: GraphCanvasPort, distance: CGFloat)?
+            for port in node.ports {
+                let distance = hypot(point.x - port.center.x, point.y - port.center.y)
+                if distance <= portRadius && distance < (nearest?.distance ?? .infinity) {
+                    nearest = (port.id, distance)
+                }
+            }
+            if let nearest { return .port(nearest.port) }
+            if node.outline.contains(point) { return .node(node.id) }
+        }
+        let radius = theme.edgeHitRadius / viewport.zoom
+        guard radius > 0 else { return nil }
+        for edge in scene.edges.reversed() {
+            guard edge.bounds.insetBy(dx: -radius, dy: -radius).contains(point) else { continue }
+            // 圆头描边的填充区即距曲线不超过 radius 的区域。仅对包围盒候选计算，不做全图曲线采样。
+            if edge.path.copy(strokingWithWidth: 2 * radius, lineCap: .round, lineJoin: .round, miterLimit: 1).contains(point) {
+                return .edge(edge.id)
+            }
+        }
+        return nil
+    }
+
+    /// 端口圆心（画布坐标）；供编辑器绘制连线预览。
+    public func portCenter(nodeID: String, direction: GraphCanvasPortDirection, name: String) -> CGPoint? {
+        scene.nodeByID[nodeID]?.port(direction, name)?.center
+    }
+
+    public func updateHover(at viewPoint: CGPoint?) {
+        hoverPoint = viewPoint
+        refreshHover()
+    }
+
+    func refreshHover() {
+        let hit = hoverPoint.flatMap { hitTest(at: $0) }
+        guard hit != hoveredItem else { return }
+        invalidate(item: hoveredItem)
+        hoveredItem = hit
+        invalidate(item: hit)
+    }
+}
