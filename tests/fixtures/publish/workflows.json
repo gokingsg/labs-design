@@ -1,0 +1,415 @@
+{
+  "workflows": {
+    "legacy": {
+      "id": "legacy",
+      "name": "旧版主视觉",
+      "draft": {
+        "nodes": [
+          {
+            "id": "main",
+            "defId": "M2",
+            "params": {
+              "instruction": "柔化色彩"
+            }
+          }
+        ],
+        "edges": []
+      },
+      "versions": [
+        {
+          "version": 1,
+          "publishedAt": "2026-12-08T00:00:00.000Z",
+          "definition": {
+            "nodes": [
+              {
+                "id": "main",
+                "defId": "M1",
+                "params": {}
+              }
+            ],
+            "edges": [],
+            "order": [
+              "main"
+            ],
+            "fields": [
+              {
+                "key": "main.brief",
+                "label": "活动需求",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "main.refs",
+                "label": "参考图片",
+                "type": "image",
+                "required": false
+              }
+            ],
+            "output": {
+              "type": "image_candidates",
+              "reviewRequired": true
+            }
+          }
+        },
+        {
+          "version": 2,
+          "publishedAt": "2026-12-08T01:00:00.000Z",
+          "definition": {
+            "nodes": [
+              {
+                "id": "main",
+                "defId": "M2",
+                "params": {
+                  "instruction": "柔化色彩"
+                }
+              }
+            ],
+            "edges": [],
+            "order": [
+              "main"
+            ],
+            "fields": [
+              {
+                "key": "main.image",
+                "label": "需要修改的图片",
+                "type": "image",
+                "required": true
+              },
+              {
+                "key": "main.instruction",
+                "label": "修改说明",
+                "type": "text",
+                "required": true,
+                "default": "柔化色彩"
+              }
+            ],
+            "output": {
+              "type": "image_candidates",
+              "reviewRequired": true
+            }
+          }
+        }
+      ],
+      "futureField": {
+        "keep": true
+      }
+    },
+    "visual-generate": {
+      "id": "visual-generate",
+      "name": "生成主视觉方案",
+      "draft": {
+        "nodes": [
+          {
+            "id": "main",
+            "defId": "M1",
+            "params": {}
+          }
+        ],
+        "edges": []
+      },
+      "versions": [
+        {
+          "version": 1,
+          "publishedAt": "2026-12-08T00:00:00.000Z",
+          "definition": {
+            "nodes": [
+              {
+                "id": "main",
+                "defId": "M1",
+                "params": {}
+              }
+            ],
+            "edges": [],
+            "order": [
+              "main"
+            ],
+            "fields": [
+              {
+                "key": "main.brief",
+                "label": "活动需求",
+                "type": "text",
+                "required": true
+              },
+              {
+                "key": "main.refs",
+                "label": "参考图片",
+                "type": "image",
+                "required": false
+              }
+            ],
+            "output": {
+              "type": "image_candidates",
+              "reviewRequired": true
+            }
+          }
+        }
+      ]
+    },
+    "visual-refine": {
+      "id": "visual-refine",
+      "name": "修改主视觉",
+      "draft": {
+        "nodes": [
+          {
+            "id": "main",
+            "defId": "M2",
+            "params": {}
+          }
+        ],
+        "edges": []
+      },
+      "versions": [
+        {
+          "version": 1,
+          "publishedAt": "2026-12-08T00:00:00.000Z",
+          "definition": {
+            "nodes": [
+              {
+                "id": "main",
+                "defId": "M2",
+                "params": {}
+              }
+            ],
+            "edges": [],
+            "order": [
+              "main"
+            ],
+            "fields": [
+              {
+                "key": "main.image",
+                "label": "需要修改的图片",
+                "type": "image",
+                "required": true
+              },
+              {
+                "key": "main.instruction",
+                "label": "修改说明",
+                "type": "text",
+                "required": true,
+                "default": ""
+              }
+            ],
+            "output": {
+              "type": "image_candidates",
+              "reviewRequired": true
+            }
+          }
+        }
+      ]
+    },
+    "visual-fusion": {
+      "id": "visual-fusion",
+      "name": "前景背景融合",
+      "draft": {
+        "nodes": [
+          {
+            "id": "main",
+            "defId": "image.fusion",
+            "params": {}
+          }
+        ],
+        "edges": []
+      },
+      "versions": [
+        {
+          "version": 1,
+          "publishedAt": "2026-12-08T00:00:00.000Z",
+          "definition": {
+            "nodes": [
+              {
+                "id": "main",
+                "defId": "image.fusion",
+                "params": {}
+              }
+            ],
+            "edges": [],
+            "order": [
+              "main"
+            ],
+            "fields": [
+              {
+                "key": "main.instruction",
+                "label": "融合要求",
+                "type": "text",
+                "required": false,
+                "default": ""
+              },
+              {
+                "key": "main.background",
+                "label": "背景图",
+                "type": "image",
+                "required": true
+              },
+              {
+                "key": "main.foreground",
+                "label": "前景图",
+                "type": "image",
+                "required": true
+              }
+            ],
+            "output": {
+              "type": "image_candidates",
+              "reviewRequired": true
+            }
+          }
+        }
+      ]
+    },
+    "visual-separate": {
+      "id": "visual-separate",
+      "name": "前景背景分离",
+      "draft": {
+        "nodes": [
+          {
+            "id": "main",
+            "defId": "image.separate",
+            "params": {}
+          }
+        ],
+        "edges": []
+      },
+      "versions": [
+        {
+          "version": 1,
+          "publishedAt": "2026-12-08T00:00:00.000Z",
+          "definition": {
+            "nodes": [
+              {
+                "id": "main",
+                "defId": "image.separate",
+                "params": {}
+              }
+            ],
+            "edges": [],
+            "order": [
+              "main"
+            ],
+            "fields": [
+              {
+                "key": "main.subjects",
+                "label": "前景元素",
+                "type": "text",
+                "required": false,
+                "default": "主要主体、所有人物、标题文字"
+              },
+              {
+                "key": "main.image",
+                "label": "原图",
+                "type": "image",
+                "required": true
+              }
+            ],
+            "output": {
+              "type": "image_candidates",
+              "reviewRequired": true
+            }
+          }
+        }
+      ]
+    },
+    "visual-vectorize": {
+      "id": "visual-vectorize",
+      "name": "PNG 转 SVG",
+      "draft": {
+        "nodes": [
+          {
+            "id": "main",
+            "defId": "image.vectorize",
+            "params": {}
+          }
+        ],
+        "edges": []
+      },
+      "versions": [
+        {
+          "version": 1,
+          "publishedAt": "2026-12-08T00:00:00.000Z",
+          "definition": {
+            "nodes": [
+              {
+                "id": "main",
+                "defId": "image.vectorize",
+                "params": {}
+              }
+            ],
+            "edges": [],
+            "order": [
+              "main"
+            ],
+            "fields": [
+              {
+                "key": "main.image",
+                "label": "PNG 原图",
+                "type": "image",
+                "required": true
+              }
+            ],
+            "output": {
+              "type": "image_candidates",
+              "reviewRequired": true
+            }
+          }
+        }
+      ]
+    }
+  },
+  "jobs": {
+    "queued": {
+      "id": "queued",
+      "workflowId": "legacy",
+      "version": 1,
+      "inputs": {
+        "main.brief": "需求"
+      },
+      "requestId": "old-queued",
+      "status": "queued",
+      "createdAt": "2026-12-08T00:00:00.000Z",
+      "completedNodes": [],
+      "totalNodes": 1,
+      "webExtra": true
+    },
+    "running": {
+      "id": "running",
+      "workflowId": "legacy",
+      "version": 1,
+      "inputs": {
+        "main.brief": "需求"
+      },
+      "requestId": "old-running",
+      "status": "running",
+      "createdAt": "2026-12-08T00:00:00.000Z",
+      "completedNodes": [],
+      "totalNodes": 1,
+      "webExtra": true
+    },
+    "succeeded": {
+      "id": "succeeded",
+      "workflowId": "legacy",
+      "version": 1,
+      "inputs": {
+        "main.brief": "需求"
+      },
+      "requestId": "old-succeeded",
+      "status": "succeeded",
+      "createdAt": "2026-12-08T00:00:00.000Z",
+      "completedNodes": [
+        "main"
+      ],
+      "totalNodes": 1,
+      "webExtra": true
+    }
+  },
+  "creativeHistory": {
+    "prior": [
+      {
+        "brief": "需求",
+        "references": "{\"images\":[],\"sources\":[]}",
+        "memory": "旧想法"
+      }
+    ]
+  },
+  "futureTopLevel": [
+    1,
+    2
+  ]
+}

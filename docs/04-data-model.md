@@ -273,6 +273,7 @@ Swift 类型：`LabsGraphCore.GraphDocument` / `GraphNode` / `GraphEdge`（docs/
 | `historyIds` | `string[]`，本次输出引用且本次运行新写入的存档目录 ID；实际文件位于 `<数据目录>/history/<id>/`，不会写进项目素材。 |
 | `candidates` | `[{url,title}]`，本机结果图的引用，`url` 形如 `/api/history/<id>/<file>`。模拟内联图和没有落到历史目录的平台链接不作为本机候选条目。它不是浏览器任务里的素材 ID。 |
 | `outputs` | 以节点 ID 为键的结果摘要：`{status, mock, notes?, durationMs, ports, result?, resultType?}`。包括单节点结果直达推送的下游节点；`ports` / `result` 保留 JSON 结果形状和存档引用，供节点体与属性栏展示，不重新执行。 |
+| `app` | 可选 `{id,name,version}`。PC10 发布应用发起的运行使用 `mode: "live"`、`source: "canvas"`，记录 ID 与应用库运行 ID 相同；任务页显示「应用 · 名称 v版本」，打开时定位到应用库原版本、原运行。旧记录缺少该字段仍可读取，顶层 `version` 保持 `null`。应用库版本和自己的运行状态存于 `<数据目录>/apps/workflows.json`（网页版结构）。 |
 | `draft` | 运行开始时的整图快照，与 §9.1 格式相同，包含视口和未知字段，不含节点运行态。普通打开记录只选中现图节点并恢复展示态；节点缺失或类型不匹配时须显式选择恢复快照，且可以撤销。 |
 
 X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并实现 `CanvasProjectAssetWriting`。PC10 如通过画布运行器触发整图真实运行，可复用同一套开始、结束登记钩子；已发布版本仍由 PC10 管理。

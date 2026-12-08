@@ -501,8 +501,8 @@ struct TasksPage: View {
         } content: {
             ScrollView {
                 VStack(alignment: .leading, spacing: Labs.gridGap) {
-                    CanvasJobsSection(jobs: jobs, projects: projectsOverride ?? store.projects) {
-                        model.openCanvas(.record($0))
+                    AppsTaskRecords(jobs: jobs, projects: projectsOverride ?? store.projects) { record in
+                        Self.openRecord(record, navigation: model, apps: { .appDefault() })
                     }
                     Divider().padding(.vertical, Labs.radiusS)
                     HStack {
@@ -529,6 +529,15 @@ struct TasksPage: View {
                 }.frame(maxWidth: Labs.contentMaxWidth, alignment: .leading)
                     .padding(Labs.pagePadding).frame(maxWidth: .infinity, alignment: .leading)
             }
+        }
+    }
+
+    @MainActor static func openRecord(_ record: CanvasJob, navigation: AppModel, apps: () -> AppsLibraryModel) {
+        if record.app != nil {
+            apps().open(record)
+            navigation.route = .apps
+        } else {
+            navigation.openCanvas(.record(record.id))
         }
     }
 }
