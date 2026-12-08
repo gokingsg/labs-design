@@ -114,6 +114,24 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         editor.setViewport(viewport)
     }
 
+    // PC03 编辑交互：画布识别快捷键后交给宿主，撤销历史与剪贴板都在 GraphEditor（集成接线，2026-12-08）。
+    private var clipboard: GraphClipboard?
+    func canvasCopy(_ view: GraphCanvasView, selection: Set<String>) {
+        guard !selection.isEmpty else { return }
+        clipboard = editor.copy(selection)
+    }
+    func canvasPaste(_ view: GraphCanvasView) {
+        guard let clipboard else { return }
+        let ids = Set(editor.paste(clipboard))
+        guard !ids.isEmpty else { return }
+        refresh()
+        view.setSelection(nodes: ids)
+        selection = ids
+    }
+    func canvasUndo(_ view: GraphCanvasView) { undo() }
+    func canvasRedo(_ view: GraphCanvasView) { redo() }
+    func canvas(_ view: GraphCanvasView, connectionRejected reason: String) { showNotice(reason) }
+
     func undo() { if editor.undo() { refresh() } }
     func redo() { if editor.redo() { refresh() } }
 
