@@ -9,6 +9,7 @@ struct CanvasToolbar: View {
     var toggleInspector: () -> Void
     var confirmClear: () -> Void
     @State private var showMore = false
+    @State private var showHistory = false
     @Environment(\.openSettings) private var openSettings
 
     var body: some View {
@@ -36,6 +37,7 @@ struct CanvasToolbar: View {
             .background(Labs.paper)
             .overlay(alignment: .bottom) { Rectangle().fill(Labs.hairline).frame(height: Labs.hairlineWidth) }
         }
+        .sheet(isPresented: $showHistory) { CanvasBodyHistoryDialog(model: model) }
     }
 
     private var projectMenu: some View {
@@ -73,7 +75,9 @@ struct CanvasToolbar: View {
     }
 
     private var inspectorAction: String { showInspector ? "收起节点属性" : "展开节点属性" }
-    private var history: some View { pending("运行历史", symbol: "clock", reason: "运行历史待接入：历史面板尚未合并") }
+    private var history: some View {
+        LabsButton(title: "运行历史", symbol: "clock") { showHistory = true }
+    }
     private var access: some View {
         LabsButton(title: "Alpha 访问") { AlphaSettingsLink.openAccount { openSettings() } }
             .help("打开设置「账号」页管理 Alpha 登录与凭据")
@@ -88,7 +92,9 @@ struct CanvasToolbar: View {
     private var more: some View {
         VStack(alignment: .leading, spacing: Labs.radiusXS) {
             if compact {
-                moreItem("运行历史", reason: "历史面板待接入")
+                LabsButton(title: "运行历史", symbol: "clock", kind: .quiet) {
+                    showMore = false; showHistory = true
+                }
                 moreItem("封装为应用", reason: "应用发布待接入")
                 LabsButton(title: "Alpha 访问", kind: .quiet) {
                     showMore = false

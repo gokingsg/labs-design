@@ -18,7 +18,7 @@ enum CanvasBodyFactory {
 
     static let kinds: Set<String> = ["io.brief", "io.image", "io.output", "M1", "M2", "M2.finish", "io.m1lab", "io.m2lab",
                                      "prompt.creative", "design.rationale", "image.fusion", "image.separate", "image.vectorize",
-                                     "design.palette", "io.style", "io.character"]
+                                     "design.palette", "io.style", "io.character", "design.slideStyle", "design.slideStyleAuto", "design.presentation"]
 }
 
 struct CanvasBodyDerivation {

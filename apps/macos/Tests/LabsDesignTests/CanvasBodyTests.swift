@@ -61,7 +61,7 @@ final class CanvasBodyTests: XCTestCase {
         let model = CanvasPageModel(environment: try environment())
         let canvas = view(model, size: CGSize(width: 2200, height: 2000))
         let defs = (CanvasBodyFactory.kinds.union(["io.file", "io.config"])).sorted()
-        let nodes = (defs + ["M3", "design.presentation"]).enumerated().map { i, def in
+        let nodes = (defs + ["M3"]).enumerated().map { i, def in
             node(def, def, Double(i % 5) * 420 + 10, Double(i / 5) * 380 + 10, height: 340)
         }
         model.apply(.addNodes(nodes))
