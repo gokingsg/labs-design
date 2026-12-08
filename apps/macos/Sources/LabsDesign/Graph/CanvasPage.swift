@@ -12,23 +12,32 @@ struct CanvasPage: View {
     @State private var search: String
     @State private var inspectorOverride: Bool?
     @State private var confirmClear = false
+    private let bindWorkspace: Bool
 
-    init(model: CanvasPageModel? = nil, initialSearch: String = "", initialInspector: Bool? = nil) {
+    init(model: CanvasPageModel? = nil, initialSearch: String = "", initialInspector: Bool? = nil,
+         bindWorkspace: Bool = !CanvasDataDirectory.isTesting) {
+        self.bindWorkspace = bindWorkspace
         _model = StateObject(wrappedValue: model ?? CanvasPageModel())
         _search = State(initialValue: initialSearch)
         _inspectorOverride = State(initialValue: initialInspector)
     }
 
     var body: some View {
+        if bindWorkspace { content.modifier(CanvasWorkspaceBinding(canvas: model)) }
+        else { content }
+    }
+
+    private var content: some View {
         GeometryReader { geometry in
             let compact = geometry.size.width < Labs.narrowWidth + Labs.cardWidth
-            let showInspector = inspectorOverride ?? !compact
+            let showInspector = inspectorOverride ?? (!compact || model.replay != nil)
             // 运行器接入后（集成，2026-12-08）：没运行过时不显示计数条，不展示假计数。
             let status: [String: RunStatus]? = model.runs.statuses.isEmpty ? nil : model.runs.statuses
             PageScaffold {
                 CanvasToolbar(model: model, compact: compact, showInspector: showInspector, status: status,
                               toggleInspector: { inspectorOverride = !showInspector },
                               confirmClear: { confirmClear = true })
+                CanvasReplayBanner(model: model)
             } content: {
                 HStack(spacing: 0) {
                     CanvasPalette(query: $search, addNode: { model.addAtCenter($0) },
@@ -36,6 +45,7 @@ struct CanvasPage: View {
                         .frame(width: Labs.searchWidth + Labs.gridGap)
                     separator
                     CanvasSurface(model: model, status: status ?? [:])
+                        .id(model.projectID)
                         .onDrop(of: [CanvasNodeDrag.type], delegate: CanvasNodeDrop(model: model))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     if showInspector && !compact { separator; inspector }
@@ -78,18 +88,96 @@ struct CanvasPage: View {
 final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelegate {
     struct Notice { let id = UUID(); let text: String }
 
-    private var editor = GraphEditor()
-    let runs: CanvasRunController
+    let sessions: CanvasSessions
+    private(set) var session: CanvasProjectSession
+    private var editor: CanvasProjectEditor {
+        get { session.editor }
+        set { session.editor = newValue }
+    }
+    var runs: CanvasRunController { session.runs }
+    var projectID: String? { session.projectID }
+    var saveStatus: CanvasProjectSession.SaveStatus { session.saveStatus }
+    @Published var projects: [Project] = []
+    @Published var replay: CanvasReplay?
+    var runNodeToReveal: String?
     private var bag: Set<AnyCancellable> = []
+    private var sessionBag: Set<AnyCancellable> = []
+    private var syncingViewport = false
 
-    init(environment: CanvasRunEnvironment? = nil) {
-        runs = CanvasRunController(environment: environment ?? .live())
+    init(environment: CanvasRunEnvironment? = nil, dataDirectory: URL? = CanvasDataDirectory.live,
+         jobs: CanvasJobs? = nil) {
+        var runEnvironment = environment ?? .live()
+        if let dataDirectory, environment == nil {
+            runEnvironment.historyDirectory = dataDirectory.appendingPathComponent("history", isDirectory: true)
+        }
+        if CanvasDataDirectory.isTesting, dataDirectory == nil, environment == nil {
+            runEnvironment.historyDirectory = CanvasDataDirectory.testScratch.appendingPathComponent("inert-history", isDirectory: true)
+        }
+        sessions = CanvasSessions(root: dataDirectory, jobs: jobs ?? (dataDirectory == CanvasDataDirectory.live
+            ? CanvasJobs.appDefault() : CanvasJobs(root: dataDirectory)), environment: runEnvironment)
+        session = sessions.session(nil)
+        observeSession()
+        NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
+            .merge(with: NotificationCenter.default.publisher(for: NSWindow.willCloseNotification))
+            .sink { [weak self] _ in self?.flushDrafts() }.store(in: &bag)
+    }
+
+    func activate(_ next: CanvasProjectSession) {
+        session = next
+        replay = nil
+        runNodeToReveal = nil
+        select([])
+        observeSession()
+        refresh()
+    }
+
+    private func observeSession() {
+        sessionBag.removeAll()
+        session.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &sessionBag)
         runs.objectWillChange.sink { [weak self] _ in
             self?.objectWillChange.send()
             self?.scheduleBodyHeights()
-        }.store(in: &bag)
-        runs.applyPatches = { [weak self] patches in self?.applyRunPatches(patches) }
-        runs.notify = { [weak self] text in self?.showNotice(text) }
+        }.store(in: &sessionBag)
+        session.didApplyPatches = { [weak self, weak session] in
+            guard let self, self.session === session else { return }
+            self.refresh()
+        }
+        runs.notify = { [weak self, weak session] text in
+            guard let self, self.session === session else { return }
+            self.showNotice(text)
+        }
+        if let text = session.loadNotice { showNotice(text) }
+    }
+
+    func select(_ ids: Set<String>) {
+        selection = ids
+        canvasView?.setSelection(nodes: ids)
+    }
+
+    func replaceDraft(_ next: GraphDocument) {
+        editor.replace(next)
+        select([])
+        runs.restoreStoredOutputs([:])
+        refresh(savedChange: true)
+    }
+
+    func revealRunNode(in view: GraphCanvasView) {
+        guard canvasView === view, !view.bounds.isEmpty, let id = runNodeToReveal,
+              let node = document.nodes.first(where: { $0.id == id }) else { return }
+        runNodeToReveal = nil
+        guard let viewport = CanvasRecordCamera.viewport(toReveal: node, in: view) else { return }
+        var displayed = document
+        displayed.viewport = viewport
+        // 历史定位是临时呈现，不覆盖用户草稿的视口。此后用户手动平移/缩放照常保存。
+        syncingViewport = true
+        view.document = displayed
+        syncingViewport = false
+    }
+
+    private func updateCanvasDocument() {
+        syncingViewport = true
+        canvasView?.document = document
+        syncingViewport = false
     }
     var document: GraphDocument { editor.document }
     @Published private(set) var selection: Set<String> = []
@@ -102,7 +190,7 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     func attach(_ view: GraphCanvasView) {
         canvasView = view
         view.delegate = self
-        view.document = document
+        updateCanvasDocument()
         view.setSelection(nodes: selection)
         updateBodyHeights()
     }
@@ -132,7 +220,7 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     func apply(_ command: GraphCommand) -> Bool {
         do {
             guard try editor.apply(command) else { return false }
-            refresh()
+            refresh(savedChange: true)
             return true
         } catch {
             showNotice(error.localizedDescription)
@@ -187,8 +275,10 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     }
     func canvas(_ view: GraphCanvasView, selectionChanged ids: Set<String>) { selection = ids }
     func canvas(_ view: GraphCanvasView, viewportChanged viewport: Viewport) {
-        // 平移/缩放不触发 SwiftUI 重绘，也不进入撤销历史。
+        // 平移/缩放不进入撤销历史；过滤设置整份草稿时的回声。
+        guard !syncingViewport, viewport != document.viewport else { return }
         editor.setViewport(viewport)
+        session.changed()
     }
 
     // PC03 编辑交互：画布识别快捷键后交给宿主，撤销历史与剪贴板都在 GraphEditor（集成接线，2026-12-08）。
@@ -201,7 +291,7 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         guard let clipboard else { return }
         let ids = Set(editor.paste(clipboard))
         guard !ids.isEmpty else { return }
-        refresh()
+        refresh(savedChange: true)
         view.setSelection(nodes: ids)
         selection = ids
     }
@@ -209,16 +299,17 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     func canvasRedo(_ view: GraphCanvasView) { redo() }
     func canvas(_ view: GraphCanvasView, connectionRejected reason: String) { showNotice(reason) }
 
-    func undo() { if editor.undo() { refresh() } }
-    func redo() { if editor.redo() { refresh() } }
+    func undo() { if editor.undo() { refresh(savedChange: true) } }
+    func redo() { if editor.redo() { refresh(savedChange: true) } }
 
-    private func refresh() {
+    private func refresh(savedChange: Bool = false) {
         objectWillChange.send()
-        canvasView?.document = document
+        updateCanvasDocument()
         scheduleBodyHeights()
-        runs.prune(to: Set(document.nodes.map(\.id)))
+        if !runs.isRunning { runs.prune(to: Set(document.nodes.map(\.id))) }
         let remaining = selection.intersection(document.nodes.map(\.id))
         if selection != remaining { selection = remaining }
+        if savedChange { session.changed() }
     }
 
     func showNotice(_ text: String) { notice = Notice(text: text) }
@@ -267,19 +358,8 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
 
     // MARK: - 运行（PC05a 接线）
 
-    func simulate() { runs.simulate(document) }
-    func runNode(_ id: String) { runs.runNode(id, in: document) }
-
-    /// 运行写回的参数（nil 表示删除该键）合成一条命令；节点已被删除的跳过。
-    private func applyRunPatches(_ patches: [String: [String: JSONValue?]]) {
-        let commands: [GraphCommand] = patches.sorted { $0.key < $1.key }.compactMap { id, patch in
-            guard let node = document.nodes.first(where: { $0.id == id }) else { return nil }
-            let params = RunOutcome.applying(patch: patch, to: node.data.params)
-            return params == node.data.params ? nil : .setParams(id, params)
-        }
-        guard !commands.isEmpty else { return }
-        apply(commands.count == 1 ? commands[0] : .batch(commands))
-    }
+    func simulate() { bodyEdits.flush(); replay = nil; runs.simulate(document) }
+    func runNode(_ id: String) { bodyEdits.flush(); replay = nil; runs.runNode(id, in: document) }
 
     func setBypass(_ id: String, enabled: Bool) { apply(.setBypass([id], enabled)) }
     func deleteSelection() { apply(.removeNodes(selection)) }
@@ -298,6 +378,7 @@ private struct CanvasSurface: NSViewRepresentable {
 
     func updateNSView(_ view: GraphCanvasView, context: Context) {
         if view.runState != status { view.runState = status }
+        model.revealRunNode(in: view)
     }
 
     private static var theme: GraphCanvasTheme {
@@ -335,8 +416,11 @@ private struct CanvasNodeDrop: DropDelegate {
         guard let provider = info.itemProviders(for: [CanvasNodeDrag.type]).first else { return false }
         // DropInfo 与 flipped GraphCanvasView 都以接收视图左上角为原点。
         let point = info.location
+        let project = model.projectID
         Task { @MainActor in
-            if let id = await CanvasNodeDrag.definitionID(from: provider) { model.dropNode(id, atViewPoint: point) }
+            if let id = await CanvasNodeDrag.definitionID(from: provider), project == model.projectID {
+                model.dropNode(id, atViewPoint: point)
+            }
         }
         return true
     }

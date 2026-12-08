@@ -253,6 +253,30 @@ type ProjectState = {
 
 Swift 类型：`LabsGraphCore.GraphDocument` / `GraphNode` / `GraphEdge`（docs/19 §3.1）。读写实现由 PC08 完成。
 
+### 9.2 原生画布运行记录（PC08）
+
+原生应用只写 `<数据目录>/canvas/jobs.json`，不写 `workspace.json`。文件为 UTF-8 JSON 数组，最新在前，原子替换，每次最多保留 500 条（按开始时间淘汰最旧的记录，不删除历史素材）。数组里的每一条与浏览器 `source:'canvas'` 任务共享基础结构：
+
+| 字段 | 类型 / 语义 |
+|---|---|
+| `id`, `name`, `projectId` | 小写 UUID、节点名或整图运行名、Labs 项目 ID。未归属时为 `unassigned`，不是实际的 Labs 项目 ID。 |
+| `source`, `version`, `inputs` | 固定为 `"canvas"`、`null`、`{}`。画布输入保存于运行前快照的节点参数；不采集 Alpha 会话或令牌。 |
+| `nodes`, `currentNode`, `completed` | `nodes:[{id,title}]`，单节点任务仅登记发起节点，整图按草稿节点次序；`currentNode:string|null` 是打开结果的定位点（完成时优先定位失败或待复核节点）；`completed:string[]` 为 `done` / `review` 的已登记节点 ID。 |
+| `createdAt`, `status` | 开始时间（ISO 8601 UTC）；`running` 运行中、`done` 完成、`review` 待复核、`error` 失败、`interrupted` 中断。原生的 `review` / `error` 比网页版更细，X04 合并时须显式映射。 |
+
+原生扩展：
+
+| 字段 | 类型 / 语义 |
+|---|---|
+| `mode`, `mock`, `alphaProjectId` | `node` 单节点、`live` 整图真实执行、`simulate` 整图模拟。`mock:bool` 标记模拟试跑或含模拟输出的运行（包括回放）；`alphaProjectId:string` 独立于 Labs 项目。 |
+| `finishedAt`, `durationMs`, `error` | 结束时间（ISO 8601 UTC）、整数毫秒、错误或中断原因，未取得值为 `null`。启动时遗留的 `running` 原地改为 `interrupted`，`error` 为「应用退出时运行未完成」，结束时刻与耗时未知。 |
+| `historyIds` | `string[]`，本次输出引用且本次运行新写入的存档目录 ID；实际文件位于 `<数据目录>/history/<id>/`，不会写进项目素材。 |
+| `candidates` | `[{url,title}]`，本机结果图的引用，`url` 形如 `/api/history/<id>/<file>`。模拟内联图和没有落到历史目录的平台链接不作为本机候选条目。它不是浏览器任务里的素材 ID。 |
+| `outputs` | 以节点 ID 为键的结果摘要：`{status, mock, notes?, durationMs, ports, result?, resultType?}`。包括单节点结果直达推送的下游节点；`ports` / `result` 保留 JSON 结果形状和存档引用，供节点体与属性栏展示，不重新执行。 |
+| `draft` | 运行开始时的整图快照，与 §9.1 格式相同，包含视口和未知字段，不含节点运行态。普通打开记录只选中现图节点并恢复展示态；节点缺失或类型不匹配时须显式选择恢复快照，且可以撤销。 |
+
+X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并实现 `CanvasProjectAssetWriting`。PC10 如通过画布运行器触发整图真实运行，可复用同一套开始、结束登记钩子；已发布版本仍由 PC10 管理。
+
 ## 10. 已退役字段（T39）
 
 `workspace.json` 中的 `graphs`（Labs 内置编辑器草稿）与 `studio`（本机 Studio 版本）不再读写，旧数据原样保留，`/api/state` 仍会带出但前端不使用。对应接口 `/api/graphs/*`、`/api/studio`、`/api/runs`、`/api/handoff`、`/api/alpha/workflow-check` 已删除。`jobs[]` 中历史的本机 Studio 任务仍可在任务记录查看。

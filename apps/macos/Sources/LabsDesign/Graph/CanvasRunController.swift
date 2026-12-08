@@ -74,7 +74,7 @@ private final class RunBridge: RunObserver, @unchecked Sendable {
 /// 等同网页版节点上的「生成本节点」）。运行器全部在后台任务执行，UI 线程只更新状态。
 @MainActor
 final class CanvasRunController: ObservableObject {
-    enum Activity: Equatable { case simulate, node(String) }
+    enum Activity: Equatable { case simulate, node(String), live }
 
     @Published private(set) var statuses: [String: RunStatus] = [:]
     @Published private(set) var outputs: [String: NodeOutput] = [:]
@@ -86,6 +86,15 @@ final class CanvasRunController: ObservableObject {
     /// 运行结束后写回节点参数（M1 的 value、selectedCand 等），由页面模型以命令方式落到文档。
     var applyPatches: ([String: [String: JSONValue?]]) -> Void = { _ in }
     var notify: (String) -> Void = { _ in }
+    var didStart: (CanvasRunStart) -> Void = { _ in }
+    var didFinish: (CanvasRunFinish) -> Void = { _ in }
+
+    /// 仅恢复呈现态，不向运行器注入历史缓存，也不触发执行或参数写回。
+    func restoreStoredOutputs(_ stored: [String: NodeOutput]) {
+        guard !isRunning else { return }
+        outputs = stored
+        statuses = stored.mapValues(\.status)
+    }
 
     init(environment: CanvasRunEnvironment) {
         self.environment = environment
@@ -119,22 +128,31 @@ final class CanvasRunController: ObservableObject {
     /// engine.js `run`：整图按拓扑序串行，不调用 Alpha，结果一律为模拟。
     @discardableResult
     func simulate(_ document: GraphDocument) -> Task<Void, Never>? {
+        runGraph(document, mode: .simulate)
+    }
+
+    /// 整图真实执行与模拟共用同一套登记；现有画布工具栏仍只触发模拟。
+    @discardableResult
+    func runGraph(_ document: GraphDocument, mode: RunMode) -> Task<Void, Never>? {
         guard !isRunning, !document.nodes.isEmpty else { return nil }
         let token = CancellationToken()
         cancellation = token
-        activity = .simulate
+        activity = mode == .simulate ? .simulate : .live
         statuses = [:]
-        let context = context(live: false, token: token)
+        let context = context(live: mode == .live, token: token)
+        didStart(.init(mode: mode == .simulate ? .simulate : .live, nodeID: nil,
+                       document: document, alphaProject: context.projectId))
         let observer = bridge()
         let runner = runner
         return Task { [weak self] in
             let outcome = await Task.detached {
-                await runner.run(document: document, mode: .simulate, context: context, observer: observer)
+                await runner.run(document: document, mode: mode, context: context, observer: observer)
             }.value
             await Task.yield()
             guard let self else { return }
-            self.finish(outcome.paramPatches)
-            self.notify(Self.summaryText(outcome.summary))
+            self.finish(outcome.paramPatches, event: .init(outputs: outcome.outputs, summary: outcome.summary))
+            if mode == .simulate { self.notify(Self.summaryText(outcome.summary)) }
+            else if let error = outcome.summary.error { self.notify(error) }
         }
     }
 
@@ -146,6 +164,7 @@ final class CanvasRunController: ObservableObject {
         cancellation = token
         activity = .node(id)
         let context = context(live: true, token: token)
+        didStart(.init(mode: .node, nodeID: id, document: document, alphaProject: context.projectId))
         let observer = bridge()
         let runner = runner
         return Task { [weak self] in
@@ -161,12 +180,20 @@ final class CanvasRunController: ObservableObject {
             }
             self.outputs[id] = result.output
             self.statuses[id] = result.output.status
-            self.finish(result.paramPatch.isEmpty ? [:] : [id: result.paramPatch])
-            if result.output.status == .error, let notes = result.output.notes { self.notify(notes) }
+            let failed = result.output.status == .error
+            let summary = RunSummary(ok: !failed, total: 1, failed: failed ? 1 : 0,
+                                     review: result.output.status == .review ? 1 : 0,
+                                     skipped: result.output.status == .skipped ? 1 : 0,
+                                     cancelled: token.isCancelled, error: failed ? result.output.notes : nil)
+            var outputs = result.pushedOutputs
+            outputs[id] = result.output
+            self.finish(result.paramPatch.isEmpty ? [:] : [id: result.paramPatch],
+                        event: .init(outputs: outputs, summary: summary))
+            if failed, let notes = result.output.notes { self.notify(notes) }
         }
     }
 
-    private func finish(_ patches: [String: [String: JSONValue?]]) {
+    private func finish(_ patches: [String: [String: JSONValue?]], event: CanvasRunFinish) {
         // 观察者回调经主队列排队，先让它们全部落地再结束本次运行。
         DispatchQueue.main.async { [weak self] in
             MainActor.assumeIsolated {
@@ -174,6 +201,7 @@ final class CanvasRunController: ObservableObject {
                 if !patches.isEmpty { self.applyPatches(patches) }
                 self.activity = nil
                 self.cancellation = nil
+                self.didFinish(event)
             }
         }
     }
