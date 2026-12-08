@@ -116,6 +116,50 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     }
 
     func canvas(_ view: GraphCanvasView, apply command: GraphCommand) { apply(command) }
+    func canvas(_ view: GraphCanvasView, bodyViewFor node: GraphNode) -> NSView? {
+        CanvasBodyFactory.make(for: node, model: self)
+    }
+
+    lazy var bodyEdits = CanvasBodyEdits(model: self)
+
+    func generateFromBody(_ id: String) {
+        bodyEdits.flush()
+        guard let node = document.nodes.first(where: { $0.id == id }), !node.data.bypass else { return }
+        runNode(id)
+    }
+
+    func selectBodyCandidate(_ id: String, index: Int?) {
+        if let index {
+            updateParams(id, patch: ["selectedCand": .number(Double(index))])
+        } else if let node = document.nodes.first(where: { $0.id == id }), !node.data.bypass {
+            var params = node.data.params
+            params.removeValue(forKey: "selectedCand")
+            apply(.setParams(id, params))
+        }
+    }
+
+    func setBodyImageSource(_ id: String, port: String, value: JSONValue, from source: GraphEdge? = nil) {
+        guard let node = document.nodes.first(where: { $0.id == id }), !node.data.bypass else { return }
+        let old = Set(document.edges.filter { $0.target == id && $0.targetHandle == port }.map(\.id))
+        if old.isEmpty, source == nil { updateParams(id, patch: [port: value]); return }
+        var changes: [GraphCommand] = [.disconnect(old), .setParams(id, node.data.params.merging([port: value]) { _, next in next })]
+        if let source { changes.append(.connect(source)) }
+        apply(.batch(changes))
+    }
+
+    func deriveBodyNode(from id: String, candidate: Int? = nil) {
+        guard let source = document.nodes.first(where: { $0.id == id }), !source.data.bypass,
+              let derivation = CanvasBodyDerivation(source: source) else { return }
+        if derivation.definition == "io.image",
+           let edge = document.edges.first(where: { edge in
+               edge.source == id && document.nodes.contains { $0.id == edge.target && $0.data.defId == "io.image" }
+           }) {
+            if let canvasView { canvasView.setSelection(nodes: [edge.target]) }
+            else { selection = [edge.target] }
+            return
+        }
+        apply(derivation.command(source: source, candidate: candidate))
+    }
     func canvas(_ view: GraphCanvasView, selectionChanged ids: Set<String>) { selection = ids }
     func canvas(_ view: GraphCanvasView, viewportChanged viewport: Viewport) {
         // 平移/缩放不触发 SwiftUI 重绘，也不进入撤销历史。
