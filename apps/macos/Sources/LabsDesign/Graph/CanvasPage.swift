@@ -1,6 +1,8 @@
 import AppKit
+import Combine
 import LabsGraphCanvas
 import LabsGraphCore
+import LabsGraphRunner
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -10,22 +12,19 @@ struct CanvasPage: View {
     @State private var search: String
     @State private var inspectorOverride: Bool?
     @State private var confirmClear = false
-    // PC05a 可注入可观察状态的读取端；nil 表示尚未接入，不展示假计数。
-    private let runStatus: () -> [String: RunStatus]?
 
-    init(model: CanvasPageModel? = nil, initialSearch: String = "",
-         initialInspector: Bool? = nil, runStatus: @escaping () -> [String: RunStatus]? = { nil }) {
+    init(model: CanvasPageModel? = nil, initialSearch: String = "", initialInspector: Bool? = nil) {
         _model = StateObject(wrappedValue: model ?? CanvasPageModel())
         _search = State(initialValue: initialSearch)
         _inspectorOverride = State(initialValue: initialInspector)
-        self.runStatus = runStatus
     }
 
     var body: some View {
         GeometryReader { geometry in
             let compact = geometry.size.width < Labs.narrowWidth + Labs.cardWidth
             let showInspector = inspectorOverride ?? !compact
-            let status = runStatus()
+            // 运行器接入后（集成，2026-12-08）：没运行过时不显示计数条，不展示假计数。
+            let status: [String: RunStatus]? = model.runs.statuses.isEmpty ? nil : model.runs.statuses
             PageScaffold {
                 CanvasToolbar(model: model, compact: compact, showInspector: showInspector, status: status,
                               toggleInspector: { inspectorOverride = !showInspector },
@@ -80,6 +79,15 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     struct Notice { let id = UUID(); let text: String }
 
     private var editor = GraphEditor()
+    let runs: CanvasRunController
+    private var bag: Set<AnyCancellable> = []
+
+    init(environment: CanvasRunEnvironment? = nil) {
+        runs = CanvasRunController(environment: environment ?? .live())
+        runs.objectWillChange.sink { [weak self] _ in self?.objectWillChange.send() }.store(in: &bag)
+        runs.applyPatches = { [weak self] patches in self?.applyRunPatches(patches) }
+        runs.notify = { [weak self] text in self?.showNotice(text) }
+    }
     var document: GraphDocument { editor.document }
     @Published private(set) var selection: Set<String> = []
     @Published private(set) var notice: Notice?
@@ -138,6 +146,7 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     private func refresh() {
         objectWillChange.send()
         canvasView?.document = document
+        runs.prune(to: Set(document.nodes.map(\.id)))
         let remaining = selection.intersection(document.nodes.map(\.id))
         if selection != remaining { selection = remaining }
     }
@@ -184,6 +193,22 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         guard let node = document.nodes.first(where: { $0.id == id }), !node.data.bypass,
               let definition = NodeCatalog.standard.definition(node.data.defId), definition.executor != .unavailable else { return }
         apply(.setParams(id, node.data.params.merging(patch) { _, new in new }))
+    }
+
+    // MARK: - 运行（PC05a 接线）
+
+    func simulate() { runs.simulate(document) }
+    func runNode(_ id: String) { runs.runNode(id, in: document) }
+
+    /// 运行写回的参数（nil 表示删除该键）合成一条命令；节点已被删除的跳过。
+    private func applyRunPatches(_ patches: [String: [String: JSONValue?]]) {
+        let commands: [GraphCommand] = patches.sorted { $0.key < $1.key }.compactMap { id, patch in
+            guard let node = document.nodes.first(where: { $0.id == id }) else { return nil }
+            let params = RunOutcome.applying(patch: patch, to: node.data.params)
+            return params == node.data.params ? nil : .setParams(id, params)
+        }
+        guard !commands.isEmpty else { return }
+        apply(commands.count == 1 ? commands[0] : .batch(commands))
     }
 
     func setBypass(_ id: String, enabled: Bool) { apply(.setBypass([id], enabled)) }

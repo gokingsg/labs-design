@@ -14,7 +14,7 @@ struct CanvasToolbar: View {
     var body: some View {
         VStack(spacing: 0) {
             LabsToolbar(title: "专业工作台", subtitle: "\(model.document.nodes.count) 个节点 / \(model.document.edges.count) 条连线 · 未保存（草稿保存待接入）") {
-                pending("模拟试跑", symbol: "play", reason: "运行器待接入")
+                runButton
                 if !compact { history }
                 LabsButton(title: "更多", symbol: "chevron.down") { showMore.toggle() }
                     .popover(isPresented: $showMore, arrowEdge: .bottom) { more }
@@ -34,6 +34,18 @@ struct CanvasToolbar: View {
                 .background(Labs.paper)
                 .overlay(alignment: .bottom) { Rectangle().fill(Labs.hairline).frame(height: Labs.hairlineWidth) }
             }
+        }
+    }
+
+    // 源 App.jsx 顶栏「模拟试跑」：运行中禁用；原生在整图运行时改为「停止」。
+    @ViewBuilder private var runButton: some View {
+        if model.runs.activity == .simulate {
+            LabsButton(title: "停止", symbol: "stop") { model.runs.cancel() }
+                .help("取消本次模拟试跑；正在运行的节点结束后停止")
+        } else {
+            LabsButton(title: "模拟试跑", symbol: "play") { model.simulate() }
+                .disabled(model.runs.isRunning || model.document.nodes.isEmpty)
+                .help("按连线检查整条流程。不调用 Alpha，生成内容为模拟结果；真实生成请用节点上的「生成本节点」。")
         }
     }
 

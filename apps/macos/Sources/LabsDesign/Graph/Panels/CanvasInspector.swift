@@ -55,6 +55,7 @@ struct CanvasInspector: View {
                     .font(Labs.body).toggleStyle(.switch).controlSize(.small).tint(Labs.link)
                 if node.data.bypass { LabsHint(text: "执行时跳过此节点；参数保留，恢复后可继续编辑。") }
             }
+            CanvasRunSection(model: model, node: node, definition: definition)
             ports("输入端口", definition.inputs)
             ports("输出端口", definition.outputs)
             Divider()

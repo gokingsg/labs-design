@@ -349,4 +349,4 @@
 | PC09 本地资源与本地节点 | done | — | PC00、D4 | pi agent 交付，集成审查后合入 `main`（`f6e07ae`）；29 项测试通过；[验收](evidence/PC09/验收.md)；[试跑记录](dispatch/README.md) |
 | PC10 发布与应用库 | todo | — | PC01、PC05a、PC08 | |
 | PC11 账号与设置接入 | done | apps/macos/Sources/LabsAlpha、apps/macos/Sources/LabsDesign | PC04 | AlphaLogin 登录客户端+设置「账号」页（可用性/导入）+画布 Alpha 入口；162 测试全过、零警告；真实登录链路待 D6 |
-| PC12 集成与总验收 | todo | — | 全部 | |
+| PC12 集成与总验收 | doing | — | 全部 | 2026-12-08：运行器接入画布页（工具栏「模拟试跑」、属性栏「运行本节点」、结果与存档显示，凭证按令牌优先、账号会话回退），全套 239 项、零警告、打包成功；等待用户登录做真实冒烟，见 [冒烟](evidence/PC12/冒烟.md) |
