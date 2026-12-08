@@ -1,4 +1,5 @@
 import LabsGraphCore
+import LabsGraphRunner
 import SwiftUI
 
 struct CanvasToolbar: View {
@@ -9,7 +10,16 @@ struct CanvasToolbar: View {
     var toggleInspector: () -> Void
     var confirmClear: () -> Void
     @State private var showMore = false
+    @State private var publishing: PublishSheet?
+    @EnvironmentObject private var navigation: AppModel
     @Environment(\.openSettings) private var openSettings
+
+    private struct PublishSheet: Identifiable {
+        let id = UUID()
+        let graph: PublishedGraph
+        let node: String?
+        let alphaProject: String?
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -35,6 +45,15 @@ struct CanvasToolbar: View {
             .padding(.horizontal, Labs.pagePadding).padding(.vertical, Labs.radiusS)
             .background(Labs.paper)
             .overlay(alignment: .bottom) { Rectangle().fill(Labs.hairline).frame(height: Labs.hairlineWidth) }
+        }
+        .sheet(item: $publishing) { sheet in
+            if let project = sheet.alphaProject {
+                AppsAlphaDraftDialog(graph: sheet.graph, selectedID: sheet.node,
+                    project: .init(id: project, name: AlphaAccessRoles.projectName(for: project),
+                                   workflows: AlphaAccessRoles.defaultWorkflows[project] ?? [:]))
+            } else {
+                AppsPublishDialog(graph: sheet.graph, selectedID: sheet.node, library: .appDefault()) { navigation.route = .apps }
+            }
         }
     }
 
@@ -78,7 +97,17 @@ struct CanvasToolbar: View {
         LabsButton(title: "Alpha 访问") { AlphaSettingsLink.openAccount { openSettings() } }
             .help("打开设置「账号」页管理 Alpha 登录与凭据")
     }
-    private var publish: some View { pending("封装为应用", reason: "应用发布待接入：应用库尚未合并", kind: .primary) }
+    private var publish: some View {
+        LabsButton(title: "封装为应用", kind: .primary) { openPublish(export: false) }
+    }
+
+    private func openPublish(export: Bool) {
+        let graph = PublishedGraph(model.document)
+        let node = model.selection.count == 1 ? model.selection.first : nil
+        let selected = graph.nodes.first { $0.id == node }?.id
+        showMore = false
+        publishing = PublishSheet(graph: graph, node: selected, alphaProject: export ? model.runs.projectId : nil)
+    }
 
     private func pending(_ title: String, symbol: String? = nil, reason: String, kind: LabsButtonStyle.Kind = .secondary) -> some View {
         LabsButton(title: title, symbol: symbol, kind: kind) {}.disabled(true)
@@ -89,7 +118,7 @@ struct CanvasToolbar: View {
         VStack(alignment: .leading, spacing: Labs.radiusXS) {
             if compact {
                 moreItem("运行历史", reason: "历史面板待接入")
-                moreItem("封装为应用", reason: "应用发布待接入")
+                LabsButton(title: "封装为应用", kind: .quiet) { openPublish(export: false) }
                 LabsButton(title: "Alpha 访问", kind: .quiet) {
                     showMore = false
                     AlphaSettingsLink.openAccount { openSettings() }
@@ -104,7 +133,7 @@ struct CanvasToolbar: View {
                 showMore = false; model.chooseWorkflowExport()
             }
             moreItem("存入素材", reason: UnavailableCanvasProjectAssetWriter.reason)
-            moreItem("导出 alphamate 草案", reason: "发布交接待接入")
+            LabsButton(title: "导出 alphamate 草案", kind: .quiet) { openPublish(export: true) }
             moreItem("Alpha 项目与凭证", reason: "账号与项目设置待接入")
             Divider()
             HStack {
