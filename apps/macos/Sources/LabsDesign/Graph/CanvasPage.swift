@@ -44,7 +44,7 @@ struct CanvasPage: View {
                                   addTemplate: { model.insertTemplate($0) })
                         .frame(width: Labs.searchWidth + Labs.gridGap)
                     separator
-                    CanvasSurface(model: model, status: status ?? [:])
+                    CanvasSurface(model: model, status: status ?? [:], onInspectNode: { inspectorOverride = true })
                         .id(model.projectID)
                         .onDrop(of: [CanvasNodeDrag.type], delegate: CanvasNodeDrop(model: model))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -369,14 +369,17 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
 private struct CanvasSurface: NSViewRepresentable {
     let model: CanvasPageModel
     let status: [String: RunStatus]
+    let onInspectNode: () -> Void
 
     func makeNSView(context: Context) -> GraphCanvasView {
         let view = GraphCanvasView(registry: NodeCatalog.standard, theme: Self.theme)
+        view.onInspectNode = onInspectNode
         model.attach(view)
         return view
     }
 
     func updateNSView(_ view: GraphCanvasView, context: Context) {
+        view.onInspectNode = onInspectNode
         if view.runState != status { view.runState = status }
         model.revealRunNode(in: view)
     }

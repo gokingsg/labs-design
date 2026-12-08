@@ -174,9 +174,9 @@ extension GraphCanvasView {
             }
             ctx.setFillColor(color.cgColor)
             ctx.fillEllipse(in: circle(point, radius: radius))
-            if !port.optional {
+            if port.isRequired {
                 badges.required.draw(in: ctx, x: point.x - badges.required.width / 2, centerY: point.y, color: t.nodeFill)
-            } else if port.state.count == 0 {
+            } else if !port.isFilled {
                 ctx.setFillColor(t.background.cgColor)
                 ctx.fillEllipse(in: circle(point, radius: max(0, radius - t.portBorderWidth)))
             }

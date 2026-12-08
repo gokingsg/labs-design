@@ -1,6 +1,6 @@
 import AppKit
 import LabsAlpha
-import LabsGraphCanvas
+@testable import LabsGraphCanvas
 import LabsGraphCore
 import LabsGraphRunner
 import SwiftUI
@@ -72,6 +72,35 @@ final class CanvasAnatomyBodyTests: XCTestCase {
         canvas.runState = model.runs.statuses
         try await settle(canvas, delay: 350)
         try snapshot(canvas, "02-三节点-回放结果")
+    }
+
+    func testNodeMenuSelectsTargetAndOpensCollapsedInspector() async throws {
+        let model = CanvasPageModel()
+        let other = node("other", "io.brief", x: 40)
+        let brief = node("brief", "io.brief", x: 340)
+        XCTAssertTrue(model.apply(.addNodes([other, brief])))
+        let page = NSHostingView(rootView: CanvasPage(model: model, initialInspector: false, bindWorkspace: false))
+        page.sizingOptions = []
+        let frame = CGRect(x: -4000, y: -4000, width: 1280, height: 720)
+        let window = NSWindow(contentRect: frame, styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = page
+        defer { window.contentView = nil }
+        try await settle(page)
+
+        let canvas = try XCTUnwrap(collect(page, GraphCanvasView.self).first)
+        let collapsedWidth = canvas.frame.width
+        model.select([other.id])
+        let original = model.document
+        let layout = try XCTUnwrap(canvas.scene.nodeByID[brief.id])
+        let item = try XCTUnwrap(canvas.nodeMenu(for: layout).items.first { $0.title == "在属性栏查看" })
+        canvas.performNodeMenuItem(item)
+        try await settle(page)
+
+        XCTAssertEqual(canvas.selectedNodeIDs, [brief.id])
+        XCTAssertEqual(model.selection, [brief.id])
+        XCTAssertEqual(collapsedWidth - canvas.frame.width, Labs.cardWidth + Labs.hairlineWidth, accuracy: 1,
+                       "已收起的属性栏应重新占据页面右侧")
+        XCTAssertEqual(model.document, original, "查看属性不修改草稿")
     }
 
     private func collect<T: NSView>(_ view: NSView, _ type: T.Type) -> [T] {

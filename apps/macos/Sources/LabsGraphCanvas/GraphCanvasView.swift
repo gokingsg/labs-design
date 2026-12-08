@@ -29,6 +29,9 @@ public final class GraphCanvasView: NSView {
     public var registry: NodeRegistry {
         didSet { cancelEditing(restoreSelection: false); rebuildScene(reloadAll: true, reloadBodies: true) }
     }
+    /// 节点菜单选中目标后，请宿主显示属性栏；不属于草稿编辑命令。
+    public var onInspectNode: (() -> Void)?
+
     public var runState: [String: RunStatus] = [:] {
         didSet {
             for id in Set(oldValue.keys).union(runState.keys) where oldValue[id] != runState[id] { invalidate(item: .node(id)) }

@@ -309,7 +309,10 @@ final class CanvasEditingTests: XCTestCase {
     func testDeleteEdgeBackspaceNodeAndUndoRestoreConnectedGraph() throws {
         let ab = edge("a", "b")
         let (view, host) = fixture(edges: [ab])
-        try click(CGPoint(x: 308, y: 157), view)
+        let path = try XCTUnwrap(view.scene.edgeByID[ab.id])
+        // 水平控制点对称，曲线在 t = 0.5 时经过两锚点的中点。
+        let midpoint = CGPoint(x: (path.start.x + path.end.x) / 2, y: (path.start.y + path.end.y) / 2)
+        try click(view.viewPoint(fromCanvas: midpoint), view)
         XCTAssertEqual(view.selectedEdgeID, ab.id)
         try key(view, "\u{7f}", code: 117)
         XCTAssertEqual(host.commands, [.disconnect([ab.id])])

@@ -50,7 +50,9 @@ extension GraphCanvasView {
             copy.position.x += theme.duplicateOffset
             copy.position.y += theme.duplicateOffset
             delegate?.canvas(self, apply: .addNodes([copy]))
-        case .inspect: setSelection(nodes: [id])
+        case .inspect:
+            setSelection(nodes: [id])
+            onInspectNode?()
         }
     }
 }

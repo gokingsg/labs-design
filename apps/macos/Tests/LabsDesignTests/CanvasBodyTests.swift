@@ -158,10 +158,12 @@ final class CanvasBodyTests: XCTestCase {
         let body = m1Host.rootView
         XCTAssertEqual(body.generateTitle, "生成本节点")
         canvas.setSelection(nodes: [brief.id])
-        let point = m1Host.convert(CGPoint(x: 46, y: m1Host.isFlipped ? 16 : m1Host.bounds.maxY - 16), to: canvas.superview)
+        let y = m1Host.isFlipped ? m1Host.bounds.maxY - Labs.controlHeight / 2 : m1Host.bounds.minY + Labs.controlHeight / 2
+        let button = CGPoint(x: m1Host.bounds.maxX - 58, y: y)
+        let point = m1Host.convert(button, to: canvas.superview)
         let hit = try XCTUnwrap(canvas.hitTest(point))
         XCTAssertTrue(hit === m1Host || hit.isDescendant(of: m1Host), "生成按钮命中留在节点体，不落回画布拖拽处理")
-        let location = m1Host.convert(CGPoint(x: 46, y: m1Host.isFlipped ? 16 : m1Host.bounds.maxY - 16), to: nil)
+        let location = m1Host.convert(button, to: nil)
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
             let event = try XCTUnwrap(NSEvent.mouseEvent(with: type, location: location, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
                 windowNumber: panel.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1))

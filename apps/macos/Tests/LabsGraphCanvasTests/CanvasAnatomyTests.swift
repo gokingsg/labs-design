@@ -19,7 +19,7 @@ final class CanvasAnatomyTests: XCTestCase {
     }
 
     private func fixture() -> GraphCanvasView {
-        let output = PortSpec(name: "图片", type: .image)
+        let output = PortSpec(name: "图片", type: .image, optional: false)
         let inputs = [PortSpec(name: "蒙版", type: .mask, optional: true),
                       PortSpec(name: "提示词", type: .text, optional: false),
                       PortSpec(name: "参考图", type: .image, optional: true, multi: true),
@@ -115,6 +115,19 @@ final class CanvasAnatomyTests: XCTestCase {
         XCTAssertEqual(host.editor.document.edges, [edge])
     }
 
+    func testOutputPortsNeverShowRequiredMark() throws {
+        let view = fixture()
+        let output = try XCTUnwrap(view.scene.nodeByID["a"]?.port(.output, "图片"))
+        XCTAssertFalse(output.isRequired)
+        XCTAssertFalse(output.isFilled, "未连输出应为空心")
+        XCTAssertEqual(output.label.value, "图片")
+        view.document.edges = [GraphEdge(id: "wire", source: "a", sourceHandle: "图片", target: "target", targetHandle: "参考图")]
+        let connected = try XCTUnwrap(view.scene.nodeByID["a"]?.port(.output, "图片"))
+        XCTAssertTrue(connected.isFilled, "已连输出应为实心")
+        XCTAssertFalse(connected.isRequired)
+        XCTAssertEqual(connected.label.value, "图片")
+    }
+
     func testPortStatesErrorTooltipAndEvidence() throws {
         let view = fixture()
         view.document.edges = [
@@ -122,8 +135,9 @@ final class CanvasAnatomyTests: XCTestCase {
             GraphEdge(id: "bad", source: "b", sourceHandle: "图片", target: "target", targetHandle: "区域"),
         ]
         let ports = try XCTUnwrap(view.scene.nodeByID["target"]?.ports)
-        XCTAssertTrue(ports[0].optional)
-        XCTAssertFalse(ports[1].optional)
+        XCTAssertFalse(ports[0].isRequired)
+        XCTAssertTrue(ports[1].isRequired)
+        XCTAssertEqual(ports[1].label.value, "提示词*")
         XCTAssertEqual(ports.map(\.state.count), [0, 0, 1, 1])
         XCTAssertEqual(ports[3].state.typeError, "类型不匹配：image → regions")
         let path = try XCTUnwrap(view.scene.edgeByID["bad"])

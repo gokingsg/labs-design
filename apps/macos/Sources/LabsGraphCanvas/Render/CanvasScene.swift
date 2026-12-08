@@ -4,11 +4,13 @@ import LabsGraphCore
 
 struct CanvasText {
     private let line: CTLine
+    let value: String
     let width: CGFloat
     private let ascent: CGFloat
     private let descent: CGFloat
 
     init(_ value: String, size: CGFloat, weight: NSFont.Weight = .regular, limit: CGFloat? = nil) {
+        self.value = value
         let attributes: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: size, weight: weight),
             NSAttributedString.Key(kCTForegroundColorFromContextAttributeName as String): true
@@ -46,12 +48,13 @@ struct CanvasPortLayout {
     let center: CGPoint
     let label: CanvasText
     let labelFrame: CGRect
-    let optional: Bool
+    let isRequired: Bool
     let state: CanvasPortState
+    var isFilled: Bool { isRequired || state.count > 0 }
 
     func offsetBy(dx: CGFloat, dy: CGFloat) -> Self {
         Self(id: id, center: CGPoint(x: center.x + dx, y: center.y + dy), label: label,
-             labelFrame: labelFrame.offsetBy(dx: dx, dy: dy), optional: optional, state: state)
+             labelFrame: labelFrame.offsetBy(dx: dx, dy: dy), isRequired: isRequired, state: state)
     }
 }
 
@@ -117,7 +120,8 @@ struct CanvasNodeLayout {
             specs.enumerated().map { row, spec in
                 let state = portStates[direction]?[spec.name] ?? CanvasPortState()
                 let center = CGPoint(x: x, y: frame.minY + first + CGFloat(row) * pitch)
-                let name = (Self.portLabels[spec.name] ?? spec.name) + (spec.optional ? "" : "*") + (spec.multi ? " · \(state.count)" : "")
+                let isRequired = direction == .input && !spec.optional
+                let name = (Self.portLabels[spec.name] ?? spec.name) + (isRequired ? "*" : "") + (spec.multi ? " · \(state.count)" : "")
                 let label = CanvasText(name, size: theme.portLabelSize, limit: theme.portLabelLimit)
                 let offset = theme.portHitRadius + theme.portLabelGap
                 let labelFrame = CGRect(x: direction == .input ? x - offset - label.width : x + offset,
@@ -125,7 +129,7 @@ struct CanvasNodeLayout {
                                         width: label.width, height: theme.portLabelHeight)
                 return CanvasPortLayout(id: GraphCanvasPort(nodeID: node.id, direction: direction, name: spec.name, type: spec.type,
                                                            isConnectable: executor != .unavailable),
-                                        center: center, label: label, labelFrame: labelFrame, optional: spec.optional, state: state)
+                                        center: center, label: label, labelFrame: labelFrame, isRequired: isRequired, state: state)
             }
         }
         let ports = layout(inputs, direction: .input, x: frame.minX) + layout(outputs, direction: .output, x: frame.maxX)
