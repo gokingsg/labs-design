@@ -342,7 +342,7 @@
 | PC03 画布编辑交互 | todo | — | PC02、PC01 | |
 | PC04 LabsAlpha | done | — | PC00、D3 | pi agent 交付，分支 `pc04-agent`；46 项 LabsAlpha 测试通过（全套 71 项）；第 2 轮审查修正（Keychain 批量删除、临时文件收敛）已落地；[验收](evidence/PC04/验收.md)；真实平台调用待 D6 |
 | PC05a Runner 与图像执行器 | todo | — | PC01、PC04 | 真实运行待 D6 |
-| PC05b 演示文稿链 | blocked | 已释放 | PC01、PC04、PC09；流式传输契约修订 | 流式事件缺少传输层 mock 标记，无法兼顾源的中间节点收集与可靠模拟标注；未实现、未运行验收，真实调用待 D6。[阻塞交接](evidence/PC05b/验收.md) |
+| PC05b 演示文稿链 | todo | 已释放 | PC01、PC04、PC09 | 契约阻塞已解除；仅完成部分纯函数与流式收集，执行器、存档、渲染和整链未完成；100 项测试通过，真实运行待 D6。[阶段交接](evidence/PC05b/验收.md) |
 | PC06 画布页面与面板 | todo | — | PC00 | |
 | PC07 节点体与弹窗 | todo | — | PC06、PC05a | |
 | PC08 联动与持久化 | todo | — | PC01、D1/D2、X04 | |

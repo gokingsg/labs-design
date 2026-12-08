@@ -1,0 +1,258 @@
+{
+  "notes": "手写样例，不是真实平台输出",
+  "pages": [
+    {
+      "input": {
+        "themeCss": "[data-page=\"cover\"]{background:var(--asset-hero)}[data-page=\"toc\"]{background:var(--asset-other)}",
+        "html": "<section class=\"slide\">测试</section>",
+        "title": "封面 <&\"",
+        "assets": {
+          "hero": "data:image/png;base64,AA==",
+          "other": "data:image/png;base64,BB=="
+        },
+        "pageId": "cover"
+      },
+      "keys": [
+        "hero"
+      ],
+      "output": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:\"><meta name=\"viewport\" content=\"width=960\"><title>封面 </title><style>html,body{margin:0;padding:0}body{width:960px;height:540px;overflow:hidden}.slide{position:relative;width:960px;height:540px;overflow:hidden;box-sizing:border-box}:root{--asset-hero:url(\"data:image/png;base64,AA==\")}[data-page=\"cover\"]{background:var(--asset-hero)}[data-page=\"toc\"]{background:var(--asset-other)}</style></head><body><section class=\"slide\">测试</section></body></html>"
+    },
+    {
+      "input": {
+        "themeCss": ".slide{background:var(--asset-hero)}",
+        "html": "<section class=\"slide\">内容</section>",
+        "title": "第二页",
+        "assets": {
+          "hero": "data:image/png;base64,AA=="
+        },
+        "pageId": "kpi"
+      },
+      "keys": [
+        "hero"
+      ],
+      "output": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:\"><meta name=\"viewport\" content=\"width=960\"><title>第二页</title><style>html,body{margin:0;padding:0}body{width:960px;height:540px;overflow:hidden}.slide{position:relative;width:960px;height:540px;overflow:hidden;box-sizing:border-box}:root{--asset-hero:url(\"data:image/png;base64,AA==\")}.slide{background:var(--asset-hero)}</style></head><body><section class=\"slide\">内容</section></body></html>"
+    },
+    {
+      "input": {
+        "themeCss": "",
+        "html": "<p>无素材</p>",
+        "title": "空页",
+        "assets": {
+          "hero": "data:image/png;base64,AA=="
+        },
+        "pageId": "toc"
+      },
+      "keys": [],
+      "output": "<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\"><meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; img-src data:; style-src 'unsafe-inline'; font-src data:\"><meta name=\"viewport\" content=\"width=960\"><title>空页</title><style>html,body{margin:0;padding:0}body{width:960px;height:540px;overflow:hidden}.slide{position:relative;width:960px;height:540px;overflow:hidden;box-sizing:border-box}</style></head><body><p>无素材</p></body></html>"
+    }
+  ],
+  "specs": [
+    {
+      "input": {},
+      "output": {
+        "name": "未命名风格",
+        "mood": {
+          "keywords": [],
+          "summary": ""
+        },
+        "palette": [],
+        "typography": {
+          "heading": {
+            "family": "",
+            "fallback": "",
+            "note": ""
+          },
+          "body": {
+            "family": "",
+            "fallback": ""
+          }
+        }
+      }
+    },
+    {
+      "input": {
+        "name": "示例",
+        "keywords": "克制，明亮、科技,稳定",
+        "philosophy": "秩序",
+        "palette": "#aabbcc primary：主色\n#112233 background 底色\n#abc 无效\n#A0B0C0 something 内容",
+        "heading_font": "\"Inter\", sans-serif",
+        "body_font": "'Noto Sans', sans-serif",
+        "font_note": "标题"
+      },
+      "output": {
+        "name": "示例",
+        "mood": {
+          "keywords": [
+            "克制",
+            "明亮",
+            "科技",
+            "稳定"
+          ],
+          "summary": "秩序"
+        },
+        "palette": [
+          {
+            "hex": "#AABBCC",
+            "role": "primary",
+            "usage": "主色"
+          },
+          {
+            "hex": "#112233",
+            "role": "background",
+            "usage": "底色"
+          },
+          {
+            "hex": "#A0B0C0",
+            "role": "accent",
+            "usage": "ing 内容"
+          }
+        ],
+        "typography": {
+          "heading": {
+            "family": "Inter",
+            "fallback": "\"Inter\", sans-serif",
+            "note": "标题"
+          },
+          "body": {
+            "family": "Noto Sans",
+            "fallback": "'Noto Sans', sans-serif"
+          }
+        }
+      }
+    }
+  ],
+  "selection": {
+    "library": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e"
+    ],
+    "random": [
+      0.9,
+      0.1,
+      0.5
+    ],
+    "output": [
+      "e",
+      "a",
+      "c"
+    ]
+  },
+  "style": [
+    {
+      "input": {
+        "brief": "  品牌  ",
+        "refs": [],
+        "palette": null
+      },
+      "output": {
+        "brief": "品牌",
+        "refs": [],
+        "palette": null
+      }
+    },
+    {
+      "input": {
+        "brief": "",
+        "refs": []
+      },
+      "error": "请至少提供一张参考图或一段风格描述。"
+    },
+    {
+      "input": {
+        "brief": "风格",
+        "refs": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ]
+      },
+      "error": "参考图最多 4 张。"
+    },
+    {
+      "input": {
+        "brief": "风格",
+        "refs": [],
+        "palette": {
+          "colors": [
+            {
+              "hex": "#abcd12",
+              "role": "primary",
+              "other": 1
+            }
+          ]
+        }
+      },
+      "output": {
+        "brief": "风格",
+        "refs": [],
+        "palette": {
+          "colors": [
+            {
+              "hex": "#abcd12",
+              "role": "primary"
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "deck": [
+    {
+      "input": {
+        "brief": "  内容 ",
+        "pageCount": 10,
+        "style": {
+          "historyId": "slidestyle-ab-c",
+          "direction": "x.ai"
+        },
+        "attachments": []
+      },
+      "output": {
+        "brief": "内容",
+        "pageCount": 10,
+        "style": {
+          "historyId": "slidestyle-ab-c",
+          "direction": "x.ai"
+        },
+        "logo": null,
+        "attachments": [],
+        "palette": null
+      }
+    },
+    {
+      "input": {
+        "brief": "",
+        "pageCount": 2,
+        "style": null,
+        "attachments": []
+      },
+      "error": "请填写整套演示内容（最多 30000 字）。"
+    },
+    {
+      "input": {
+        "brief": "内容",
+        "pageCount": 1,
+        "style": null,
+        "attachments": []
+      },
+      "error": "整套幻灯片页数须为 2–30。"
+    },
+    {
+      "input": {
+        "brief": "内容",
+        "pageCount": 10,
+        "style": {
+          "historyId": "../x",
+          "direction": "x"
+        },
+        "attachments": []
+      },
+      "error": "请连接 PPT 样式节点并选用一个风格。"
+    }
+  ]
+}
