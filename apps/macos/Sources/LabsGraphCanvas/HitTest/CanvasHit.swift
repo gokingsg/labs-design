@@ -23,16 +23,11 @@ extension GraphCanvasView {
     public func hitTest(at viewPoint: CGPoint) -> GraphCanvasHit? {
         guard viewportVisibleRect.contains(viewPoint) else { return nil }
         let point = canvasPoint(fromView: viewPoint)
-        let portRadius = max(theme.portRadius * theme.portHoverScale, theme.portHitRadius / viewport.zoom)
-        for node in scene.nodes.reversed() where node.frame.insetBy(dx: -portRadius, dy: -portRadius).contains(point) {
-            var nearest: (port: GraphCanvasPort, distance: CGFloat)?
-            for port in node.ports {
-                let distance = hypot(point.x - port.center.x, point.y - port.center.y)
-                if distance <= portRadius && distance < (nearest?.distance ?? .infinity) {
-                    nearest = (port.id, distance)
-                }
+        for node in scene.nodes.reversed() where node.paintBounds.contains(point) {
+            let ports = node.ports.filter { $0.hitFrame(radius: theme.portHitRadius).contains(point) }
+            if let port = ports.min(by: { abs($0.center.y - point.y) < abs($1.center.y - point.y) }) {
+                return .port(port.id)
             }
-            if let nearest { return .port(nearest.port) }
             if node.outline.contains(point) { return .node(node.id) }
         }
         let radius = theme.edgeHitRadius / viewport.zoom
@@ -61,9 +56,30 @@ extension GraphCanvasView {
         let hit: GraphCanvasHit?
         if case .wire = editGesture { hit = nil }
         else { hit = hoverPoint.flatMap { editChromeContains($0) ? nil : hitTest(at: $0) } }
+        updateConnectionHelp(for: hit)
         guard hit != hoveredItem else { return }
         invalidate(item: hoveredItem)
         hoveredItem = hit
         invalidate(item: hit)
+    }
+
+    private func updateConnectionHelp(for hit: GraphCanvasHit?) {
+        let help: String?
+        switch hit {
+        case .edge(let id): help = scene.edgeByID[id]?.typeError
+        case .port(let port): help = scene.nodeByID[port.nodeID]?.port(port.direction, port.name)?.state.typeError
+        default: help = nil
+        }
+        if toolTip != help { toolTip = help }
+    }
+}
+
+extension CanvasPortLayout {
+    func hitFrame(radius: CGFloat) -> CGRect {
+        CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius)
+    }
+
+    func anchor(radius: CGFloat) -> CGPoint {
+        CGPoint(x: center.x + (id.direction == .output ? radius : -radius), y: center.y)
     }
 }

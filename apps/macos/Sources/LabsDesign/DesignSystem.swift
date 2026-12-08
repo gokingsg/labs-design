@@ -33,6 +33,13 @@ enum Labs {
     static let radiusXL: CGFloat = 16
     static let pagePadding: CGFloat = 28
     static let toolbarHeight: CGFloat = 64
+    // PC13 节点解剖；节点框及内缩在 GraphCanvasTheme 提供独立镜像。
+    static let nodeRadius = radiusXL
+    static let nodeInset: CGFloat = 16
+    static let nodeFooterGap = nodeInset
+    static let nodePreviewMinimumHeight: CGFloat = 120
+    static let nodePromptMinimumHeight: CGFloat = 144
+    static let nodeThumbnailHeight: CGFloat = 88
     static let controlHeight: CGFloat = 32
     static let rowHeight: CGFloat = 30
     static let listRowHeight: CGFloat = 48

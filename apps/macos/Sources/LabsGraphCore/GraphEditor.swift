@@ -151,14 +151,16 @@ public struct GraphEditor {
     private func validate(_ edge: GraphEdge, in content: Content) throws {
         guard let source = content.nodes.first(where: { $0.id == edge.source }),
               let target = content.nodes.first(where: { $0.id == edge.target }) else { throw GraphRuleError("连线节点不存在。") }
-        guard let output = registry.definition(source.data.defId)?.outputs.first(where: { $0.name == edge.sourceHandle }),
-              let input = registry.definition(target.data.defId)?.inputs.first(where: { $0.name == edge.targetHandle }) else {
+        let inputs = registry.definition(target.data.defId)?.inputs ?? []
+        guard registry.definition(source.data.defId)?.outputs.contains(where: { $0.name == edge.sourceHandle }) == true,
+              let input = inputs.first(where: { $0.name == edge.targetHandle }) else {
             throw GraphRuleError("连线端口不存在。")
         }
-        guard registry.compatible(output.type, input.type) else { throw GraphRuleError("连线端口类型不匹配。") }
-        let incoming = content.edges.filter { $0.target == edge.target && $0.targetHandle == edge.targetHandle }
+        // 类型不匹配是草稿中的可修复状态；运行与发布各自负责拦截。
+        let incoming = content.edges.filter { $0.target == edge.target && ($0.targetHandle ?? inputs.first?.name) == input.name }
+        let defaultOutput = registry.definition(source.data.defId)?.outputs.first?.name
         guard !content.edges.contains(where: { $0.id == edge.id }),
-              !incoming.contains(where: { $0.source == edge.source && $0.sourceHandle == edge.sourceHandle }) else {
+              !incoming.contains(where: { $0.source == edge.source && ($0.sourceHandle ?? defaultOutput) == edge.sourceHandle }) else {
             throw GraphRuleError("连线重复。")
         }
         guard !GraphRules.wouldCycle(edges: content.edges, from: edge.source, to: edge.target) else { throw GraphRuleError("连线会形成环。") }

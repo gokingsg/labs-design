@@ -13,9 +13,10 @@ import SwiftUI
 final class CanvasBodyHeights {
     /// 影响节点体排版的全部输入：节点本身、上游节点及其运行结果、本节点运行态。
     private struct Signature: Equatable {
-        let node: GraphNode
+        let data: NodeData
         let width: CGFloat
-        let upstream: [GraphNode]
+        let incoming: [GraphEdge]
+        let upstream: [NodeData?]
         let upstreamOutputs: [NodeOutput?]
         let output: NodeOutput?
         let status: RunStatus?
@@ -28,7 +29,8 @@ final class CanvasBodyHeights {
 
     func heights(for model: CanvasPageModel, inset: CGFloat) -> [String: CGFloat] {
         let document = model.document
-        let byID = Dictionary(document.nodes.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+        let byID = Dictionary(document.nodes.map { ($0.id, $0.data) }, uniquingKeysWith: { _, last in last })
+        let edgesByTarget = Dictionary(grouping: document.edges, by: \.target)
         var result: [String: CGFloat] = [:]
         var live: Set<String> = []
         for node in document.nodes where node.height == nil && node.style?.height == nil {
@@ -36,9 +38,10 @@ final class CanvasBodyHeights {
                   CanvasBodyFactory.mounts(definition) else { continue }
             live.insert(node.id)
             let width = max(0, (node.width ?? node.style?.width ?? definition.defaultWidth) - 2 * inset)
-            let upstream = document.edges.filter { $0.target == node.id }.compactMap { byID[$0.source] }
-            let signature = Signature(node: node, width: width, upstream: upstream,
-                                      upstreamOutputs: upstream.map { model.runs.outputs[$0.id] },
+            let incoming = edgesByTarget[node.id] ?? []
+            let signature = Signature(data: node.data, width: width, incoming: incoming,
+                                      upstream: incoming.map { byID[$0.source] },
+                                      upstreamOutputs: incoming.map { model.runs.outputs[$0.source] },
                                       output: model.runs.outputs[node.id], status: model.runs.statuses[node.id],
                                       activity: model.runs.activity)
             if let cached = cache[node.id], cached.signature == signature {

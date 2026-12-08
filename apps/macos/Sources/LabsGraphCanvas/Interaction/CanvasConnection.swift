@@ -9,10 +9,8 @@ struct CanvasConnection {
         case port = "连线端口不存在。"
         case unavailable = "连线节点未接入。"
         case direction = "请连接一个输出端口和一个输入端口。"
-        case type = "连线端口类型不匹配。"
         case duplicate = "连线重复。"
         case cycle = "连线会形成环。"
-        case occupied = "输入端口已有连线。"
     }
 
     private struct Address: Hashable {
@@ -23,14 +21,12 @@ struct CanvasConnection {
     let origin: GraphCanvasPort
     private let definitions: [String: NodeDefinition]
     private let nodeIDs: Set<String>
-    private let incoming: [Address: Set<Address>]
+    private let incoming: [Address: [GraphEdge]]
     private let cyclic: Set<String>
     private let unavailable: Set<String>
-    private let registry: NodeRegistry
 
     init(origin: GraphCanvasPort, document: GraphDocument, registry: NodeRegistry, isAvailable: (GraphNode) -> Bool) {
         self.origin = origin
-        self.registry = registry
         nodeIDs = Set(document.nodes.map(\.id))
         var definitions: [String: NodeDefinition] = [:], unavailable: Set<String> = []
         for node in document.nodes {
@@ -39,11 +35,11 @@ struct CanvasConnection {
         }
         self.definitions = definitions
         self.unavailable = unavailable
-        var incoming: [Address: Set<Address>] = [:]
+        var incoming: [Address: [GraphEdge]] = [:]
         var links: [String: [String]] = [:]
         for edge in document.edges {
-            incoming[Address(node: edge.target, name: edge.targetHandle), default: []]
-                .insert(Address(node: edge.source, name: edge.sourceHandle))
+            let target = edge.targetHandle ?? definitions[edge.target]?.inputs.first?.name
+            incoming[Address(node: edge.target, name: target), default: []].append(edge)
             if origin.direction == .output { links[edge.target, default: []].append(edge.source) }
             else { links[edge.source, default: []].append(edge.target) }
         }
@@ -65,14 +61,22 @@ struct CanvasConnection {
         guard nodeIDs.contains(from.nodeID), nodeIDs.contains(to.nodeID) else { return .node }
         guard from.nodeID != to.nodeID else { return .cycle }
         guard !unavailable.contains(from.nodeID), !unavailable.contains(to.nodeID) else { return .unavailable }
-        guard let output = definitions[from.nodeID]?.outputs.first(where: { $0.name == from.name }),
-              let input = definitions[to.nodeID]?.inputs.first(where: { $0.name == to.name }) else { return .port }
-        guard registry.compatible(output.type, input.type) else { return .type }
+        let outputs = definitions[from.nodeID]?.outputs ?? []
+        guard outputs.contains(where: { $0.name == from.name }),
+              definitions[to.nodeID]?.inputs.contains(where: { $0.name == to.name }) == true else { return .port }
         let edges = incoming[Address(node: to.nodeID, name: to.name), default: []]
-        if edges.contains(Address(node: from.nodeID, name: from.name)) { return .duplicate }
+        if edges.contains(where: { $0.source == from.nodeID && ($0.sourceHandle ?? outputs.first?.name) == from.name }) { return .duplicate }
+        // 清除目标入线不会改变「目标到源」的可达性。
         if cyclic.contains(port.nodeID) { return .cycle }
-        if !input.multi && !edges.isEmpty { return .occupied }
         return nil
+    }
+
+    func command(for edge: GraphEdge) -> GraphCommand {
+        guard definitions[edge.target]?.inputs.first(where: { $0.name == edge.targetHandle })?.multi == false else {
+            return .connect(edge)
+        }
+        let old = Set(incoming[Address(node: edge.target, name: edge.targetHandle), default: []].map(\.id))
+        return old.isEmpty ? .connect(edge) : .batch([.disconnect(old), .connect(edge)])
     }
 }
 

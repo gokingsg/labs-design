@@ -21,7 +21,6 @@ final class GraphEditorTests: XCTestCase {
             (.connect(wire("ab", "b", "c")), "连线重复。"),
             (.connect(wire("cycle", "b", "a")), "连线会形成环。"),
             (.connect(wire("self", "a", "a")), "连线会形成环。"),
-            (.connect(wire("type", "t", "a", out: "text")), "连线端口类型不匹配。"),
             (.connect(wire("occupied", "b", "r")), "输入端口已有连线。"),
             (.connect(wire("port", "t", "a", out: "missing")), "连线端口不存在。"),
             (.connect(wire("node", "missing", "a")), "连线节点不存在。"),

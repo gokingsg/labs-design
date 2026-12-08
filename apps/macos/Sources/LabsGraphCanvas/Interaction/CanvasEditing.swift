@@ -57,7 +57,7 @@ extension GraphCanvasView {
         }
         switch hoveredItem {
         case .port(let port):
-            guard let center = portCenter(nodeID: port.nodeID, direction: port.direction, name: port.name) else { return }
+            guard let layout = scene.nodeByID[port.nodeID]?.port(port.direction, port.name) else { return }
             let connection = CanvasConnection(origin: port, document: document, registry: registry) {
                 delegate?.canvas(self, canConnect: $0) ?? true
             }
@@ -67,7 +67,7 @@ extension GraphCanvasView {
                     eligible[node.id, default: []].insert(candidate.id.name)
                 }
             }
-            editGesture = .wire(CanvasWireDrag(connection: connection, start: center, end: position, eligible: eligible))
+            editGesture = .wire(CanvasWireDrag(connection: connection, start: layout.anchor(radius: theme.portRadius), end: position, eligible: eligible))
             refreshHover()
             needsDisplay = true
         case .node(let id):
@@ -90,8 +90,8 @@ extension GraphCanvasView {
         switch editGesture {
         case .wire(var drag):
             if !editChromeContains(point), case .port(let port) = hitTest(at: point), drag.highlights(port),
-               let center = portCenter(nodeID: port.nodeID, direction: port.direction, name: port.name) {
-                drag.end = center
+               let layout = scene.nodeByID[port.nodeID]?.port(port.direction, port.name) {
+                drag.end = layout.anchor(radius: theme.portRadius)
             } else { drag.end = position }
             editGesture = .wire(drag)
             invalidateInteraction()
@@ -139,8 +139,8 @@ extension GraphCanvasView {
                         // 导入草稿可以含任意 ID；新边不能与已有边重名。
                         var id = GraphIDGenerator.shared.nextId("e")
                         while edgeIDs.contains(id) { id = GraphIDGenerator.shared.nextId("e") }
-                        command = .connect(GraphEdge(id: id, source: output.nodeID, sourceHandle: output.name,
-                                                     target: input.nodeID, targetHandle: input.name))
+                        command = wire.connection.command(for: GraphEdge(id: id, source: output.nodeID, sourceHandle: output.name,
+                                                                         target: input.nodeID, targetHandle: input.name))
                     }
                 }
             }

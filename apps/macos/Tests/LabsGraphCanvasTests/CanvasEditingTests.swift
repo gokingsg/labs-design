@@ -116,7 +116,7 @@ final class CanvasEditingTests: XCTestCase {
         try pointer(.leftMouseDown, port(view, "a", .output), view)
         try pointer(.leftMouseDragged, CGPoint(x: 318, y: 251), view)
         guard case .wire(let drag) = view.editGesture else { return XCTFail("没有拖线状态") }
-        XCTAssertEqual(drag.eligible, ["b": ["图像", "参考"], "d": ["图像", "参考"]])
+        XCTAssertEqual(drag.eligible, ["b": ["图像", "参考"], "c": ["说明"], "d": ["图像", "参考"]])
         XCTAssertEqual(view.document, original)
         XCTAssertTrue(host.commands.isEmpty)
         try snapshot(view, "01-拖线与可连端口")
@@ -134,7 +134,7 @@ final class CanvasEditingTests: XCTestCase {
         XCTAssertNil(view.editGesture)
     }
 
-    func testWireRejectsTypeMismatchSameNodeSameDirectionAndUnavailable() throws {
+    func testWireAllowsTypeMismatchButRejectsSameNodeSameDirectionAndUnavailable() throws {
         let (view, host) = fixture()
         let source = try port(view, "a", .output)
         try wire(view, source, port(view, "c", .input, "说明"))
@@ -142,13 +142,14 @@ final class CanvasEditingTests: XCTestCase {
         try wire(view, source, port(view, "b", .output))
         try wire(view, source, port(view, "e", .input))
         try wire(view, port(view, "e", .output), port(view, "b", .input))
-        XCTAssertEqual(host.notices, ["连线端口类型不匹配。", "连线会形成环。", "请连接一个输出端口和一个输入端口。",
+        XCTAssertEqual(host.notices, ["连线会形成环。", "请连接一个输出端口和一个输入端口。",
                                       "连线节点未接入。", "连线节点未接入。"])
-        XCTAssertTrue(host.commands.isEmpty)
-        XCTAssertFalse(host.editor.canUndo)
+        XCTAssertEqual(host.commands.count, 1)
+        XCTAssertTrue(host.editor.canUndo)
+        XCTAssertEqual(view.scene.edges.first?.typeError, "类型不匹配：image → text")
     }
 
-    func testWireRejectsDuplicateOccupiedAndIndirectCycleWithoutReplacing() throws {
+    func testWireReplacesOccupiedButRejectsDuplicateAndIndirectCycle() throws {
         let existing = [edge("a", "b"), edge("b", "d")]
         let (view, host) = fixture(edges: existing)
         // 另起无环节点接入占用端口（避免「成环」优先于「占用」）。
@@ -157,11 +158,16 @@ final class CanvasEditingTests: XCTestCase {
         view.document = doc
         host.editor = GraphEditor(document: doc, registry: view.registry)
         try wire(view, port(view, "a", .output), port(view, "b", .input))
-        try wire(view, port(view, "f", .output), port(view, "b", .input))
         try wire(view, port(view, "a", .input), port(view, "d", .output))
-        XCTAssertEqual(host.notices, ["连线重复。", "输入端口已有连线。", "连线会形成环。"])
+        try wire(view, port(view, "f", .output), port(view, "b", .input))
+        XCTAssertEqual(host.notices, ["连线重复。", "连线会形成环。"])
+        let replacement = try XCTUnwrap(view.document.edges.last)
+        XCTAssertEqual(replacement.source, "f")
+        XCTAssertEqual(view.document.edges, [existing[1], replacement])
+        XCTAssertEqual(host.commands, [.batch([.disconnect([existing[0].id]), .connect(replacement)])])
+        host.canvasUndo(view)
         XCTAssertEqual(view.document.edges, existing)
-        XCTAssertTrue(host.commands.isEmpty)
+        XCTAssertFalse(host.editor.canUndo)
     }
 
     func testStalePortOrNodeIsRejectedAndAvailabilityIsRecheckedAtDrop() throws {

@@ -36,10 +36,23 @@ struct CanvasText {
     }
 }
 
+struct CanvasPortState: Equatable {
+    var count = 0
+    var typeError: String?
+}
+
 struct CanvasPortLayout {
     let id: GraphCanvasPort
     let center: CGPoint
     let label: CanvasText
+    let labelFrame: CGRect
+    let optional: Bool
+    let state: CanvasPortState
+
+    func offsetBy(dx: CGFloat, dy: CGFloat) -> Self {
+        Self(id: id, center: CGPoint(x: center.x + dx, y: center.y + dy), label: label,
+             labelFrame: labelFrame.offsetBy(dx: dx, dy: dy), optional: optional, state: state)
+    }
 }
 
 struct CanvasNodeLayout {
@@ -47,25 +60,37 @@ struct CanvasNodeLayout {
     let frame: CGRect
     let outline: CGPath
     let paintBounds: CGRect
+    let portStates: [GraphCanvasPortDirection: [String: CanvasPortState]]
     let executor: Executor
+    let icon: String
     let title: CanvasText
     let executorLabel: CanvasText
     let summary: CanvasText
     let bodyFrame: CGRect
+    let menuFrame: CGRect
     let ports: [CanvasPortLayout]
     var id: String { node.id }
 
-    init(node: GraphNode, frame: CGRect, definition: NodeDefinition?, theme: GraphCanvasTheme) {
+    init(node: GraphNode, frame: CGRect, definition: NodeDefinition?, theme: GraphCanvasTheme,
+         portStates: [GraphCanvasPortDirection: [String: CanvasPortState]] = [:]) {
         self.node = node
         self.frame = frame
-        let radius = max(0, min(theme.nodeCornerRadius, frame.width / 2, frame.height / 2))
+        self.portStates = portStates
+        let radius = max(0, min(max(theme.nodeAnatomyRadius, theme.nodeCornerRadius), frame.width / 2, frame.height / 2))
         outline = CGPath(roundedRect: frame, cornerWidth: radius, cornerHeight: radius, transform: nil)
-        paintBounds = frame.insetBy(dx: -theme.nodeBleed, dy: -theme.nodeBleed)
         let executor = definition?.executor ?? .unavailable
         self.executor = executor
+        switch node.data.defId {
+        case "io.brief", "io.config": icon = "text.alignleft"
+        case "io.image": icon = "photo"
+        case "io.output": icon = "arrow.up.right.square"
+        case "design.palette": icon = "paintpalette"
+        default: icon = executor == .local ? "square.stack" : "sparkles"
+        }
         let contentWidth = max(0, frame.width - 2 * theme.contentInset)
-        let summaryText = definition?.summary ?? ""
-        title = CanvasText(definition?.title ?? "未知节点 · \(node.data.defId)", size: theme.titleSize, weight: .semibold, limit: contentWidth)
+        let left = frame.minX + theme.contentInset
+        menuFrame = CGRect(x: left + max(0, contentWidth - theme.menuSize), y: frame.minY + theme.headerTop,
+                           width: min(contentWidth, theme.menuSize), height: theme.menuSize)
         let label: String
         switch executor {
         case .alpha: label = "Alpha"
@@ -73,32 +98,55 @@ struct CanvasNodeLayout {
         case .unavailable: label = "未接入"
         }
         executorLabel = CanvasText(label, size: theme.labelSize, limit: contentWidth)
+        let titleWidth = contentWidth - theme.titleIconSize - theme.menuSize - 2 * theme.headerGap
+        title = CanvasText(definition?.title ?? "未知节点 · \(node.data.defId)", size: theme.titleSize, weight: .semibold, limit: titleWidth)
+        let summaryText = definition?.summary ?? ""
         summary = CanvasText(summaryText.isEmpty ? "节点体占位" : "占位 · \(summaryText)", size: theme.summarySize, limit: contentWidth)
 
+        let bodyY = min(frame.maxY, frame.minY + theme.headerHeight)
+        bodyFrame = CGRect(x: left, y: bodyY, width: contentWidth, height: max(0, frame.maxY - theme.footerInset - bodyY))
         let inputs = definition?.inputs ?? [], outputs = definition?.outputs ?? []
-        let rows = max(inputs.count, outputs.count)
-        let headerBottom = frame.minY + min(frame.height, theme.headerHeight)
-        let footerBottom = max(headerBottom, frame.maxY - theme.footerInset)
-        // 极矮节点优先留出端口空间，摘要可省略；避免缩到源最小值时端口挤在同一点。
-        let minPortSpace = CGFloat(rows) * min(theme.portRowHeight, 2 * theme.portRadius)
-        let contentStart = min(footerBottom, headerBottom + theme.contentTop)
-        let available = footerBottom - contentStart
-        let summarySpace = available >= minPortSpace + theme.summarySize ? theme.summarySize : 0
-        let portStart = available >= minPortSpace ? contentStart : headerBottom
-        let step = min(theme.portRowHeight, (footerBottom - portStart - summarySpace) / CGFloat(max(rows, 1)))
-        let footerTop = footerBottom - CGFloat(rows) * step
-        let bodyY = min(contentStart, footerTop)
-        bodyFrame = CGRect(x: frame.minX + theme.contentInset, y: bodyY, width: contentWidth, height: footerTop - bodyY)
-        let labelWidth = contentWidth / (inputs.isEmpty || outputs.isEmpty ? 1 : 2)
+        let rows = CGFloat(max(0, max(inputs.count, outputs.count) - 1))
+        let bottom = max(0, frame.height - theme.portRadius)
+        let minPitch = 2 * theme.portRadius
+        // 草稿中的显式旧高度不改盘；高度不足时从标题下缘起紧凑排，仍贴住节点边线。
+        let top = min(theme.headerHeight, max(0, bottom - rows * minPitch))
+        let pitch = min(Self.portStep(definition, theme: theme), (bottom - top) / max(1, rows))
+        let first = min(theme.portFirstY, bottom - rows * pitch)
         func layout(_ specs: [PortSpec], direction: GraphCanvasPortDirection, x: CGFloat) -> [CanvasPortLayout] {
             specs.enumerated().map { row, spec in
-                CanvasPortLayout(id: GraphCanvasPort(nodeID: node.id, direction: direction, name: spec.name, type: spec.type,
-                                                     isConnectable: executor != .unavailable),
-                                 center: CGPoint(x: x, y: footerTop + (CGFloat(row) + 0.5) * step),
-                                 label: CanvasText(spec.name, size: theme.portLabelSize, limit: labelWidth))
+                let state = portStates[direction]?[spec.name] ?? CanvasPortState()
+                let center = CGPoint(x: x, y: frame.minY + first + CGFloat(row) * pitch)
+                let name = (Self.portLabels[spec.name] ?? spec.name) + (spec.optional ? "" : "*") + (spec.multi ? " · \(state.count)" : "")
+                let label = CanvasText(name, size: theme.portLabelSize, limit: theme.portLabelLimit)
+                let offset = theme.portHitRadius + theme.portLabelGap
+                let labelFrame = CGRect(x: direction == .input ? x - offset - label.width : x + offset,
+                                        y: center.y - theme.portLabelLift - theme.portLabelHeight / 2,
+                                        width: label.width, height: theme.portLabelHeight)
+                return CanvasPortLayout(id: GraphCanvasPort(nodeID: node.id, direction: direction, name: spec.name, type: spec.type,
+                                                           isConnectable: executor != .unavailable),
+                                        center: center, label: label, labelFrame: labelFrame, optional: spec.optional, state: state)
             }
         }
-        ports = layout(inputs, direction: .input, x: frame.minX) + layout(outputs, direction: .output, x: frame.maxX)
+        let ports = layout(inputs, direction: .input, x: frame.minX) + layout(outputs, direction: .output, x: frame.maxX)
+        self.ports = ports
+        paintBounds = ports.reduce(frame.insetBy(dx: -theme.nodeLineWidth, dy: -theme.nodeLineWidth)) { rect, port in
+            rect.union(port.labelFrame).union(port.hitFrame(radius: theme.nodeBleed))
+        }
+    }
+
+    // 与属性栏同名；只换显示标签，不改连线的 handle 或端口身份。
+    private static let portLabels = [
+        "brief": "需求", "refs": "参考图", "text": "文本", "prompt": "提示词", "candidates": "候选图", "style": "风格",
+        "image": "图像", "instruction": "修改指令", "result": "结果", "description": "设计说明", "file": "文件", "config": "配置",
+        "palette": "色板", "foreground": "前景图", "background": "背景图", "presentation": "演示文稿", "attachments": "附件",
+        "logo": "品牌标识", "report": "报告", "materials": "物料", "query": "问题", "draft": "草案", "assets": "素材",
+        "evidence": "证据", "asset": "素材", "variants": "变体", "target": "待检查内容", "answer": "答案"
+    ]
+
+    static func portStep(_ definition: NodeDefinition?, theme: GraphCanvasTheme) -> CGFloat {
+        if case .alpha = definition?.executor { return theme.modelPortSpacing }
+        return theme.compactPortSpacing
     }
 
     init(translating cached: CanvasNodeLayout, to node: GraphNode) {
@@ -108,10 +156,13 @@ struct CanvasNodeLayout {
         frame = cached.frame.offsetBy(dx: dx, dy: dy)
         outline = cached.outline.copy(using: &translation) ?? cached.outline
         paintBounds = cached.paintBounds.offsetBy(dx: dx, dy: dy)
-        executor = cached.executor
-        title = cached.title; executorLabel = cached.executorLabel; summary = cached.summary
+        portStates = cached.portStates
+        executor = cached.executor; icon = cached.icon
+        title = cached.title
+        executorLabel = cached.executorLabel; summary = cached.summary
         bodyFrame = cached.bodyFrame.offsetBy(dx: dx, dy: dy)
-        ports = cached.ports.map { CanvasPortLayout(id: $0.id, center: $0.center.applying(translation), label: $0.label) }
+        menuFrame = cached.menuFrame.offsetBy(dx: dx, dy: dy)
+        ports = cached.ports.map { $0.offsetBy(dx: dx, dy: dy) }
     }
 
     func port(_ direction: GraphCanvasPortDirection, _ name: String?) -> CanvasPortLayout? {
@@ -125,9 +176,11 @@ struct CanvasEdgeLayout {
     let end: CGPoint
     let path: CGPath
     let bounds: CGRect
+    let typeError: String?
 
-    init(id: String, start: CGPoint, end: CGPoint) {
+    init(id: String, start: CGPoint, end: CGPoint, typeError: String? = nil) {
         self.id = id
+        self.typeError = typeError
         self.start = start
         self.end = end
         // React Flow getBezierPath：右出、左入。反向连接按默认 curvature 0.25 伸出控制点。
@@ -151,34 +204,54 @@ struct CanvasScene {
 
     init(document: GraphDocument = GraphDocument(), old: CanvasScene? = nil, registry: NodeRegistry, theme: GraphCanvasTheme,
          moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil, contentHeights: [String: CGFloat] = [:]) {
+        let definitions = Dictionary(document.nodes.compactMap { node in
+            registry.definition(node.data.defId).map { (node.id, $0) }
+        }, uniquingKeysWith: { _, last in last })
+        var states: [String: [GraphCanvasPortDirection: [String: CanvasPortState]]] = [:]
+        var typeErrors: [String: String] = [:]
+        for edge in document.edges {
+            guard let output = definitions[edge.source]?.outputs.first(where: { edge.sourceHandle == nil || $0.name == edge.sourceHandle }),
+                  let input = definitions[edge.target]?.inputs.first(where: { edge.targetHandle == nil || $0.name == edge.targetHandle }) else { continue }
+            states[edge.source, default: [:]][.output, default: [:]][output.name, default: .init()].count += 1
+            states[edge.target, default: [:]][.input, default: [:]][input.name, default: .init()].count += 1
+            if !registry.compatible(output.type, input.type) {
+                let error = "类型不匹配：\(output.type.rawValue) → \(input.type.rawValue)"
+                typeErrors[edge.id] = error
+                if states[edge.target]?[.input]?[input.name]?.typeError == nil {
+                    states[edge.target, default: [:]][.input, default: [:]][input.name, default: .init()].typeError = error
+                }
+            }
+        }
         let nodes = document.nodes.map { original in
             var node = original
             if let position = moving[node.id] { node.position = position }
             if let resizing, resizing.id == node.id {
                 node.width = resizing.size.width; node.height = resizing.size.height
             }
-            let definition = registry.definition(node.data.defId)
+            let definition = definitions[node.id]
             let frame = Self.frame(of: node, definition: definition, theme: theme, contentHeight: contentHeights[node.id])
-            if let cached = old?.nodeByID[node.id], cached.frame.size == frame.size {
+            let portStates = states[node.id] ?? [:]
+            if let cached = old?.nodeByID[node.id], cached.frame.size == frame.size, cached.portStates == portStates {
                 if cached.node == node { return cached }
                 var originalAtNewPosition = cached.node
                 originalAtNewPosition.position = node.position
                 if originalAtNewPosition == node { return CanvasNodeLayout(translating: cached, to: node) }
             }
-            return CanvasNodeLayout(node: node, frame: frame, definition: definition, theme: theme)
+            return CanvasNodeLayout(node: node, frame: frame, definition: definition, theme: theme, portStates: portStates)
         }
         let index = Dictionary(nodes.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
         let edges: [CanvasEdgeLayout] = document.edges.compactMap { edge in
             guard let source = index[edge.source], let target = index[edge.target],
                   let output = source.port(.output, edge.sourceHandle), let input = target.port(.input, edge.targetHandle) else { return nil }
             // React Flow Position.Right / Left 从端口外侧取锚；圆点随后盖住接缝。
-            let start = CGPoint(x: output.center.x + theme.portRadius, y: output.center.y)
-            let end = CGPoint(x: input.center.x - theme.portRadius, y: input.center.y)
-            if let cached = old?.edgeByID[edge.id], cached.start == start, cached.end == end { return cached }
-            return CanvasEdgeLayout(id: edge.id, start: start, end: end)
+            let start = output.anchor(radius: theme.portRadius)
+            let end = input.anchor(radius: theme.portRadius)
+            let error = typeErrors[edge.id]
+            if let cached = old?.edgeByID[edge.id], cached.start == start, cached.end == end, cached.typeError == error { return cached }
+            return CanvasEdgeLayout(id: edge.id, start: start, end: end, typeError: error)
         }
         self.nodes = nodes
-        nodeBounds = nodes.reduce(CGRect.null) { $0.union($1.frame) }
+        nodeBounds = nodes.reduce(CGRect.null) { $0.union($1.paintBounds) }
         self.edges = edges
         nodeByID = index
         edgeByID = Dictionary(edges.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
@@ -189,15 +262,16 @@ struct CanvasScene {
     static let maxContentHeight: CGFloat = 1000
 
     static func naturalHeight(content: CGFloat, definition: NodeDefinition?, theme: GraphCanvasTheme) -> CGFloat {
-        let rows = CGFloat(max(definition?.inputs.count ?? 0, definition?.outputs.count ?? 0))
-        let height = theme.headerHeight + theme.contentTop + max(0, content) + rows * theme.portRowHeight + theme.footerInset
+        let rows = max(definition?.inputs.count ?? 0, definition?.outputs.count ?? 0)
+        let portBottom = rows == 0 ? 0 : theme.portFirstY + CGFloat(rows - 1) * CanvasNodeLayout.portStep(definition, theme: theme) + theme.portHitRadius
+        let height = max(theme.headerHeight + max(0, content) + theme.footerInset, portBottom)
         return min(maxContentHeight, max(theme.placeholderHeight, height.rounded(.up)))
     }
 
     static func frame(of node: GraphNode, definition: NodeDefinition?, theme: GraphCanvasTheme, contentHeight: CGFloat? = nil) -> CGRect {
         let width = node.width ?? node.style?.width ?? definition?.defaultWidth ?? theme.fallbackWidth
-        let natural = contentHeight.flatMap { $0.isFinite ? naturalHeight(content: $0, definition: definition, theme: theme) : nil }
-        let height = node.height ?? node.style?.height ?? natural ?? theme.placeholderHeight
+        let natural = naturalHeight(content: contentHeight.flatMap { $0.isFinite ? $0 : nil } ?? 0, definition: definition, theme: theme)
+        let height = node.height ?? node.style?.height ?? natural
         return CGRect(origin: node.position, size: CGSize(width: width.isFinite ? max(0, width) : theme.fallbackWidth,
                                                            height: height.isFinite ? max(0, height) : theme.placeholderHeight))
     }

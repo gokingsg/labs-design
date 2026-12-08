@@ -130,6 +130,7 @@ public final class WorkflowRunner {
         let state = RunState()
         let limit = configuration.concurrency
         let docNodes = Dictionary(document.nodes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let typeErrors = incomingTypeErrors(document.edges, nodes: docNodes)
 
         await withTaskGroup(of: NodeRunResult.self) { group in
             var ready = order.filter { deps[$0]?.isEmpty ?? true }
@@ -140,7 +141,7 @@ public final class WorkflowRunner {
                 // engine.js run()：执行前先回报 running（集成补充，2026-12-08）。
                 observer?.runner(id, status: .running)
                 group.addTask { await self.process(node: node, document: document, docNodes: docNodes,
-                                                   edges: planned.edges, mode: mode, context: context,
+                                                   edges: planned.edges, typeError: typeErrors[id], mode: mode, context: context,
                                                    state: state) }
                 running += 1
             }
@@ -230,6 +231,8 @@ public final class WorkflowRunner {
             return SingleNodeRunResult(output: output, paramPatch: [:], pushedOutputs: [:])
         }
         guard let node = docNodes[nodeID] else { return failed("节点不存在。") }
+        let typeErrors = incomingTypeErrors(document.edges, nodes: docNodes)
+        if let error = typeErrors[nodeID] { return failed(error) }
         // bypass.js assertNodeEnabled：先不可用后跳过。
         let staticUnavailable = registry.definition(node.data.defId)?.executor == .unavailable
         let roleMissing: Bool
@@ -251,14 +254,14 @@ public final class WorkflowRunner {
         let state = RunState()
         observer?.runner(nodeID, status: .running)
         let result = await process(node: node, document: document, docNodes: docNodes,
-                                   edges: plannedEdges, mode: .live, context: context, state: state)
+                                   edges: plannedEdges, typeError: nil, mode: .live, context: context, state: state)
         await state.record(nodeID, output: result.output, patch: result.paramPatch)
         observer?.runner(nodeID, output: result.output)
         observer?.runner(nodeID, status: result.output.status)
         var pushed: [String: NodeOutput] = [:]
         if [.done, .review].contains(result.output.status) {
             pushed = directPush(node: node, output: result.output, document: document,
-                                edges: plannedEdges, docNodes: docNodes)
+                                edges: plannedEdges.filter { typeErrors[$0.target] == nil }, docNodes: docNodes)
             for (id, push) in pushed {
                 observer?.runner(id, output: push)
                 observer?.runner(id, status: push.status)
@@ -284,10 +287,27 @@ public final class WorkflowRunner {
         var paramPatch: [String: JSONValue?]
     }
 
+    /// 查草稿原始边；执行投影可能已把旁路或不可用的源替换成虚拟边。
+    private func incomingTypeErrors(_ edges: [GraphEdge], nodes: [String: GraphNode]) -> [String: String] {
+        var errors: [String: String] = [:]
+        for edge in edges where errors[edge.target] == nil {
+            guard let from = nodes[edge.source].flatMap({ registry.definition($0.data.defId) }),
+                  let to = nodes[edge.target].flatMap({ registry.definition($0.data.defId) }),
+                  let output = from.outputs.first(where: { edge.sourceHandle == nil || $0.name == edge.sourceHandle }),
+                  let input = to.inputs.first(where: { edge.targetHandle == nil || $0.name == edge.targetHandle }),
+                  !registry.compatible(output.type, input.type) else { continue }
+            errors[edge.target] = "连线类型不匹配：\(output.type.rawValue) → \(input.type.rawValue)，请改接或删除这条连线。"
+        }
+        return errors
+    }
+
     private func process(node: GraphNode, document: GraphDocument, docNodes: [String: GraphNode],
-                         edges: [ExecutionEdge], mode: RunMode, context: RunContext,
+                         edges: [ExecutionEdge], typeError: String?, mode: RunMode, context: RunContext,
                          state: RunState) async -> NodeRunResult {
         let nodeID = node.id
+        if let typeError {
+            return NodeRunResult(nodeID: nodeID, output: NodeOutput(status: .error, notes: typeError, mock: false), paramPatch: [:])
+        }
         guard let def = registry.definition(node.data.defId) else {
             let output = NodeOutput(status: .error, notes: "未知节点类型:" + node.data.defId, mock: false)
             return NodeRunResult(nodeID: nodeID, output: output, paramPatch: [:])
