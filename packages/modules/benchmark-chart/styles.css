@@ -1,0 +1,17 @@
+.dc-benchmark {
+  min-block-size: var(--container-dc-benchmark-chart-height);
+  padding: var(--space-wf-32);
+}
+.dc-benchmark-figure { display: grid; justify-items: start; gap: var(--space-wf-24); }
+.dc-benchmark-caption, .dc-benchmark-list { display: grid; gap: var(--space-wf-16); inline-size: 100%; }
+.dc-benchmark-caption p, .dc-benchmark-list, .dc-benchmark-figure > :is(p, a) { font-size: var(--type-dc-caption); font-weight: var(--type-dc-medium); }
+.dc-benchmark-list { list-style: none; padding: 0; }
+.dc-benchmark-series { display: flex; align-items: center; gap: var(--space-wf-14); padding-block: var(--space-wf-4); }
+.dc-benchmark-bar {
+  display: block;
+  inline-size: calc(var(--container-dc-benchmark-track-width) * var(--dc-series-fraction));
+  block-size: var(--space-wf-14);
+  border-radius: var(--radius-wf-2);
+  background: var(--color-dc-muted);
+}
+.dc-benchmark-bar--muted { background: var(--color-dc-line); }

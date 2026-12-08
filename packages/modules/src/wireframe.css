@@ -1,0 +1,71 @@
+.dc-shell {
+  box-sizing: border-box;
+  inline-size: min(100%, var(--container-dc-max));
+  margin-inline: auto;
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-6);
+  background: var(--color-dc-paper);
+  color: var(--color-dc-ink);
+  font-family: var(--type-dc-family);
+  font-size: var(--type-dc-body);
+  line-height: var(--type-dc-leading);
+}
+
+.dc-shell *, .dc-shell *::before, .dc-shell *::after { box-sizing: border-box; }
+.dc-shell :is(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote) { margin: 0; }
+.dc-shell h1 { font-size: var(--type-dc-title); font-weight: var(--type-dc-semibold); }
+.dc-shell h2 { font-size: var(--type-dc-heading); font-weight: var(--type-dc-semibold); }
+.dc-shell h3 { font-size: var(--type-dc-label); font-weight: var(--type-dc-semibold); }
+.dc-shell :is(button, input, select, textarea) { font: inherit; }
+.dc-shell :focus-visible {
+  outline: var(--space-wf-2) solid var(--color-dc-accent);
+  outline-offset: var(--space-wf-2);
+}
+
+.dc-body { white-space: pre-line; }
+.dc-lines {
+  display: grid;
+  inline-size: min(100%, var(--container-dc-copy-width));
+  gap: var(--space-wf-7);
+}
+.dc-lines > span {
+  display: block;
+  block-size: var(--space-wf-6);
+  border-radius: var(--radius-wf-3);
+  background: var(--color-dc-line);
+}
+.dc-lines > span:last-child { inline-size: var(--container-dc-copy-short); }
+
+.dc-media {
+  display: block;
+  max-inline-size: 100%;
+  border-radius: var(--radius-wf-6);
+  background: var(--color-dc-media);
+}
+.dc-media-image { object-fit: cover; }
+.dc-media-placeholder {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-wf-8);
+  color: var(--color-dc-muted);
+  font-size: var(--type-dc-caption);
+  font-weight: var(--type-dc-medium);
+}
+.dc-media-glyph { display: block; }
+
+.dc-link, .dc-button { display: inline-flex; align-items: center; justify-content: center; }
+.dc-link { color: var(--color-dc-ink); text-decoration: none; }
+.dc-link:hover { text-decoration: underline; }
+.dc-button {
+  border: 0;
+  border-radius: var(--radius-wf-5);
+  padding: var(--space-wf-9) var(--space-wf-17);
+  background: var(--color-dc-accent);
+  color: var(--color-dc-paper);
+  font-size: var(--type-dc-caption);
+  font-weight: var(--type-dc-medium);
+  cursor: pointer;
+  text-decoration: none;
+}

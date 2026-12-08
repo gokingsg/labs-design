@@ -1,0 +1,2 @@
+/* Labs 嵌入时的外框：画板与简单页面铺满 iframe，不改源项目样式。 */
+html, body, #root { height: 100%; margin: 0; }

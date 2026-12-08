@@ -1,0 +1,108 @@
+.dc-tab-switcher {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-wf-24);
+  min-block-size: var(--container-dc-tab-switcher-height);
+  padding: var(--space-wf-32);
+}
+
+.dc-tabs-list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-wf-14) var(--space-wf-16);
+}
+
+.dc-tabs-list button {
+  padding: var(--space-wf-7) var(--space-wf-14);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-6);
+  background: var(--color-dc-surface);
+  color: var(--color-dc-ink);
+  font-size: var(--type-dc-caption);
+  font-weight: var(--type-dc-medium);
+  cursor: pointer;
+}
+
+.dc-tabs-list button[aria-selected="true"] {
+  border: 0;
+  background: var(--color-dc-muted);
+  color: var(--color-dc-paper);
+}
+
+.dc-tabs-list[aria-orientation="vertical"] {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-wf-16);
+  inline-size: min(100%, var(--space-wf-205));
+}
+
+.dc-tab-switcher .dc-tabs-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-wf-14) var(--space-wf-16);
+}
+
+.dc-tab-switcher .dc-diagram { inline-size: min(100%, var(--space-wf-250)); }
+.dc-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: var(--space-wf-136);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-5);
+  background: var(--color-dc-surface);
+}
+
+.dc-diagram-image { object-fit: contain; }
+.dc-diagram-node {
+  inline-size: var(--space-wf-28);
+  block-size: var(--space-wf-28);
+  border-radius: var(--radius-wf-5);
+  background: var(--color-dc-media);
+}
+
+.dc-diagram-node-center {
+  inline-size: var(--space-wf-48);
+  block-size: var(--space-wf-38);
+  border-radius: var(--radius-wf-6);
+  background: var(--color-dc-line);
+}
+
+.dc-diagram-connector {
+  inline-size: var(--space-wf-32);
+  block-size: var(--space-wf-2);
+  background: var(--color-dc-muted);
+}
+
+.dc-text-block { display: grid; gap: var(--space-wf-10); inline-size: min(100%, var(--space-wf-218)); }
+.dc-text-block-lead {
+  inline-size: min(100%, var(--space-wf-185));
+  block-size: var(--space-wf-7);
+  border-radius: var(--radius-wf-3);
+  background: var(--color-dc-muted);
+}
+
+.dc-text-block-first { --container-dc-copy-width: var(--space-wf-218); --container-dc-copy-short: var(--space-wf-153); }
+.dc-text-block-second { --container-dc-copy-width: var(--space-wf-203); --container-dc-copy-short: var(--space-wf-142); }
+
+.dc-tab-switcher-side { flex-flow: row wrap; align-items: center; min-block-size: auto; }
+.dc-tab-switcher-side .dc-tabs-panel {
+  flex: 1;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  align-items: stretch;
+  gap: var(--space-wf-16);
+  min-inline-size: min(100%, var(--space-wf-245));
+}
+
+.dc-tab-media {
+  inline-size: 100%;
+  block-size: var(--space-wf-162);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  background: var(--color-dc-surface);
+}
+
+.dc-tab-support { padding-block: var(--space-wf-4); }

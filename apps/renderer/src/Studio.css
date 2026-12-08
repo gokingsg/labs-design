@@ -1,0 +1,338 @@
+/* SpaceDesign / 桌面界面：20:349 的应用侧栏，20:317 的导航行。 */
+
+.sidebar { padding:16px 8px 9px;overflow:hidden; }
+
+.sidebar .brand { gap:6px;margin:0 0 10px;padding:5px 5px;font-size:16px;min-height:32px;flex:none; }
+
+.brand img { width:20px;height:20px; }
+
+.sidebar nav { flex:1;min-height:0;display:flex;flex-direction:column;overflow:auto;scrollbar-width:thin; }
+
+.sidebar .nav-group { margin-bottom:12px; }
+
+.sidebar .nav-group:last-child { margin-top:auto;padding-top:12px;padding-bottom:0;margin-bottom:0;border:0; }
+
+.nav-label { font-size:14px;color:var(--ink);font-weight:500; }
+
+.sidebar .nav-link { height:32px;min-height:32px;padding:0 12px;gap:8px;font-size:14px;font-weight:500; }
+
+.icon { width:16px;height:16px;flex-basis:16px; }
+
+.icon img { width:16px;height:16px;max-width:16px;max-height:16px; }
+
+.account-footer { flex:none;margin-top:6px;padding-top:5px;border-top:1px solid var(--border); }
+
+.sr-only { position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap; }
+/* 表单、标签、局部切换与预览卡均按 27:840 的组件状态实现。 */
+
+.studio-toolbar { display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:10px 24px;border-bottom:1px solid var(--border); }
+
+.studio-toolbar h1 { font-size:17px;font-weight:700;letter-spacing:0; }
+
+.studio-toolbar small { display:block;color:var(--muted);font-size:12px;margin-top:3px; }
+
+button.studio-button { min-height:36px;padding:6px 12px; }
+
+button.primary:disabled,button.studio-button:disabled { background:var(--wash);color:var(--quiet);border-color:transparent; }
+
+.studio-choices { display:flex;align-items:center;flex-wrap:wrap;gap:8px; }
+
+.studio-choices button { padding:0 12px;white-space:nowrap;color:var(--muted); }
+
+.studio-choices.filter button { min-width:64px;min-height:28px;height:28px;font-size:12px;font-weight:400; }
+
+.studio-choices.filter button[aria-pressed="true"] { background:var(--ink);color:var(--paper);border-color:var(--ink); }
+
+.studio-choices.segment { gap:4px; }
+
+.studio-choices.segment button { min-height:32px;background:var(--wash);border-color:transparent;font-size:14px; }
+
+.studio-choices.segment button[aria-pressed="true"] { background:var(--paper);color:var(--ink);border-color:var(--border); }
+
+.studio-tag { display:inline-flex;align-items:center;min-height:24px;border-radius:6px;padding:2px 12px;background:var(--wash);font-size:12px;font-weight:400;color:var(--muted); }
+
+.studio-search { width:214px;max-width:100%;min-width:0;min-height:32px;height:32px;padding:4px 12px;font-size:14px; }
+
+.studio-gallery { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:46px 23px;max-width:1109px; }
+
+button.studio-preview-card { display:flex;flex-direction:column;min-width:0;align-items:stretch;justify-content:flex-start;gap:0;width:100%;padding:0;background:none;border:0;text-align:left;border-radius:8px; }
+
+button.studio-preview-card:hover:not(:disabled) { background:transparent; }
+
+.studio-preview { width:100%;display:grid;place-items:center;aspect-ratio:260 / 163;overflow:hidden;background:white;border:1px solid var(--border);border-radius:8px; }
+
+.studio-preview img { width:100%;height:100%;object-fit:contain;min-height:0; }
+
+.studio-preview-card:is(:hover,:focus-visible,[data-selected]) .studio-preview { border-color:var(--ink); }
+
+.studio-card-name,.studio-card-description { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin:0 2px; }
+
+.studio-card-name { margin-top:7px;font-size:14px;line-height:21px;font-weight:500; }
+
+.studio-card-description { line-height:19px;font-size:12px;color:var(--muted);font-weight:400; }
+
+.studio-collection section { margin:24px 26px 36px; }
+
+.studio-collection section>h2 { margin-bottom:14px; }
+
+.collection-empty { color:var(--muted);padding:14px 0 17px;border-bottom:1px solid var(--border); }
+
+.project-resource-list { margin:20px 0 26px;border-top:1px solid var(--border); }
+
+.project-resource-list button { display:grid;grid-template-columns:minmax(100px,1fr) minmax(110px,1fr) 16px;align-items:center;gap:14px;min-height:52px;width:100%;border:0;border-bottom:1px solid var(--border);border-radius:0;text-align:left; }
+
+.project-resource-list strong { font-weight:500; }
+
+.project-resource-list span,.project-resource-list i { color:var(--muted);font-size:12px; }
+/* 创建页母版 22:679，内容宽 764。 */
+
+.studio-create-form { width:min(764px,calc(100% - 48px));margin:39px auto;display:grid;gap:26px; }
+
+.studio-create-form h2,.studio-create-form label { color:var(--ink);font-size:14px;font-weight:500; }
+
+.studio-create-form section>h2 { margin-bottom:10px; }
+
+.studio-create-form .studio-choices button { flex:1; }
+
+.create-template-options { display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px; }
+
+.create-template-options button { display:grid;align-content:start;gap:5px;min-width:0;padding:0;border:0;background:transparent;text-align:left; }
+
+.create-template-options img { width:100%;aspect-ratio:180/119;object-fit:contain;border:1px solid var(--border);border-radius:8px; }
+
+.create-template-options [aria-pressed="true"] img { border-color:var(--ink); }
+
+.studio-create-form section>p { color:var(--muted);font-size:12px;margin-top:10px; }
+
+.studio-create-form textarea { min-height:122px; }
+
+.studio-create-form>button { min-height:39px; }
+/* 文档与设计并排 22:785。 */
+
+.studio-docs { display:grid;grid-template-columns:clamp(175px,18vw,250px) minmax(0,1fr);min-height:100dvh; }
+
+.doc-index { border-right:1px solid var(--border); }
+
+.doc-index h1 { font-size:14px;font-weight:500;padding:21px 18px;border-bottom:1px solid var(--border); }
+
+.doc-index-row { background:var(--wash);margin:14px 8px;padding:8px 10px;border-radius:6px; }
+
+.doc-index-row strong,.doc-index-row small { display:block;overflow-wrap:anywhere; }
+
+.doc-index-row strong {font-weight:500;}
+
+.doc-index-row small { font-size:12px;color:var(--muted);margin-top:4px; }
+
+.doc-main { min-width:0; }
+
+.doc-main .studio-toolbar { min-height:72px;flex-wrap:wrap; }
+
+.doc-sheets { display:grid;min-height:calc(100dvh - 72px); }
+
+.doc-sheets.comparing { grid-template-columns:minmax(0,1fr) minmax(0,1.02fr); }
+
+.doc-editor { padding:32px clamp(18px,3vw,40px);min-width:0; }
+
+.doc-editor h2 { font-size:24px;overflow-wrap:anywhere; }
+
+.doc-editor h3,.doc-editor label { margin-top:36px;font-weight:600; }
+
+.doc-editor p,.doc-comparison p { margin-top:11px;white-space:pre-line;overflow-wrap:anywhere;color:var(--muted); }
+
+.doc-editor textarea { min-height:200px;margin-top:5px; }
+
+.doc-editor .home-link { margin-top:16px; }
+
+.doc-comparison { padding:19px;background:var(--sidebar);border-left:1px solid var(--border); }
+
+.doc-comparison h2 { font-size:14px;font-weight:500; }
+
+.doc-comparison>img { display:block;width:100%;margin:16px 0; }
+
+.doc-comparison section { background:var(--paper);border:1px solid var(--border);border-radius:4px;margin:18px 0;padding:22px; }
+
+.doc-comparison>button { margin-top:16px; }
+/* 图库 22:450 与详情 22:581。 */
+
+.page.visual-library.style-index { padding:13px 26px 40px; }
+
+.style-index .visual-toolbar { align-items:center;margin-bottom:18px; }
+
+.style-index .visual-section>h2 { margin-bottom:11px;font-weight:500; }
+
+.visual-card-control { opacity:0; }
+
+.visual-style-card:hover .visual-card-control,.visual-style-card:focus-within .visual-card-control { opacity:1; }
+
+.page.visual-library.visual-detail { padding:0 15px 32px; }
+
+.style-detail-bar { position:sticky;top:0;z-index:3;background:var(--paper);min-height:58px;margin:0 -15px 16px;padding:9px 16px;flex-wrap:wrap; }
+
+.style-detail-bar h1 { font-size:14px;font-weight:500; }
+
+.style-detail-bar .studio-choices { gap:0; }
+
+.style-detail-bar .studio-choices button { min-width:90px; }
+
+.visual-detail>.visual-preview { aspect-ratio:1160/670; }
+
+.visual-detail>.visual-preview img { width:100%;height:100%;max-height:none;min-height:0; }
+
+.style-summary { display:flex;align-items:center;justify-content:space-between;gap:20px;margin:20px 9px 0;padding:22px 0;border-top:1px solid var(--border); }
+
+.style-summary h2 { margin-bottom:8px; }
+
+.style-summary p { color:var(--muted);font-size:14px; }
+
+.sample-colors { display:flex;flex-wrap:wrap;gap:12px; }
+
+.sample-colors span { display:flex;align-items:center;gap:4px;font-size:11px; }
+
+.sample-colors i { display:block;width:20px;height:20px;border:1px solid #0001;border-radius:4px; }
+/* Labs 独有的业务页沿用同一套容器与局部控件。 */
+
+.page>.studio-choices { margin:16px 0 22px; }
+
+.settings-panel { max-width:none; }
+
+.page-heading { align-items:center; }
+
+.empty.panel { background:var(--sidebar);border:0; }
+
+.website-workbench .website-stages { gap:12px;margin-bottom:18px;flex-wrap:wrap; }
+
+.calendar-auth { max-width:764px;margin:36px auto;background:var(--paper); }
+@media(max-width:1180px) {
+  .studio-gallery { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
+@media(max-width:900px) {
+  .studio-gallery { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .doc-sheets.comparing { grid-template-columns:minmax(0,1fr); }
+  .doc-comparison { border-left:0;border-top:1px solid var(--border); }
+  .style-summary { align-items:start;flex-direction:column; }
+}
+@media(max-width:680px) {
+  .sidebar { padding:12px 5px 6px; }
+  .sidebar .brand { display:grid;place-items:center; }
+  .sidebar .brand span { display:none; }
+  .sidebar .nav-link { justify-content:center;padding:0;font-size:0; }
+  .studio-toolbar { padding:10px 14px; }
+  .studio-gallery { gap:19px 10px; }
+  .studio-card-name { font-size:13px; }
+  .studio-collection section { margin:20px 14px; }
+  .studio-create-form { width:calc(100% - 28px);margin:24px auto;gap:20px; }
+  .create-template-options { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .studio-docs { display:block; }
+  .doc-index h1 { padding:15px; }
+  .doc-index-row { display:none; }
+  .doc-editor { padding:20px 14px; }
+  .page.visual-library.style-index { padding:13px 14px 32px; }
+  .studio-search { width:100%; }
+  .style-detail-bar .row { flex-wrap:wrap; }
+  .style-detail-bar .studio-choices button { min-width:0; }
+  .style-detail-bar .studio-button { font-size:13px; }
+  .visual-card-control .studio-tag { display:none; }
+}
+@media(hover:none) {
+  .visual-card-control { opacity:1; }
+}
+/* 28:864 与 28:1035 共用详情工具栏，保留样张的层级和原文的行距。 */
+
+.style-rule-sheet,.style-source-sheet { min-height:calc(100dvh - 60px);margin:-16px -15px 0;padding:16px 24px 32px 26px;background:var(--sidebar); }
+
+.rule-properties { display:flex;flex-wrap:wrap;gap:8px; }
+
+.rule-properties .studio-tag { flex:0 1 205px;justify-content:center; }
+
+.style-rule-sheet h2 { margin:32px 0 16px;font-size:12px;font-weight:500;color:var(--muted); }
+
+.rule-samples { display:grid;grid-template-columns:minmax(90px,167fr) minmax(84px,146fr) minmax(140px,376fr) minmax(120px,394fr);gap:10px;padding:10px;min-height:254px;background:white;border:1px solid var(--border);border-radius:8px; }
+
+.sample-stack,.sample-type { display:grid;gap:7px; }
+
+.sample-stack span,.role-swatches>div { display:flex;flex-direction:column;justify-content:center;gap:6px;border:1px solid #0002;border-radius:8px;padding:9px;font-size:12px; }
+
+.sample-type>div { display:grid;place-items:center;position:relative;min-height:68px;background:var(--wash);border-radius:8px; }
+
+.sample-type small { position:absolute;inset:4px auto auto 7px;color:var(--muted);font-size:10px; }
+
+.sample-example,.sample-controls { display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;padding:16px;border:1px solid var(--border);border-radius:8px; }
+
+.sample-example,.sample-controls { background:var(--wash);border:0;padding:20px 22px;justify-content:space-between; }
+
+.sample-example>span,.sample-controls small { font-size:13px;color:var(--muted); }
+
+.sample-actions { display:flex;flex-wrap:wrap;gap:18px;align-items:center;width:100%;border-bottom:1px solid var(--border);padding:2px 0 20px;font-size:14px;color:var(--link); }
+
+.sample-action { display:inline-grid;place-items:center;min-height:38px;min-width:min(124px,100%);padding:4px 15px; }
+
+.sample-example>strong { font-size:17px; }
+
+.sample-controls .studio-tag:last-child { background:var(--active); }
+
+.sample-input { width:100%;padding:9px 10px;background:white;border:1px solid var(--border);border-radius:6px;color:var(--muted); }
+
+.role-swatches { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 12px; }
+
+.role-swatches>div { min-height:94px;padding:12px 14px;justify-content:flex-start;gap:17px; }
+
+.role-swatches strong { font-size:14px; }
+
+.role-swatches code { font-family:inherit;font-size:13px;overflow-wrap:anywhere; }
+
+.rule-text { max-width:80ch;line-height:1.7; }
+
+.style-source-sheet pre { margin:0;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink);font:12px/1.5 "IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace; }
+
+.style-source-sheet { padding:20px 26px; }
+
+.visual-detail-footer { margin-inline:9px; }
+
+.asset-index-head,.local-calendar-entry,.signin-identity { display:flex;align-items:center;justify-content:space-between;gap:16px; }
+
+.asset-index-head { margin-bottom:18px; }
+
+.asset-index-head h2 { margin:0; }
+
+.asset-preview-stage { display:grid;place-items:center;margin:16px;min-height:45vh;border:1px solid var(--border);border-radius:8px;background:var(--sidebar); }
+
+.asset-preview-stage img { max-width:100%;max-height:68vh;object-fit:contain; }
+
+.asset-facts { margin:24px; }
+
+.asset-facts p { margin:8px 0 16px; }
+
+.calendar-signin h2 { font-size:22px; }
+
+.calendar-signin p,.calendar-signin small { color:var(--muted); }
+
+.calendar-signin small { display:block;margin-top:4px; }
+
+.calendar-signin .signin-identity { justify-content:flex-start;background:var(--sidebar);border-radius:8px;padding:20px; }
+
+.signin-identity img { width:28px;height:28px; }
+
+.local-calendar-entry { padding-top:20px;border-top:1px solid var(--border); }
+
+.local-calendar-entry button { flex:none; }
+
+.studio-collection .home-link { margin-top:18px; }
+
+.main-pane:is([data-page="run"],[data-page="release"],[data-page="handoff"]) .two-col>.panel,.capture-entry.panel,.panel.settings-panel { border:0;border-radius:0;padding:12px 0;background:transparent; }
+
+.main-pane:is([data-page="run"],[data-page="release"],[data-page="handoff"]) .two-col>.panel+section { border-left:1px solid var(--border);padding-left:26px; }
+
+.capture-entry.panel { border-bottom:1px solid var(--border);padding-bottom:18px; }
+@media(max-width:1000px) {
+  .rule-samples { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:680px) {
+  .rule-properties .studio-tag { flex:auto; }
+  .role-swatches { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .rule-samples { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  .sample-example,.sample-controls { padding:8px;overflow-wrap:anywhere; }
+  .sample-controls .row,.asset-index-head,.local-calendar-entry { flex-wrap:wrap; }
+  .style-rule-sheet,.style-source-sheet { padding-inline:12px; }
+  .main-pane:is([data-page="run"],[data-page="release"],[data-page="handoff"]) .two-col>.panel+section { border-left:0;border-top:1px solid var(--border);padding:20px 0; }
+}
+

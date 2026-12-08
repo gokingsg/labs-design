@@ -1,0 +1,61 @@
+AXWindow | Labs Design
+AXStaticText | Labs Design
+AXStaticText | 我的项目
+AXTextField | 
+AXStaticText | 1 个项目 · Labs Design Browser
+AXButton | 新建项目
+AXStaticText | 工作
+AXButton | 工作日历
+AXButton | 我的项目、1
+AXButton | 任务记录
+AXStaticText | 设计
+AXButton | 专业画布
+AXButton | 应用库
+AXButton | 网站画布
+AXStaticText | 资产
+AXButton | 素材
+AXButton | 风格
+AXButton | 灵感
+AXButton | 文档
+AXButton | 界面与动效
+AXButton | 我的账号、示例
+AXButton | 设置
+AXStaticText | 原生界面预览 · 未连接服务
+AXButton | 设计排版示意封面、设计排版示意封面、设计示意、设计开放日、示例、尚未填写项目简介、12月1日 23:50、9 节点
+AXStaticText | 从一个想法开始
+AXStaticText | 三种起手方向 · 静态示意，非生成结果
+AXButton | 设计排版示意封面、设计排版示意封面、活动与品牌、主视觉、报名与活动议程
+AXButton | 设计排版示意封面、设计排版示意封面、产品与服务、价值主张、特性与行动入口
+AXButton | 设计排版示意封面、设计排版示意封面、演示与提案、清晰结构，讲好一个故事
+AXButton | 
+AXButton | 
+AXButton | 
+AXStaticText | 新建项目
+AXButton | 关闭新建项目
+AXStaticText | 给想法一个名字，再选择起手方向。 
+AXStaticText | 项目名称
+AXStaticText | 平台
+AXTextField | 
+AXButton | 网页
+AXButton | PPT
+AXButton | APP
+AXButton | 小程序
+AXStaticText | 风格方向
+AXButton | 设计排版示意封面、编辑排版、静态示意
+AXButton | 设计排版示意封面、深色科技、静态示意
+AXButton | 设计排版示意封面、简洁系统、静态示意
+AXStaticText | 需求简述
+AXStaticText | 目标是什么？面向谁？有哪些必须呈现的信息？
+AXStaticText | 起手模板
+AXButton | 空白
+AXButton | 活动页
+AXButton | 落地页
+AXStaticText | 仅记录演示选择
+AXStaticText | 演示模式：项目仅保存在本次内存中。不会调用 Agent，不会生成内容或写入磁盘。
+AXButton | 
+AXButton | 
+AXButton | 
+AXButton | 
+AXStaticText | 网页 · 编辑排版
+AXButton | 取消
+AXButton | 创建演示项目

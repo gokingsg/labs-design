@@ -1,0 +1,28 @@
+.dc-promo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-wf-24);
+  min-block-size: var(--container-dc-promo-banner-height);
+  padding: var(--space-wf-32);
+}
+.dc-promo-banner__message {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: start;
+  gap: var(--space-wf-16);
+  min-inline-size: min(100%, var(--container-dc-promo-copy-min));
+}
+.dc-shell.dc-promo-banner:not(.dc-promo-banner--centered) h2 {
+  font-size: var(--type-dc-caption);
+  font-weight: var(--type-dc-medium);
+}
+.dc-promo-banner .dc-lines { padding-block: var(--space-wf-4); }
+
+.dc-promo-banner--centered {
+  flex-direction: column;
+  text-align: center;
+}
+.dc-promo-banner--centered .dc-promo-banner__message { align-items: center; }
+.dc-promo-banner--centered .dc-promo-banner__action { padding: var(--space-wf-5) var(--space-wf-9); }

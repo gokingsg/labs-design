@@ -1,0 +1,3970 @@
+{
+  "accordion": {
+    "id": "accordion",
+    "category": "explain-explore",
+    "name": "Accordion / FAQ",
+    "summary": "Reveal detail on demand while keeping other topics visible.",
+    "variants": [
+      "stacked-disclosures",
+      "linked-visual"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 20,
+        "required": false
+      },
+      "initialItem": {
+        "type": "text",
+        "maxWords": 20,
+        "required": false
+      },
+      "items": {
+        "type": "list",
+        "min": 1,
+        "max": 20,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 20
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "diagram": {
+            "type": "media",
+            "kind": "diagram",
+            "required": false
+          }
+        }
+      },
+      "expandIcon": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      }
+    },
+    "contract": {
+      "states": "Expand one row at a time. Opening another topic closes the previous row.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space"
+      ],
+      "reducedMotion": "Open and close without animation.",
+      "behavior": "Linked visual updates to match the selected disclosure."
+    },
+    "tokensUsed": [
+      "container.wf-accordion-height",
+      "container.wf-max",
+      "space.wf-180",
+      "space.wf-136",
+      "color.wf-surface",
+      "type.wf-label"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:675"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:691",
+      "variant": "stacked-disclosures",
+      "width": 1280,
+      "height": 345
+    },
+    "example": {
+      "variant": "stacked-disclosures",
+      "content": {
+        "headline": "Heading",
+        "initialItem": "Expanded item",
+        "items": [
+          {
+            "label": "Label"
+          },
+          {
+            "label": "Expanded item"
+          },
+          {
+            "label": "Label"
+          }
+        ],
+        "expandIcon": {
+          "asset": "asset:wf-expand",
+          "alt": ""
+        }
+      }
+    }
+  },
+  "benchmark-chart": {
+    "id": "benchmark-chart",
+    "category": "evidence-comparison",
+    "name": "Benchmark chart",
+    "summary": "Compare a series of measured values against a common scale and cite the source.",
+    "variants": [
+      "labeled-horizontal-bars"
+    ],
+    "slots": {
+      "heading": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "unit": {
+        "type": "text",
+        "maxWords": 10,
+        "required": false
+      },
+      "source": {
+        "type": "text",
+        "maxWords": 25,
+        "required": false
+      },
+      "sourceLink": {
+        "type": "link",
+        "required": false
+      },
+      "series": {
+        "type": "list",
+        "min": 1,
+        "max": 20,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "value": {
+            "type": "text",
+            "maxWords": 1
+          },
+          "tone": {
+            "type": "text",
+            "maxWords": 1,
+            "required": false
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "Horizontal bar series with visible labels.",
+      "behavior": "Bar lengths are proportional to the numeric values. An accessible description gives its precise value and unit."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-leading",
+      "space.wf-32",
+      "space.wf-24",
+      "container.wf-max",
+      "container.wf-benchmark-chart-height",
+      "container.wf-benchmark-track-width",
+      "color.wf-muted",
+      "color.wf-line",
+      "space.wf-14",
+      "radius.wf-2"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:1070"
+      },
+      "migratedAt": "2026-11-23T10:13:44.513Z"
+    },
+    "reference": {
+      "nodeId": "417:1070",
+      "variant": "labeled-horizontal-bars",
+      "width": 1280,
+      "height": 319
+    },
+    "example": {
+      "variant": "labeled-horizontal-bars",
+      "content": {
+        "heading": "Heading",
+        "unit": "Label",
+        "source": "Label",
+        "series": [
+          {
+            "label": "Series",
+            "value": "162"
+          },
+          {
+            "label": "Series",
+            "value": "94",
+            "tone": "muted"
+          },
+          {
+            "label": "Series",
+            "value": "162"
+          }
+        ]
+      }
+    }
+  },
+  "card-grid": {
+    "id": "card-grid",
+    "category": "browse-discover",
+    "name": "Card grid",
+    "summary": "Help visitors browse or narrow a set of items.",
+    "variants": [
+      "equal-weight",
+      "featured-and-supporting",
+      "filter-and-results"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "body": {
+        "type": "richText",
+        "required": false
+      },
+      "items": {
+        "type": "list",
+        "min": 1,
+        "max": 24,
+        "item": {
+          "heading": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "body": {
+            "type": "richText",
+            "required": false
+          },
+          "link": {
+            "type": "link",
+            "required": false
+          },
+          "media": {
+            "type": "media",
+            "kind": "diagram",
+            "required": false
+          },
+          "tag": {
+            "type": "text",
+            "maxWords": 8,
+            "required": false
+          }
+        }
+      },
+      "action": {
+        "type": "link",
+        "required": false
+      },
+      "filters": {
+        "type": "list",
+        "min": 0,
+        "max": 12,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 8
+          }
+        },
+        "required": false
+      },
+      "emptyMessage": {
+        "type": "text",
+        "maxWords": 15,
+        "required": false
+      }
+    },
+    "contract": {
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "Cards reflow as space changes. The featured layout promotes the first item. Filter buttons show items whose category matches the selected label."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-body",
+      "space.wf-16",
+      "space.wf-24",
+      "space.wf-32",
+      "radius.wf-6",
+      "container.wf-max",
+      "container.wf-card-grid-height"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:267"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:287",
+      "variant": "equal-weight",
+      "width": 1280,
+      "height": 266
+    },
+    "example": {
+      "variant": "equal-weight",
+      "content": {
+        "headline": "Heading",
+        "items": [
+          {
+            "heading": "Item",
+            "tag": "Category A"
+          },
+          {
+            "heading": "Item",
+            "tag": "Category B"
+          },
+          {
+            "heading": "Item",
+            "tag": "Category C"
+          },
+          {
+            "heading": "Item",
+            "tag": "Category A"
+          }
+        ],
+        "filters": [
+          {
+            "label": "All"
+          },
+          {
+            "label": "Category A"
+          },
+          {
+            "label": "Category B"
+          },
+          {
+            "label": "Category C"
+          }
+        ],
+        "emptyMessage": "No matching items."
+      }
+    }
+  },
+  "carousel": {
+    "id": "carousel",
+    "category": "browse-discover",
+    "name": "Carousel",
+    "summary": "Browse a collection in sequence within a bounded area.",
+    "variants": [
+      "multi-card-rail",
+      "lead-and-next-preview"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 20
+      },
+      "items": {
+        "type": "list",
+        "min": 2,
+        "max": 24,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "media": {
+            "type": "media",
+            "kind": "photo",
+            "required": false
+          },
+          "link": {
+            "type": "link",
+            "required": false
+          },
+          "featuredLabel": {
+            "type": "text",
+            "maxWords": 16,
+            "required": false
+          }
+        }
+      },
+      "prevIcon": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      },
+      "nextIcon": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      }
+    },
+    "contract": {
+      "states": "One rail with the available slides or a current slide and its next preview.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space"
+      ],
+      "reducedMotion": "Scroll instantly when reduced motion is enabled.",
+      "behavior": "Previous and Next move through items. The rail also supports horizontal scrolling."
+    },
+    "tokensUsed": [
+      "container.wf-carousel-height",
+      "container.wf-max",
+      "space.wf-24",
+      "space.wf-265",
+      "color.wf-line",
+      "type.wf-heading"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:425"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:440",
+      "variant": "multi-card-rail",
+      "width": 1280,
+      "height": 266
+    },
+    "example": {
+      "variant": "multi-card-rail",
+      "content": {
+        "headline": "Heading",
+        "items": [
+          {
+            "label": "Item",
+            "featuredLabel": "Featured item"
+          },
+          {
+            "label": "Item"
+          },
+          {
+            "label": "Item"
+          },
+          {
+            "label": "Item"
+          },
+          {
+            "label": "Item"
+          }
+        ],
+        "prevIcon": {
+          "asset": "asset:wf-chevron-prev",
+          "alt": ""
+        },
+        "nextIcon": {
+          "asset": "asset:wf-chevron-next",
+          "alt": ""
+        }
+      }
+    }
+  },
+  "comparison": {
+    "id": "comparison",
+    "category": "evidence-comparison",
+    "name": "Comparison",
+    "summary": "Describe alternatives against common criteria, side by side or one at a time.",
+    "variants": [
+      "side-by-side",
+      "switchable-detail"
+    ],
+    "slots": {
+      "heading": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "summary": {
+        "type": "richText",
+        "required": false
+      },
+      "defaultAlternative": {
+        "type": "text",
+        "maxWords": 16,
+        "required": false
+      },
+      "action": {
+        "type": "link",
+        "required": false
+      },
+      "alternatives": {
+        "type": "list",
+        "min": 1,
+        "max": 12,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "criterion": {
+            "type": "text",
+            "maxWords": 12,
+            "required": false
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "link": {
+            "type": "link",
+            "required": false
+          },
+          "diagram": {
+            "type": "media",
+            "kind": "diagram",
+            "required": false
+          },
+          "details": {
+            "type": "list",
+            "min": 1,
+            "max": 12,
+            "item": {
+              "label": {
+                "type": "text",
+                "maxWords": 16
+              },
+              "description": {
+                "type": "richText"
+              }
+            },
+            "required": false
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "Side-by-side alternatives or one detail view per tab.",
+      "behavior": "The switchable view shows details for the selected alternative. An optional default is selected by label.",
+      "keyboard": [
+        "ArrowLeft",
+        "ArrowRight",
+        "Home",
+        "End",
+        "Tab"
+      ],
+      "reducedMotion": "Instant"
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-leading",
+      "space.wf-32",
+      "space.wf-24",
+      "container.wf-max",
+      "container.wf-comparison-height",
+      "container.wf-comparison-card-width",
+      "container.wf-comparison-diagram-width",
+      "space.wf-14",
+      "radius.wf-8",
+      "color.wf-muted"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:1104"
+      },
+      "migratedAt": "2026-11-23T10:13:44.513Z"
+    },
+    "reference": {
+      "nodeId": "417:1104",
+      "variant": "side-by-side",
+      "width": 1280,
+      "height": 321
+    },
+    "example": {
+      "variant": "side-by-side",
+      "content": {
+        "heading": "Heading",
+        "alternatives": [
+          {
+            "label": "Option",
+            "criterion": "Criterion"
+          },
+          {
+            "label": "Option",
+            "criterion": "Criterion"
+          },
+          {
+            "label": "Option",
+            "criterion": "Criterion"
+          }
+        ]
+      }
+    }
+  },
+  "compute-selector": {
+    "id": "compute-selector",
+    "category": "evidence-comparison",
+    "name": "Compute selector",
+    "summary": "Compare deployment choices by what the team and Sea Cloud manage.",
+    "variants": [
+      "tabs-left",
+      "tabs-top"
+    ],
+    "slots": {
+      "eyebrow": {
+        "type": "text",
+        "maxWords": 3,
+        "required": false
+      },
+      "headline": {
+        "type": "text",
+        "maxWords": 8
+      },
+      "options": {
+        "type": "list",
+        "min": 2,
+        "max": 4,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 3
+          },
+          "teamManages": {
+            "type": "text",
+            "maxWords": 14
+          },
+          "seaManages": {
+            "type": "text",
+            "maxWords": 14
+          },
+          "diagram": {
+            "type": "media",
+            "kind": "diagram"
+          },
+          "diagramTitle": {
+            "type": "text",
+            "maxWords": 5,
+            "required": false
+          },
+          "titleLead": {
+            "type": "text",
+            "maxWords": 8,
+            "required": false
+          },
+          "titleEmphasis": {
+            "type": "text",
+            "maxWords": 8,
+            "required": false
+          },
+          "summary": {
+            "type": "richText",
+            "required": false
+          },
+          "guide": {
+            "type": "link",
+            "required": false
+          },
+          "traceAction": {
+            "type": "text",
+            "maxWords": 6,
+            "required": false
+          },
+          "traceSteps": {
+            "type": "list",
+            "min": 1,
+            "max": 4,
+            "required": false,
+            "item": {
+              "label": {
+                "type": "text",
+                "maxWords": 10
+              }
+            }
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "One state per deployment option. The first option is selected initially.",
+      "transitionMs": 260,
+      "keyboard": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End"
+      ],
+      "reducedMotion": "Change selection instantly and show the final trace frame.",
+      "behavior": "Tabs change the architecture diagram and responsibilities. Built-in deployment diagrams support playback of the selected workload trace."
+    },
+    "tokensUsed": [
+      "color.blue",
+      "color.tint",
+      "type.compute-heading",
+      "space.compute-gap",
+      "radius.compute-figure",
+      "motion.duration.change",
+      "motion.duration.trace",
+      "container.max",
+      "container.gutter"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "396:1534"
+      },
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "workloads"
+      }
+    },
+    "example": {
+      "variant": "tabs-top",
+      "content": {
+        "eyebrow": "Sea Cloud Compute",
+        "headline": "AI compute from Sea Cloud",
+        "options": [
+          {
+            "label": "Model API",
+            "teamManages": "App logic and requests",
+            "seaManages": "Model serving and compute",
+            "diagram": {
+              "asset": "asset:compute-model-api",
+              "alt": "Your application sends a request to a hosted model and receives its response."
+            },
+            "diagramTitle": "Hosted inference",
+            "titleLead": "Call a model",
+            "titleEmphasis": "from your app.",
+            "summary": "Send a prompt to a hosted endpoint and use the response in your application. Sea Cloud runs the model and the infrastructure behind it.",
+            "guide": {
+              "label": "Explore model APIs",
+              "href": "https://www.seacloudintro.com/pages.html?page=22"
+            },
+            "traceAction": "Trace request",
+            "traceSteps": [
+              {
+                "label": "Sending the prompt"
+              },
+              {
+                "label": "Running inference"
+              },
+              {
+                "label": "Returning the response"
+              },
+              {
+                "label": "Response returned"
+              }
+            ]
+          },
+          {
+            "label": "GPU VM",
+            "teamManages": "OS, model and runtime",
+            "seaManages": "GPU capacity and physical host",
+            "diagram": {
+              "asset": "asset:compute-gpu-vm",
+              "alt": "An isolated virtual machine runs your software on a physical GPU host."
+            },
+            "diagramTitle": "Virtual machine",
+            "titleLead": "Bring your own",
+            "titleEmphasis": "GPU runtime.",
+            "summary": "Install your libraries, load your model and run experiments inside a GPU virtual machine. Sea Cloud supplies the GPU capacity and physical host.",
+            "guide": {
+              "label": "Explore GPU VMs",
+              "href": "https://www.seacloudintro.com/pages.html?page=9"
+            },
+            "traceAction": "Trace deployment",
+            "traceSteps": [
+              {
+                "label": "Loading the model"
+              },
+              {
+                "label": "Preparing your runtime"
+              },
+              {
+                "label": "Runtime on the GPU host"
+              }
+            ]
+          },
+          {
+            "label": "Bare metal",
+            "teamManages": "Drivers and training stack",
+            "seaManages": "Data centre and agreed services",
+            "diagram": {
+              "asset": "asset:compute-bare-metal",
+              "alt": "The cluster network distributes a training job across dedicated GPU servers."
+            },
+            "diagramTitle": "Dedicated cluster",
+            "titleLead": "Train on",
+            "titleEmphasis": "dedicated GPUs.",
+            "summary": "Set up your drivers and training software on dedicated GPU servers. Sea Cloud operates the data centre and the infrastructure services you agree on.",
+            "guide": {
+              "label": "Explore bare metal",
+              "href": "https://www.seacloudintro.com/pages.html?page=10"
+            },
+            "traceAction": "Trace a training job",
+            "traceSteps": [
+              {
+                "label": "Submitting a training job"
+              },
+              {
+                "label": "Distributing work"
+              },
+              {
+                "label": "Work reaches the GPU servers"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "compute-tour": {
+    "id": "compute-tour",
+    "name": "Compute tour",
+    "category": "evidence-comparison",
+    "summary": "Follow each compute deployment from a model endpoint to dedicated GPUs.",
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 14
+      },
+      "eyebrow": {
+        "type": "text",
+        "maxWords": 8
+      },
+      "chapters": {
+        "type": "list",
+        "min": 3,
+        "max": 3,
+        "item": {
+          "key": {
+            "type": "text",
+            "maxWords": 4
+          },
+          "label": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "heading": {
+            "type": "text",
+            "maxWords": 15
+          },
+          "emphasis": {
+            "type": "text",
+            "maxWords": 15
+          },
+          "summary": {
+            "type": "richText"
+          },
+          "detail": {
+            "type": "richText",
+            "required": false
+          },
+          "guide": {
+            "type": "link"
+          },
+          "next": {
+            "type": "link"
+          },
+          "sceneDescription": {
+            "type": "richText"
+          },
+          "traceName": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "traceAction": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "traceSteps": {
+            "type": "list",
+            "min": 1,
+            "max": 12,
+            "item": {
+              "label": {
+                "type": "text",
+                "maxWords": 20
+              }
+            }
+          },
+          "compareTitle": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "team": {
+            "type": "richText"
+          },
+          "sea": {
+            "type": "richText"
+          }
+        }
+      },
+      "comparisonGuide": {
+        "type": "link"
+      }
+    },
+    "contract": {
+      "states": "Three chapters drive the desktop architecture illustration as the page scrolls. On narrow screens each chapter has its own illustration.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space",
+        "Escape"
+      ],
+      "reducedMotion": "Skip interpolation and show the completed trace on demand.",
+      "behavior": "Chapter links follow the original anchors. The trace replays requests, deployment or training. The comparison dialog lists team and Sea Cloud responsibilities."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.blue",
+      "color.ink",
+      "type.family",
+      "motion.duration.change"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "workloads"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "headline": "AI compute from Sea Cloud",
+        "eyebrow": "Sea Cloud Compute",
+        "chapters": [
+          {
+            "key": "model-api",
+            "label": "Model API",
+            "heading": "Call a model",
+            "emphasis": "from your app.",
+            "summary": "Send a prompt to a hosted endpoint and use the response in your application.",
+            "detail": "Sea Cloud runs the model and the infrastructure behind it.",
+            "guide": {
+              "label": "Explore model APIs",
+              "href": "https://www.seacloudintro.com/pages.html?page=22"
+            },
+            "next": {
+              "label": "Scroll to GPU VM",
+              "href": "#gpu-vm"
+            },
+            "sceneDescription": "Your application sends a request to a hosted model and receives its response.",
+            "traceName": "Hosted inference",
+            "traceAction": "Trace request",
+            "traceSteps": [
+              {
+                "label": "Sending the prompt"
+              },
+              {
+                "label": "Running inference"
+              },
+              {
+                "label": "Returning the response"
+              },
+              {
+                "label": "Response returned"
+              }
+            ],
+            "compareTitle": "Model API",
+            "team": "Your requests, application logic and use of the output.",
+            "sea": "The inference endpoint, model serving and underlying compute."
+          },
+          {
+            "key": "gpu-vm",
+            "label": "GPU VM",
+            "heading": "Bring your own",
+            "emphasis": "GPU runtime.",
+            "summary": "Test your model with your own libraries in a GPU virtual machine.",
+            "detail": "Sea Cloud supplies the GPU capacity and physical host.",
+            "guide": {
+              "label": "Explore GPU VMs",
+              "href": "https://www.seacloudintro.com/pages.html?page=9"
+            },
+            "next": {
+              "label": "Scroll to Bare metal",
+              "href": "#bare-metal"
+            },
+            "sceneDescription": "An isolated virtual machine runs your software on a physical GPU host.",
+            "traceName": "Virtual machine",
+            "traceAction": "Trace deployment",
+            "traceSteps": [
+              {
+                "label": "Loading the model"
+              },
+              {
+                "label": "Preparing your runtime"
+              },
+              {
+                "label": "Runtime on the GPU host"
+              }
+            ],
+            "compareTitle": "GPU virtual machine",
+            "team": "The operating system, model and runtime inside the VM.",
+            "sea": "GPU capacity and the physical infrastructure."
+          },
+          {
+            "key": "bare-metal",
+            "label": "Bare metal",
+            "heading": "Train models",
+            "emphasis": "on bare metal.",
+            "summary": "Set up your drivers and training software on dedicated GPU servers.",
+            "detail": "Sea Cloud operates the data centre and the infrastructure services you agree on.",
+            "guide": {
+              "label": "Explore bare metal",
+              "href": "https://www.seacloudintro.com/pages.html?page=10"
+            },
+            "next": {
+              "label": "Continue to Model services",
+              "href": "#services"
+            },
+            "sceneDescription": "The cluster network distributes a training job across dedicated GPU servers.",
+            "traceName": "Dedicated cluster",
+            "traceAction": "Trace a training job",
+            "traceSteps": [
+              {
+                "label": "Submitting a training job"
+              },
+              {
+                "label": "Distributing work"
+              },
+              {
+                "label": "Work reaches the GPU servers"
+              }
+            ],
+            "compareTitle": "Bare metal",
+            "team": "The operating system, drivers and training software.",
+            "sea": "The data centre and agreed infrastructure services."
+          }
+        ],
+        "comparisonGuide": {
+          "label": "Read the compute guide",
+          "href": "https://www.seacloudintro.com/pages.html?page=9"
+        }
+      }
+    }
+  },
+  "contact-banner": {
+    "id": "contact-banner",
+    "category": "pricing-forms",
+    "name": "Contact banner",
+    "summary": "Invite visitors to discuss their workload with the Sea Cloud team.",
+    "variants": [
+      "wave"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 8
+      },
+      "description": {
+        "type": "richText"
+      },
+      "action": {
+        "type": "link"
+      },
+      "artwork": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      }
+    },
+    "contract": {
+      "states": "One consultation action with hover and focus styles.",
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "reducedMotion": "Instant change in button color.",
+      "behavior": "The consultation link opens in a new tab. The wave is decorative and omitted when no artwork is provided."
+    },
+    "tokensUsed": [
+      "color.blue",
+      "color.white",
+      "type.contact-title",
+      "space.contact-padding",
+      "radius.contact",
+      "motion.duration.fast",
+      "container.max",
+      "container.gutter"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "446:1437"
+      },
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "contact"
+      }
+    },
+    "example": {
+      "variant": "wave",
+      "content": {
+        "headline": "Let’s plan your workload.",
+        "description": "Tell the Sea Cloud team which model you’re running. For inference, share your expected traffic. For training, include the dataset size and number of hosts.",
+        "action": {
+          "label": "Talk on SeaTalk",
+          "href": "https://link.seatalk.io/profile/open?seatalk_id=1511715127"
+        },
+        "artwork": {
+          "asset": "asset:contact-a04-wave",
+          "alt": ""
+        }
+      }
+    }
+  },
+  "content-stream": {
+    "id": "content-stream",
+    "category": "browse-discover",
+    "name": "Content stream",
+    "summary": "Scan a feed and choose what to read next.",
+    "variants": [
+      "lead-story-and-links",
+      "compact-updates"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 20,
+        "required": false
+      },
+      "featuredTitle": {
+        "type": "text",
+        "maxWords": 20,
+        "required": false
+      },
+      "featuredDescription": {
+        "type": "richText",
+        "required": false
+      },
+      "featuredMedia": {
+        "type": "media",
+        "kind": "photo",
+        "required": false
+      },
+      "featuredLink": {
+        "type": "link",
+        "required": false
+      },
+      "items": {
+        "type": "list",
+        "min": 1,
+        "max": 24,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "media": {
+            "type": "media",
+            "kind": "photo",
+            "required": false
+          },
+          "link": {
+            "type": "link",
+            "required": false
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "A lead item with a feed or an equal-weight list of compact updates.",
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "Links are supplied by each entry and open its destination."
+    },
+    "tokensUsed": [
+      "container.wf-content-stream-height",
+      "container.wf-max",
+      "space.wf-58",
+      "space.wf-185",
+      "color.wf-line",
+      "type.wf-heading"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:494"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:509",
+      "variant": "lead-story-and-links",
+      "width": 1280,
+      "height": 245
+    },
+    "example": {
+      "variant": "lead-story-and-links",
+      "content": {
+        "headline": "Heading",
+        "featuredTitle": "Featured item",
+        "items": [
+          {
+            "label": "Item"
+          },
+          {
+            "label": "Item"
+          },
+          {
+            "label": "Item"
+          }
+        ]
+      }
+    }
+  },
+  "cta": {
+    "id": "cta",
+    "category": "entry-navigation",
+    "name": "CTA",
+    "summary": "Help the visitor take the next step after reading a page section.",
+    "variants": [
+      "centered-action",
+      "split-action-band"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "body": {
+        "type": "richText",
+        "required": false
+      },
+      "action": {
+        "type": "link"
+      },
+      "secondary": {
+        "type": "link",
+        "required": false
+      }
+    },
+    "contract": {
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "The primary action always precedes the optional secondary action. The split layout wraps copy and actions on narrow screens."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-body",
+      "space.wf-16",
+      "space.wf-24",
+      "space.wf-32",
+      "radius.wf-6",
+      "container.wf-max",
+      "container.wf-cta-height"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:120"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:136",
+      "variant": "centered-action",
+      "width": 1280,
+      "height": 208
+    },
+    "example": {
+      "variant": "centered-action",
+      "content": {
+        "headline": "Heading",
+        "action": {
+          "label": "Action",
+          "href": "#action"
+        }
+      }
+    }
+  },
+  "data-metrics": {
+    "id": "data-metrics",
+    "category": "evidence-comparison",
+    "name": "Data metrics",
+    "summary": "Lead with attributable quantities and explain what each measures.",
+    "variants": [
+      "metric-strip",
+      "dial-panels"
+    ],
+    "slots": {
+      "heading": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "summary": {
+        "type": "richText",
+        "required": false
+      },
+      "metrics": {
+        "type": "list",
+        "min": 1,
+        "max": 16,
+        "item": {
+          "value": {
+            "type": "text",
+            "maxWords": 6
+          },
+          "label": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "Metric strip or dial panels.",
+      "behavior": "Each measure stays paired with its label and optional explanation."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-leading",
+      "space.wf-32",
+      "space.wf-24",
+      "container.wf-max",
+      "container.wf-data-metrics-height",
+      "container.wf-metric-card-width",
+      "container.wf-metric-dial-size",
+      "type.wf-heading",
+      "type.wf-caption",
+      "radius.wf-30"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:1022"
+      },
+      "migratedAt": "2026-11-23T10:13:44.513Z"
+    },
+    "reference": {
+      "nodeId": "417:1022",
+      "variant": "metric-strip",
+      "width": 1280,
+      "height": 236
+    },
+    "example": {
+      "variant": "metric-strip",
+      "content": {
+        "heading": "Heading",
+        "metrics": [
+          {
+            "value": "Value",
+            "label": "Label"
+          },
+          {
+            "value": "Value",
+            "label": "Label"
+          },
+          {
+            "value": "Value",
+            "label": "Label"
+          },
+          {
+            "value": "Value",
+            "label": "Label"
+          }
+        ]
+      }
+    }
+  },
+  "editorial": {
+    "id": "editorial",
+    "category": "explain-explore",
+    "name": "Editorial / long copy",
+    "summary": "Give a position or extended explanation sustained reading space.",
+    "variants": [
+      "reading-column",
+      "statement-block"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 30
+      },
+      "statementTitle": {
+        "type": "text",
+        "maxWords": 24,
+        "required": false
+      },
+      "description": {
+        "type": "richText",
+        "required": false
+      },
+      "paragraphs": {
+        "type": "list",
+        "min": 1,
+        "max": 20,
+        "item": {
+          "description": {
+            "type": "richText",
+            "required": false
+          }
+        },
+        "required": false
+      },
+      "action": {
+        "type": "link",
+        "required": false
+      },
+      "linkLabel": {
+        "type": "text",
+        "maxWords": 10,
+        "required": false
+      }
+    },
+    "contract": {
+      "states": "A centered reading column or a left-aligned statement with a follow-up link.",
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "Paragraphs appear in the order supplied by the page."
+    },
+    "tokensUsed": [
+      "container.wf-editorial-height",
+      "container.wf-max",
+      "space.wf-185",
+      "space.wf-218",
+      "type.wf-heading",
+      "type.wf-title"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:731"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:746",
+      "variant": "reading-column",
+      "width": 1280,
+      "height": 266
+    },
+    "example": {
+      "variant": "reading-column",
+      "content": {
+        "headline": "Heading",
+        "statementTitle": "Headline",
+        "paragraphs": [
+          {},
+          {}
+        ],
+        "linkLabel": "Link"
+      }
+    }
+  },
+  "feature-list": {
+    "id": "feature-list",
+    "category": "browse-discover",
+    "name": "Feature list",
+    "summary": "Summarize a capability and reveal related paths in a short collection.",
+    "variants": [
+      "statement-and-rows",
+      "linked-columns"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "body": {
+        "type": "richText",
+        "required": false
+      },
+      "items": {
+        "type": "list",
+        "min": 1,
+        "max": 20,
+        "item": {
+          "heading": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "body": {
+            "type": "richText",
+            "required": false
+          },
+          "link": {
+            "type": "link",
+            "required": false
+          }
+        }
+      },
+      "action": {
+        "type": "link",
+        "required": false
+      }
+    },
+    "contract": {
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "List items retain their order. The linked-columns layout flows the collection across two columns when there is room."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-body",
+      "space.wf-16",
+      "space.wf-24",
+      "space.wf-32",
+      "radius.wf-6",
+      "container.wf-max",
+      "container.wf-feature-list-height"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:369"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:384",
+      "variant": "statement-and-rows",
+      "width": 1280,
+      "height": 230
+    },
+    "example": {
+      "variant": "statement-and-rows",
+      "content": {
+        "headline": "Heading",
+        "items": [
+          {
+            "heading": "Item"
+          },
+          {
+            "heading": "Item"
+          },
+          {
+            "heading": "Item"
+          }
+        ]
+      }
+    }
+  },
+  "feature-section": {
+    "id": "feature-section",
+    "category": "explain-explore",
+    "name": "Feature section",
+    "summary": "Explain one subject with supporting text, media or a diagram.",
+    "variants": [
+      "copy-then-media",
+      "media-then-copy",
+      "rail-and-detail"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 24
+      },
+      "description": {
+        "type": "richText",
+        "required": false
+      },
+      "media": {
+        "type": "media",
+        "kind": "photo",
+        "required": false
+      },
+      "diagram": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      },
+      "mediaLabel": {
+        "type": "text",
+        "maxWords": 16,
+        "required": false
+      },
+      "mediaIcon": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      },
+      "mediaItems": {
+        "type": "list",
+        "min": 1,
+        "max": 16,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "depth": {
+            "type": "text",
+            "maxWords": 1,
+            "required": false
+          }
+        },
+        "required": false
+      },
+      "action": {
+        "type": "link",
+        "required": false
+      },
+      "secondary": {
+        "type": "link",
+        "required": false
+      },
+      "linkLabel": {
+        "type": "text",
+        "maxWords": 8,
+        "required": false
+      },
+      "items": {
+        "type": "list",
+        "min": 2,
+        "max": 12,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "media": {
+            "type": "media",
+            "kind": "photo",
+            "required": false
+          },
+          "diagram": {
+            "type": "media",
+            "kind": "diagram",
+            "required": false
+          },
+          "mediaLabel": {
+            "type": "text",
+            "maxWords": 16,
+            "required": false
+          }
+        },
+        "required": false
+      }
+    },
+    "contract": {
+      "states": "Two copy and media orders or one selected topic with its explanation.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End"
+      ],
+      "reducedMotion": "Switch topics immediately.",
+      "behavior": "Select topics in the detail rail to update the explanation and media."
+    },
+    "tokensUsed": [
+      "container.wf-feature-section-height",
+      "container.wf-max",
+      "space.wf-162",
+      "space.wf-194",
+      "type.wf-heading",
+      "color.wf-surface"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:603"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:624",
+      "variant": "copy-then-media",
+      "width": 1280,
+      "height": 228
+    },
+    "example": {
+      "variant": "copy-then-media",
+      "content": {
+        "headline": "Heading",
+        "mediaLabel": "Media",
+        "mediaIcon": {
+          "asset": "asset:wireframe-media",
+          "alt": ""
+        },
+        "linkLabel": "Link",
+        "items": [
+          {
+            "label": "Selected"
+          },
+          {
+            "label": "Label"
+          },
+          {
+            "label": "Label"
+          }
+        ]
+      }
+    }
+  },
+  "footer": {
+    "id": "footer",
+    "category": "entry-navigation",
+    "name": "Footer",
+    "summary": "Provide grouped navigation and optional legal or subscription destinations.",
+    "variants": [
+      "brand-and-sitemap",
+      "subscription-and-sitemap"
+    ],
+    "slots": {
+      "brand": {
+        "type": "link"
+      },
+      "logo": {
+        "type": "media",
+        "kind": "logo",
+        "required": false
+      },
+      "body": {
+        "type": "richText",
+        "required": false
+      },
+      "groups": {
+        "type": "list",
+        "min": 1,
+        "max": 12,
+        "item": {
+          "heading": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "links": {
+            "type": "list",
+            "min": 0,
+            "max": 20,
+            "item": {
+              "link": {
+                "type": "link"
+              }
+            }
+          }
+        }
+      },
+      "legalLinks": {
+        "type": "list",
+        "min": 0,
+        "max": 20,
+        "item": {
+          "link": {
+            "type": "link"
+          }
+        },
+        "required": false
+      },
+      "copyright": {
+        "type": "text",
+        "maxWords": 14,
+        "required": false
+      },
+      "subscription": {
+        "type": "link",
+        "required": false
+      },
+      "subscriptionHeadline": {
+        "type": "text",
+        "maxWords": 12,
+        "required": false
+      },
+      "subscriptionLabel": {
+        "type": "text",
+        "maxWords": 8,
+        "required": false
+      }
+    },
+    "contract": {
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "Link groups wrap as space changes. A subscription destination can be supplied for the sign-up layout."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-body",
+      "space.wf-16",
+      "space.wf-24",
+      "space.wf-32",
+      "radius.wf-6",
+      "container.wf-max",
+      "container.wf-footer-height"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:197"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:212",
+      "variant": "brand-and-sitemap",
+      "width": 1280,
+      "height": 150
+    },
+    "example": {
+      "variant": "brand-and-sitemap",
+      "content": {
+        "brand": {
+          "label": "Brand",
+          "href": "#top"
+        },
+        "groups": [
+          {
+            "heading": "Group",
+            "links": []
+          },
+          {
+            "heading": "Group",
+            "links": []
+          },
+          {
+            "heading": "Group",
+            "links": []
+          }
+        ],
+        "subscription": {
+          "label": "Action",
+          "href": "#subscribe"
+        },
+        "subscriptionHeadline": "Heading",
+        "subscriptionLabel": "Field"
+      }
+    }
+  },
+  "form": {
+    "id": "form",
+    "category": "pricing-forms",
+    "name": "Form",
+    "summary": "Collect information with labeled native fields next to an introduction or media.",
+    "variants": [
+      "introduction-and-fields",
+      "fields-beside-media"
+    ],
+    "slots": {
+      "heading": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "description": {
+        "type": "richText",
+        "required": false
+      },
+      "media": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      },
+      "submitLabel": {
+        "type": "text",
+        "maxWords": 8,
+        "required": false
+      },
+      "submit": {
+        "type": "link",
+        "required": false
+      },
+      "fields": {
+        "type": "list",
+        "min": 1,
+        "max": 16,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "name": {
+            "type": "text",
+            "maxWords": 5,
+            "required": false
+          },
+          "type": {
+            "type": "text",
+            "maxWords": 1,
+            "required": false
+          },
+          "placeholder": {
+            "type": "text",
+            "maxWords": 20,
+            "required": false
+          },
+          "requirement": {
+            "type": "text",
+            "maxWords": 1,
+            "required": false
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "Fields beside an introduction or media.",
+      "behavior": "Native fields support email, telephone, URL, number and text. A configured action accepts a real form POST; without an endpoint the submit action stays disabled.",
+      "keyboard": [
+        "Tab",
+        "Shift+Tab",
+        "Enter"
+      ],
+      "reducedMotion": "Instant"
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-leading",
+      "space.wf-32",
+      "space.wf-24",
+      "container.wf-max",
+      "container.wf-form-height",
+      "container.wf-form-input-width",
+      "container.wf-form-input-height",
+      "container.wf-form-column-min",
+      "space.wf-6",
+      "radius.wf-5"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:1242"
+      },
+      "migratedAt": "2026-11-23T10:13:44.513Z"
+    },
+    "reference": {
+      "nodeId": "417:1242",
+      "variant": "introduction-and-fields",
+      "width": 1280,
+      "height": 328
+    },
+    "example": {
+      "variant": "introduction-and-fields",
+      "content": {
+        "heading": "Heading",
+        "submitLabel": "Action",
+        "media": {
+          "asset": "asset:wireframe-media",
+          "alt": ""
+        },
+        "fields": [
+          {
+            "label": "Field label"
+          },
+          {
+            "label": "Field label"
+          },
+          {
+            "label": "Field label"
+          }
+        ]
+      }
+    }
+  },
+  "group-proof": {
+    "id": "group-proof",
+    "name": "Logo strip (group)",
+    "category": "logos",
+    "summary": "Show the Sea Group subsidiaries and the group’s infrastructure operating experience.",
+    "slots": {
+      "summary": {
+        "type": "richText",
+        "required": false
+      },
+      "title": {
+        "type": "text",
+        "maxWords": 10,
+        "required": false
+      },
+      "logos": {
+        "type": "list",
+        "min": 1,
+        "max": 20,
+        "item": {
+          "image": {
+            "type": "media",
+            "kind": "logo"
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "One row at wide widths and wrapped groups at narrow widths.",
+      "behavior": "The supplied group label and marks identify Sea’s subsidiaries."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.tint",
+      "type.family"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "446:1292"
+      },
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "sea-group"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "summary": "More than a decade running infrastructure\nfor Sea’s businesses.",
+        "title": "Sea Group subsidiaries",
+        "logos": [
+          {
+            "image": {
+              "asset": "asset:shopee",
+              "alt": "Shopee"
+            }
+          },
+          {
+            "image": {
+              "asset": "asset:garena",
+              "alt": "Garena"
+            }
+          },
+          {
+            "image": {
+              "asset": "asset:monee",
+              "alt": "Monee"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "hero": {
+    "id": "hero",
+    "category": "entry-navigation",
+    "name": "Hero",
+    "summary": "State the purpose of the page and offer a clear next step.",
+    "variants": [
+      "centered",
+      "split-media",
+      "route-led"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "body": {
+        "type": "richText",
+        "required": false
+      },
+      "primary": {
+        "type": "link",
+        "required": false
+      },
+      "secondary": {
+        "type": "link",
+        "required": false
+      },
+      "media": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      },
+      "mediaLabel": {
+        "type": "text",
+        "maxWords": 8,
+        "required": false
+      },
+      "routes": {
+        "type": "list",
+        "min": 0,
+        "max": 20,
+        "item": {
+          "link": {
+            "type": "link"
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          }
+        },
+        "required": false
+      },
+      "mediaItems": {
+        "type": "list",
+        "min": 1,
+        "max": 12,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          }
+        },
+        "required": false
+      }
+    },
+    "contract": {
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "The centered layout presents one proposition. Split media places supporting imagery beside the copy. Route-led presents several entry links."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-body",
+      "space.wf-16",
+      "space.wf-24",
+      "space.wf-32",
+      "radius.wf-6",
+      "container.wf-max",
+      "container.wf-hero-height"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:55"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:74",
+      "variant": "centered",
+      "width": 1280,
+      "height": 253
+    },
+    "example": {
+      "variant": "centered",
+      "content": {
+        "headline": "Headline",
+        "primary": {
+          "label": "Action",
+          "href": "#action"
+        },
+        "secondary": {
+          "label": "Link",
+          "href": "#details"
+        },
+        "media": {
+          "asset": "asset:wireframe-media",
+          "alt": ""
+        },
+        "mediaLabel": "Media",
+        "routes": [
+          {
+            "link": {
+              "label": "Item",
+              "href": "#route-1"
+            }
+          },
+          {
+            "link": {
+              "label": "Item",
+              "href": "#route-2"
+            }
+          },
+          {
+            "link": {
+              "label": "Item",
+              "href": "#route-3"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "infra-topology": {
+    "id": "infra-topology",
+    "name": "Infrastructure topology",
+    "category": "explain-explore",
+    "summary": "Explore how GPU hosts, model storage and a private network connect for training.",
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 15
+      },
+      "description": {
+        "type": "richText"
+      },
+      "diagramTitle": {
+        "type": "text",
+        "maxWords": 15
+      },
+      "diagramDescription": {
+        "type": "richText"
+      },
+      "diagramInstruction": {
+        "type": "text",
+        "maxWords": 20
+      },
+      "guide": {
+        "type": "link"
+      },
+      "items": {
+        "type": "list",
+        "min": 3,
+        "max": 3,
+        "item": {
+          "key": {
+            "type": "text",
+            "maxWords": 4
+          },
+          "label": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "description": {
+            "type": "richText"
+          },
+          "mapLabel": {
+            "type": "text",
+            "maxWords": 10
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "The selected infrastructure component stays active after hover or focus.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space"
+      ],
+      "behavior": "Selecting a diagram node or its matching control highlights the same resource and connections."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.blue",
+      "color.ink",
+      "type.family"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "infrastructure"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "headline": "Cloud infrastructure",
+        "description": "GPU workers read training data, exchange updates and write model checkpoints. Explore the resources that connect them.",
+        "diagramTitle": "GPU training topology",
+        "diagramDescription": "GPU compute and storage attach to a private network. Select a component to highlight its connections.",
+        "diagramInstruction": "Choose a component to highlight its connections.",
+        "guide": {
+          "label": "Explore cloud infrastructure",
+          "href": "https://www.seacloudintro.com/pages.html?page=21"
+        },
+        "items": [
+          {
+            "key": "compute",
+            "label": "Compute",
+            "description": "Run experiments on GPU VMs or connect dedicated servers for distributed training.",
+            "mapLabel": "GPU hosts"
+          },
+          {
+            "key": "storage",
+            "label": "Storage",
+            "description": "Share files across VMs, keep weights in object storage and boot each VM from a block disk.",
+            "mapLabel": "Model storage"
+          },
+          {
+            "key": "networking",
+            "label": "Networking",
+            "description": "Connect resources in a private network. Use security groups to control allowed traffic.",
+            "mapLabel": "Private network"
+          }
+        ]
+      }
+    }
+  },
+  "inside-sea": {
+    "id": "inside-sea",
+    "name": "3D product study",
+    "category": "explain-explore",
+    "summary": "Explore the original Shopee product lighting and Garena game asset studies.",
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 15
+      },
+      "instructions": {
+        "type": "richText"
+      },
+      "rangeHelp": {
+        "type": "richText"
+      },
+      "items": {
+        "type": "list",
+        "min": 2,
+        "max": 2,
+        "item": {
+          "key": {
+            "type": "text",
+            "maxWords": 4
+          },
+          "brand": {
+            "type": "text",
+            "maxWords": 6
+          },
+          "headline": {
+            "type": "text",
+            "maxWords": 20
+          },
+          "description": {
+            "type": "richText"
+          },
+          "guide": {
+            "type": "link"
+          },
+          "guideLabel": {
+            "type": "text",
+            "maxWords": 20
+          },
+          "credit": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "poster": {
+            "type": "media",
+            "kind": "3d"
+          },
+          "left": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "right": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "rotateLabel": {
+            "type": "text",
+            "maxWords": 15
+          },
+          "splitLabel": {
+            "type": "text",
+            "maxWords": 15
+          },
+          "rotationHelp": {
+            "type": "richText"
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "Show a source poster until the live study is available. Rotate the model or adjust the divider to compare two views.",
+      "keyboard": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End"
+      ],
+      "reducedMotion": "Keep the original manual controls and avoid automatic rotation.",
+      "behavior": "Each study uses its original model, lighting or material views and matching concept poster."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.blue",
+      "color.ink",
+      "type.family"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "inside-sea"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "headline": "AI at work inside Sea.",
+        "instructions": "Drag the model to rotate. Move the divider to compare.",
+        "rangeHelp": "Use the arrow keys to move the divider. Home and End show one view in full.",
+        "items": [
+          {
+            "key": "product",
+            "brand": "Shopee",
+            "headline": "From product photo to campaign image",
+            "description": "Shopee adapts AI models for product imagery. This lighting study shows how the same bottle reads in a studio shot and a campaign scene.",
+            "guide": {
+              "label": "Read the use case",
+              "href": "https://www.seacloudintro.com/pages.html?page=15"
+            },
+            "guideLabel": "Read the use case for Shopee in Sea Cloud 101",
+            "credit": "Concept illustration",
+            "poster": {
+              "asset": "asset:inside-product",
+              "alt": "The same reusable bottle under white studio lighting and blue campaign lighting."
+            },
+            "left": "Studio lighting",
+            "right": "Campaign lighting",
+            "rotateLabel": "Rotate the bottle",
+            "splitLabel": "Product lighting comparison",
+            "rotationHelp": "Drag horizontally to spin the turntable. Use the left and right arrow keys to rotate by 15 degrees. Press Home for the front view."
+          },
+          {
+            "key": "arch",
+            "brand": "Garena",
+            "headline": "3D assets for game developers",
+            "description": "Garena teams use AI to create 3D objects and models for their games. The arch study reveals how geometry supports the finished stone surfaces.",
+            "guide": {
+              "label": "Read the use case",
+              "href": "https://www.seacloudintro.com/pages.html?page=15"
+            },
+            "guideLabel": "Read the use case for Garena in Sea Cloud 101",
+            "credit": "Concept illustration",
+            "poster": {
+              "asset": "asset:inside-arch",
+              "alt": "A stone arch on stepped foundations, shown in wireframe on the left and shaded stone on the right."
+            },
+            "left": "Wireframe",
+            "right": "Stone material",
+            "rotateLabel": "Rotate the stone arch",
+            "splitLabel": "Arch material comparison",
+            "rotationHelp": "Use the left and right arrow keys to turn the model up to 25 degrees in either direction."
+          }
+        ]
+      }
+    }
+  },
+  "logo-trust-wall": {
+    "id": "logo-trust-wall",
+    "category": "logos",
+    "name": "Logo Trust Wall",
+    "summary": "List source-backed brand marks in a strip, matrix or beneath the opening.",
+    "variants": [
+      "horizontal-strip",
+      "logo-matrix",
+      "hero-base"
+    ],
+    "slots": {
+      "heading": {
+        "type": "text",
+        "maxWords": 16,
+        "required": false
+      },
+      "summary": {
+        "type": "richText",
+        "required": false
+      },
+      "marks": {
+        "type": "list",
+        "min": 0,
+        "max": 64,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 10
+          },
+          "logo": {
+            "type": "media",
+            "kind": "logo",
+            "required": false
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "Horizontal strip, logo matrix or hero base.",
+      "behavior": "Marks wrap across rows and can be added, removed or reordered. The heading and description can be omitted."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-leading",
+      "space.wf-32",
+      "space.wf-24",
+      "container.wf-max",
+      "container.wf-logo-trust-wall-height",
+      "container.wf-logo-width",
+      "container.wf-logo-height",
+      "color.wf-surface",
+      "space.wf-16",
+      "radius.wf-5"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:901"
+      },
+      "migratedAt": "2026-11-23T10:13:44.513Z"
+    },
+    "reference": {
+      "nodeId": "417:901",
+      "variant": "horizontal-strip",
+      "width": 1280,
+      "height": 162
+    },
+    "example": {
+      "variant": "horizontal-strip",
+      "content": {
+        "heading": "Label",
+        "marks": [
+          {
+            "label": "Logo"
+          },
+          {
+            "label": "Logo"
+          },
+          {
+            "label": "Logo"
+          },
+          {
+            "label": "Logo"
+          },
+          {
+            "label": "Logo"
+          },
+          {
+            "label": "Logo"
+          }
+        ]
+      }
+    }
+  },
+  "masthead": {
+    "id": "masthead",
+    "name": "Sea Cloud masthead",
+    "category": "entry-navigation",
+    "summary": "Open the main destinations and the Sea Cloud contact action.",
+    "slots": {
+      "skip": {
+        "type": "link"
+      },
+      "brand": {
+        "type": "link"
+      },
+      "logo": {
+        "type": "media",
+        "kind": "logo"
+      },
+      "links": {
+        "type": "list",
+        "min": 1,
+        "max": 12,
+        "item": {
+          "link": {
+            "type": "link"
+          }
+        }
+      },
+      "action": {
+        "type": "link"
+      }
+    },
+    "contract": {
+      "states": "The desktop navigation is visible; the mobile menu starts closed.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space",
+        "Escape"
+      ],
+      "behavior": "The skip link reaches main content. Mobile navigation closes after selection, outside click, Escape or a desktop resize."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.blue",
+      "type.family"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "header.mast"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "skip": {
+          "label": "Skip to content",
+          "href": "#main"
+        },
+        "brand": {
+          "label": "Sea Cloud home",
+          "href": "#main"
+        },
+        "logo": {
+          "asset": "asset:sea-cloud",
+          "alt": "Sea Cloud"
+        },
+        "links": [
+          {
+            "link": {
+              "label": "Compute",
+              "href": "#workloads"
+            }
+          },
+          {
+            "link": {
+              "label": "Model services",
+              "href": "#services"
+            }
+          },
+          {
+            "link": {
+              "label": "Inside Sea",
+              "href": "#inside-sea"
+            }
+          }
+        ],
+        "action": {
+          "label": "Contact Sea Cloud",
+          "href": "https://link.seatalk.io/profile/open?seatalk_id=1511715127"
+        }
+      }
+    }
+  },
+  "model-services": {
+    "id": "model-services",
+    "name": "Service stage",
+    "category": "explain-explore",
+    "summary": "Compare the GPU routes and usage units for four model services.",
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 15
+      },
+      "guide": {
+        "type": "link"
+      },
+      "services": {
+        "type": "list",
+        "min": 4,
+        "max": 4,
+        "item": {
+          "key": {
+            "type": "text",
+            "maxWords": 4
+          },
+          "label": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "headline": {
+            "type": "text",
+            "maxWords": 20
+          },
+          "description": {
+            "type": "richText"
+          },
+          "fit": {
+            "type": "text",
+            "maxWords": 24
+          },
+          "unit": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "route": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "diagramDescription": {
+            "type": "richText"
+          },
+          "inputLabel": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "secondaryInputLabel": {
+            "type": "text",
+            "maxWords": 12,
+            "required": false
+          },
+          "outputLabel": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "coreLabel": {
+            "type": "text",
+            "maxWords": 12
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "One tab and route at a time. Pause or resume the current data flow.",
+      "keyboard": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End",
+        "Enter",
+        "Space"
+      ],
+      "reducedMotion": "Switch instantly and pause route motion when reduced motion is enabled.",
+      "behavior": "Keep the original input ports, chassis and routes mounted while changing services."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.blue",
+      "color.ink",
+      "motion.duration.change",
+      "type.family"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "services"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "headline": "Model services",
+        "guide": {
+          "label": "Read the service guide",
+          "href": "https://www.seacloudintro.com/pages.html?page=22"
+        },
+        "services": [
+          {
+            "key": "shared",
+            "label": "Shared inference",
+            "headline": "Call a hosted model.",
+            "description": "Send a prompt from your application and receive a model response. Sea Cloud runs the public model on a shared GPU pool.",
+            "fit": "Trying a model or serving variable traffic",
+            "unit": "Tokens processed",
+            "route": "Inference route",
+            "diagramDescription": "Two applications send requests to a shared pool of GPUs and receive model responses.",
+            "inputLabel": "App A",
+            "secondaryInputLabel": "App B",
+            "outputLabel": "Response",
+            "coreLabel": "Shared GPU pool"
+          },
+          {
+            "key": "dedicated",
+            "label": "Dedicated inference",
+            "headline": "Reserve inference capacity.",
+            "description": "Serve a hosted model on GPUs dedicated to your workload. Choose the allocation around the requests your application needs to handle.",
+            "fit": "Serving a predictable volume of requests",
+            "unit": "Dedicated GPU hours",
+            "route": "Reserved inference route",
+            "diagramDescription": "One application has its own allocation of GPUs for inference.",
+            "inputLabel": "Your app",
+            "outputLabel": "Response",
+            "coreLabel": "Reserved GPUs"
+          },
+          {
+            "key": "byom",
+            "label": "Bring your own model",
+            "headline": "Serve the weights you trained.",
+            "description": "Upload your model weights and deploy them on dedicated compute. Your application calls the resulting endpoint to run inference.",
+            "fit": "Teams with an existing model to deploy",
+            "unit": "Dedicated GPU hours",
+            "route": "Model deployment route",
+            "diagramDescription": "Custom model weights are deployed on dedicated GPU capacity and made available through an endpoint.",
+            "inputLabel": "Weights",
+            "outputLabel": "Endpoint",
+            "coreLabel": "Deployment"
+          },
+          {
+            "key": "training",
+            "label": "Managed fine-tuning",
+            "headline": "Adapt a model to your task.",
+            "description": "Bring a base model and examples of the task. A managed training job produces new weights that you can evaluate against held-out examples.",
+            "fit": "Adapting model behaviour to a domain",
+            "unit": "Dedicated GPU hours",
+            "route": "Fine-tuning route",
+            "diagramDescription": "A base model and a dataset enter a managed GPU training job that produces adapted model weights.",
+            "inputLabel": "Base model",
+            "secondaryInputLabel": "Dataset",
+            "outputLabel": "New weights",
+            "coreLabel": "Training job"
+          }
+        ]
+      }
+    }
+  },
+  "navigation": {
+    "id": "navigation",
+    "category": "entry-navigation",
+    "name": "Navigation",
+    "summary": "Orient visitors and connect them to product areas and primary actions.",
+    "variants": [
+      "single-bar",
+      "utility-band"
+    ],
+    "slots": {
+      "brand": {
+        "type": "link"
+      },
+      "logo": {
+        "type": "media",
+        "kind": "logo",
+        "required": false
+      },
+      "links": {
+        "type": "list",
+        "min": 1,
+        "max": 16,
+        "item": {
+          "link": {
+            "type": "link"
+          }
+        }
+      },
+      "action": {
+        "type": "link",
+        "required": false
+      },
+      "utilityLinks": {
+        "type": "list",
+        "min": 0,
+        "max": 20,
+        "item": {
+          "link": {
+            "type": "link"
+          }
+        },
+        "required": false
+      },
+      "utilityLabel": {
+        "type": "text",
+        "maxWords": 8,
+        "required": false
+      }
+    },
+    "contract": {
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "Links and the primary action follow source order. The utility-band variant adds a separate group above the main navigation."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-body",
+      "space.wf-16",
+      "space.wf-24",
+      "space.wf-32",
+      "radius.wf-6",
+      "container.wf-max",
+      "container.wf-navigation-height"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:7"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:22",
+      "variant": "single-bar",
+      "width": 1280,
+      "height": 75
+    },
+    "example": {
+      "variant": "single-bar",
+      "content": {
+        "brand": {
+          "label": "Brand",
+          "href": "#top"
+        },
+        "links": [
+          {
+            "link": {
+              "label": "Link",
+              "href": "#page-1"
+            }
+          },
+          {
+            "link": {
+              "label": "Link",
+              "href": "#page-2"
+            }
+          },
+          {
+            "link": {
+              "label": "Link",
+              "href": "#page-3"
+            }
+          },
+          {
+            "link": {
+              "label": "Link",
+              "href": "#page-4"
+            }
+          }
+        ],
+        "action": {
+          "label": "Action",
+          "href": "#action"
+        },
+        "utilityLabel": "Label",
+        "utilityLinks": [
+          {
+            "link": {
+              "label": "Link",
+              "href": "#resources"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "pricing": {
+    "id": "pricing",
+    "category": "pricing-forms",
+    "name": "Pricing",
+    "summary": "Present plan costs or usage rates with a clear billing unit.",
+    "variants": [
+      "plan-panels",
+      "usage-table"
+    ],
+    "slots": {
+      "heading": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "summary": {
+        "type": "richText",
+        "required": false
+      },
+      "periods": {
+        "type": "list",
+        "min": 1,
+        "max": 8,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 8
+          }
+        },
+        "required": false
+      },
+      "plans": {
+        "type": "list",
+        "min": 1,
+        "max": 24,
+        "item": {
+          "name": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "price": {
+            "type": "text",
+            "maxWords": 8
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "unit": {
+            "type": "text",
+            "maxWords": 10,
+            "required": false
+          },
+          "period": {
+            "type": "text",
+            "maxWords": 8,
+            "required": false
+          },
+          "action": {
+            "type": "link",
+            "required": false
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "Plan panels or a usage table with optional billing-period filters.",
+      "behavior": "Choose a billing period to show applicable rates. Each plan can have its own action.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space"
+      ],
+      "reducedMotion": "Instant"
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-leading",
+      "space.wf-32",
+      "space.wf-24",
+      "container.wf-max",
+      "container.wf-pricing-height",
+      "container.wf-pricing-card-width",
+      "container.wf-step-copy-width",
+      "container.wf-label-line-width",
+      "space.wf-13",
+      "radius.wf-8"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:1177"
+      },
+      "migratedAt": "2026-11-23T10:13:44.513Z"
+    },
+    "reference": {
+      "nodeId": "417:1177",
+      "variant": "plan-panels",
+      "width": 1280,
+      "height": 290
+    },
+    "example": {
+      "variant": "plan-panels",
+      "content": {
+        "heading": "Heading",
+        "periods": [
+          {
+            "label": "Selected"
+          },
+          {
+            "label": "Label"
+          }
+        ],
+        "plans": [
+          {
+            "name": "Option",
+            "price": "Price",
+            "period": "Selected"
+          },
+          {
+            "name": "Option",
+            "price": "Price"
+          },
+          {
+            "name": "Option",
+            "price": "Price",
+            "period": "Label"
+          }
+        ]
+      }
+    }
+  },
+  "process-timeline": {
+    "id": "process-timeline",
+    "category": "explain-explore",
+    "name": "Process / timeline",
+    "summary": "Show stages in order or relate a flow diagram to its steps.",
+    "variants": [
+      "stage-sequence",
+      "diagram-and-stages"
+    ],
+    "slots": {
+      "heading": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "summary": {
+        "type": "richText",
+        "required": false
+      },
+      "diagram": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      },
+      "steps": {
+        "type": "list",
+        "min": 1,
+        "max": 16,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 2,
+            "required": false
+          },
+          "title": {
+            "type": "text",
+            "maxWords": 16
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "Stage sequence or diagram and stages.",
+      "behavior": "Present steps in source order. The diagram can be replaced with a registered visual."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-leading",
+      "space.wf-32",
+      "space.wf-24",
+      "container.wf-max",
+      "container.wf-process-timeline-height",
+      "container.wf-step-card-width",
+      "container.wf-flow-height",
+      "space.wf-13",
+      "space.wf-18",
+      "radius.wf-8"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:834"
+      },
+      "migratedAt": "2026-11-23T10:13:44.513Z"
+    },
+    "reference": {
+      "nodeId": "417:834",
+      "variant": "stage-sequence",
+      "width": 1280,
+      "height": 256
+    },
+    "example": {
+      "variant": "stage-sequence",
+      "content": {
+        "heading": "Heading",
+        "steps": [
+          {
+            "title": "Step"
+          },
+          {
+            "title": "Step"
+          },
+          {
+            "title": "Step"
+          },
+          {
+            "title": "Step"
+          }
+        ]
+      }
+    }
+  },
+  "promo-banner": {
+    "id": "promo-banner",
+    "category": "entry-navigation",
+    "name": "Promo banner",
+    "summary": "Present a short announcement with an optional action.",
+    "variants": [
+      "inline-notice",
+      "centered-announcement"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 16
+      },
+      "body": {
+        "type": "richText",
+        "required": false
+      },
+      "action": {
+        "type": "link",
+        "required": false
+      }
+    },
+    "contract": {
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "Inline notices put the action beside the message. Centered announcements put the action below the message."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-body",
+      "space.wf-16",
+      "space.wf-24",
+      "space.wf-32",
+      "radius.wf-6",
+      "container.wf-max",
+      "container.wf-promo-banner-height"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:160"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:175",
+      "variant": "inline-notice",
+      "width": 1280,
+      "height": 128
+    },
+    "example": {
+      "variant": "inline-notice",
+      "content": {
+        "headline": "Label",
+        "action": {
+          "label": "Action",
+          "href": "#action"
+        }
+      }
+    }
+  },
+  "proof-strip": {
+    "id": "proof-strip",
+    "category": "logos",
+    "name": "Proof strip",
+    "summary": "Introduce Sea’s operating experience and the group subsidiaries behind it.",
+    "variants": [
+      "inline"
+    ],
+    "slots": {
+      "summary": {
+        "type": "richText",
+        "required": false
+      },
+      "title": {
+        "type": "text",
+        "maxWords": 7,
+        "required": false
+      },
+      "logos": {
+        "type": "list",
+        "min": 1,
+        "max": 20,
+        "item": {
+          "image": {
+            "type": "media",
+            "kind": "logo"
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "One row when space allows. Logos wrap naturally as entries or available width change.",
+      "behavior": "The relationship label is optional and can be supplied by each instance. Logos are displayed in list order."
+    },
+    "tokensUsed": [
+      "color.tint",
+      "color.ink",
+      "color.slate",
+      "type.proof-title",
+      "space.proof-padding",
+      "container.max",
+      "container.gutter"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "446:1292"
+      },
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "sea-group"
+      }
+    },
+    "example": {
+      "variant": "inline",
+      "content": {
+        "summary": "More than a decade running infrastructure\nfor Sea’s businesses.",
+        "title": "Sea Group subsidiaries",
+        "logos": [
+          {
+            "image": {
+              "asset": "asset:shopee",
+              "alt": "Shopee"
+            }
+          },
+          {
+            "image": {
+              "asset": "asset:garena",
+              "alt": "Garena"
+            }
+          },
+          {
+            "image": {
+              "asset": "asset:monee",
+              "alt": "Monee"
+            }
+          }
+        ]
+      }
+    }
+  },
+  "site-footer": {
+    "id": "site-footer",
+    "name": "Sea Cloud site footer",
+    "category": "entry-navigation",
+    "summary": "List the original platform and exploration destinations.",
+    "slots": {
+      "logo": {
+        "type": "media",
+        "kind": "logo"
+      },
+      "brand": {
+        "type": "link"
+      },
+      "groups": {
+        "type": "list",
+        "min": 1,
+        "max": 8,
+        "item": {
+          "heading": {
+            "type": "text",
+            "maxWords": 8
+          },
+          "ariaLabel": {
+            "type": "text",
+            "maxWords": 12
+          },
+          "links": {
+            "type": "list",
+            "min": 1,
+            "max": 12,
+            "item": {
+              "link": {
+                "type": "link"
+              }
+            }
+          }
+        }
+      },
+      "copyright": {
+        "type": "text",
+        "maxWords": 10
+      }
+    },
+    "contract": {
+      "states": "Platform and Explore links retain their order at each layout width.",
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "Internal destinations use page anchors. The original resource guide opens in a new tab."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.ink",
+      "type.family"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "footer.site-footer"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "logo": {
+          "asset": "asset:sea-cloud",
+          "alt": "Sea Cloud"
+        },
+        "brand": {
+          "label": "Sea Cloud home",
+          "href": "#main"
+        },
+        "groups": [
+          {
+            "heading": "Platform",
+            "ariaLabel": "Platform links",
+            "links": [
+              {
+                "link": {
+                  "label": "Compute",
+                  "href": "#workloads"
+                }
+              },
+              {
+                "link": {
+                  "label": "Model services",
+                  "href": "#services"
+                }
+              },
+              {
+                "link": {
+                  "label": "Cloud infrastructure",
+                  "href": "#infrastructure"
+                }
+              }
+            ]
+          },
+          {
+            "heading": "Explore",
+            "ariaLabel": "Explore Sea Cloud",
+            "links": [
+              {
+                "link": {
+                  "label": "Inside Sea",
+                  "href": "#inside-sea"
+                }
+              },
+              {
+                "link": {
+                  "label": "AI applications",
+                  "href": "#applications"
+                }
+              },
+              {
+                "link": {
+                  "label": "Resource guide",
+                  "href": "https://www.seacloudintro.com/"
+                }
+              }
+            ]
+          }
+        ],
+        "copyright": "© Sea Cloud"
+      }
+    }
+  },
+  "tab-switcher": {
+    "id": "tab-switcher",
+    "category": "browse-discover",
+    "name": "Tab switcher",
+    "summary": "Switch between related views without leaving the section.",
+    "variants": [
+      "top-tabs",
+      "side-tabs"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 20,
+        "required": false
+      },
+      "items": {
+        "type": "list",
+        "min": 2,
+        "max": 12,
+        "item": {
+          "label": {
+            "type": "text",
+            "maxWords": 8
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "diagram": {
+            "type": "media",
+            "kind": "diagram",
+            "required": false
+          },
+          "media": {
+            "type": "media",
+            "kind": "photo",
+            "required": false
+          },
+          "mediaLabel": {
+            "type": "text",
+            "maxWords": 10,
+            "required": false
+          }
+        }
+      },
+      "mediaIcon": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      }
+    },
+    "contract": {
+      "states": "One selected tab and its associated panel. The first tab is selected initially.",
+      "keyboard": [
+        "ArrowLeft",
+        "ArrowRight",
+        "ArrowUp",
+        "ArrowDown",
+        "Home",
+        "End"
+      ],
+      "reducedMotion": "Switch panels immediately.",
+      "behavior": "Top tabs use horizontal arrow keys; side tabs use vertical arrow keys."
+    },
+    "tokensUsed": [
+      "container.wf-tab-switcher-height",
+      "container.wf-max",
+      "space.wf-250",
+      "space.wf-136",
+      "type.wf-caption",
+      "color.wf-muted"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:544"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:559",
+      "variant": "top-tabs",
+      "width": 1280,
+      "height": 261
+    },
+    "example": {
+      "variant": "top-tabs",
+      "content": {
+        "items": [
+          {
+            "label": "Selected"
+          },
+          {
+            "label": "Label"
+          },
+          {
+            "label": "Label"
+          },
+          {
+            "label": "Label"
+          }
+        ],
+        "mediaIcon": {
+          "asset": "asset:wireframe-media",
+          "alt": ""
+        }
+      }
+    }
+  },
+  "testimonials": {
+    "id": "testimonials",
+    "category": "evidence-comparison",
+    "name": "Testimonials",
+    "summary": "Pair visitor-relevant quotations with attributed sources.",
+    "variants": [
+      "single-quotation",
+      "quote-collection"
+    ],
+    "slots": {
+      "heading": {
+        "type": "text",
+        "maxWords": 16,
+        "required": false
+      },
+      "quotations": {
+        "type": "list",
+        "min": 1,
+        "max": 12,
+        "item": {
+          "quote": {
+            "type": "richText"
+          },
+          "description": {
+            "type": "richText",
+            "required": false
+          },
+          "attribution": {
+            "type": "text",
+            "maxWords": 20
+          }
+        }
+      }
+    },
+    "contract": {
+      "states": "One featured quotation or a wrap-ready collection.",
+      "behavior": "Keep attribution with each quotation."
+    },
+    "tokensUsed": [
+      "color.wf-paper",
+      "color.wf-line",
+      "color.wf-ink",
+      "type.wf-family",
+      "type.wf-leading",
+      "space.wf-32",
+      "space.wf-24",
+      "container.wf-max",
+      "container.wf-testimonials-height",
+      "container.wf-quote-card-width",
+      "container.wf-quote-copy-width",
+      "container.wf-quote-copy-short",
+      "type.wf-caption",
+      "space.wf-13"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:976"
+      },
+      "migratedAt": "2026-11-23T10:13:44.513Z"
+    },
+    "reference": {
+      "nodeId": "417:976",
+      "variant": "single-quotation",
+      "width": 1280,
+      "height": 206
+    },
+    "example": {
+      "variant": "single-quotation",
+      "content": {
+        "heading": "Heading",
+        "quotations": [
+          {
+            "quote": "Quotation",
+            "attribution": "Attribution"
+          }
+        ]
+      }
+    }
+  },
+  "video-section": {
+    "id": "video-section",
+    "category": "explain-explore",
+    "name": "Video section",
+    "summary": "Introduce time-based media and provide a clear playback entry.",
+    "variants": [
+      "wide-player",
+      "diagram-and-playback-entry"
+    ],
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 24,
+        "required": false
+      },
+      "description": {
+        "type": "richText",
+        "required": false
+      },
+      "caption": {
+        "type": "text",
+        "maxWords": 24,
+        "required": false
+      },
+      "playerLabel": {
+        "type": "text",
+        "maxWords": 10,
+        "required": false
+      },
+      "media": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      },
+      "poster": {
+        "type": "media",
+        "kind": "photo",
+        "required": false
+      },
+      "playIcon": {
+        "type": "media",
+        "kind": "diagram",
+        "required": false
+      },
+      "playback": {
+        "type": "link",
+        "required": false
+      },
+      "captionLink": {
+        "type": "link",
+        "required": false
+      },
+      "linkLabel": {
+        "type": "text",
+        "maxWords": 10,
+        "required": false
+      },
+      "actionLabel": {
+        "type": "text",
+        "maxWords": 10,
+        "required": false
+      }
+    },
+    "contract": {
+      "states": "Full-width playback entry or a diagram alongside playback information.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space"
+      ],
+      "behavior": "Playback uses the destination provided by the page. The wireframe placeholder has no invented video."
+    },
+    "tokensUsed": [
+      "container.wf-video-section-height",
+      "container.wf-max",
+      "space.wf-176",
+      "space.wf-136",
+      "type.wf-caption",
+      "color.wf-media"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "417:777"
+      },
+      "migratedAt": "2026-11-23T10:23:06.917Z"
+    },
+    "reference": {
+      "nodeId": "417:792",
+      "variant": "wide-player",
+      "width": 1280,
+      "height": 298
+    },
+    "example": {
+      "variant": "wide-player",
+      "content": {
+        "headline": "Heading",
+        "caption": "Label",
+        "playerLabel": "Video",
+        "playIcon": {
+          "asset": "asset:wf-play",
+          "alt": ""
+        },
+        "linkLabel": "Link",
+        "actionLabel": "Action"
+      }
+    }
+  },
+  "workflow": {
+    "id": "workflow",
+    "name": "Meeting note workflow",
+    "category": "explain-explore",
+    "summary": "Edit a meeting note and use the original parser to extract people, tasks and dates.",
+    "slots": {
+      "eyebrow": {
+        "type": "text",
+        "maxWords": 8
+      },
+      "headline": {
+        "type": "text",
+        "maxWords": 18
+      },
+      "guide": {
+        "type": "link"
+      },
+      "intro": {
+        "type": "richText"
+      },
+      "initialNote": {
+        "type": "richText"
+      },
+      "instructions": {
+        "type": "richText"
+      },
+      "syntaxExample": {
+        "type": "richText"
+      },
+      "submitLabel": {
+        "type": "text",
+        "maxWords": 12
+      },
+      "inputLabel": {
+        "type": "text",
+        "maxWords": 10
+      },
+      "inputType": {
+        "type": "text",
+        "maxWords": 10
+      },
+      "outputLabel": {
+        "type": "text",
+        "maxWords": 10
+      },
+      "emptyStatus": {
+        "type": "richText"
+      },
+      "personLabel": {
+        "type": "text",
+        "maxWords": 8
+      },
+      "taskLabel": {
+        "type": "text",
+        "maxWords": 8
+      },
+      "dateLabel": {
+        "type": "text",
+        "maxWords": 8
+      }
+    },
+    "contract": {
+      "states": "Edit the note, run extraction and review the highlights and extracted items.",
+      "keyboard": [
+        "Tab",
+        "Enter",
+        "Space"
+      ],
+      "reducedMotion": "Reveal the actual parsed result without animation.",
+      "behavior": "The original local parser extracts matching passages and reports when passages do not match its input formats."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.blue",
+      "color.ink",
+      "motion.duration.fast",
+      "type.family"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "applications"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "eyebrow": "AI applications",
+        "headline": "Find the actions in a meeting note.",
+        "guide": {
+          "label": "Explore Sea’s application platforms",
+          "href": "https://www.seacloudintro.com/pages.html?page=14"
+        },
+        "intro": "Try the extraction step of a workflow. Edit the note, then run the local parser to identify each person, task and due date.",
+        "initialNote": "Mei will send the product photos by Thursday.\nOn Friday, Arun will review the catalogue copy.",
+        "instructions": "Use “Name will do something by Friday” or “Name | task | date”. Chinese notes can also use",
+        "syntaxExample": "“李明负责整理报告，截止周五”",
+        "submitLabel": "Extract action items",
+        "inputLabel": "Meeting note",
+        "inputType": "Editable input",
+        "outputLabel": "Action items",
+        "emptyStatus": "Your extracted items will appear here.",
+        "personLabel": "Person",
+        "taskLabel": "Task",
+        "dateLabel": "Date"
+      }
+    }
+  },
+  "workload-contact": {
+    "id": "workload-contact",
+    "name": "Workload contact",
+    "category": "pricing-forms",
+    "summary": "Invite visitors to discuss a model workload with the Sea Cloud team.",
+    "slots": {
+      "headline": {
+        "type": "text",
+        "maxWords": 12
+      },
+      "description": {
+        "type": "richText"
+      },
+      "action": {
+        "type": "link"
+      },
+      "artwork": {
+        "type": "media",
+        "kind": "diagram"
+      },
+      "icon": {
+        "type": "media",
+        "kind": "diagram"
+      }
+    },
+    "contract": {
+      "states": "One consultation link with hover and keyboard focus.",
+      "keyboard": [
+        "Tab",
+        "Enter"
+      ],
+      "behavior": "Open the original SeaTalk consultation link in a new tab."
+    },
+    "tokensUsed": [
+      "container.max",
+      "container.gutter",
+      "color.blue",
+      "color.white",
+      "type.contact-title",
+      "motion.duration.fast"
+    ],
+    "variants": [
+      "signature"
+    ],
+    "source": {
+      "figma": {
+        "fileKey": "y1lJmXd8d0LPzTKUaZF8D0",
+        "nodeId": "446:1437"
+      },
+      "homepage": {
+        "path": "homepage/index.html",
+        "anchor": "contact"
+      }
+    },
+    "example": {
+      "variant": "signature",
+      "content": {
+        "headline": "Let’s plan your workload.",
+        "description": "Tell the Sea Cloud team which model you’re running. For inference, share your expected traffic. For training, include the dataset size and number of hosts.",
+        "action": {
+          "label": "Talk on SeaTalk",
+          "href": "https://link.seatalk.io/profile/open?seatalk_id=1511715127"
+        },
+        "artwork": {
+          "asset": "asset:contact-a04-wave",
+          "alt": ""
+        },
+        "icon": {
+          "asset": "asset:contact-external-arrow",
+          "alt": ""
+        }
+      }
+    }
+  }
+}

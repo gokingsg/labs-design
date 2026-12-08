@@ -1,0 +1,92 @@
+AXWindow | Labs Design
+AXStaticText | Labs Design
+AXStaticText | 界面与动效
+AXStaticText | 原生组件 · 交互预览
+AXButton | 控件
+AXButton | 动效
+AXButton | 令牌
+AXButton | 布局
+AXStaticText | 工作
+AXButton | 工作日历
+AXButton | 我的项目、1
+AXButton | 任务记录
+AXStaticText | 设计
+AXButton | 专业画布
+AXButton | 应用库
+AXButton | 网站画布
+AXStaticText | 资产
+AXButton | 素材
+AXButton | 风格
+AXButton | 灵感
+AXButton | 文档
+AXButton | 界面与动效
+AXButton | 我的账号、示例
+AXButton | 设置
+AXStaticText | 原生界面预览 · 未连接服务
+AXStaticText | 轻、短、可预期
+AXStaticText | 点击卡片中的控件，预览真实 SwiftUI 反馈
+AXButton | 按住试试
+AXStaticText | 按压反馈
+AXStaticText | 按住微缩，松开回到原位
+AXButton | 页面
+AXButton | 风格
+AXButton | 代码
+AXStaticText | 分段滑块
+AXStaticText | 选中底板平滑移动
+AXButton | 本月访问 · 点击更新、1,284
+AXStaticText | 数字过渡
+AXStaticText | 数值更新，而不是整行跳动
+AXButton | 设计反馈、交互示例 · 不发送通知、版本已保存、交互示例 · 不发送通知、点击查看反馈、交互示例 · 不发送通知
+AXStaticText | 通知堆叠
+AXStaticText | 新消息进入，旧消息轻退
+AXButton | 点击模拟完成
+AXStaticText | 进度完成
+AXStaticText | 从进度环过渡到完成状态
+AXStaticText | 内容预览
+AXButton | 重播
+AXStaticText | 内容渐入
+AXStaticText | 按顺序出现，保持阅读方向
+AXStaticText | 自动保存示例
+AXStaticText | 状态切换
+AXStaticText | 短距离形变与颜色过渡
+AXStaticText | 暖纸设计工作台
+AXStaticText | 悬停查看轻浮反馈
+AXStaticText | 卡片轻浮
+AXStaticText | 悬停提亮边框，上移 2 pt
+AXStaticText | 尺寸参考已有实机基线；动效为近似调校，尚未完成逐帧对照。组件响应系统「减少动态效果」。
+AXButton | 
+AXButton | 
+AXButton | 
+AXButton | 
+AXButton | 
+AXButton | 
+AXButton | 
+AXStaticText | 新建项目
+AXButton | 关闭新建项目
+AXStaticText | 给想法一个名字，再选择起手方向。 
+AXStaticText | 项目名称
+AXStaticText | 平台
+AXTextField | 
+AXButton | 网页
+AXButton | PPT
+AXButton | APP
+AXButton | 小程序
+AXStaticText | 风格方向
+AXButton | 设计排版示意封面、编辑排版、静态示意
+AXButton | 设计排版示意封面、深色科技、静态示意
+AXButton | 设计排版示意封面、简洁系统、静态示意
+AXStaticText | 需求简述
+AXStaticText | 目标是什么？面向谁？有哪些必须呈现的信息？
+AXStaticText | 起手模板
+AXButton | 空白
+AXButton | 活动页
+AXButton | 落地页
+AXStaticText | 仅记录演示选择
+AXStaticText | 演示模式：项目仅保存在本次内存中。不会调用 Agent，不会生成内容或写入磁盘。
+AXButton | 
+AXButton | 
+AXButton | 
+AXButton | 
+AXStaticText | 网页 · 编辑排版
+AXButton | 取消
+AXButton | 创建演示项目

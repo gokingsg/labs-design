@@ -1,0 +1,91 @@
+.dc-process {
+  min-block-size: var(--container-dc-process-timeline-height);
+  padding: var(--space-wf-32);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-wf-24);
+}
+
+.dc-process-heading { display: grid; gap: var(--space-wf-16); }
+.dc-process-steps {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: var(--space-wf-14) var(--space-wf-16);
+  padding: 0;
+  list-style: none;
+}
+
+.dc-process-step {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-wf-13);
+  inline-size: min(100%, var(--container-dc-step-card-width));
+  padding: var(--space-wf-18);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-8);
+}
+
+.dc-process-step-copy { display: grid; gap: var(--space-wf-13); min-inline-size: 0; }
+.dc-process-marker {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--container-dc-step-marker-size);
+  min-block-size: var(--container-dc-step-marker-size);
+  padding-inline: var(--space-wf-2);
+  border-radius: var(--radius-wf-11);
+  background: var(--color-dc-muted);
+  color: var(--color-dc-paper);
+  font-size: var(--type-dc-caption);
+  font-weight: var(--type-dc-medium);
+}
+
+.dc-process-lines.dc-lines { inline-size: min(var(--container-dc-step-copy-width), 100%); }
+.dc-process-lines.dc-lines > span:last-child { inline-size: min(var(--container-dc-step-copy-short), 100%); }
+.dc-process-step-copy:has(.dc-lines) { inline-size: 100%; }
+
+.dc-process--diagram { flex-direction: row; flex-wrap: wrap; align-items: center; min-block-size: 0; }
+.dc-process-flow { flex: 1 0 min(100%, var(--container-dc-flow-min-width)); }
+.dc-process--diagram .dc-process-steps { flex: 1 0 min(100%, var(--container-dc-form-column-min)); flex-direction: column; gap: var(--space-wf-16); }
+.dc-process--diagram .dc-process-step {
+  flex-direction: row;
+  align-items: center;
+  inline-size: 100%;
+  gap: var(--space-wf-14);
+  padding: var(--space-wf-10) var(--space-wf-14);
+  border-radius: var(--radius-wf-4);
+}
+.dc-process--diagram .dc-process-marker {
+  min-inline-size: var(--space-wf-16);
+  min-block-size: var(--space-wf-16);
+  border-radius: var(--radius-wf-3);
+  background: var(--color-dc-line);
+  color: var(--color-dc-ink);
+}
+.dc-process--diagram .dc-process-step h3 { font-size: var(--type-dc-caption); font-weight: var(--type-dc-medium); }
+
+.dc-flow-graphic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 100%;
+  block-size: var(--container-dc-flow-height);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-5);
+  background: var(--color-dc-surface);
+}
+.dc-flow-graphic--image { display: block; object-fit: contain; }
+.dc-flow-graphic > span:nth-child(odd) {
+  inline-size: var(--container-dc-flow-node-size);
+  block-size: var(--container-dc-flow-node-size);
+  border-radius: var(--radius-wf-5);
+  background: var(--color-dc-media);
+}
+.dc-flow-graphic > span:nth-child(even) { inline-size: var(--space-wf-32); block-size: var(--space-wf-2); background: var(--color-dc-muted); }
+.dc-flow-graphic > span:nth-child(3) {
+  inline-size: var(--container-dc-flow-center-width);
+  block-size: var(--container-dc-flow-center-height);
+  border-radius: var(--radius-wf-6);
+  background: var(--color-dc-line);
+}

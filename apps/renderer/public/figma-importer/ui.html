@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+body{margin:20px;font:14px/1.65 system-ui,sans-serif;color:#222;background:#fafafa}
+h2{font-size:18px;margin:0 0 8px}p{margin:8px 0 14px}label{display:block;margin:8px 0}input,select,button{font:inherit}
+button{border:1px solid #ddd;background:white;color:#222;border-radius:6px;padding:6px 12px}
+button.primary{background:#272722;color:#fff;border-color:#272722}button:disabled{opacity:.48}pre{padding:9px 0;max-height:145px;overflow:auto;white-space:pre-wrap;font:12px/1.45 system-ui}
+</style>
+</head>
+<body>
+<h2>导入网页图层</h2>
+<p>选择从 Labs Design 导出的 <code>figma-import.json</code>，把画板、文字、图片和矢量导入当前文件。</p>
+<label>图层包 <input type="file" id="archive" accept=".json,application/json"></label>
+<label>布局 <select id="layout"><option value="absolute">保留网页坐标</option><option value="auto">尽可能保留自动布局</option></select></label>
+<button class="primary" id="import" disabled>导入当前文件</button>
+<button id="close">关闭</button>
+<pre id="status" role="status" aria-live="polite"></pre>
+<script>
+const archive=document.querySelector('#archive'),control=document.querySelector('#import'),status=document.querySelector('#status');
+let selected=null;
+archive.addEventListener('change',()=>{
+  selected=archive.files[0]||null;
+  if(selected&&selected.size>65000000){selected=null;status.textContent='图层包大于 65 MB。';}
+  else status.textContent='';
+  control.disabled=!selected;
+});
+control.addEventListener('click',async()=>{
+  if(!selected)return;
+  control.disabled=true;archive.disabled=true;status.textContent='正在读取图层包';
+  try{
+    const document=JSON.parse(await selected.text());
+    parent.postMessage({pluginMessage:{type:'import',document,layout:window.document.querySelector('#layout').value}},'*');
+  }catch(error){status.textContent='图层包 JSON 无效';control.disabled=false;archive.disabled=false;}
+});
+document.querySelector('#close').addEventListener('click',()=>parent.postMessage({pluginMessage:{type:'cancel'}},'*'));
+window.addEventListener('message',event=>{
+  if(event.source!==parent)return;
+  const msg=event.data.pluginMessage;if(!msg)return;
+  if(msg.type==='log')status.textContent+='\n'+msg.data.text;
+  if(msg.type==='done')status.textContent+='\n已导入 '+msg.results.length+' 个画板、'+msg.results.reduce((sum,frame)=>sum+frame.nodeCount,0)+' 个图层。';
+  if(msg.type==='error')status.textContent+='\n导入中断：'+msg.message;
+  if(msg.type==='done'||msg.type==='error'){control.disabled=!selected;archive.disabled=false;}
+  status.scrollTop=status.scrollHeight;
+});
+</script>
+</body>
+</html>

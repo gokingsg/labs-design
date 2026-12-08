@@ -1,0 +1,242 @@
+# 04 · 数据模型
+
+> 契约文件位置:`packages/schema/src/`(zod)。本文件是**人读版**;冲突时以代码为准,并立即回改本文件。
+> 继承自 design-canvas `packages/schema`,扩展点用 `[新增]` 标注。
+
+## 1. 磁盘布局
+
+```
+~/Library/Application Support/Labs Design/
+├── settings.json                  # 模型、Key 引用(Key 本体在 Keychain)、端口偏好
+├── projects/
+│   └── <project-id>/              # 也可为用户选择的任意文件夹(项目自包含)
+│       ├── project.json           # Project(指针 + 阶段)
+│       ├── wireframe.v<N>.json    # 白模版本(不可变)
+│       ├── content.v<N>.json      # 内容版本(不可变)
+│       ├── artifacts/
+│       │   ├── design.v<N>.json   # 网站设计产物 [新增 kind]
+│       │   ├── figmatree.v<N>.json# P1
+│       │   └── graph.v<N>.json    # P2 占位
+│       ├── assets/manifest.json   # 素材登记(来源、哈希)
+│       ├── references/            # 用户给的参考文件
+│       ├── captures/<capture-id>/ # 抓取快照(dom.json、screenshot.png、assets/)
+│       ├── exports/               # 导出产物目录(不纳入版本)
+│       └── .lock                  # 进程锁
+├── captures/                      # 独立捕获(不属于某项目时)
+├── styles/                        # StyleCard 全局库
+│   └── <slug>.json
+└── logs/
+```
+
+版本规则(继承 design-canvas):
+
+- 版本文件**不可变**;**写新版本 = 写新文件 + 原子 rename**;`project.json` 指向最新。
+- 阶段交接先生成快照(`*.snapshot.json`),再写新版本。
+- 同一项目同一时刻只允许一个写者(`.lock`,含 pid + 时间;超时 30 s 可抢占并在日志记录)。
+
+## 2. 实体关系
+
+```
+Project 1─1 Wireframe
+        1─0..1 ContentVersion  (basedOn: wireframe@v)
+        1─0..1 Artifact        (basedOn: content@v, kind ∈ website|figmatree|deck|image|graph)
+        1─0..N Capture         (webCapture: captureId 引用)
+        1─0..N ExportRecord
+Project N─1 StyleCard(styleRef,可引用全局库)
+```
+
+## 3. 核心 schema(节选)
+
+### 3.1 Project(继承)
+
+```jsonc
+{
+  "id": "gpu-landing",
+  "name": "GPU 集群落地页",
+  "stage": "design",              // modules | options | design
+  "editing": null,                // 可选:正在编辑的上游阶段
+  "wireframe": { "id": "wf", "version": 0, "basedOn": null },
+  "content":  { "id": "content", "version": 2, "basedOn": { "wireframe": "wf", "version": 1 } },
+  "design":   { "id": "design", "version": 3, "basedOn": { "content": "content", "version": 2 } },
+  "designPreferences": { "…": "继承 design-preferences.ts" },
+  "webCapture": { "capture": "cap-1729…", "use": "reference" },
+  "updatedAt": "2026-12-01T12:00:00Z",
+  "schemaVersion": 2              // [新增]数据迁移用
+}
+```
+
+### 3.2 Artifact(扩展 design-canvas `designVersionSchema`)
+
+```jsonc
+{
+  "id": "design",
+  "version": 3,
+  "kind": "website",              // [新增] website | figmatree | deck | image | graph
+  "basedOn": { "content": "content", "version": 2 },
+  "stylePack": { "id": "brand-labs" },
+  "instruction": "深色科技感,克制渐变",
+  "tokenOverrides": { "color.accent": "#2f6bff" },
+  "system": { "color": { "…": "designSystemSchema" } },
+  "code": {                       // kind=website 时必填
+    "css": "…",
+    "sections": { "hero": "export default function Section({content}) {…}" },
+    "direction": "深色、克制的科技感",
+    "seen": { "hero": { "…": "写入时依据的 Options 快照" } }
+  },
+  "sectionOverrides": {},
+  "assets": { "hero": { "logo.1.png": { "asset": "asset:logo" } } },
+  "createdAt": "…", "model": "…", "runId": "…"
+}
+```
+
+- `kind=figmatree` 时用 `tree` 字段(P1),`kind=graph` 时用 `graph` 字段(P2,见 §7)。
+- `seen` 语义:每个区块代码写入时依据的 Options 内容;用于"Options 改了但设计没体现"的检测(继承设计,不可省)。
+
+### 3.3 ContentVersion(继承)
+
+```jsonc
+{
+  "id": "content", "version": 2,
+  "basedOn": { "wireframe": "wf", "version": 1 },
+  "brief": "为 Sea 内部做一个 GPU 集群落地页…",
+  "sources": [{ "id": "s1", "type": "text", "label": "需求", "text": "…" }],
+  "sections": {
+    "hero": { "content": { "title": "…", "sub": "…" }, "status": "agent" }
+  },
+  "recycle": []
+}
+```
+
+### 3.4 Capture(从 web-to-figma + design-canvas web-capture 合并)`[新增]`
+
+```jsonc
+{
+  "id": "cap-1729…",
+  "url": "https://example.com",
+  "capturedAt": "…",
+  "viewport": "desktop",           // desktop | mobile
+  "status": "complete",            // pending | complete | failed
+  "domPath": "captures/cap-…/dom.json",
+  "screenshots": ["captures/cap-…/full-desktop.png"],
+  "assets": [{ "id": "a1", "kind": "image", "path": "…", "sha256": "…", "sourceUrl": "…" }],
+  "styleSample": {                 // [新增] 抽出的风格线索
+    "palette": ["#0b0d12", "#2f6bff"],
+    "fonts": ["Inter", "PingFang SC"],
+    "radius": { "control": 8, "card": 16 }
+  },
+  "error": null
+}
+```
+
+### 3.5 StyleCard`[新增]`
+
+```jsonc
+{
+  "slug": "labs-dark-tech",
+  "name": "Labs 深色科技",
+  "subtitle": "深色底 + 单强调色 + 4px 圆角",
+  "platform": "web",               // web | app | ppt | miniapp
+  "tokens": { "color": { "…": "designSystemSchema.color" }, "type": { "…": "" }, "space": {} },
+  "rules": [                       // 语料化设计约束(参考 SpaceDesign)
+    "不要装饰性渐变和花哨阴影",
+    "强调色只用一种",
+    "金额与数字使用 tabular-nums"
+  ],
+  "previewHTML": "<!doctype html>…",// 可选,生成或手工
+  "source": { "name": "…", "url": "…" },
+  "tags": ["dark", "tech"],
+  "builtin": false,
+  "favorite": false
+}
+```
+
+### 3.6 ExportRecord`[新增]`
+
+```jsonc
+{
+  "id": "exp-…",
+  "project": "gpu-landing",
+  "artifact": { "id": "design", "version": 3 },
+  "target": "website",             // website | figma | pngpdf | ppt | graph
+  "status": "ok",                  // ok | failed
+  "runId": "…",
+  "model": "…",
+  "checks": { "render1440": "ok", "render375": "ok", "inspect": ["text-ok", "no-overflow"] },
+  "files": ["exports/gpu-landing-v3.zip"],
+  "error": null,
+  "createdAt": "…"
+}
+```
+
+## 4. 不变量(违反即 bug)
+
+1. 版本文件一旦写入不得修改;修正 = 新版本。
+2. `basedOn` 必须指向存在的上游版本;上游改动不自动改下游,只标记 `stale`。
+3. 设计导出前必须有当前版本在 1440 与 375 两个宽度的渲染证据(`renderProof`),否则拒绝(422)。
+4. 项目锁内不得并发写;跨项目互不影响。
+5. 所有外部素材必须登记 `assets/manifest.json`(来源 URL 或文件路径 + sha256)。
+6. 捕获快照与项目解耦:可被多个项目引用,不随项目删除。
+
+## 5. 状态字段(继承,用于 UI)
+
+```ts
+type SectionStatus = 'empty' | 'agent' | 'edited' | 'locked';
+type ProjectState = {
+  project: Project; wireframe: Wireframe; content?: ContentVersion;
+  design?: Artifact; designContent?: ContentVersion;
+  dirty: { modules: boolean; options: boolean; design: boolean };
+  staleContent: boolean; staleDesign: boolean;
+  issues?: string[];
+};
+```
+
+## 6. 迁移
+
+- 从 design-canvas 迁移的数据:补 `kind: 'website'`、`schemaVersion: 2`、`runId`(可空)。
+- 读取旧项目时若缺 `kind`,按 `website` 处理并写回(一次性迁移脚本 `scripts/migrate-v1.ts`)。
+
+## 7. P2 预留:GraphArtifact(只定义,不实现)
+
+```jsonc
+// packages/schema/src/graph.ts(P0 只放类型)
+{
+  "kind": "graph",
+  "nodes": [{ "id": "n1", "capability": "kv.candidates", "params": {}, "inputs": [] }],
+  "edges": [{ "from": "n1", "port": "images", "to": "n2", "port": "image" }],
+  "outputs": [{ "node": "n3", "port": "html" }]
+}
+```
+
+约束:P0 的 `GraphGenerator` 必须抛 `not implemented`,且 `kind=graph` 的 Artifact 不得进入导出流程;UI 不显示入口(除非负责人开启开关)。
+
+## 8. 团队共享排期（T36，待负责人审阅）
+
+契约文件：`packages/schema/team-calendar.mjs`（常量与校验，无依赖）。实现：`apps/server/src/team/hub.mjs`（中枢）、`apps/server/src/team/client.mjs`（本机服务一侧）。
+
+| 位置 | 字段 | 说明 |
+|---|---|---|
+| `workspace.json` → `team` | `{mode:'off'\|'host'\|'member', hubUrl, token, member:{id,name}, hub}` | 本机保存。`token` 只在本机服务内使用，`/api/state` 返回前剔除。 |
+| `/api/state` → `team` | `{mode, hubUrl, member, members[], error, syncedAt, joinCode?, addresses?}` | `joinCode`、`addresses` 只在主持设备返回。 |
+| `/api/state` → `events` | `CalendarItem[]` | 团队模式下为中枢里的排期（约 2.5 秒刷新），否则为本机排期。本机排期在团队模式下保留不动。 |
+| `<数据目录>/team/team-hub.json` | `{id, joinCode, members:[{id,name,tokenHash,joinedAt}], events:CalendarItem[], revision}` | 只存在于主持设备。令牌只存 SHA-256。 |
+
+不变量：
+
+1. 团队排期的 `owner` 由中枢按成员令牌写入，客户端提交的 `owner` 被忽略；只有主责成员可修改或删除，修改须带最新 `updatedAt`，否则 409。
+2. 成员只能连接私有 IPv4、本机回环或 `.local` 主机，端口必须在 4620–4625。
+3. 中枢限制：请求体 64 KB、排期 2000 条、成员 50 人、每个地址 10 分钟内最多 10 次错误加入。
+4. 已知边界：中枢不校验 Alpha 令牌，加入码是唯一凭证；用相同名称重新加入会替换该成员之前设备的令牌。
+
+## 9. 专业工作台联动（T38）
+
+| 位置 | 字段 / 接口 | 说明 |
+|---|---|---|
+| `workspace.json` → `jobs[]` | 新增 `source:'canvas'` | 专业工作台节点真实执行的任务。`version` 为 null，`nodes` 只有该节点。完成后 `candidates[]` 为存入的候选图素材，`result` 为第一张；中断时 `error` 为画板返回的原因。 |
+| `POST /api/canvas-jobs` | `{projectId, name, node:{id,title}}` | 节点进入运行时登记，返回任务。 |
+| `PUT /api/canvas-jobs/:id` | `{status:'done'|'interrupted', error?, candidates?:[{url,title}]}` | `url` 必须是 `/node-canvas/api/` 下的画板文件；服务端读取后存为未采用素材（`jobId` 指向任务），最多 8 张、每张 15 MB。 |
+| 浏览器存储（同源） | `sea-flow-canvas-v2:<Labs 项目 id>` | 画板草稿按 Labs 项目分开保存。 |
+| 浏览器存储（同源） | `sea-flow-alpha-project` | 画板使用的 Alpha 项目，Labs「服务连接」与画板共用。 |
+
+## 10. 已退役字段（T39）
+
+`workspace.json` 中的 `graphs`（Labs 内置编辑器草稿）与 `studio`（本机 Studio 版本）不再读写，旧数据原样保留，`/api/state` 仍会带出但前端不使用。对应接口 `/api/graphs/*`、`/api/studio`、`/api/runs`、`/api/handoff`、`/api/alpha/workflow-check` 已删除。`jobs[]` 中历史的本机 Studio 任务仍可在任务记录查看。

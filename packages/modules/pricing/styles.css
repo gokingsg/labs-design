@@ -1,0 +1,34 @@
+.dc-pricing { min-block-size: var(--container-dc-pricing-height); padding: var(--space-wf-32); display: grid; align-content: start; gap: var(--space-wf-24); }
+.dc-pricing-heading { display: grid; gap: var(--space-wf-16); }
+.dc-pricing-list { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-wf-14) var(--space-wf-16); padding: 0; list-style: none; }
+.dc-pricing-plan {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  inline-size: min(100%, var(--container-dc-pricing-card-width));
+  gap: var(--space-wf-13);
+  padding: var(--space-wf-18);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-8);
+}
+.dc-pricing-price { font-size: var(--type-dc-heading); font-weight: var(--type-dc-semibold); }
+.dc-pricing-lines.dc-lines { inline-size: min(100%, var(--container-dc-step-copy-width)); }
+.dc-pricing-lines.dc-lines > span:last-child { inline-size: min(100%, var(--container-dc-step-copy-short)); }
+.dc-pricing-label-line { inline-size: var(--container-dc-label-line-width); block-size: var(--space-wf-5); border-radius: var(--radius-wf-3); background: var(--color-dc-muted); }
+.dc-pricing--rates { min-block-size: 0; }
+.dc-pricing--rates .dc-pricing-heading, .dc-pricing-periods { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-wf-14) var(--space-wf-16); }
+.dc-pricing-periods button {
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-6);
+  padding: var(--space-wf-7) var(--space-wf-14);
+  background: var(--color-dc-surface);
+  color: var(--color-dc-ink);
+  font-size: var(--type-dc-caption);
+  font-weight: var(--type-dc-medium);
+  cursor: pointer;
+}
+.dc-pricing-periods button[aria-pressed='true'] { color: var(--color-dc-paper); background: var(--color-dc-muted); }
+.dc-pricing-rates { inline-size: 100%; border-collapse: separate; border-spacing: 0 var(--space-wf-16); margin-block: calc(-1 * var(--space-wf-16)); }
+.dc-pricing-rates :is(th, td) { padding: var(--space-wf-10) var(--space-wf-14); border-block: var(--space-wf-1) solid var(--color-dc-line); text-align: start; }
+.dc-pricing-rates th { border-inline-start: var(--space-wf-1) solid var(--color-dc-line); border-start-start-radius: var(--radius-wf-3); border-end-start-radius: var(--radius-wf-3); font-size: var(--type-dc-caption); }
+.dc-pricing-rates td:last-child { border-inline-end: var(--space-wf-1) solid var(--color-dc-line); border-start-end-radius: var(--radius-wf-3); border-end-end-radius: var(--radius-wf-3); }

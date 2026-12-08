@@ -1,0 +1,2967 @@
+{
+  "id": "sea-illustration",
+  "name": "Sea Illustration",
+  "style": {
+    "id": "sea-illustration",
+    "version": "0.1-draft",
+    "status": "runtime",
+    "source": "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=34-516",
+    "definition_zh": "真实比例的简化矢量插画；纯色色块、轻量几何明暗、平视分层构图。",
+    "rules": [
+      {
+        "id": "proportion",
+        "definition": "保持接近现实的物件比例及合理的人物与家具接触关系；不可夸张为大头卡通比例。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1503-28637",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1503-28679",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1503-28998"
+        ]
+      },
+      {
+        "id": "fill",
+        "definition": "用纯色色块构建形体，不使用渐变、图像或材质纹理填充。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=296-5715",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=262-6433"
+        ]
+      },
+      {
+        "id": "color_priority",
+        "definition": "优先使用四个主色及其明暗色阶，辅助色仅在必要时使用，不主导整体配色。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=634-6284",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=634-6404"
+        ]
+      },
+      {
+        "id": "object_color",
+        "definition": "物件固有色遵循现实；没有固定固有色的物件优先冷色以呼应 Sea 品牌。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1503-34083"
+        ]
+      },
+      {
+        "id": "color_faces",
+        "definition": "同一物件的亮暗面原则上保持同色相，建议相邻一级色阶，避免过强对比。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1503-34349"
+        ]
+      },
+      {
+        "id": "opacity",
+        "definition": "常规物件配色默认不透明，用指定色阶控制明暗，不通过降低透明度制造新颜色。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1503-34501"
+        ]
+      },
+      {
+        "id": "light",
+        "definition": "标准光源在左上方，与水平线约成60°；光照适中，避免过曝及强明暗差。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1087-8826",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1323-19839"
+        ]
+      },
+      {
+        "id": "perspective",
+        "definition": "标准视角保持平视、水平，不使用明显俯视、仰视或倾斜镜头。物件自身旋转与相机角度应分开。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1134-9514",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1134-9552",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1134-9595"
+        ]
+      },
+      {
+        "id": "element_rotation",
+        "definition": "适用的元素侧视版本向左约旋转30°，竖直方向不转动；亮面面积大于暗面。不是所有元素都需侧视版本。",
+        "evidence": "explicit",
+        "scope": "element_asset_authoring",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1187-15424",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1290-16123",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1290-16177",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1290-16218",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1290-16261"
+        ]
+      },
+      {
+        "id": "line",
+        "definition": "一般标准尺寸的细节线参考2px，可随形体表达调整；元素本身的绳索等按现实相对粗细确定，避免额外纯装饰线。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1837-27250",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1263-16127",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1263-16138"
+        ]
+      },
+      {
+        "id": "face_hands",
+        "definition": "脸型圆润，眼睛用点，眉鼻口和分隔用简洁线条。手部按真实结构，五指、左右正确，简化指甲等细节。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1392-20088",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=959-8712"
+        ]
+      },
+      {
+        "id": "corners",
+        "definition": "一般图形圆角参考形状尺寸5%–15%，同一图形保持一致；具体物件服从现实结构，门窗可保留直角，不强制万物圆角。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=262-6615",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=706-6141",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1245-13596",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1245-13894"
+        ]
+      },
+      {
+        "id": "shadow",
+        "definition": "阴影以清晰几何色块表达，按遮挡与接触关系选择矩形或三角形，相关投影角约30°。场景地面阴影可选，用比地面深一级的颜色，不能覆盖物件。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1234-13518",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1234-13607",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1234-13715",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1567-25713"
+        ]
+      },
+      {
+        "id": "layers",
+        "definition": "前景承载主要人物及物件，细节和色彩完整；中景补充装饰、较少细节；背景使用简单单色色形。保持正确遮挡次序与统一地面关系。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1404-24983",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1415-21351",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1415-21362",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1403-20446"
+        ]
+      },
+      {
+        "id": "crop",
+        "definition": "小型及中型场景保持元素完整；大型全屏场景允许裁切并按主题设计背景。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1298-20057",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1298-20167",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1298-20367"
+        ]
+      },
+      {
+        "id": "creative_freedom",
+        "definition": "可按主题改变人物动作和服装；库中缺失的物件可按同一指南新绘制。参考库提供设计基础，不限定输出为现成姿势拼贴。",
+        "evidence": "explicit",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1404-25020",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1404-25031",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1508-21683"
+        ]
+      },
+      {
+        "id": "style_summary",
+        "definition": "真实比例的简化矢量插画：纯色色块、克制细节、轻量几何明暗、平视分层构图。",
+        "evidence": "synthesis",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1503-28637",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=296-5715",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1369-19630",
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1403-20446"
+        ]
+      },
+      {
+        "id": "reference_roles",
+        "definition": "人物模板用于身份一致性，元素图用于物件造型，风格示例用于绘画规则；模板同一人的多个姿势不代表多人，也不要求照搬姿势或画入所有示例物件。",
+        "evidence": "integration_recommendation",
+        "scope": "all",
+        "sources": []
+      },
+      {
+        "id": "asset_scale",
+        "definition": "1024正方形预览只用于清晰展示；不同元素在预览中大小相似不代表场景中真实尺寸相同，组合时需重建合理比例。",
+        "evidence": "integration_recommendation",
+        "scope": "all",
+        "sources": [
+          "https://www.figma.com/design/T1TQpZkpSYrGcjsnyZATzs/Illustration-Library--Guideline?node-id=1530-23529"
+        ]
+      }
+    ],
+    "palette": {
+      "basis": "Color 专页的色阶文本，不采用 About 页的不同色值；尚未逐一核对全部样式绑定。",
+      "primary": {
+        "Aqua Blue": "#428AF5",
+        "Mica Green": "#2FC4B3",
+        "Sunset Yellow": "#FFA719",
+        "Coral Red": "#F55045"
+      },
+      "source_nodes": [
+        "872:7651",
+        "872:7681",
+        "872:7711",
+        "872:7741"
+      ]
+    },
+    "conflicts_and_resolutions": [
+      {
+        "issue": "About示例色值与Color专页不同，例如蓝色#5276CC和#428AF5。",
+        "resolution": "草案优先采用专门Color页；不声称这是文档正式版本排序。"
+      },
+      {
+        "issue": "Shape允许透明填充，但Color建议避免调低透明度。",
+        "resolution": "默认使用不透明色块；透明画布与物件半透明分开处理，明确需要的透明物件保留例外。"
+      },
+      {
+        "issue": "一般圆角比例与门窗直角、绳索粗细等专门规则不同。",
+        "resolution": "具体物件规则优先；不把2px和5%–15%强行用于所有物件或所有输出尺寸。"
+      },
+      {
+        "issue": "指南出现45°、60°人物侧面；本地库存在Front、Side30、Side90；About写10个人物。",
+        "resolution": "视为历史或命名差异，不自动重标角度。本地16位人物及271个有效元素是当前资产数量。"
+      },
+      {
+        "issue": "比例示例存在Do配文写improper及多处无关颜色Don’t重复。",
+        "resolution": "不机械采用明显不一致的短配文；结合主段落与示例解释。"
+      },
+      {
+        "issue": "指南中的肤色与族群分类。",
+        "resolution": "保留给定人物参考肤色，不让模型根据姓名、国籍或职业推断肤色。"
+      }
+    ],
+    "generation_prompt_en": "Create a new illustration following the Sea Illustration Library style. Use simplified vector-like shapes with realistic object proportions and coherent human–object scale. Use solid color fills, no gradients, photographic textures or material rendering. Favor the library blue, green, yellow and red families with their specified tonal steps; secondary colors are accents only. Keep recognizable intrinsic object colors and preserve the selected character’s skin tone and identity. Use opaque color blocks and restrained same-hue light/dark faces, usually one tonal step apart. Standard lighting comes moderately from the upper left at about 60 degrees to the horizontal. Keep an eye-level, level camera and coherent ground alignment. Express depth using layer order, occlusion and simple geometric shadows, not dramatic perspective or cinematic shading. Foreground contains the main characters and objects; mid-ground is simpler supporting content; background is a restrained simple color shape. Use clean, restrained detail lines and object-appropriate corners. Preserve complete objects in small and medium compositions; large full-frame scenes may crop. Character and element references define appearance, not a fixed pose or layout: invent appropriate gestures, interactions and scene composition for the brief, and add theme clothing or new objects when requested while retaining the style. Each multi-pose character sheet depicts one identity, not multiple people. Do not reproduce sheet layouts, labels, approval UI or all reference objects. Reference thumbnail scale is not real-world scale. Use the user brief for scene content; report or deliberately resolve requests that conflict with strict style rules rather than silently relaxing them."
+  },
+  "assets": [
+    {
+      "id": "element_c43c55534f8bc1e7",
+      "name": "Ballon",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Ballon.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Ballon.Activity.Decoration.Front_1.00.svg",
+      "sha256": "74e1651be11097c4a6b7d241118297046ef04b58fc2252c48ed5f520f2ef3fb9"
+    },
+    {
+      "id": "element_c9b69b54d11e8fdf",
+      "name": "Bunting Flag 01",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Bunting Flag 01.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Bunting Flag 01.Activity.Decoration.Front_1.00.svg",
+      "sha256": "dc391cdf5ad03a3001cb1602dc2cd1b0d3e0985c2c458adf281eb2150c83987d"
+    },
+    {
+      "id": "element_9efc8623cbe8d9e3",
+      "name": "Bunting Flag 02",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Bunting Flag 02.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Bunting Flag 02.Activity.Decoration.Front_1.00.svg",
+      "sha256": "1d7980981b4338b82aac056e77b3fc030031c799d23ef57a5e8d66aae376eab1"
+    },
+    {
+      "id": "element_2e2c3b8ef8382de7",
+      "name": "Candle",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Candle.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Candle.Activity.Decoration.Front_1.00.svg",
+      "sha256": "0186a3facbfff946dbf7bdd43134b7c765da9f30a9526df3ff23c21c9ed4b0e7"
+    },
+    {
+      "id": "element_54a774e77f4221d3",
+      "name": "Christmas tree",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Christmas tree.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Christmas tree.Activity.Decoration.Front_1.00.svg",
+      "sha256": "60a2a1b5a3515b9d2c299287c2bf32f7405730a45c5e19dbdfe1fcb59f5bcd9e"
+    },
+    {
+      "id": "element_e272f187867b4421",
+      "name": "Copper cash",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Copper cash.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Copper cash.Activity.Decoration.Front_1.00.svg",
+      "sha256": "f09a985d06412f97508643401dedab467b9fd419de8196ed36fc8cfc4f6de7bb"
+    },
+    {
+      "id": "element_744b42746e9b91fb",
+      "name": "Firecracker",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Firecracker.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Firecracker.Activity.Decoration.Front_1.00.svg",
+      "sha256": "cd1e2ba136a485961f9d3a38e3aec636f4598e5c665ba77c9fecde86c6ba2abc"
+    },
+    {
+      "id": "element_68520be10c2a64d2",
+      "name": "Firework",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Firework.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Firework.Activity.Decoration.Front_1.00.svg",
+      "sha256": "bd9baac0001e3d1e01a92198f1b490f738321a2d4754a9d933442474b81f64b2"
+    },
+    {
+      "id": "element_fdd13be7070e317e",
+      "name": "Flower",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Flower.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Flower.Activity.Decoration.Front_1.00.svg",
+      "sha256": "c795fdc7b81cf1f6699e04fac8039ef1c63077aac92ce2407e656f1c5908ab2a"
+    },
+    {
+      "id": "element_4cc8d4a307e47272",
+      "name": "Folding fan",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Folding fan.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Folding fan.Activity.Decoration.Front_1.00.svg",
+      "sha256": "3aea2ca5539f0dd6a3043d9dd7eb85ff454fb0b711766acf871932eb1f3d8cf9"
+    },
+    {
+      "id": "element_5b168a4de99d725c",
+      "name": "Gift Box 01",
+      "category": "Activity",
+      "classification": "Gift",
+      "view": "Front",
+      "path": "png/Activity/Gift Box 01.Activity.Gift.Front_1.00.png",
+      "source": "elements/Activity/Gift Box 01.Activity.Gift.Front_1.00.svg",
+      "sha256": "1c5d5da5fccb52b90adf4faeda29af38bc04417a9937f75bf3eda33e9b43e17a"
+    },
+    {
+      "id": "element_b099359a37f3841e",
+      "name": "Gift Box 02",
+      "category": "Activity",
+      "classification": "Gift",
+      "view": "Front",
+      "path": "png/Activity/Gift Box 02.Activity.Gift.Front_1.00.png",
+      "source": "elements/Activity/Gift Box 02.Activity.Gift.Front_1.00.svg",
+      "sha256": "4967b2efa576d914a3f301beaaec2df50d111712a9d4e04b0dc0ec61e28ca285"
+    },
+    {
+      "id": "element_08ed5bd80901012e",
+      "name": "Gift Box 03",
+      "category": "Activity",
+      "classification": "Gift",
+      "view": "Front",
+      "path": "png/Activity/Gift Box 03.Activity.Gift.Front_1.00.png",
+      "source": "elements/Activity/Gift Box 03.Activity.Gift.Front_1.00.svg",
+      "sha256": "d1799a39d7d22d1429fdfc09788864e511077621499691bf35931d033db3f8bb"
+    },
+    {
+      "id": "element_942838e378348066",
+      "name": "Gift Box 04",
+      "category": "Activity",
+      "classification": "Gift",
+      "view": "Front",
+      "path": "png/Activity/Gift Box 04.Activity.Gift.Front_1.00.png",
+      "source": "elements/Activity/Gift Box 04.Activity.Gift.Front_1.00.svg",
+      "sha256": "403026a78af0a1e46078948ff75e953fa4bcc9826ff429167a684c6930803592"
+    },
+    {
+      "id": "element_0188a556e332a028",
+      "name": "Gift Box 05",
+      "category": "Activity",
+      "classification": "Gift",
+      "view": "Front",
+      "path": "png/Activity/Gift Box 05.Activity.Gift.Front_1.00.png",
+      "source": "elements/Activity/Gift Box 05.Activity.Gift.Front_1.00.svg",
+      "sha256": "d3e6088070b4cb56b66d8c1188ca1a580ff6cf0d86e547981a15f926c10b55e2"
+    },
+    {
+      "id": "element_f2f547fe0f4f58c3",
+      "name": "Gift Box 06",
+      "category": "Activity",
+      "classification": "Gift",
+      "view": "Front",
+      "path": "png/Activity/Gift Box 06.Activity.Gift.Front_1.00.png",
+      "source": "elements/Activity/Gift Box 06.Activity.Gift.Front_1.00.svg",
+      "sha256": "2dd525cdd72c956a2892533cada41fa78e591f5d47447f1ed29df01ddaa71c7d"
+    },
+    {
+      "id": "element_7c7baff00ace0140",
+      "name": "Ingot",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Ingot.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Ingot.Activity.Decoration.Front_1.00.svg",
+      "sha256": "475b69e50de5a2ff2f8026f4f42779396e6aeed10bf052e6b2d0381a7e3ff531"
+    },
+    {
+      "id": "element_050334127cd4ea36",
+      "name": "Lantern",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Lantern.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Lantern.Activity.Decoration.Front_1.00.svg",
+      "sha256": "a4904256d060d14ec94ca4e6d2c5bd5a3b67ca1b788a7b601bf78170499ed2e3"
+    },
+    {
+      "id": "element_6c01f260fafc67ba",
+      "name": "Red packet",
+      "category": "Activity",
+      "classification": "Decoration",
+      "view": "Front",
+      "path": "png/Activity/Red packet.Activity.Decoration.Front_1.00.png",
+      "source": "elements/Activity/Red packet.Activity.Decoration.Front_1.00.svg",
+      "sha256": "ed629c65cbfc23a9dc9caef91aabd50f04d8710be60a0578d2860b31e79d790f"
+    },
+    {
+      "id": "element_e813af650e2bd431",
+      "name": "Cat",
+      "category": "Animal",
+      "classification": "Mammals",
+      "view": "Side",
+      "path": "png/Animal/Cat.Animal.Mammals.Side_1.00.png",
+      "source": "elements/Animal/Cat.Animal.Mammals.Side_1.00.svg",
+      "sha256": "3845116662ff3666de9869170ca5629e4d3c21e553a2561adb149414004b6108"
+    },
+    {
+      "id": "element_cfad4501e795984d",
+      "name": "Flying Bird",
+      "category": "Animal",
+      "classification": "Bird",
+      "view": "Front",
+      "path": "png/Animal/Flying Bird.Animal.Bird.Front_1.00.png",
+      "source": "elements/Animal/Flying Bird.Animal.Bird.Front_1.00.svg",
+      "sha256": "f63a6280a0327fa4a243d381294e13b986bf35c421fb392dc5acf63ffc06dd61"
+    },
+    {
+      "id": "element_116cdfd53ce57bb0",
+      "name": "German Shepherd",
+      "category": "Animal",
+      "classification": "Mammals",
+      "view": "Side",
+      "path": "png/Animal/German Shepherd.Animal.Mammals.Side_1.00.png",
+      "source": "elements/Animal/German Shepherd.Animal.Mammals.Side_1.00.svg",
+      "sha256": "d663d7bca6074b152acd3ae3175a312175f5a8500bce1e6bdaa93b4060c59473"
+    },
+    {
+      "id": "element_6c1bc253886f094b",
+      "name": "Golden Retriever",
+      "category": "Animal",
+      "classification": "Mammals",
+      "view": "Front",
+      "path": "png/Animal/Golden Retriever.Animal.Mammals.Front_1.00.png",
+      "source": "elements/Animal/Golden Retriever.Animal.Mammals.Front_1.00.svg",
+      "sha256": "66111d9b4a6f78c86c9b44cf26313f0ed9f4f4a8ef429f219a82422f980ce586"
+    },
+    {
+      "id": "element_c1cb7b6003a436b8",
+      "name": "Puppy",
+      "category": "Animal",
+      "classification": "Mammals",
+      "view": "Side",
+      "path": "png/Animal/Puppy.Animal.Mammals.Side_1.00.png",
+      "source": "elements/Animal/Puppy.Animal.Mammals.Side_1.00.svg",
+      "sha256": "de4433e887b3b81b9bf55acde41c53ec5dd5ed2163c346be71afeae159e011a9"
+    },
+    {
+      "id": "element_c8913264ce212ed2",
+      "name": "Rabbit",
+      "category": "Animal",
+      "classification": "Mammals",
+      "view": "Side",
+      "path": "png/Animal/Rabbit.Animal.Mammals.Side_1.00.png",
+      "source": "elements/Animal/Rabbit.Animal.Mammals.Side_1.00.svg",
+      "sha256": "f109147b118fe323a4a9ce4519b022ff803763167870ce9b5e9db9b2e2f40984"
+    },
+    {
+      "id": "element_63819255fca651cf",
+      "name": "Standing Bird",
+      "category": "Animal",
+      "classification": "Bird",
+      "view": "Side",
+      "path": "png/Animal/Standing Bird.Animal.Bird.Side_1.00.png",
+      "source": "elements/Animal/Standing Bird.Animal.Bird.Side_1.00.svg",
+      "sha256": "9600a447140bd9863692b24f9984bf3df874c7218ef4f4d9e7e818e042041b11"
+    },
+    {
+      "id": "element_d7c9211530789842",
+      "name": "Stretching cat",
+      "category": "Animal",
+      "classification": "Mammals",
+      "view": "Side",
+      "path": "png/Animal/Stretching cat.Animal.Mammals.Side_1.00.png",
+      "source": "elements/Animal/Stretching cat.Animal.Mammals.Side_1.00.svg",
+      "sha256": "dec02d59e532bedbf5279e13761e1faa904db1bd3a6fbd2cf7b004cf29beb846"
+    },
+    {
+      "id": "element_0d6ab5be61775de1",
+      "name": "Cloud shape 01",
+      "category": "Background",
+      "classification": "Big size",
+      "view": "Front",
+      "path": "png/Background/Cloud shape 01.Background.Big size.Front_1.00.png",
+      "source": "elements/Background/Cloud shape 01.Background.Big size.Front_1.00.svg",
+      "sha256": "5cdb70dee1be774ca97838cb6bbc19a03c15dcf68a3b832f48d91b0a274770c2"
+    },
+    {
+      "id": "element_ae51b6dc4cc13161",
+      "name": "Cloud shape 01",
+      "category": "Background",
+      "classification": "Small size",
+      "view": "Front",
+      "path": "png/Background/Cloud shape 01.Background.Small size.Front_1.00.png",
+      "source": "elements/Background/Cloud shape 01.Background.Small size.Front_1.00.svg",
+      "sha256": "5329344a0a62e65a8152c9039e29e54e826055e11d726d2f6931e6fae22dac96"
+    },
+    {
+      "id": "element_5e50246dd392d820",
+      "name": "Cloud shape 02",
+      "category": "Background",
+      "classification": "Big size",
+      "view": "Front",
+      "path": "png/Background/Cloud shape 02.Background.Big size.Front_1.00.png",
+      "source": "elements/Background/Cloud shape 02.Background.Big size.Front_1.00.svg",
+      "sha256": "c5679ef8f78be9d4f116f8c926edb8d9c94f2005198384a0c689f4f96a3e5998"
+    },
+    {
+      "id": "element_32efabffe2120d64",
+      "name": "Cloud shape 02",
+      "category": "Background",
+      "classification": "Small size",
+      "view": "Front",
+      "path": "png/Background/Cloud shape 02.Background.Small size.Front_1.00.png",
+      "source": "elements/Background/Cloud shape 02.Background.Small size.Front_1.00.svg",
+      "sha256": "cb57811da6e78187abb35ddadbc9508329a4d8d75fb6c1af49a108480e8101a1"
+    },
+    {
+      "id": "element_7c39e2a39c67e2c5",
+      "name": "Cloud shape 03",
+      "category": "Background",
+      "classification": "Big size",
+      "view": "Front",
+      "path": "png/Background/Cloud shape 03.Background.Big size.Front_1.00.png",
+      "source": "elements/Background/Cloud shape 03.Background.Big size.Front_1.00.svg",
+      "sha256": "33cc1632779c025323b9158bef88319918aa4889b04cc282f8ef38c47a7ac04c"
+    },
+    {
+      "id": "element_9db4830d80a4f1b8",
+      "name": "Cloud shape 03",
+      "category": "Background",
+      "classification": "Small size",
+      "view": "Front",
+      "path": "png/Background/Cloud shape 03.Background.Small size.Front_1.00.png",
+      "source": "elements/Background/Cloud shape 03.Background.Small size.Front_1.00.svg",
+      "sha256": "db5dfbeef6f652c5ea2417b29888ea35c8dd0288dd182ed29835fcfa134d3a6f"
+    },
+    {
+      "id": "element_f1456563fb917660",
+      "name": "Birthday cake",
+      "category": "Dining",
+      "classification": "Gift",
+      "view": "Front",
+      "path": "png/Dining/Birthday cake.Activity.Gift.Front_1.00.png",
+      "source": "elements/Dining/Birthday cake.Activity.Gift.Front_1.00.svg",
+      "sha256": "89886118cf4d1f6fcfc59ce3e0107defa540ee4bb5e932ccb79c71d4db2bd8fd"
+    },
+    {
+      "id": "element_51bd793e81e19397",
+      "name": "Bottle Beer",
+      "category": "Dining",
+      "classification": "Tableware",
+      "view": "Front",
+      "path": "png/Dining/Bottle Beer.Dining.Tableware.Front_1.00.png",
+      "source": "elements/Dining/Bottle Beer.Dining.Tableware.Front_1.00.svg",
+      "sha256": "e7b8443f90181a95c2a77e7bd23e0e4b742f26eb9434c0e2c11dc0488da0edd6"
+    },
+    {
+      "id": "element_fce5891dd791d2b7",
+      "name": "Bottled wine",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Bottled wine.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Bottled wine.Dining.Beverage.Front_1.00.svg",
+      "sha256": "2db54b987d935b8a9ed1fecc703ec0b5c465278586360f2d5ef1fb59a4c49a78"
+    },
+    {
+      "id": "element_30d1a212245e55aa",
+      "name": "Bread",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Bread.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Bread.Dining.Food.Front_1.00.svg",
+      "sha256": "e2fdcabcfc0fbaf09d07906dd35c5bf4528c64317384e2f06892cc4d56fff1ee"
+    },
+    {
+      "id": "element_e3b518e60ab84b7d",
+      "name": "Bubble tea",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Bubble tea.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Bubble tea.Dining.Beverage.Front_1.00.svg",
+      "sha256": "433eaa299faa8dc4fe4bc53f2aa207a46a394414768abd2e7ff63ce5783597d0"
+    },
+    {
+      "id": "element_18376514188007e1",
+      "name": "Burger",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Burger.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Burger.Dining.Food.Front_1.00.svg",
+      "sha256": "bf828abe1ec9c9dbfd5b8b286d943d181fd43c99299e795c85241049c641b80b"
+    },
+    {
+      "id": "element_254289ddb128f0f9",
+      "name": "Cheese",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Cheese.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Cheese.Dining.Food.Front_1.00.svg",
+      "sha256": "cf1c18d68491a6135536259537ab37e08ce41a8c8a995cdb3847fca231d443a9"
+    },
+    {
+      "id": "element_05e8d4eaa9e5a87f",
+      "name": "Cocktail",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Cocktail.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Cocktail.Dining.Beverage.Front_1.00.svg",
+      "sha256": "12af0e58a8b743470528dc557c15d2a1a7a4005b3330265627cbfbfdf75d474d"
+    },
+    {
+      "id": "element_14d04676e79e9d03",
+      "name": "Coke",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Coke.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Coke.Dining.Beverage.Front_1.00.svg",
+      "sha256": "d917dce6bacb5f006f599f1f0b47cdea3581e96f242193ef99bf1592d741bd92"
+    },
+    {
+      "id": "element_a96e7b04271e2f41",
+      "name": "Cup Beer",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Cup Beer.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Cup Beer.Dining.Beverage.Front_1.00.svg",
+      "sha256": "dbe5cdbc2444adb58ada787a88111f41e8626b65651f5cc20efe8641f7b144fc"
+    },
+    {
+      "id": "element_73922c5e5463fb78",
+      "name": "Cup Wine 01",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Cup Wine 01.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Cup Wine 01.Dining.Beverage.Front_1.00.svg",
+      "sha256": "bb21c0f6b9542c1295df2df13d0a646c121449f961d6f33833620e540c4e6b6a"
+    },
+    {
+      "id": "element_37eded972605cbf0",
+      "name": "Cup Wine 02",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Cup Wine 02.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Cup Wine 02.Dining.Beverage.Front_1.00.svg",
+      "sha256": "262e3fddae9d546bd8e998076d185b8f899a24a3124609f014a09e97fa4327ef"
+    },
+    {
+      "id": "element_54a3ae6b94fab4e7",
+      "name": "Cupcake 01",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Cupcake 01.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Cupcake 01.Dining.Food.Front_1.00.svg",
+      "sha256": "220bc6c83aba6a01937a6512bef5706694e1311a980551fdcf557bc34d979eeb"
+    },
+    {
+      "id": "element_5a7cf01de86b92d7",
+      "name": "Cupcake 02",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Cupcake 02.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Cupcake 02.Dining.Food.Front_1.00.svg",
+      "sha256": "9c9266111ec9d3f1c330f9808c76f225326d5a8cc415a0afba47474b31e9d9fb"
+    },
+    {
+      "id": "element_dafc71160c2d40fe",
+      "name": "Cupcake 03",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Cupcake 03.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Cupcake 03.Dining.Food.Front_1.00.svg",
+      "sha256": "1438ceb9f4878f1ab5043db7dcfb64d58e4072f2e6c4559c644ade93128d897f"
+    },
+    {
+      "id": "element_bb4ce68e0439bd91",
+      "name": "French fries",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/French fries.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/French fries.Dining.Food.Front_1.00.svg",
+      "sha256": "a12316d9cbcd67db5d4650684d3771fcd05bf7add5223dfedd513c7279d91499"
+    },
+    {
+      "id": "element_f9cd88a954f52661",
+      "name": "Fried chicken",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Fried chicken.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Fried chicken.Dining.Food.Front_1.00.svg",
+      "sha256": "8abe6a26b1c7b193fb6c704c19985aafde35eae816e7038b4ba98e5bdfd46cd2"
+    },
+    {
+      "id": "element_a91e0eec9a35bce9",
+      "name": "Hotdog",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Hotdog.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Hotdog.Dining.Food.Front_1.00.svg",
+      "sha256": "341f5aa87978e233df9a6601ed1e29d2ac3c947d6c0c14d010118444c1f471b1"
+    },
+    {
+      "id": "element_4cf205c220d6360e",
+      "name": "Ice Cream 01",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Ice Cream 01.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Ice Cream 01.Dining.Food.Front_1.00.svg",
+      "sha256": "e7119d2eebfa64a71e1708487f63e1265399b2e6038546b19ff5c8f17258cee9"
+    },
+    {
+      "id": "element_d705fd14be067a8a",
+      "name": "Ice Cream 02",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Ice Cream 02.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Ice Cream 02.Dining.Food.Front_1.00.svg",
+      "sha256": "c6646cf7c5d4574331fb2aa287f55bf1e6626c9c0f1af83009a5d015b022d615"
+    },
+    {
+      "id": "element_8c3829e4b615babc",
+      "name": "Ice Cream 03",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Ice Cream 03.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Ice Cream 03.Dining.Food.Front_1.00.svg",
+      "sha256": "32a9655739620a465c8b2c15ba8b7da6fafb0d8744ce3e8143cba2947d57550c"
+    },
+    {
+      "id": "element_0086bffde2dca09c",
+      "name": "Ice Cream 04",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Ice Cream 04.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Ice Cream 04.Dining.Food.Front_1.00.svg",
+      "sha256": "58ba09a606114f8c3f334a4da7b6db3d469bc2fc897cc81c8d986b9e29e72495"
+    },
+    {
+      "id": "element_392797983d5e7109",
+      "name": "Ice Cream 05",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Ice Cream 05.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Ice Cream 05.Dining.Food.Front_1.00.svg",
+      "sha256": "57ef63d76a3f1c509443a92083e920f50098265cbcd893e4cc3aaa1cb806980d"
+    },
+    {
+      "id": "element_6b16d17d1dfe2507",
+      "name": "Juice",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Juice.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Juice.Dining.Beverage.Front_1.00.svg",
+      "sha256": "92e35999b4a416cf5bc32ce9547c93cb2feb1523574522bde3fb990fa79df0c7"
+    },
+    {
+      "id": "element_584ea10eb8f16410",
+      "name": "Lays Chips",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Lays Chips.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Lays Chips.Dining.Food.Front_1.00.svg",
+      "sha256": "a3b5554afe2f2b258069a5104ad063ab9ecc1c70f00c5b0f11b3ff34843df34a"
+    },
+    {
+      "id": "element_f67d7f25c50efe87",
+      "name": "Mineral water",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/Mineral water.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/Mineral water.Dining.Beverage.Front_1.00.svg",
+      "sha256": "51c1a464604c3d618cebd2f3292185d2207e27660e623e2a5ee29903955d561e"
+    },
+    {
+      "id": "element_68b48bce0879331c",
+      "name": "Noodle",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Noodle.Dining.Food.Front_1.00ate.png",
+      "source": "elements/Dining/Noodle.Dining.Food.Front_1.00ate.svg",
+      "sha256": "fa180c4d22b36c373a0c4366b6bd237dbea70ad9ad6168ffc3bfe2fc39828df9"
+    },
+    {
+      "id": "element_b5914b4743c2624c",
+      "name": "Pringles Chips",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Pringles Chips.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Pringles Chips.Dining.Food.Front_1.00.svg",
+      "sha256": "19397b1712d5eee681691c70c13c628928e2719354c30d3f15c7e3655bc98188"
+    },
+    {
+      "id": "element_cc85c077ec34f5c0",
+      "name": "Pumpkin 01",
+      "category": "Dining",
+      "classification": "Raw",
+      "view": "Front",
+      "path": "png/Dining/Pumpkin 01.Dining.Raw.Front_1.00.png",
+      "source": "elements/Dining/Pumpkin 01.Dining.Raw.Front_1.00.svg",
+      "sha256": "3f13120423692cbddbb660357c2eeafda21c96e0d31c76e9f8c06acec525df42"
+    },
+    {
+      "id": "element_d8d9c3c2fff87356",
+      "name": "Pumpkin 02",
+      "category": "Dining",
+      "classification": "Raw",
+      "view": "Front",
+      "path": "png/Dining/Pumpkin 02.Dining.Raw.Front_1.00.png",
+      "source": "elements/Dining/Pumpkin 02.Dining.Raw.Front_1.00.svg",
+      "sha256": "f663d27624806db2f6eef08d9e1c8305b7089ee44dab4a7e37af4b63c853fab7"
+    },
+    {
+      "id": "element_8c419f5b694c4265",
+      "name": "Pumpkin 03",
+      "category": "Dining",
+      "classification": "Raw",
+      "view": "Front",
+      "path": "png/Dining/Pumpkin 03.Dining.Raw.Front_1.00.png",
+      "source": "elements/Dining/Pumpkin 03.Dining.Raw.Front_1.00.svg",
+      "sha256": "2df8f60ed61f59ec3e9bf3eaf329fa8eef6699dd8eae541cf24331a522076254"
+    },
+    {
+      "id": "element_4eb8987bfaa0ec5b",
+      "name": "Roast turkey",
+      "category": "Dining",
+      "classification": "Gift",
+      "view": "Front",
+      "path": "png/Dining/Roast turkey.Activity.Gift.Front_1.00.png",
+      "source": "elements/Dining/Roast turkey.Activity.Gift.Front_1.00.svg",
+      "sha256": "7044bcf6994dffc93629d4c0aa046f9582c2dfe2c05b229102f9280b323ba1a0"
+    },
+    {
+      "id": "element_cd576af3a5bd8eec",
+      "name": "Salad 02",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Salad 02.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Salad 02.Dining.Food.Front_1.00.svg",
+      "sha256": "5c752a517106241180f006fef5b007c94d875edf9b4f36b15b86aa56b94fcfe4"
+    },
+    {
+      "id": "element_e9c57fa201c63d50",
+      "name": "Salad",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Salad.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Salad.Dining.Food.Front_1.00.svg",
+      "sha256": "762e59af7ec71e404a6d4ab6364bb38cd6b98e947d9ba4af3177acdd5c124fba"
+    },
+    {
+      "id": "element_94cbe9e260e68589",
+      "name": "Sandwich",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Sandwich.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Sandwich.Dining.Food.Front_1.00.svg",
+      "sha256": "ad9b58bd275936a2bfe906e941b55da89456361fa654aa084e31739231c5f347"
+    },
+    {
+      "id": "element_f1cca5df6a3ee23c",
+      "name": "Sauce bottle set",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Sauce bottle set.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Sauce bottle set.Dining.Food.Front_1.00.svg",
+      "sha256": "32c911f49776efef643b23319416a88821dce87a0ba4e60859af7b35a019ef51"
+    },
+    {
+      "id": "element_ea320838c500379d",
+      "name": "Sauce bottle",
+      "category": "Dining",
+      "classification": "Tableware",
+      "view": "Front",
+      "path": "png/Dining/Sauce bottle.Dining.Tableware.Front_1.00.png",
+      "source": "elements/Dining/Sauce bottle.Dining.Tableware.Front_1.00.svg",
+      "sha256": "3e3bc4ef46eb76181b38d4d9ede4f05cd86455655f8825854b5bf16e076825c0"
+    },
+    {
+      "id": "element_9f7f381c00d4fdd4",
+      "name": "Taco",
+      "category": "Dining",
+      "classification": "Food",
+      "view": "Front",
+      "path": "png/Dining/Taco.Dining.Food.Front_1.00.png",
+      "source": "elements/Dining/Taco.Dining.Food.Front_1.00.svg",
+      "sha256": "5d533ec10730dfe952ffa1015d30c5ed3e21900f9a50c82857b819eb2c16e6ff"
+    },
+    {
+      "id": "element_6d11010695118ace",
+      "name": "XO",
+      "category": "Dining",
+      "classification": "Beverage",
+      "view": "Front",
+      "path": "png/Dining/XO.Dining.Beverage.Front_1.00.png",
+      "source": "elements/Dining/XO.Dining.Beverage.Front_1.00.svg",
+      "sha256": "68008dc8dddc0d99ede44e91794ac7de5b493b99e105647a78b06f2b29f4fda0"
+    },
+    {
+      "id": "element_abeaac8d4af40a7b",
+      "name": "Air Conditioner",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Air Conditioner.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Air Conditioner.Electrical.Office.Front_1.00.svg",
+      "sha256": "a739b4a85e0e3ee04cc9861cb9cd8a651f03110b73aa8375b550956ddda8b5e1"
+    },
+    {
+      "id": "element_dcbbafd26ca92e58",
+      "name": "Built-in oven",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Built-in oven.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Built-in oven.Electrical.Office.Front_1.00.svg",
+      "sha256": "cbfcdedb85e5e2abfeb07ff2d4cd0c3c183c3705823c6370488aaba51f73b017"
+    },
+    {
+      "id": "element_a5cb6abae3acde5d",
+      "name": "Calculator 01",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Calculator 01.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Calculator 01.Electrical.Office.Front_1.00.svg",
+      "sha256": "96610168fd6b2bc84b23d7b253e9135614898ff2878a685f62c4879733f68fd7"
+    },
+    {
+      "id": "element_8eb4b8d0f06a1f62",
+      "name": "Calculator 02",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Calculator 02.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Calculator 02.Electrical.Office.Front_1.00.svg",
+      "sha256": "aa69b47ddef52adfef15dc41bb70b4a22c1154a1ff2038c0987ecaca040ec6bf"
+    },
+    {
+      "id": "element_8b8abff70dfc2dc5",
+      "name": "Ceiling lamp",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Ceiling lamp.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Ceiling lamp.Electrical.Office.Front_1.00.svg",
+      "sha256": "5fa4c7f58257899bf582e8b655bffbc0421365d788171d6c3291463ee385dd85"
+    },
+    {
+      "id": "element_ca870f4b9b56f977",
+      "name": "Cellphone",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Cellphone.Electrical.Office.Front_1.00-1.png",
+      "source": "elements/Electrical/Cellphone.Electrical.Office.Front_1.00-1.svg",
+      "sha256": "d7a3ac807184d0d1b7a87c29b34e09844ecbe0cc5b6c1215b1d10cc4abc45675"
+    },
+    {
+      "id": "element_9782b09e6b7a11ab",
+      "name": "Cellphone",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Cellphone.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Cellphone.Electrical.Office.Front_1.00.svg",
+      "sha256": "9a99921e53bb4ea3b54fc6d89e83a496ee19a98186f4f56f005fce6d7a603ba2"
+    },
+    {
+      "id": "element_da29887d3922f873",
+      "name": "Cellphone",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Cellphone.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Cellphone.Electrical.Office.Side_1.00.svg",
+      "sha256": "8743faa8bc419090d36f021f23b24688c3248cb262f1865aa732beef673f7971"
+    },
+    {
+      "id": "element_e47eb0a3889e06ac",
+      "name": "Desktop",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Back side",
+      "path": "png/Electrical/Desktop.Electrical.Office.Back side_1.00late.png",
+      "source": "elements/Electrical/Desktop.Electrical.Office.Back side_1.00late.svg",
+      "sha256": "9e187895a97b7dfa1fb66a71396f744b6502ca87b58e6229c5decaeba622486c"
+    },
+    {
+      "id": "element_09e83b3063397707",
+      "name": "Desktop",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Back",
+      "path": "png/Electrical/Desktop.Electrical.Office.Back_1.00.png",
+      "source": "elements/Electrical/Desktop.Electrical.Office.Back_1.00.svg",
+      "sha256": "d12fa04cb03beedc7eeb2e5f5733158e9231be2a110280111a49b05237ac25a9"
+    },
+    {
+      "id": "element_f524deab44781459",
+      "name": "Desktop",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Desktop.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Desktop.Electrical.Office.Front_1.00.svg",
+      "sha256": "acc2697b60721982c2bc01b93d455ad4a631eb57e28c9d6508bbbf4ad0a949e6"
+    },
+    {
+      "id": "element_96b3f3b798e3ac4f",
+      "name": "Desktop",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Desktop.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Desktop.Electrical.Office.Side_1.00.svg",
+      "sha256": "6f53b8cd2b3e2b0e4909296991f62b8d884ce61ebd1d79ed622c76c92b36766a"
+    },
+    {
+      "id": "element_ffb52d7c3af0f0d5",
+      "name": "Electric kettle 01",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Electric kettle 01.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Electric kettle 01.Electrical.Office.Front_1.00.svg",
+      "sha256": "3ca67f18caffd42e4255ba05868ce242e69c77b5a3fbe92c2c94e5cec5799814"
+    },
+    {
+      "id": "element_41546fc70633ff6c",
+      "name": "Electric kettle 02",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Electric kettle 02.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Electric kettle 02.Electrical.Office.Front_1.00.svg",
+      "sha256": "bd3688845f0729245cef0f3a56652ec1d7bc17e7c12bb8ee7c4b9bfb74ac5e97"
+    },
+    {
+      "id": "element_b572418c6ce944b7",
+      "name": "Fan",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Fan.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Fan.Electrical.Office.Front_1.00.svg",
+      "sha256": "ce95a56557e34bf7fb4f9b64d59dd67d85af434e621c3c18742c4002c0840e23"
+    },
+    {
+      "id": "element_991d553bcf33e0ae",
+      "name": "Fan",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Fan.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Fan.Electrical.Office.Side_1.00.svg",
+      "sha256": "1d6f2aa74e6a64e9fa20c4e80cdeab5efcf2f2611abc35c154949861e8d8dd6f"
+    },
+    {
+      "id": "element_b33d1569637daa6c",
+      "name": "Game controller",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Game controller.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Game controller.Electrical.Office.Front_1.00.svg",
+      "sha256": "2c3e4f4d7f5cbb9e4d274b6ed81a0924476c5978fbb9b884c1e5e571496bed4a"
+    },
+    {
+      "id": "element_3da41734bacd1893",
+      "name": "Game controller",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Game controller.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Game controller.Electrical.Office.Side_1.00.svg",
+      "sha256": "37abf3732d3ed72cb142a6b1729813834ff9de0f4663d0beb8c61e70765b4681"
+    },
+    {
+      "id": "element_1838e4d774e4d439",
+      "name": "Lamp 01",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Lamp 01.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Lamp 01.Electrical.Office.Front_1.00.svg",
+      "sha256": "948ad60d37ce3a1247c8370fbd5a7b52127c30be58d705ac911bf7b608fca315"
+    },
+    {
+      "id": "element_93f51dedc70efdb0",
+      "name": "Lamp 02",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Lamp 02.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Lamp 02.Electrical.Office.Front_1.00.svg",
+      "sha256": "882ade978780a8235b12b7904b34d49ef1788e7f66f02d7e6a5d9f0266d50896"
+    },
+    {
+      "id": "element_f3b0e084455de1da",
+      "name": "Laptop",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Back side",
+      "path": "png/Electrical/Laptop.Electrical.Office.Back side_1.00.png",
+      "source": "elements/Electrical/Laptop.Electrical.Office.Back side_1.00.svg",
+      "sha256": "bd46b9055c33b1079e82285fb64769827101417a611539cbbb0494fc1ac76c15"
+    },
+    {
+      "id": "element_46dccf3364bfd742",
+      "name": "Laptop",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Back",
+      "path": "png/Electrical/Laptop.Electrical.Office.Back_1.00.png",
+      "source": "elements/Electrical/Laptop.Electrical.Office.Back_1.00.svg",
+      "sha256": "54beea2b33a643582a098cea855536004d5e30a29fb77f0c41f42e8f826749e7"
+    },
+    {
+      "id": "element_5afb711162915549",
+      "name": "Laptop",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Laptop.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Laptop.Electrical.Office.Front_1.00.svg",
+      "sha256": "406817e6d12a692fbc784185f344f1fc096c2ecf98ec0b5ddfb6a44483476ce2"
+    },
+    {
+      "id": "element_b6967531de163e78",
+      "name": "Laptop",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Laptop.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Laptop.Electrical.Office.Side_1.00.svg",
+      "sha256": "6e38dbbd56f785c043fe74056156f8b2b2f66904374a2ef27f798cce41f0c184"
+    },
+    {
+      "id": "element_9b270ca5290610dd",
+      "name": "Printer",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Printer.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Printer.Electrical.Office.Front_1.00.svg",
+      "sha256": "25b655dc990d2878c824f2d3670da0eb9fd0310597cb0a19d70adc43db396aec"
+    },
+    {
+      "id": "element_f1e338857f406e78",
+      "name": "Printer",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Printer.Electrical.Office.Front_1.01.png",
+      "source": "elements/Electrical/Printer.Electrical.Office.Front_1.01.svg",
+      "sha256": "fda9a57cd32b73962b47a5b86210ae66867a0cbf1b4a2d339f786358e5e53fff"
+    },
+    {
+      "id": "element_0b7a16461d02481e",
+      "name": "Printer",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Printer.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Printer.Electrical.Office.Side_1.00.svg",
+      "sha256": "cb1b60f5637920d6779b221ebdb0d8282aa21d09feb265104af575cf0689f8da"
+    },
+    {
+      "id": "element_0421e4cff8d693e1",
+      "name": "Printer",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Printer.Electrical.Office.Side_1.01.png",
+      "source": "elements/Electrical/Printer.Electrical.Office.Side_1.01.svg",
+      "sha256": "b4e87f5033a3528192e45c495b5f5267fc134368a23aec4014b2f59545f4fe63"
+    },
+    {
+      "id": "element_9c0cba56ff06771d",
+      "name": "Projector",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Projector.Electrical.Office.Front_1.00-1.png",
+      "source": "elements/Electrical/Projector.Electrical.Office.Front_1.00-1.svg",
+      "sha256": "58e71ce9301dcd4a2f8283286420bd323cc1c856da1e86bb244df6030765cb72"
+    },
+    {
+      "id": "element_cf027c4e06852b6c",
+      "name": "Projector",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Projector.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Projector.Electrical.Office.Front_1.00.svg",
+      "sha256": "6405ac2bbe5498c235d0b28d96f7f2e9d4ba3f981561f04bb38ad57e03f4e05b"
+    },
+    {
+      "id": "element_11715a6de52e29c9",
+      "name": "Projector",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Projector.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Projector.Electrical.Office.Side_1.00.svg",
+      "sha256": "b373f1f2a841289d0f755ae2d147c9f66cfc96d9f176d59c083d41420de8e341"
+    },
+    {
+      "id": "element_77cf9a57c36e4574",
+      "name": "Range Hoods",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Range Hoods.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Range Hoods.Electrical.Office.Front_1.00.svg",
+      "sha256": "4d599ad405edea139e310fbb3ced11c41584f3c00f8f8ccc12673909d953bac5"
+    },
+    {
+      "id": "element_940961cac9c847f3",
+      "name": "Refrigerator",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Refrigerator.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Refrigerator.Electrical.Office.Front_1.00.svg",
+      "sha256": "2bce849a3859b1e02613eed2dc23a521368e6a84dd8f8a1e3807cb1e17598d44"
+    },
+    {
+      "id": "element_bdc531f62ba22adb",
+      "name": "Refrigerator",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Refrigerator.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Refrigerator.Electrical.Office.Side_1.00.svg",
+      "sha256": "21652fb2024707142cd2d6802cc09b40a03617f43c0f5271de1052ce9397577d"
+    },
+    {
+      "id": "element_9beb3dabbe899fff",
+      "name": "Server",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Server.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Server.Electrical.Office.Front_1.00.svg",
+      "sha256": "ea8b1348f069354a48028676fc71d9f841adaad4575e2ac1babac81c9b3143fe"
+    },
+    {
+      "id": "element_a6a2b63cf2367589",
+      "name": "Server",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Server.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Server.Electrical.Office.Side_1.00.svg",
+      "sha256": "77c525cd98e6c327e647c1cbedb5e431bc7e1f85dc6b3e78d0baa03bc8aaa89e"
+    },
+    {
+      "id": "element_2d26a2e83c7f8ad0",
+      "name": "Sound Box",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Sound Box.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Sound Box.Electrical.Office.Front_1.00.svg",
+      "sha256": "ae5321b76a4a493eebb0fe1251d27f7b33a7f7524a1115c49060175104edcc53"
+    },
+    {
+      "id": "element_ea9ce8ad3ecae60d",
+      "name": "Sound Box",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Sound Box.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Sound Box.Electrical.Office.Side_1.00.svg",
+      "sha256": "84e62f71bc1cc2ba86efdd049b938570827943d32528cb2d4315d78d392cdb17"
+    },
+    {
+      "id": "element_a6b9a87376fb0284",
+      "name": "Standing lamp 01",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Standing lamp 01.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Standing lamp 01.Electrical.Office.Front_1.00.svg",
+      "sha256": "1455f31334bba488c06f921fbe52cf9c0dd3dc69e8ab5bafecb0fadc6b37dfcd"
+    },
+    {
+      "id": "element_f0a2dd89ebd8800c",
+      "name": "Standing lamp 02",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Standing lamp 02.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Standing lamp 02.Electrical.Office.Front_1.00.svg",
+      "sha256": "0a8f25e9e67588f1c214f44c55b92e49c169027b3747b939b96af76f9955b573"
+    },
+    {
+      "id": "element_9067fda6dcf9e824",
+      "name": "TV",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/TV.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/TV.Electrical.Office.Front_1.00.svg",
+      "sha256": "3e273bf156cba911294a6bb98d73d2042d4167fa34af3ab77dc814eb3bd37eae"
+    },
+    {
+      "id": "element_1db2ca666da03396",
+      "name": "Tablet",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Tablet.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Tablet.Electrical.Office.Side_1.00.svg",
+      "sha256": "b7ff0f1084f5fdeaf2d638caa5d7983f1228031ec032f0c30962befcfc1afb8d"
+    },
+    {
+      "id": "element_9e3c8b9fb3a6a468",
+      "name": "Toaster",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Toaster.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Toaster.Electrical.Office.Front_1.00.svg",
+      "sha256": "efbcb53f24bdcb4d3563bbe9501a5f765aa8dffaf2d06903f9a396a43ab0f90e"
+    },
+    {
+      "id": "element_19255237b2c9efa3",
+      "name": "Toaster",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Toaster.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Toaster.Electrical.Office.Side_1.00.svg",
+      "sha256": "e564e262343b766bd833421840cd538ec76a95cf6ce9175b191d99000c873f01"
+    },
+    {
+      "id": "element_9ecfbe543999529d",
+      "name": "Washing machine",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Washing machine.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Washing machine.Electrical.Office.Front_1.00.svg",
+      "sha256": "78f6fa20043ae5d1b8dc0378b5597dc4dc060933e7ce24be6ba081d5f0061846"
+    },
+    {
+      "id": "element_9b94d8e263542859",
+      "name": "Washing machine",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Washing machine.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Washing machine.Electrical.Office.Side_1.00.svg",
+      "sha256": "a7c716cda74089371efe09d5eeb1eaffa1c49a9095cd821e38407843ebefff2f"
+    },
+    {
+      "id": "element_63159b8414ad5227",
+      "name": "Water dispenser",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Electrical/Water dispenser.Electrical.Office.Front_1.00.png",
+      "source": "elements/Electrical/Water dispenser.Electrical.Office.Front_1.00.svg",
+      "sha256": "18bfe3d4b05fffc776faad83fa8ac198d713685148e4077f74ec32b9e9b69028"
+    },
+    {
+      "id": "element_df73eb084666cfb2",
+      "name": "Water dispenser",
+      "category": "Electrical",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Electrical/Water dispenser.Electrical.Office.Side_1.00.png",
+      "source": "elements/Electrical/Water dispenser.Electrical.Office.Side_1.00.svg",
+      "sha256": "9cadc3365bbc2ee0985270ccfdd908ab415e25a104741e7ee58c231ed66d62cb"
+    },
+    {
+      "id": "element_139bb327aa6344e4",
+      "name": "Armchair 01",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Armchair 01.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Armchair 01.Furniture.Life.Front_1.00.svg",
+      "sha256": "218ea2927555c48a523e220fb570f89376276aa2cf1b0832180cf21894ba3961"
+    },
+    {
+      "id": "element_bbb2ac021b921761",
+      "name": "Armchair 01",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Armchair 01.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Armchair 01.Furniture.Life.Side_1.00.svg",
+      "sha256": "cef8f86074afa17dc034ad10d644d69f4c498e5c72c5de2c74b289fdaf56af7e"
+    },
+    {
+      "id": "element_e613fe845daa8df3",
+      "name": "Armchair 02",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Armchair 02.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Armchair 02.Furniture.Life.Front_1.00.svg",
+      "sha256": "cb6be700bda8566371e1d33d51d9c57f6e353094f944f00919aeb8df896efd70"
+    },
+    {
+      "id": "element_2162ec460c52f805",
+      "name": "Armchair 02",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Armchair 02.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Armchair 02.Furniture.Life.Side_1.00.svg",
+      "sha256": "30c976092d837e336b2cf0000f10568be6e6ddd4f8f8f3735cfbfba69b9681f3"
+    },
+    {
+      "id": "element_cada81c6dc18d61e",
+      "name": "Backchair",
+      "category": "Furniture",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Furniture/Backchair.Furniture.Office.Front_1.00.png",
+      "source": "elements/Furniture/Backchair.Furniture.Office.Front_1.00.svg",
+      "sha256": "1b6f09ff6703009fea691ad33ae70f27bf72083a7c59581f0a7e73147630f1ac"
+    },
+    {
+      "id": "element_361f7ca4ed53fe8d",
+      "name": "Backchair",
+      "category": "Furniture",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Furniture/Backchair.Furniture.Office.Side_1.00.png",
+      "source": "elements/Furniture/Backchair.Furniture.Office.Side_1.00.svg",
+      "sha256": "8b14e840ba8e5aed75268f9fdfc9e846f45502e0a098c09e4e561988267512df"
+    },
+    {
+      "id": "element_90a22e1b2521844a",
+      "name": "Bed",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Bed.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Bed.Furniture.Life.Front_1.00.svg",
+      "sha256": "5137d08f26722d4cca5ad81be0ffffbb29970126ba960cb462edfc97a95710b3"
+    },
+    {
+      "id": "element_b70f79ea09f82b48",
+      "name": "Bed",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Bed.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Bed.Furniture.Life.Side_1.00.svg",
+      "sha256": "e667edcc05d1ae3089df67126b9c54705b12418ca668f97793123c608b0675ec"
+    },
+    {
+      "id": "element_83cfc42b44256ddd",
+      "name": "Bookshelf",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Bookshelf.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Bookshelf.Furniture.Life.Front_1.00.svg",
+      "sha256": "5461e167832662905406b3d18483ac44b5dd79ba8f54fba9fe7e905fb0437708"
+    },
+    {
+      "id": "element_82905c3648dc014d",
+      "name": "Bookshelf",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Bookshelf.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Bookshelf.Furniture.Life.Side_1.00.svg",
+      "sha256": "a2ca950b1a538021cc6f3e8bf2fc9f67d6be1189ff6ab5686438ed91968df33f"
+    },
+    {
+      "id": "element_26665575180b9433",
+      "name": "Cabinet",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Cabinet.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Cabinet.Furniture.Life.Front_1.00.svg",
+      "sha256": "0e6806088f9d9f3044fd8af3ba4c28092c87f4f464879e540168212b85307d1b"
+    },
+    {
+      "id": "element_fb79eafbf66a5a04",
+      "name": "Cabinet",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Cabinet.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Cabinet.Furniture.Life.Side_1.00.svg",
+      "sha256": "28d188f0f2176155191f6e08221f56930099d13cafbf2e05a7896a01cde358bb"
+    },
+    {
+      "id": "element_4f09c92f1501ad4a",
+      "name": "Coat stand 01",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Coat stand 01.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Coat stand 01.Furniture.Life.Front_1.00.svg",
+      "sha256": "feb15b7be5f9b6eb8a53a271d06da8a5bbd5d251be86f7c348cf926ed49c94b0"
+    },
+    {
+      "id": "element_501615c50e2a856f",
+      "name": "Coat stand 02",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Coat stand 02.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Coat stand 02.Furniture.Life.Front_1.00.svg",
+      "sha256": "d537cd52f47ec2d164d9055d2c9fac99eecdbd450181f6872b546e0e4545783e"
+    },
+    {
+      "id": "element_63412af5a84d493a",
+      "name": "Coat stand 03",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Coat stand 03.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Coat stand 03.Furniture.Life.Front_1.00.svg",
+      "sha256": "12e5305b312f7736c4e11c343983c9fc88f2f4c40d11be726bd36f6d751a10d3"
+    },
+    {
+      "id": "element_9fb8e70934afce50",
+      "name": "Curtain",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Curtain.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Curtain.Furniture.Life.Front_1.00.svg",
+      "sha256": "4512a40d1220853d28b6e049e9580296ed0028ac951233ead6909c7e6bbcb1cc"
+    },
+    {
+      "id": "element_0c48bbeceb8cb7d0",
+      "name": "Dinning table",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Dinning table.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Dinning table.Furniture.Life.Front_1.00.svg",
+      "sha256": "28952e08b486320a5ec9fa420ab15fbd90f355adcdcdafbfb9197d10440412b6"
+    },
+    {
+      "id": "element_c26ad9436b55f06d",
+      "name": "Dinning table",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Dinning table.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Dinning table.Furniture.Life.Side_1.00.svg",
+      "sha256": "f7a19194b468fe554328e7b92d4640e43841cd3beb1b55ef9e34aab8f0d6e07f"
+    },
+    {
+      "id": "element_2308722f1e7c7d1d",
+      "name": "Door",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Door.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Door.Furniture.Life.Front_1.00.svg",
+      "sha256": "5ab237cd9b8580ecfc8e3c2f95efe571115bf8bb6366ebc0bf04e585c4be2524"
+    },
+    {
+      "id": "element_15c03c7cf8f0e11f",
+      "name": "Kitchen counter",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Kitchen counter.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Kitchen counter.Furniture.Life.Front_1.00.svg",
+      "sha256": "3ae12b8428fd7e25c372e272cced624a56ad5b08e5fdfc4d37a014129523ed75"
+    },
+    {
+      "id": "element_81f59638f5fa00cc",
+      "name": "Office Chair",
+      "category": "Furniture",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Furniture/Office Chair.Furniture.Office.Front_1.00e.png",
+      "source": "elements/Furniture/Office Chair.Furniture.Office.Front_1.00e.svg",
+      "sha256": "7744b14c38dca7cc698e3fa382e3682f6d323b3de9c9c57e9cde2ff82503786e"
+    },
+    {
+      "id": "element_1db784ab07f0a386",
+      "name": "Office Chair",
+      "category": "Furniture",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Furniture/Office Chair.Furniture.Office.Side_1.00.png",
+      "source": "elements/Furniture/Office Chair.Furniture.Office.Side_1.00.svg",
+      "sha256": "7578a3c03b17cfd8fbb491744c510201a8b4f36622e54a41f9c1d7679edd944b"
+    },
+    {
+      "id": "element_896902711e690b89",
+      "name": "Office Table",
+      "category": "Furniture",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Furniture/Office Table.Furniture.Office.Front_1.00emplate.png",
+      "source": "elements/Furniture/Office Table.Furniture.Office.Front_1.00emplate.svg",
+      "sha256": "a775eacdd8004c004cae3be1f1ebc556452209c7d65326ce55f4e8165e3a0dca"
+    },
+    {
+      "id": "element_e7f125da04bcef61",
+      "name": "Office Table",
+      "category": "Furniture",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Furniture/Office Table.Furniture.Office.Side_1.00.png",
+      "source": "elements/Furniture/Office Table.Furniture.Office.Side_1.00.svg",
+      "sha256": "d5b7b762966829db12073fff3a3d8847d506e573ec6ac63945c667f17bfa2262"
+    },
+    {
+      "id": "element_e5532d3520bfb742",
+      "name": "Round table",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Round table.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Round table.Furniture.Life.Front_1.00.svg",
+      "sha256": "eaa090084977c055443d70c2b16cb9ad808981057f812d5e6a8e23ae8b197df4"
+    },
+    {
+      "id": "element_4168bedcb5389cb9",
+      "name": "Security box",
+      "category": "Furniture",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Furniture/Security box.Furniture.Office.Front_1.00.png",
+      "source": "elements/Furniture/Security box.Furniture.Office.Front_1.00.svg",
+      "sha256": "bc87077831eabd8cc6ad22cda35a5a54853ba88066ae1d0e29bbfd76b6b1ee22"
+    },
+    {
+      "id": "element_5552f6b1fbe1c781",
+      "name": "Security box",
+      "category": "Furniture",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Furniture/Security box.Furniture.Office.Side_1.00.png",
+      "source": "elements/Furniture/Security box.Furniture.Office.Side_1.00.svg",
+      "sha256": "9b9f4c93c4a588258b4fb5212893942c57dbb708102661b6734cd876bfc3f32b"
+    },
+    {
+      "id": "element_84e32c789df4e3ef",
+      "name": "Sofa",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Sofa.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Sofa.Furniture.Life.Front_1.00.svg",
+      "sha256": "012e6c0274171b8fc03500fc8935f805e9747f5dce2e0fd76cc62f00acfdeb61"
+    },
+    {
+      "id": "element_42de051304ef5822",
+      "name": "Sofa",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Sofa.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Sofa.Furniture.Life.Side_1.00.svg",
+      "sha256": "67cd679fa38d2e9a68ee2d1d2b8a0920bb7a97bc7fe623b886b712b5c4b0e703"
+    },
+    {
+      "id": "element_17ff5c7413786c7e",
+      "name": "Staircase",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Staircase.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Staircase.Furniture.Life.Front_1.00.svg",
+      "sha256": "6934e5a2d5f4d7ea10c3b21ebe649c6060cdba11903a5b676fb1a3b1d44be750"
+    },
+    {
+      "id": "element_d2b5cd348f2629db",
+      "name": "Stool",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Stool.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Stool.Furniture.Life.Front_1.00.svg",
+      "sha256": "da66a055d375f45349278d67275e5ec2828f5ac5b67cfd8b18a93b9f49d5c09f"
+    },
+    {
+      "id": "element_4405167bd36ff493",
+      "name": "TV bench",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/TV bench.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/TV bench.Furniture.Life.Front_1.00.svg",
+      "sha256": "0245663516c9756d0a993208f2194d105e1dd674110150174f38e2b275713020"
+    },
+    {
+      "id": "element_60f356dc5ed6940d",
+      "name": "Tablecloth",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Tablecloth.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Tablecloth.Furniture.Life.Front_1.00.svg",
+      "sha256": "004141c3adf1ea32e250406c588b3a4185f6ea9c4630da0eff5d1e1eda297cbf"
+    },
+    {
+      "id": "element_c090d71f1faa65df",
+      "name": "Tablecloth",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Tablecloth.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Tablecloth.Furniture.Life.Side_1.00.svg",
+      "sha256": "25759f6a405856de4bdab6b51d06637084b5d28b4f220eaeca8de8a89694d838"
+    },
+    {
+      "id": "element_294b30c3a2cfa6d5",
+      "name": "Wardrobe",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Furniture/Wardrobe.Furniture.Life.Front_1.00.png",
+      "source": "elements/Furniture/Wardrobe.Furniture.Life.Front_1.00.svg",
+      "sha256": "2b24fe576bdc56cc24736f45aa6e02fd7cce0f3857dcc91f4300549d11077d19"
+    },
+    {
+      "id": "element_be1864a6cc2871ca",
+      "name": "Wardrobe",
+      "category": "Furniture",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Furniture/Wardrobe.Furniture.Life.Side_1.00.png",
+      "source": "elements/Furniture/Wardrobe.Furniture.Life.Side_1.00.svg",
+      "sha256": "8ec3644aec0a50bce6f94f09c4b97ab4f7b4a791eb1dbe6b51495936a784da83"
+    },
+    {
+      "id": "element_f6bd0225ad464e52",
+      "name": "Alike",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/Alike.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/Alike.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "729eef999913f8e398c960c3eb7e20a0a83ee544faba1c0e8861d522c6b3cd2e"
+    },
+    {
+      "id": "element_50d8ac5f0151b51e",
+      "name": "Anchor point tool",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Anchor point tool.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Anchor point tool.Graphic.Objects.Front_1.00.svg",
+      "sha256": "7f8f2bb2867a89a2bfa6de63b46a436231955dcbb4e7470305d0de499217a893"
+    },
+    {
+      "id": "element_202113b9226526d9",
+      "name": "Bar Chart",
+      "category": "Graphic",
+      "classification": "Chart",
+      "view": "Front",
+      "path": "png/Graphic/Bar Chart.Graphic.Chart.Front_1.00.png",
+      "source": "elements/Graphic/Bar Chart.Graphic.Chart.Front_1.00.svg",
+      "sha256": "a9ebd06934a8d571827add201be4c7cd5d7554d34b34a9a19b15ba76ad253073"
+    },
+    {
+      "id": "element_7121a6095dbedcdc",
+      "name": "Boolean tool",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Boolean tool.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Boolean tool.Graphic.Objects.Front_1.00.svg",
+      "sha256": "5ca7221d7147bbbf8a1e5417b0ade61bb69d4d26dba9e6fc635c116e818b4b80"
+    },
+    {
+      "id": "element_cba4c2249a71863e",
+      "name": "Bulb",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Bulb.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Bulb.Graphic.Objects.Front_1.00.svg",
+      "sha256": "5c9055af15d1fe058f065667d5089f84b16ddf4534e496cd4b9e6541db853b0e"
+    },
+    {
+      "id": "element_b0929de7228d65f4",
+      "name": "CPU",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/CPU.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/CPU.Graphic.Objects.Front_1.00.svg",
+      "sha256": "0dc6fcf8a5373923c8ceacbb671576f4f7d5f8dff05a67f6799e6f2180b8a15b"
+    },
+    {
+      "id": "element_c562016267123c66",
+      "name": "CSS label",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/CSS label.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/CSS label.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "e6526773cbf88d87828d338e844ba8c44c435adcc3c8d8ab0ebba3b0a9fd02a8"
+    },
+    {
+      "id": "element_c5a38e42ddb9b6a5",
+      "name": "Code panel",
+      "category": "Graphic",
+      "classification": "View",
+      "view": "Front",
+      "path": "png/Graphic/Code panel.Graphic.View.Front_1.00.png",
+      "source": "elements/Graphic/Code panel.Graphic.View.Front_1.00.svg",
+      "sha256": "398d485bf3e1b3ae8a6d4e0ae648761ad0b0eced09a9dc33175e1dd9e0fa8e15"
+    },
+    {
+      "id": "element_5f494818a2312afe",
+      "name": "Coin",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Coin.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Coin.Graphic.Objects.Front_1.00.svg",
+      "sha256": "8a0ca4a86596c58f8f1ca71d806ced81a7d13824b5bc549939c3fcfc45b31ae4"
+    },
+    {
+      "id": "element_c383ff1319c27a24",
+      "name": "Color swatch",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Color swatch.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Color swatch.Graphic.Objects.Front_1.00.svg",
+      "sha256": "651c1aee3753f1c7a4569969ce5b6d3fd3e016ade7706a197441165c6dac6bdb"
+    },
+    {
+      "id": "element_ce85969aa6f973d9",
+      "name": "Data Panel",
+      "category": "Graphic",
+      "classification": "View",
+      "view": "Front",
+      "path": "png/Graphic/Data Panel.Graphic.View.Front_1.00.png",
+      "source": "elements/Graphic/Data Panel.Graphic.View.Front_1.00.svg",
+      "sha256": "fa363b91c6eaa3b2f4e29112f1470d8725d15e1e374873344580d2e837ea8126"
+    },
+    {
+      "id": "element_720d408e26b0c98b",
+      "name": "Data chart",
+      "category": "Graphic",
+      "classification": "View",
+      "view": "Front",
+      "path": "png/Graphic/Data chart.Graphic.View.Front_1.00.png",
+      "source": "elements/Graphic/Data chart.Graphic.View.Front_1.00.svg",
+      "sha256": "65a2a215496f7be1b1e2b95021438921e5dc4116216c9b2600583e60ead5c7d0"
+    },
+    {
+      "id": "element_ca96587d4666f484",
+      "name": "Exclamation",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/Exclamation.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/Exclamation.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "f4f5b659103c78af932e9580286a81ded19d3692a8ce402d53d05e5e1bd6ea11"
+    },
+    {
+      "id": "element_7a5355b19df39cfa",
+      "name": "Fingerprint",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/Fingerprint.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/Fingerprint.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "1152b4dd047aef52c4610a168d42ccf53a897b1c6441ea9fde03b68ba27d3d62"
+    },
+    {
+      "id": "element_84c9da623619d546",
+      "name": "Gear",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Gear.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Gear.Graphic.Objects.Front_1.00.svg",
+      "sha256": "28239166121467ee0f7c4745350d92810ea25f84e6586200e522b69c4aa90837"
+    },
+    {
+      "id": "element_7bfc60ba4a36b081",
+      "name": "HTML label",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/HTML label.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/HTML label.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "4ff3724e285dd9452141850c58c7032f297a3c8cbeefc83ad6ec3ec1fddedce8"
+    },
+    {
+      "id": "element_f28842048af8a365",
+      "name": "Histogram",
+      "category": "Graphic",
+      "classification": "Chart",
+      "view": "Front",
+      "path": "png/Graphic/Histogram.Graphic.Chart.Front_1.00.png",
+      "source": "elements/Graphic/Histogram.Graphic.Chart.Front_1.00.svg",
+      "sha256": "6ff21ff1518e88dd66de21b16770376c591884ed80d2cab1ed9577e03ec0fa33"
+    },
+    {
+      "id": "element_dd28a29983e05e2b",
+      "name": "Jigsaw",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Jigsaw.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Jigsaw.Graphic.Objects.Front_1.00.svg",
+      "sha256": "f1176a2a9cfb5a118fe78f0cf8dbadff584c628242bd1c5a58ddc795594abbe3"
+    },
+    {
+      "id": "element_65ceb54970f4e190",
+      "name": "Key",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Key.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Key.Graphic.Objects.Front_1.00.svg",
+      "sha256": "e3e5cb263f32446a58049e4c4c87aaffa964be9ba3ddf3dbfde9bbda185b242b"
+    },
+    {
+      "id": "element_ca67ba569d38522d",
+      "name": "Magnifying glass",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Magnifying glass.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Magnifying glass.Graphic.Objects.Front_1.00.svg",
+      "sha256": "6f41f4fac77cce90533adf639f37d48cb5cffca15dcef1776bd12fc92dba7d27"
+    },
+    {
+      "id": "element_29d8905f3dbaa8a4",
+      "name": "Molecule",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Molecule.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Molecule.Graphic.Objects.Front_1.00.svg",
+      "sha256": "99c56fc2d9f69a4ff356669397aff7a1645fb31541bcc5a2bb291c46dc548f2f"
+    },
+    {
+      "id": "element_e23f7ef84eb28258",
+      "name": "Money",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Money.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Money.Graphic.Objects.Front_1.00.svg",
+      "sha256": "6ea24a5f51cf06f197048d63ef502f2126d63f9e97a56021c3f5a2123eee0526"
+    },
+    {
+      "id": "element_f2bfadf02adaf07b",
+      "name": "Msg bubble",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/Msg bubble.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/Msg bubble.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "00de92ce27d07fad78ca1b3eb1f8564a38f52a613aa42fc23a82e6031adfc10f"
+    },
+    {
+      "id": "element_f52464e5093ba3af",
+      "name": "PHP bubble",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/PHP bubble.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/PHP bubble.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "8961463defa3a754a246098409f629dc3ceb5c51e5f259bf17863ba1093b6b58"
+    },
+    {
+      "id": "element_c81d452da93b38c3",
+      "name": "Palette",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Palette.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Palette.Graphic.Objects.Front_1.00.svg",
+      "sha256": "d7608eb8b7104b9ecf49ad76035d05021b9fc5cb56df6b4df37fb498efc26ea4"
+    },
+    {
+      "id": "element_264d2c8e0c0d39c1",
+      "name": "Paper plane",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Paper plane.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Paper plane.Graphic.Objects.Front_1.00.svg",
+      "sha256": "e697e0058bffc030d6db1085296b55ffb4d6c64eb56a36760b4a11647af319a8"
+    },
+    {
+      "id": "element_c8163e27910ede0a",
+      "name": "Pencil",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Pencil.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Pencil.Graphic.Objects.Front_1.00.svg",
+      "sha256": "f1fce2f60b3ac5201754ad2c452af6bef52e5501e04208b091188c88ee16a317"
+    },
+    {
+      "id": "element_8c05dd89a56b806c",
+      "name": "Pie chart",
+      "category": "Graphic",
+      "classification": "Chart",
+      "view": "Front",
+      "path": "png/Graphic/Pie chart.Graphic.Chart.Front_1.00.png",
+      "source": "elements/Graphic/Pie chart.Graphic.Chart.Front_1.00.svg",
+      "sha256": "3265e773b587deb376b2eedbfce6f280867c0a1da05b10b9d7cbf8c074c609f8"
+    },
+    {
+      "id": "element_cdbc4d35d9453237",
+      "name": "Planet",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Planet.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Planet.Graphic.Objects.Front_1.00.svg",
+      "sha256": "cc958653440f35b20fe10eb12d9b0c0b2a2edf129de6283da5361169288a4cf3"
+    },
+    {
+      "id": "element_18d1b45b01be8699",
+      "name": "Radial Bar Chart",
+      "category": "Graphic",
+      "classification": "Chart",
+      "view": "Front",
+      "path": "png/Graphic/Radial Bar Chart.Graphic.Chart.Front_1.00.png",
+      "source": "elements/Graphic/Radial Bar Chart.Graphic.Chart.Front_1.00.svg",
+      "sha256": "50b03be0a93fda578ef81ce5cbb586bd1abdb68faf74f8e7644814b5a9aecb6a"
+    },
+    {
+      "id": "element_d9855ba5f4775be3",
+      "name": "Rating chart",
+      "category": "Graphic",
+      "classification": "View",
+      "view": "Front",
+      "path": "png/Graphic/Rating chart.Graphic.View.Front_1.00.png",
+      "source": "elements/Graphic/Rating chart.Graphic.View.Front_1.00.svg",
+      "sha256": "f6da262cec7250f5fc4c7c20c96030c83ee27bc84be309681f81da28813ed974"
+    },
+    {
+      "id": "element_88366241777ce0ed",
+      "name": "Ringdiagram",
+      "category": "Graphic",
+      "classification": "Chart",
+      "view": "Front",
+      "path": "png/Graphic/Ringdiagram.Graphic.Chart.Front_1.00.png",
+      "source": "elements/Graphic/Ringdiagram.Graphic.Chart.Front_1.00.svg",
+      "sha256": "f27501486d2a194d8a5dec5bebf7322b8bb646147fe8d5161cc013428654a04b"
+    },
+    {
+      "id": "element_656ccac1cef98949",
+      "name": "Sandglass",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Sandglass.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Sandglass.Graphic.Objects.Front_1.00.svg",
+      "sha256": "00b12c035436e8b011f22ded668b2e67da51a163dc5c4bfad36d19697ca36df4"
+    },
+    {
+      "id": "element_30abcca7d02b5275",
+      "name": "Shield",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Shield.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Shield.Graphic.Objects.Front_1.00.svg",
+      "sha256": "864a0bddd6c91937922a631c23d734b9c0cd76782c6c726a22d990f422d2e93b"
+    },
+    {
+      "id": "element_7cf6e428c1e404d6",
+      "name": "Statistical chart",
+      "category": "Graphic",
+      "classification": "View",
+      "view": "Front",
+      "path": "png/Graphic/Statistical chart.Graphic.View.Front_1.00.png",
+      "source": "elements/Graphic/Statistical chart.Graphic.View.Front_1.00.svg",
+      "sha256": "c7ba90b05dea1ddc784f7dc7020b6d89f396e61de9bb6b2debaf73d78af47004"
+    },
+    {
+      "id": "element_f1fd22126e064577",
+      "name": "Sticker",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/Sticker.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/Sticker.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "94a112af16b302459111bf379cca0f1d51a33b583955920562a5054a70eea367"
+    },
+    {
+      "id": "element_850633d4995e4973",
+      "name": "Text tool",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Text tool.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Text tool.Graphic.Objects.Front_1.00.svg",
+      "sha256": "f6961af030d1285d433e89be2828dc87d0e76f27ce002d0edd67a6c66f81fc5c"
+    },
+    {
+      "id": "element_e322e95f596960e4",
+      "name": "Video",
+      "category": "Graphic",
+      "classification": "Bubbles & Icons",
+      "view": "Front",
+      "path": "png/Graphic/Video.Graphic.Bubbles & Icons.Front_1.00.png",
+      "source": "elements/Graphic/Video.Graphic.Bubbles & Icons.Front_1.00.svg",
+      "sha256": "3da92c88ef45508d85926a2f26cf616c907dc16acbdb5d06d6fc457553e9d4c9"
+    },
+    {
+      "id": "element_561e3a60aa9cee5b",
+      "name": "Warning sign",
+      "category": "Graphic",
+      "classification": "Objects",
+      "view": "Front",
+      "path": "png/Graphic/Warning sign.Graphic.Objects.Front_1.00.png",
+      "source": "elements/Graphic/Warning sign.Graphic.Objects.Front_1.00.svg",
+      "sha256": "470ff1ff3eae943d6769308a9ad133e2dd613e22f8ba940a84c0eaaab841e384"
+    },
+    {
+      "id": "element_760c3c13b6f70f69",
+      "name": "Website",
+      "category": "Graphic",
+      "classification": "View",
+      "view": "Front",
+      "path": "png/Graphic/Website.Graphic.View.Front_1.00.png",
+      "source": "elements/Graphic/Website.Graphic.View.Front_1.00.svg",
+      "sha256": "9b88203bc0cc0fddf689347defc120e8fd970b323645894af779c0b1f80bbe5e"
+    },
+    {
+      "id": "element_fc30fe9c8a87df00",
+      "name": "Barricade",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Front",
+      "path": "png/Outdoor/Barricade.Outdoor.Transport.Front_1.00.png",
+      "source": "elements/Outdoor/Barricade.Outdoor.Transport.Front_1.00.svg",
+      "sha256": "d868ec80039b1bef56f447ee451010c979a637bec682181af25f6ecdd79a17fb"
+    },
+    {
+      "id": "element_412034360882d725",
+      "name": "Beach chair",
+      "category": "Outdoor",
+      "classification": "Scenary",
+      "view": "Side",
+      "path": "png/Outdoor/Beach chair.Outdoor.Scenary.Side_1.00.png",
+      "source": "elements/Outdoor/Beach chair.Outdoor.Scenary.Side_1.00.svg",
+      "sha256": "dec9f20f7a60bf966cf5dd9250cf7502b58e64bb30f78ebff22a1e01a8f48da3"
+    },
+    {
+      "id": "element_c6fcf6bcf61a3132",
+      "name": "Beach umbrella",
+      "category": "Outdoor",
+      "classification": "Scenary",
+      "view": "Front",
+      "path": "png/Outdoor/Beach umbrella.Outdoor.Scenary.Front_1.00.png",
+      "source": "elements/Outdoor/Beach umbrella.Outdoor.Scenary.Front_1.00.svg",
+      "sha256": "6f62fa54f066478b023b948a0f5df1f8546c2e998867f3f4fe7b06ca17891a41"
+    },
+    {
+      "id": "element_938d3134624c042f",
+      "name": "Bicycle",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side90",
+      "path": "png/Outdoor/Bicycle.Outdoor.Transport.Side90_1.00.png",
+      "source": "elements/Outdoor/Bicycle.Outdoor.Transport.Side90_1.00.svg",
+      "sha256": "1551d700cd42f4507a3d7bd2dfd1e18ca3f1983befdf7f01ad8214ccad099d47"
+    },
+    {
+      "id": "element_66fbee218137618f",
+      "name": "Bus",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side90",
+      "path": "png/Outdoor/Bus.Outdoor.Transport.Side90_1.00.png",
+      "source": "elements/Outdoor/Bus.Outdoor.Transport.Side90_1.00.svg",
+      "sha256": "b651d6946dba98a7fe1fd7cdd771c6f941360550789f043e793e19d386160519"
+    },
+    {
+      "id": "element_422d5ebf5540ae9f",
+      "name": "Car",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Front",
+      "path": "png/Outdoor/Car.Outdoor.Transport.Front_1.00.png",
+      "source": "elements/Outdoor/Car.Outdoor.Transport.Front_1.00.svg",
+      "sha256": "f68644752e0f17c50dc8b38a67c72430ec72aa60a34f820fc311118cb9bf489f"
+    },
+    {
+      "id": "element_133779f81f4ee5fc",
+      "name": "Car",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side90",
+      "path": "png/Outdoor/Car.Outdoor.Transport.Side90_1.00.png",
+      "source": "elements/Outdoor/Car.Outdoor.Transport.Side90_1.00.svg",
+      "sha256": "b038532f5f43ecddb70ec77be546d73e54a70c52540601e9e2e5b561ee1ef6e6"
+    },
+    {
+      "id": "element_01dac69421a82807",
+      "name": "Cloud",
+      "category": "Outdoor",
+      "classification": "Scenary",
+      "view": "Front",
+      "path": "png/Outdoor/Cloud.Outdoor.Scenary.Front_1.00.png",
+      "source": "elements/Outdoor/Cloud.Outdoor.Scenary.Front_1.00.svg",
+      "sha256": "f115c91f1c6d93674d3e8d69304c2230b654419eca57daa323b8619b1824e740"
+    },
+    {
+      "id": "element_9e7bb50e7f662a4a",
+      "name": "Food truck",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side90",
+      "path": "png/Outdoor/Food truck.Outdoor.Transport.Side90_1.00.png",
+      "source": "elements/Outdoor/Food truck.Outdoor.Transport.Side90_1.00.svg",
+      "sha256": "176aec9ec34019b01a30162308d908f934f279e692dc5537b608a74ee1bfa3cc"
+    },
+    {
+      "id": "element_63c28c5955f9fd3b",
+      "name": "Food truck",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side",
+      "path": "png/Outdoor/Food truck.Outdoor.Transport.Side_1.00.png",
+      "source": "elements/Outdoor/Food truck.Outdoor.Transport.Side_1.00.svg",
+      "sha256": "aa3df8bc793e4e44e759771c5ab4d4194e0d39382366de337d07f88d3827ef5d"
+    },
+    {
+      "id": "element_2fa59a3fdb9944da",
+      "name": "Moon",
+      "category": "Outdoor",
+      "classification": "Scenary",
+      "view": "Front",
+      "path": "png/Outdoor/Moon.Outdoor.Scenary.Front_1.00.png",
+      "source": "elements/Outdoor/Moon.Outdoor.Scenary.Front_1.00.svg",
+      "sha256": "e96e305f20d4ffd4bdb5e8d8cfd54043c6c109301ad94568f5f1d1021a8f8187"
+    },
+    {
+      "id": "element_c7c96b4bd545838a",
+      "name": "Motor bike",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side90",
+      "path": "png/Outdoor/Motor bike.Outdoor.Transport.Side90_1.00.png",
+      "source": "elements/Outdoor/Motor bike.Outdoor.Transport.Side90_1.00.svg",
+      "sha256": "62d58d61281b8dd723ae839317f66cefcbbbb5e51c71bf96b4c918dafef39227"
+    },
+    {
+      "id": "element_0a9566ddb10cfc3c",
+      "name": "Moutain",
+      "category": "Outdoor",
+      "classification": "Scenary",
+      "view": "Front",
+      "path": "png/Outdoor/Moutain.Outdoor.Scenary.Front_1.00.png",
+      "source": "elements/Outdoor/Moutain.Outdoor.Scenary.Front_1.00.svg",
+      "sha256": "ad9884b71147717a024f95f73155a502f72cf59ecccc3e795744d196187aaa7f"
+    },
+    {
+      "id": "element_d9d8443a84cb7df1",
+      "name": "Park lamp",
+      "category": "Outdoor",
+      "classification": "Scenary",
+      "view": "Front",
+      "path": "png/Outdoor/Park lamp.Outdoor.Scenary.Front_1.00.png",
+      "source": "elements/Outdoor/Park lamp.Outdoor.Scenary.Front_1.00.svg",
+      "sha256": "75710c0c84a2c6b3ab615c89d07f1e7318f664af7580476e721eee3b2d368e20"
+    },
+    {
+      "id": "element_44f46a60c6ce93e5",
+      "name": "Sandcastle",
+      "category": "Outdoor",
+      "classification": "Scenary",
+      "view": "Front",
+      "path": "png/Outdoor/Sandcastle.Outdoor.Scenary.Front_1.00.png",
+      "source": "elements/Outdoor/Sandcastle.Outdoor.Scenary.Front_1.00.svg",
+      "sha256": "f6482ccc34b641a7d668992229c551d245fbc639ace291d9054c0f23f118211e"
+    },
+    {
+      "id": "element_ab82fb9842cd2972",
+      "name": "Taxi",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side90",
+      "path": "png/Outdoor/Taxi.Outdoor.Transport.Side90_1.00.png",
+      "source": "elements/Outdoor/Taxi.Outdoor.Transport.Side90_1.00.svg",
+      "sha256": "62f5ce525fdb9a7d6406061fa085d8eefed07d10c933d813bec3e1b0c94d1581"
+    },
+    {
+      "id": "element_0685cc4edcafdfe2",
+      "name": "Taxi",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side",
+      "path": "png/Outdoor/Taxi.Outdoor.Transport.Side_1.00.png",
+      "source": "elements/Outdoor/Taxi.Outdoor.Transport.Side_1.00.svg",
+      "sha256": "abf7e71e938c83d2a263988cb964f2579a10fa577645937b79e76847cae18917"
+    },
+    {
+      "id": "element_a416a53c35a7f92a",
+      "name": "Traffic cone",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Front",
+      "path": "png/Outdoor/Traffic cone.Outdoor.Transport.Front_1.00.png",
+      "source": "elements/Outdoor/Traffic cone.Outdoor.Transport.Front_1.00.svg",
+      "sha256": "3e961a0b0538bc9913e1e9104899d008ad2964f005b78b2f982e7774fb74b5e6"
+    },
+    {
+      "id": "element_df28a0b2e8ec96d5",
+      "name": "Traffic lamp",
+      "category": "Outdoor",
+      "classification": "Scenary",
+      "view": "Front",
+      "path": "png/Outdoor/Traffic lamp.Outdoor.Scenary.Front_1.00.png",
+      "source": "elements/Outdoor/Traffic lamp.Outdoor.Scenary.Front_1.00.svg",
+      "sha256": "eda0e077744866b1feb7c5623d9a8cd471c470ea7437a44566a8cc5958aaa4f1"
+    },
+    {
+      "id": "element_f423693b32620ea4",
+      "name": "Traffic light",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Front",
+      "path": "png/Outdoor/Traffic light.Outdoor.Transport.Front_1.00.png",
+      "source": "elements/Outdoor/Traffic light.Outdoor.Transport.Front_1.00.svg",
+      "sha256": "74c1d8ea8383b6614f415d8722ffcab2057c23df21769786b7b1ec4e96657990"
+    },
+    {
+      "id": "element_03f502b0962d491f",
+      "name": "Traffic light",
+      "category": "Outdoor",
+      "classification": "Transport",
+      "view": "Side",
+      "path": "png/Outdoor/Traffic light.Outdoor.Transport.Side_1.00.png",
+      "source": "elements/Outdoor/Traffic light.Outdoor.Transport.Side_1.00.svg",
+      "sha256": "47afe113b9b943749f2a49da11e3b780df973f60b38aedc4c4a6b21cae0f20ca"
+    },
+    {
+      "id": "element_523fc1de91e76d76",
+      "name": "Coconut Tree",
+      "category": "Plants",
+      "classification": "Wild plants",
+      "view": "Front",
+      "path": "png/Plants/Coconut Tree.Plants.Wild plants.Front_1.00.png",
+      "source": "elements/Plants/Coconut Tree.Plants.Wild plants.Front_1.00.svg",
+      "sha256": "3d99f6b0074f2262a90f966802d4c6914f086806f038310d2b1ab797d7f08686"
+    },
+    {
+      "id": "element_6a3dbcd6676af8b8",
+      "name": "Floor plant 01",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Floor plant 01.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Floor plant 01.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "7aafeb4e56bcbd2c4f3da94d0f93d0fbd7e5edd49913917b7884e55d87593b2e"
+    },
+    {
+      "id": "element_d64433374aaeb80a",
+      "name": "Floor plant 02",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Floor plant 02.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Floor plant 02.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "9c6e9ce7e1e9baf9701d6e5ccf8e15b91af324f177bc1c0773265ac1859fd86d"
+    },
+    {
+      "id": "element_00172aff581115f2",
+      "name": "Floor plant 03",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Floor plant 03.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Floor plant 03.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "eb23de118f0b5fa2f60090be6ae14526509f8fcc33ca3d23969e1866b13bf3f9"
+    },
+    {
+      "id": "element_c2a9dbdd8cce3acd",
+      "name": "Floor plant 04",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Floor plant 04.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Floor plant 04.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "e3c3aec8d825fd3f2575b7f7dc195484371dfda5619f90efda543eba8e640384"
+    },
+    {
+      "id": "element_d2e13759022179b9",
+      "name": "Floor plant 05",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Floor plant 05.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Floor plant 05.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "58de15cbaf2614227aab5bc0bd0fa9668a195c7187fcfa1e861553e5ff622ba6"
+    },
+    {
+      "id": "element_36aaa51572af651c",
+      "name": "Floor plant 06",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Floor plant 06.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Floor plant 06.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "d2423286e63cb933af22fd059884a097370028ba6d580f189b899e05e97691ae"
+    },
+    {
+      "id": "element_857a4c3cea6de7cb",
+      "name": "Grass 01",
+      "category": "Plants",
+      "classification": "Wild plants",
+      "view": "Front",
+      "path": "png/Plants/Grass 01.Plants.Wild plants.Front_1.00.png",
+      "source": "elements/Plants/Grass 01.Plants.Wild plants.Front_1.00.svg",
+      "sha256": "11953e35977c0633476740201a323a25ab280f6dc02883f30d17cf32471ec6e2"
+    },
+    {
+      "id": "element_69f40df78cb44115",
+      "name": "Grass 02",
+      "category": "Plants",
+      "classification": "Wild plants",
+      "view": "Front",
+      "path": "png/Plants/Grass 02.Plants.Wild plants.Front_1.00.png",
+      "source": "elements/Plants/Grass 02.Plants.Wild plants.Front_1.00.svg",
+      "sha256": "637b82499ce44f47d6269fc41ca9b9e92f1a5be9d53359b1486a178d33a177d5"
+    },
+    {
+      "id": "element_17565f371cdcd0e0",
+      "name": "Hill",
+      "category": "Plants",
+      "classification": "Wild plants",
+      "view": "Front",
+      "path": "png/Plants/Hill.Plants.Wild plants.Front_1.00.png",
+      "source": "elements/Plants/Hill.Plants.Wild plants.Front_1.00.svg",
+      "sha256": "979725ca1152349556d73962c4d846c2ac8d7c10eb33bcf32d0393e2ecb287ca"
+    },
+    {
+      "id": "element_20451059a3f621ae",
+      "name": "Table plant 01",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Table plant 01.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Table plant 01.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "2eca0ae867d2f9273cb0a5a614e15af93e7ec299c11b64c1cfe24dddbdf7a013"
+    },
+    {
+      "id": "element_0ad229b2fd6627b2",
+      "name": "Table plant 02",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Table plant 02.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Table plant 02.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "cd9f57a3fd59d41c6255a3232226a811ef7cc5ab7e4add6f8fc82f5e4c6a915d"
+    },
+    {
+      "id": "element_d492cfc641a7535a",
+      "name": "Table plant 03",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Table plant 03.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Table plant 03.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "88022d8cea68de8aeaca1a45b5ee3c02bfa7d9266dcdb299114e996e39bb00ed"
+    },
+    {
+      "id": "element_6452ea6d067d41e6",
+      "name": "Table plant 04",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Table plant 04.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Table plant 04.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "e6c6855313480fdb9b0dd7de5c83dfaf9bc520078bd436b802abd141e952539d"
+    },
+    {
+      "id": "element_f85de69c04ded57f",
+      "name": "Table plant 05",
+      "category": "Plants",
+      "classification": "Pot plant",
+      "view": "Front",
+      "path": "png/Plants/Table plant 05.Plants.Pot plant.Front_1.00.png",
+      "source": "elements/Plants/Table plant 05.Plants.Pot plant.Front_1.00.svg",
+      "sha256": "9e484bdeae34762e8aa7f75e2d414782b3c10fb9279b98e5786a7f4f08016341"
+    },
+    {
+      "id": "element_f57480bc2dc3c697",
+      "name": "Tree 01",
+      "category": "Plants",
+      "classification": "Wild plants",
+      "view": "Front",
+      "path": "png/Plants/Tree 01.Plants.Wild plants.Front_1.00.png",
+      "source": "elements/Plants/Tree 01.Plants.Wild plants.Front_1.00.svg",
+      "sha256": "d42823d9fd85f6cc29530ca217154e0751e91a32456689e728652a4c69b0397c"
+    },
+    {
+      "id": "element_3977b2de53c7a0c1",
+      "name": "Tree 02",
+      "category": "Plants",
+      "classification": "Wild plants",
+      "view": "Front",
+      "path": "png/Plants/Tree 02.Plants.Wild plants.Front_1.00.png",
+      "source": "elements/Plants/Tree 02.Plants.Wild plants.Front_1.00.svg",
+      "sha256": "d2be58a39b0c1295bbf0edd07cf7634630b6208df23121c8bbc7df81af7f6561"
+    },
+    {
+      "id": "element_a07ac09284c5d61d",
+      "name": "Briefcase",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Briefcase.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Briefcase.Supplies.Office.Front_1.00.svg",
+      "sha256": "e5f8c556c4092dca8f8490148336e87ea82f10fa0983dac45597c9e834c6084b"
+    },
+    {
+      "id": "element_3faa603e1dca4c2a",
+      "name": "Briefcase",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Supplies/Briefcase.Supplies.Office.Side_1.00.png",
+      "source": "elements/Supplies/Briefcase.Supplies.Office.Side_1.00.svg",
+      "sha256": "05691571de0f00c77bc561929bc90031f3c6364949fd3a0ed1bcafcc18d7a9a4"
+    },
+    {
+      "id": "element_343fb2f499bd78fd",
+      "name": "Calendar",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Calendar.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Calendar.Supplies.Office.Front_1.00.svg",
+      "sha256": "c11f49aa109aeed6d2e84abe6485c18a1aa7289d020a2bdbd920747ca957cd6c"
+    },
+    {
+      "id": "element_9d38a76b8c4e7aa8",
+      "name": "Calendar",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Supplies/Calendar.Supplies.Office.Side_1.00.png",
+      "source": "elements/Supplies/Calendar.Supplies.Office.Side_1.00.svg",
+      "sha256": "c4b88cf973eb75c16f2f8f9927197c6c0a3cf60b0d28a1bb9287180ee8ea0e8c"
+    },
+    {
+      "id": "element_c259f1da4398015b",
+      "name": "Clock",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Clock.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Clock.Supplies.Office.Front_1.00.svg",
+      "sha256": "6b5f4331536cb56073f5ef0e91277e6a1f26cfb5a2acff84b610315a07acba2f"
+    },
+    {
+      "id": "element_1baee0a32e9da7ce",
+      "name": "Dustbin",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Dustbin.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Dustbin.Supplies.Office.Front_1.00.svg",
+      "sha256": "fdaed76d0a7c504e5cc4e72e3162d27df1995687c94b795cafbf030e04da22e0"
+    },
+    {
+      "id": "element_d1aed050f8452e70",
+      "name": "Employee card",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Employee card.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Employee card.Supplies.Office.Front_1.00.svg",
+      "sha256": "f04b6c62b61fab34332d0edf6416e39e1b45ae73be1a2c07d15229d17568c687"
+    },
+    {
+      "id": "element_fb01afc2ccfc0ab5",
+      "name": "File",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Supplies/File.Supplies.Office.Side_1.00.png",
+      "source": "elements/Supplies/File.Supplies.Office.Side_1.00.svg",
+      "sha256": "abcd98a100b337ccf683963a34dd3dded358f2f77c8fd12b83e271373a8ee7c7"
+    },
+    {
+      "id": "element_f797a69f6e7870e6",
+      "name": "Filebox",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Filebox.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Filebox.Supplies.Office.Front_1.00.svg",
+      "sha256": "9fcecbc9e0a32e26c688c1f10d60d53668eec9ac8dd7eb312d0ce4896fea9bd8"
+    },
+    {
+      "id": "element_8b7b3890f80310c6",
+      "name": "Filebox",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Supplies/Filebox.Supplies.Office.Side_1.00.png",
+      "source": "elements/Supplies/Filebox.Supplies.Office.Side_1.00.svg",
+      "sha256": "d2e535202abe1ce295ff41342d7393dd3046b19e8592150c9d5b5c45bce6a9bc"
+    },
+    {
+      "id": "element_e42b46005cfc12be",
+      "name": "Folder",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Folder.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Folder.Supplies.Life.Front_1.00.svg",
+      "sha256": "6f028b8fdb4ed04779678e74972d36744e5fc40fd8f9b5a048812dd8ae3e431a"
+    },
+    {
+      "id": "element_be511a55af693aab",
+      "name": "Folder",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Supplies/Folder.Supplies.Life.Side_1.00.png",
+      "source": "elements/Supplies/Folder.Supplies.Life.Side_1.00.svg",
+      "sha256": "166bae49a177beeed2dfaa98849390feb040107f51c5b6870a8e1e6f8b7470d7"
+    },
+    {
+      "id": "element_f20e09beff2ef488",
+      "name": "Globe",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Globe.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Globe.Supplies.Life.Front_1.00.svg",
+      "sha256": "02784ab3b49cb20ae109ed9673fc30bca58191b2442a34d63d3070c2bfb47b6c"
+    },
+    {
+      "id": "element_9e5d9a4a1c8058d2",
+      "name": "Kettle",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Kettle.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Kettle.Supplies.Life.Front_1.00.svg",
+      "sha256": "bcc002b75112a6b2b598ac3312ea99b424d947515214799b7f5bc2c0fc9dc7cc"
+    },
+    {
+      "id": "element_78c6f4e33be960f1",
+      "name": "Medical case",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Medical case.Supplies.Life.Front_1.00-1.png",
+      "source": "elements/Supplies/Medical case.Supplies.Life.Front_1.00-1.svg",
+      "sha256": "b65d9d7610a7306764f0435f060d8d7e112132b6ae13a079f8b26bd9ac2b1f40"
+    },
+    {
+      "id": "element_9c51bbb99306e192",
+      "name": "Medical case",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Medical case.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Medical case.Supplies.Life.Front_1.00.svg",
+      "sha256": "7a77f79fa472ddb7b1622ae61e09e1b0c4e02039a239477e21827bd9337cf79d"
+    },
+    {
+      "id": "element_345a32b1025638b8",
+      "name": "Mug",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Mug.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Mug.Supplies.Office.Front_1.00.svg",
+      "sha256": "50415fd76e15ab41f4473efd3095e90bdba51c3e01e722366a6c18e0f5bc348c"
+    },
+    {
+      "id": "element_afbb73e27c908700",
+      "name": "Pen Holder",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Pen Holder.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Pen Holder.Supplies.Office.Front_1.00.svg",
+      "sha256": "00114e0fa21af7b5f5915705781985f5c8688ad7a050d17ab036b9179bae1255"
+    },
+    {
+      "id": "element_af45918c3215552a",
+      "name": "Photo frame",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Photo frame.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Photo frame.Supplies.Life.Front_1.00.svg",
+      "sha256": "526a0146e9eb62c62563ce9722b8aa82b94bc2955839f62e6aa8063c8416e762"
+    },
+    {
+      "id": "element_c053d7480b2705a4",
+      "name": "Plate",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Plate.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Plate.Supplies.Life.Front_1.00.svg",
+      "sha256": "eb176b5e1a98d40c203cf0462c616e03a2e7b35fbd48761d552064a372fd533c"
+    },
+    {
+      "id": "element_9d024b16d638fe42",
+      "name": "Purse 01",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Purse 01.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Purse 01.Supplies.Life.Front_1.00.svg",
+      "sha256": "8e85d494ff4d0e3fe884b6804479c8f30355ac3770489bd7b67068397ef64bcf"
+    },
+    {
+      "id": "element_444a6b91121ddc4b",
+      "name": "Purse 02",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Purse 02.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Purse 02.Supplies.Life.Front_1.00.svg",
+      "sha256": "f112459676052e228f1c76c5bb2128ba1199a09732421c92b23be7c80b7bd5cd"
+    },
+    {
+      "id": "element_037a3c0b2ed61a57",
+      "name": "Saving pot",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Saving pot.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Saving pot.Supplies.Life.Front_1.00.svg",
+      "sha256": "f59a90b1723fbc2c3dd0a3f2ae6f1dc971eded810fc35bf24acb0bc99090ab9b"
+    },
+    {
+      "id": "element_7ce400b8ecaab35d",
+      "name": "Saving pot",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Supplies/Saving pot.Supplies.Life.Side_1.00.png",
+      "source": "elements/Supplies/Saving pot.Supplies.Life.Side_1.00.svg",
+      "sha256": "c29652bbf8fdbf16aba259a73139d311d6b70aaa6f4dbe5bf30fe7b7a92abc78"
+    },
+    {
+      "id": "element_25c7ff9ca64c50ea",
+      "name": "Shopping bag",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Shopping bag.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Shopping bag.Supplies.Life.Front_1.00.svg",
+      "sha256": "af9fab072086f8c1382f299ce95a9089ddeac0673da375f374cc943ff6585062"
+    },
+    {
+      "id": "element_20f572331ecf5cae",
+      "name": "Shopping bag",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Side",
+      "path": "png/Supplies/Shopping bag.Supplies.Life.Side_1.00.png",
+      "source": "elements/Supplies/Shopping bag.Supplies.Life.Side_1.00.svg",
+      "sha256": "613a571aec56cad24563b1cf21031495328553701dbb62b54a10a1a071128a6b"
+    },
+    {
+      "id": "element_49d5e6ba3138f06f",
+      "name": "Stamp",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Stamp.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Stamp.Supplies.Office.Front_1.00.svg",
+      "sha256": "253abad75a0c94949ab3fcafc2e067642446f3fff625c33977dd3b09b587db84"
+    },
+    {
+      "id": "element_42c137fba0e159aa",
+      "name": "Stewpot",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Stewpot.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Stewpot.Supplies.Life.Front_1.00.svg",
+      "sha256": "acb2f8c7138c8095da4952d5c6232d235cd2f5548c28af79b026e0fc69c34b4c"
+    },
+    {
+      "id": "element_9a71f2edfdb112aa",
+      "name": "Teapot",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Teapot.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Teapot.Supplies.Life.Front_1.00.svg",
+      "sha256": "51d80afdd0cd4d1c7ff7674822dd603836a070c770790b4dbe56142a6b3eb104"
+    },
+    {
+      "id": "element_1774da779a78c7d8",
+      "name": "Trolley",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Trolley.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Trolley.Supplies.Life.Front_1.00.svg",
+      "sha256": "24343ee4994e64c090fb48c35b4b44a9f8cc8322e331a84e3120e2995e7dc685"
+    },
+    {
+      "id": "element_fcf72d17c2408c01",
+      "name": "Vacuum cup",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Vacuum cup.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Vacuum cup.Supplies.Life.Front_1.00.svg",
+      "sha256": "d6b001485e1af6fcaeda16c509f27a5b08e89d4b9dbd91215a38387df5df4c21"
+    },
+    {
+      "id": "element_48cce289d892515d",
+      "name": "Voting box",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Voting box.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Voting box.Supplies.Office.Front_1.00.svg",
+      "sha256": "d16fadbb855077263ca41ed312ac50e235d37f6b4d0dcd3b9bd4da9a88ece9f0"
+    },
+    {
+      "id": "element_51b35322a311aac5",
+      "name": "Wallet",
+      "category": "Supplies",
+      "classification": "Life",
+      "view": "Front",
+      "path": "png/Supplies/Wallet.Supplies.Life.Front_1.00.png",
+      "source": "elements/Supplies/Wallet.Supplies.Life.Front_1.00.svg",
+      "sha256": "262db9be141fb49a76daf9d28efef95079360588afb7ce10b811086df02e08a7"
+    },
+    {
+      "id": "element_9c460cfe2b2cfef7",
+      "name": "White board",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/White board.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/White board.Supplies.Office.Front_1.00.svg",
+      "sha256": "247b03c13128ae31f1f91a608fda11828686093e5cbc1afb64be2d2e4984c4aa"
+    },
+    {
+      "id": "element_54692f226e92abd4",
+      "name": "Writing board",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Writing board.Supplies.Office.Front_1.00late.png",
+      "source": "elements/Supplies/Writing board.Supplies.Office.Front_1.00late.svg",
+      "sha256": "2b1121344de0f26fccc3677c44e0e426ae58930a65608f0772606ca8f6aae895"
+    },
+    {
+      "id": "element_8330ca2491b4f537",
+      "name": "Writing stand",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Front",
+      "path": "png/Supplies/Writing stand.Supplies.Office.Front_1.00.png",
+      "source": "elements/Supplies/Writing stand.Supplies.Office.Front_1.00.svg",
+      "sha256": "6470a6a8346f191f44d431e6f5f298d3b8a1ddc91518c3c459fbee5454fc78ca"
+    },
+    {
+      "id": "element_90e51b9ab9484a2a",
+      "name": "Writing stand",
+      "category": "Supplies",
+      "classification": "Office",
+      "view": "Side",
+      "path": "png/Supplies/Writing stand.Supplies.Office.Side_1.00.png",
+      "source": "elements/Supplies/Writing stand.Supplies.Office.Side_1.00.svg",
+      "sha256": "97d1944cf1b2b26c101bc4bcc279939e9935a5880b9e256cba87775ba9cb429a"
+    }
+  ],
+  "revision": "15eb954fb4c5b20f"
+}

@@ -1,0 +1,14 @@
+T20 离线验证
+使用上游 node-canvas 的原始 Studio 与在线交接编译器。所有输入均为本地示例，无线上请求。
+
+Studio v1 顺序　fusion → output
+Studio v2 顺序　fusion → finish → output
+表单字段　fusion.instruction (text, 可选)、fusion.background (image, 必填)、fusion.foreground (image, 必填)
+断开最后一段　报告需要一个最终结果
+提交不存在的应用版本　报告必须指定已发布的版本号
+
+Alpha 框架　5 节点、5 连线、3 个工作流角色
+两个下游共享提示词，选择风格后需要用户主动启动整套生成。
+上游版本策略　latest-published-on-each-new-run
+携带运行内容　false
+携带生成结果　false

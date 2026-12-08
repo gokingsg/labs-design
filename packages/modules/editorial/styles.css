@@ -1,0 +1,24 @@
+.dc-editorial {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-wf-24);
+  min-block-size: var(--container-dc-editorial-height);
+  padding: var(--space-wf-32);
+}
+
+.dc-editorial-reading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-wf-16);
+  inline-size: min(100%, calc(var(--container-dc-max) / 2));
+  overflow-wrap: anywhere;
+}
+
+.dc-editorial-reading .dc-body { align-self: stretch; }
+.dc-editorial-statement, .dc-editorial-statement .dc-editorial-reading { align-items: flex-start; }
+.dc-editorial-statement { min-block-size: auto; }
+.dc-editorial-statement h2 { font-size: var(--type-dc-title); }
+.dc-editorial-summary { padding-block: var(--space-wf-4); }
+.dc-editorial-action { padding: var(--space-wf-5) var(--space-wf-9); }

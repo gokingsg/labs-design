@@ -1,0 +1,324 @@
+[
+  {
+    "route": "projects",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "new-project",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "project",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "calendar",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "tasks",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "inspiration",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "capture",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "assets",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "style",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "canvas",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "canvas/presentation",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "apps",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "release",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "handoff",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "run",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "versions",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "result",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "website",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "documents",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "export",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "service",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "settings",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "account",
+    "window": 1380,
+    "document": 1380,
+    "pane": 1192,
+    "content": 1192
+  },
+  {
+    "route": "projects",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "new-project",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "project",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "calendar",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "tasks",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "inspiration",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "capture",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "assets",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "style",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "canvas",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "canvas/presentation",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "apps",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "release",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "handoff",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "run",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "versions",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "result",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "website",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "documents",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "export",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "service",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "settings",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  },
+  {
+    "route": "account",
+    "window": 390,
+    "document": 390,
+    "pane": 335,
+    "content": 335
+  }
+]

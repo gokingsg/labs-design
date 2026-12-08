@@ -1,0 +1,29 @@
+.project-workspace.page { padding:0 0 48px; max-width:none; }
+.home-projects,.home-templates { margin:25px 26px 36px; }
+.workspace-section-title { display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px; }
+.workspace-section-title h2,.studio-collection section>h2 { font-size:14px;font-weight:500; }
+.home-project-heading,.home-tools { display:flex;align-items:center;gap:10px; }
+.home-project-heading small { color:var(--muted);font-size:12px; }
+button.home-link { color:var(--link);font-size:13px;min-height:28px;padding:3px 0; }
+.home-tools select { min-height:32px;height:32px;font-size:12px;padding:3px 8px; }
+.project-table { border-block:1px solid var(--border); }
+.project-columns,.home-project-row.quiet { display:grid;grid-template-columns:minmax(140px,1.8fr) minmax(80px,.65fr) minmax(115px,.7fr) 20px;align-items:center;gap:14px;padding:10px 12px; }
+.project-columns { font-size:12px;color:var(--muted);background:var(--sidebar); }
+.home-project-row.quiet { width:100%;min-height:62px;border:0;border-radius:0;border-top:1px solid var(--border);text-align:left; }
+.project-cell { display:flex;gap:12px;align-items:center;min-width:0; }
+.project-cell>span:last-child { min-width:0; }
+.project-cell strong,.project-cell small { display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap; }
+.project-cell strong { font-weight:500; }
+.project-cell small,.home-project-row time { font-size:12px;color:var(--muted); }
+.project-folder,.project-thumb { width:42px;height:34px;flex:none;border-radius:4px;object-fit:cover;object-position:top;background:var(--wash); }
+.project-folder { display:grid;place-items:center; }
+.project-stage { justify-self:start; }
+.row-arrow { color:var(--muted);justify-self:end; }
+.home-no-results { padding:24px;text-align:center;color:var(--muted); }
+@media(max-width:700px) {
+  .home-projects,.home-templates { margin:20px 14px 26px; }
+  .home-projects .workspace-section-title { align-items:stretch;flex-direction:column; }
+  .home-tools input { min-width:0;width:100%; }
+  .project-columns,.home-project-row.quiet { grid-template-columns:minmax(0,1fr) auto;gap:7px; }
+  .project-columns>span:nth-child(n+3),.home-project-row time,.home-project-row .row-arrow { display:none; }
+}

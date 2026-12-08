@@ -1,0 +1,23 @@
+.dc-testimonials {
+  min-block-size: var(--container-dc-testimonials-height);
+  display: grid;
+  align-content: start;
+  gap: var(--space-wf-24);
+  padding: var(--space-wf-32);
+}
+.dc-testimonial-figures { display: flex; flex-wrap: wrap; align-items: stretch; justify-content: center; gap: var(--space-wf-14) var(--space-wf-16); }
+.dc-testimonials--collection .dc-testimonial-figures { justify-content: flex-start; }
+.dc-testimonial {
+  display: grid;
+  align-content: start;
+  gap: var(--space-wf-13);
+  inline-size: min(100%, var(--container-dc-quote-card-width));
+  padding: var(--space-wf-18);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-8);
+}
+.dc-testimonial blockquote { display: grid; gap: var(--space-wf-13); }
+.dc-testimonial-quotation { font-size: var(--type-dc-heading); font-weight: var(--type-dc-semibold); }
+.dc-testimonial-lines.dc-lines { inline-size: min(100%, var(--container-dc-quote-copy-width)); }
+.dc-testimonial-lines.dc-lines > span:last-child { inline-size: min(100%, var(--container-dc-quote-copy-short)); }
+.dc-testimonial figcaption { color: var(--color-dc-muted); font-size: var(--type-dc-caption); font-weight: var(--type-dc-medium); }

@@ -1,0 +1,40 @@
+.dc-data-metrics {
+  min-block-size: var(--container-dc-data-metrics-height);
+  display: grid;
+  align-content: start;
+  gap: var(--space-wf-24);
+  padding: var(--space-wf-32);
+}
+.dc-data-metrics-heading { display: grid; gap: var(--space-wf-16); }
+.dc-data-metrics-list { display: flex; flex-wrap: wrap; align-items: stretch; gap: var(--space-wf-14) var(--space-wf-16); padding: 0; list-style: none; }
+.dc-data-metric {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  inline-size: min(100%, var(--container-dc-metric-card-width));
+  gap: var(--space-wf-13);
+  padding: var(--space-wf-18);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-8);
+}
+.dc-data-metric-value { font-size: var(--type-dc-heading); font-weight: var(--type-dc-semibold); }
+.dc-data-metric-label { color: var(--color-dc-muted); font-size: var(--type-dc-caption); font-weight: var(--type-dc-medium); }
+.dc-data-metrics--dial .dc-data-metrics-list { justify-content: center; }
+.dc-data-metrics--dial .dc-data-metric {
+  inline-size: auto;
+  justify-items: center;
+  gap: var(--space-wf-6);
+  padding: var(--space-wf-12);
+  border: 0;
+  text-align: center;
+}
+.dc-data-metrics--dial .dc-data-metric-value {
+  display: grid;
+  place-items: center;
+  min-inline-size: var(--container-dc-metric-dial-size);
+  min-block-size: var(--container-dc-metric-dial-size);
+  padding-inline: var(--space-wf-4);
+  border: var(--space-wf-2) solid var(--color-dc-muted);
+  border-radius: var(--radius-wf-30);
+  font-size: var(--type-dc-label);
+}

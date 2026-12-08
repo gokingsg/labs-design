@@ -1,0 +1,24 @@
+.capture-entry { display:grid; grid-template-columns:minmax(190px,1fr) minmax(138px,.25fr) auto; gap:12px 16px; align-items:end; }
+.capture-entry .capture-scripts { display:flex; align-items:center; gap:8px; grid-column:1 / -1; font-size:13px; }
+.capture-scripts input { width:auto; min-height:0; accent-color:var(--focus); }
+.capture-status { margin:16px 0; color:var(--muted); }
+.capture-toolline { margin:20px 0 12px; gap:12px; align-items:end; }
+.capture-toolline > label { flex:1; max-width:480px; min-width:100px; }
+.capture-frame { grid-template-columns:minmax(0,1.55fr) minmax(260px,1fr); }
+.capture-frame > .panel { min-height:380px; }
+.capture-image-scroll { display:flex; justify-content:center; max-height:580px; overflow:auto; border:1px solid var(--border); border-radius:8px; background:var(--sidebar); }
+.capture-image-scroll img { width:100%; align-self:start; }
+.capture-image-scroll .is-mobile { width:min(100%,375px); }
+.capture-tabs { margin:8px 0 12px; }
+.capture-stats { display:flex; flex-wrap:wrap; gap:6px 14px; color:var(--muted); font-size:12px; }
+.capture-layer-list { padding:0; max-height:340px; overflow:auto; list-style:none; border-top:1px solid var(--border); }
+.capture-layer-list li { display:flex; align-items:center; justify-content:space-between; gap:10px; border-bottom:1px solid var(--border); min-height:28px; }
+.capture-layer-list li span { white-space:nowrap; text-overflow:ellipsis; overflow:hidden; }
+.capture-layer-list li small { padding-right:7px; white-space:nowrap; flex:none; color:var(--muted); }
+.capture-assets { display:grid; grid-template-columns:repeat(auto-fill,minmax(74px,1fr)); gap:8px; max-height:344px; overflow:auto; margin-bottom:10px; }
+.capture-assets figure { margin:0; border:1px solid var(--border); border-radius:6px; overflow:hidden; }
+.capture-assets img { width:100%; aspect-ratio:1.5; object-fit:contain; display:block; }
+.capture-assets figcaption { text-align:center; color:var(--muted); font-size:11px; }
+.capture-import-steps li { margin:.65em 0; }
+@media(max-width:900px){.capture-frame{grid-template-columns:minmax(0,1fr)} .capture-frame>.panel{min-height:0}}
+@media(max-width:650px){.capture-entry{grid-template-columns:minmax(0,1fr)} .capture-toolline{flex-wrap:wrap}}

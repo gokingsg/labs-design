@@ -1,0 +1,66 @@
+.dc-accordion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-wf-24);
+  min-block-size: var(--container-dc-accordion-height);
+  padding: var(--space-wf-32);
+}
+
+.dc-disclosures { display: grid; gap: var(--space-wf-16); }
+.dc-disclosure {
+  --container-dc-copy-width: var(--space-wf-180);
+  --container-dc-copy-short: var(--space-wf-126);
+  border: var(--space-wf-1) solid var(--color-dc-line);
+  border-radius: var(--radius-wf-4);
+  overflow-wrap: anywhere;
+}
+
+.dc-disclosure[data-expanded="true"] {
+  border-radius: var(--radius-wf-8);
+  background: var(--color-dc-surface);
+}
+
+.dc-disclosure button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-wf-8);
+  inline-size: 100%;
+  padding: var(--space-wf-10) var(--space-wf-16);
+  border: 0;
+  background: transparent;
+  color: var(--color-dc-ink);
+  font-size: var(--type-dc-body);
+  font-weight: var(--type-dc-regular);
+  text-align: start;
+  cursor: pointer;
+}
+
+.dc-disclosure button[aria-expanded="true"] {
+  padding: var(--space-wf-18) var(--space-wf-18) 0;
+  font-size: var(--type-dc-label);
+  font-weight: var(--type-dc-semibold);
+}
+
+.dc-disclosure button > img { display: block; flex: none; }
+.dc-disclosure button > span {
+  flex: none;
+  inline-size: var(--space-wf-24);
+  block-size: var(--space-wf-24);
+  color: var(--color-dc-muted);
+  text-align: center;
+}
+
+.dc-disclosure-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--motion-duration-dc-instant) var(--motion-easing-dc-linear);
+}
+
+.dc-disclosure[data-expanded="true"] .dc-disclosure-panel { grid-template-rows: 1fr; }
+.dc-disclosure-content { min-block-size: 0; overflow: clip; }
+.dc-disclosure-content > :is(.dc-lines, .dc-body) { margin: var(--space-wf-13) var(--space-wf-18) var(--space-wf-18); }
+
+.dc-accordion-linked { flex-flow: row wrap; align-items: center; min-block-size: auto; }
+.dc-accordion-linked .dc-disclosures { flex: 1; min-inline-size: min(100%, var(--space-wf-245)); }
+.dc-accordion-visual { flex: 1; min-inline-size: min(100%, var(--space-wf-200)); }
