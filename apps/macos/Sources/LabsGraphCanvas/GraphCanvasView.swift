@@ -13,6 +13,7 @@ public final class GraphCanvasView: NSView {
             let next = Self.normalizedDocument(newValue)
             let viewportChanged = viewport != (next.viewport ?? Viewport())
             let graphChanged = storedDocument.nodes != next.nodes || storedDocument.edges != next.edges
+            if graphChanged { cancelEditing(restoreSelection: false) }
             storedDocument = next
             if graphChanged { rebuildScene() }
             if viewportChanged { updateViewportDisplay() }
@@ -21,9 +22,13 @@ public final class GraphCanvasView: NSView {
         }
     }
     public weak var delegate: GraphCanvasDelegate? {
-        didSet { if oldValue !== delegate { reloadBodyViews() } }
+        didSet {
+            if oldValue !== delegate { cancelEditing(restoreSelection: false); reloadBodyViews() }
+        }
     }
-    public var registry: NodeRegistry { didSet { rebuildScene(reloadAll: true, reloadBodies: true) } }
+    public var registry: NodeRegistry {
+        didSet { cancelEditing(restoreSelection: false); rebuildScene(reloadAll: true, reloadBodies: true) }
+    }
     public var runState: [String: RunStatus] = [:] {
         didSet {
             for id in Set(oldValue.keys).union(runState.keys) where oldValue[id] != runState[id] { invalidate(item: .node(id)) }
@@ -31,8 +36,10 @@ public final class GraphCanvasView: NSView {
     }
     public var theme: GraphCanvasTheme {
         didSet {
+            cancelEditing(restoreSelection: false)
             badges = CanvasBadges(theme: theme)
             gridTile = CanvasGridTile(theme: theme)
+            chromeText = CanvasChromeText(theme: theme)
             rebuildScene(reloadAll: true)
         }
     }
@@ -44,6 +51,12 @@ public final class GraphCanvasView: NSView {
     var scene: CanvasScene
     var badges: CanvasBadges
     var gridTile: CanvasGridTile
+    var chromeText: CanvasChromeText
+    var chromeOverlay: CanvasChromeOverlay?
+    var editGesture: CanvasEditGesture?
+    var baseScene: CanvasScene?
+    var marqueeAddsToSelection = false
+    var edgeIDs: Set<String>
     var bodies: [String: CanvasBodyHost] = [:]
     var requestedBodies: Set<String> = []
     private var canvasTrackingArea: NSTrackingArea?
@@ -57,6 +70,8 @@ public final class GraphCanvasView: NSView {
         scene = CanvasScene(document: document, registry: registry, theme: theme)
         badges = CanvasBadges(theme: theme)
         gridTile = CanvasGridTile(theme: theme)
+        chromeText = CanvasChromeText(theme: theme)
+        edgeIDs = Set(document.edges.map(\.id))
         super.init(frame: .zero)
         clipsToBounds = true
     }
@@ -74,6 +89,8 @@ public final class GraphCanvasView: NSView {
         if (spaceHeld && event?.type == .leftMouseDown) || (event?.type == .otherMouseDown && event?.buttonNumber == 2) {
             return self
         }
+        let local = convert(point, from: superview)
+        if editChromeContains(local) || resizeNode(at: local) != nil { return self }
         return hit
     }
 
@@ -93,6 +110,7 @@ public final class GraphCanvasView: NSView {
     private func updateViewportDisplay() {
         needsDisplay = true  // 变换会移动整个点阵与场景，整个视口都是脏区。
         updateBodyViews()
+        invalidateInteraction()
         refreshHover()
     }
 
@@ -101,7 +119,7 @@ public final class GraphCanvasView: NSView {
         CanvasScene.frame(of: node, definition: registry.definition(node.data.defId), theme: theme)
     }
 
-    /// 选中态不入文档；PC00 的代理只接收节点 ID，选中的连线另由 `selectedEdgeID` 提供。
+    /// 选中态不入文档；节点和单独选中的连线分别通过代理报告。
     public func setSelection(nodes: Set<String>, edge: String? = nil) {
         let nodes = nodes.filter { scene.nodeByID[$0] != nil }
         let edge = nodes.isEmpty ? edge.flatMap { scene.edgeByID[$0] == nil ? nil : $0 } : nil
@@ -109,12 +127,19 @@ public final class GraphCanvasView: NSView {
         guard previousNodes != nodes || previousEdge != edge else { return }
         selectedNodeIDs = nodes
         selectedEdgeID = edge
-        for id in nodes.symmetricDifference(previousNodes) { invalidate(item: .node(id)) }
+        for id in nodes.symmetricDifference(previousNodes) {
+            invalidate(item: .node(id))
+            if let node = scene.nodeByID[id] {
+                setNeedsDisplay(resizeHandle(for: node).integral.insetBy(dx: -1, dy: -1))
+            }
+        }
+        chromeOverlay?.needsDisplay = true
         if previousEdge != edge {
             if let previousEdge { invalidate(item: .edge(previousEdge)) }
             if let edge { invalidate(item: .edge(edge)) }
         }
         if previousNodes != nodes { delegate?.canvas(self, selectionChanged: nodes) }
+        if previousEdge != edge { delegate?.canvas(self, edgeSelectionChanged: edge) }
     }
 
     func invalidate(item: GraphCanvasHit?) {
@@ -137,6 +162,7 @@ public final class GraphCanvasView: NSView {
 
     private func rebuildScene(reloadAll: Bool = false, reloadBodies: Bool = false) {
         let old = scene
+        edgeIDs = Set(storedDocument.edges.map(\.id))
         scene = CanvasScene(document: storedDocument, old: reloadAll ? nil : old, registry: registry, theme: theme)
         if reloadAll {
             needsDisplay = true
@@ -156,6 +182,10 @@ public final class GraphCanvasView: NSView {
             }
         }
         if reloadBodies { reloadBodyViews() } else { updateBodyViews(geometryChanged: true) }
+        // 小地图的投影域可能改变，需要清掉旧的缩略节点位置。
+        if let map = minimap { setNeedsDisplay(map.rect.insetBy(dx: -theme.widgetLineWidth, dy: -theme.widgetLineWidth)) }
+        if old.nodes.isEmpty != scene.nodes.isEmpty { needsDisplay = true }
+        chromeOverlay?.needsDisplay = true
         refreshHover()
         if reloadAll { setSelection(nodes: selectedNodeIDs, edge: selectedEdgeID) }
     }
@@ -241,14 +271,29 @@ public final class GraphCanvasView: NSView {
     public override func mouseMoved(with event: NSEvent) { updateHover(at: point(for: event)) }
     public override func mouseExited(with event: NSEvent) { updateHover(at: nil) }
 
-    public override func scrollWheel(with event: NSEvent) { scrollCanvas(with: event) }
+    public override func scrollWheel(with event: NSEvent) {
+        guard editGesture == nil else { return }
+        let point = point(for: event)
+        if let map = minimap, map.rect.contains(point) {
+            zoomForScrollWheel(event, anchor: viewPoint(fromCanvas: map.canvasPoint(point)))
+        } else {
+            scrollCanvas(with: event)
+        }
+    }
     public override func magnify(with event: NSEvent) {
+        guard editGesture == nil else { return }
         let point = point(for: event)
         updateHover(at: point)
         zoom(byMagnification: event.magnification, anchor: point)
     }
 
+    public override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if window?.firstResponder === self, event.modifierFlags.contains(.command), handleEditKey(event) { return true }
+        return super.performKeyEquivalent(with: event)
+    }
+
     public override func keyDown(with event: NSEvent) {
+        if handleEditKey(event) { return }
         if event.keyCode == 49 && event.modifierFlags.intersection([.command, .control, .option]).isEmpty { spaceHeld = true }
         else { super.keyDown(with: event) }
     }
@@ -256,28 +301,33 @@ public final class GraphCanvasView: NSView {
         if event.keyCode == 49 && spaceHeld { spaceHeld = false }
         else { super.keyUp(with: event) }
     }
+    public override func flagsChanged(with event: NSEvent) {
+        if case .move = editGesture, baseScene != nil, let hoverPoint { updateEditing(at: hoverPoint, modifiers: event.modifierFlags) }
+        super.flagsChanged(with: event)
+    }
+
     public override func resignFirstResponder() -> Bool {
-        spaceHeld = false
+        resetInput()
         return super.resignFirstResponder()
     }
 
     public override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(self)
         let point = point(for: event)
-        if spaceHeld { panDrag = (event.buttonNumber, point); return }
-        updateHover(at: point)
-        switch hoveredItem {
-        case .node(let id): setSelection(nodes: [id])
-        case .port(let port): setSelection(nodes: [port.nodeID])
-        case .edge(let id): setSelection(nodes: [], edge: id)
-        case nil: setSelection(nodes: [])
-        }
+        if spaceHeld { cancelEditing(); panDrag = (event.buttonNumber, point); return }
+        beginEditing(at: point, modifiers: event.modifierFlags)
     }
-    public override func mouseDragged(with event: NSEvent) { dragViewport(with: event) }
-    public override func mouseUp(with event: NSEvent) { endPan(with: event) }
+    public override func mouseDragged(with event: NSEvent) {
+        if panDrag != nil { dragViewport(with: event) }
+        else { updateEditing(at: point(for: event), modifiers: event.modifierFlags) }
+    }
+    public override func mouseUp(with event: NSEvent) {
+        if panDrag != nil { endPan(with: event) }
+        else { finishEditing(at: point(for: event), modifiers: event.modifierFlags) }
+    }
 
     public override func otherMouseDown(with event: NSEvent) {
-        if event.buttonNumber == 2 { panDrag = (2, point(for: event)) }
+        if event.buttonNumber == 2 { cancelEditing(); panDrag = (2, point(for: event)) }
         else { super.otherMouseDown(with: event) }
     }
     public override func otherMouseDragged(with event: NSEvent) {
@@ -305,6 +355,12 @@ public final class GraphCanvasView: NSView {
     private func resetInput() {
         spaceHeld = false
         panDrag = nil
+        cancelEditing()
         updateHover(at: nil)
+    }
+
+    func invalidateInteraction() {
+        if let chromeOverlay { chromeOverlay.needsDisplay = true }
+        else { needsDisplay = true }
     }
 }
