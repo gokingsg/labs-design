@@ -1,4 +1,5 @@
 import Foundation
+import CoreGraphics
 
 public struct GraphClipboard: Equatable {
     public let nodes: [GraphNode]
