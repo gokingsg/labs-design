@@ -11,7 +11,10 @@ let package = Package(
     targets: [
         .target(name: "LabsGraphCore", path: "Sources/LabsGraphCore"),
         .target(name: "LabsAlpha", dependencies: ["LabsGraphCore"], path: "Sources/LabsAlpha"),
-        .target(name: "LabsGraphRunner", dependencies: ["LabsGraphCore", "LabsAlpha"], path: "Sources/LabsGraphRunner"),
+        // 资源（D4）：插画、风格、版式 JSON 放在 Resources/ 下，整目录拷贝。
+        // 打包后的 .app 里 Bundle.module 找不到资源包，读取须走 Bundle.main.resourceURL 优先的查找（见 docs/dispatch/PC09.md）。
+        .target(name: "LabsGraphRunner", dependencies: ["LabsGraphCore", "LabsAlpha"], path: "Sources/LabsGraphRunner",
+                resources: [.copy("Resources")]),
         .target(name: "LabsGraphCanvas", dependencies: ["LabsGraphCore"], path: "Sources/LabsGraphCanvas"),
         .executableTarget(
             name: "LabsDesign",

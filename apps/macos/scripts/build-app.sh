@@ -10,6 +10,8 @@ EXPECTED="$(pwd -P)/build/Labs Design.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp .build/release/LabsDesign "$APP/Contents/MacOS/LabsDesign"
+# SwiftPM 资源包（如 LabsDesign_LabsGraphRunner.bundle）放进 Contents/Resources，不放 .app 根目录（会破坏签名）。
+for bundle in .build/release/*.bundle(N); do cp -R "$bundle" "$APP/Contents/Resources/"; done
 cat > "$APP/Contents/Info.plist" <<'PLIST'
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">

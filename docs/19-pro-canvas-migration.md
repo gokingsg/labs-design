@@ -193,7 +193,7 @@ public enum GraphCommand { case addNodes([GraphNode]), removeNodes(Set<String>),
 - 估时: 1–2 天
 
 ### PC01 · GraphCore：模型、注册表、规则与编辑命令
-- write: `Sources/LabsGraphCore/**`、`Tests/LabsGraphCoreTests/**`、`tests/fixtures/graph/**`、`scripts/export-graph-fixtures.mjs`（只读调用源 JS，离线生成样例）
+- write: `Sources/LabsGraphCore/**`、`Tests/LabsGraphCoreTests/**`、`tests/fixtures/graph/**`（含导出脚本 `export-graph-fixtures.mjs`，只读调用源 JS，离线生成样例）
 - 依赖: PC00
 - 参考: `registry.js`、`vendor/sea-capability-data.js`、`engine.js`（topoSort / wouldCycle）、`bypass.js`、`nodeFactory.js`、`server/workflows.js`（compileGraph）、`labs-templates.js`、`i18n.js` 中文标题
 - 内容: 全部节点定义（含「未接入」）；端口兼容；成环检测；旁路虚拟连线；节点 ID 生成与默认宽度；发布前编译校验；5 个工作流模板的节点与连线；`GraphEditor`（命令应用、撤销重做 100 步、复制粘贴的 ID 重映射）；草稿编解码。
@@ -204,7 +204,7 @@ public enum GraphCommand { case addNodes([GraphNode]), removeNodes(Set<String>),
 - write: `Sources/LabsGraphCanvas/**`（Render、Viewport、HitTest）、`Tests/LabsGraphCanvasTests/**`
 - 依赖: PC00（可用 PC00 的假注册表先行，PC01 完成后切换）
 - 参考: React Flow 行为；Figma 专业画布 45:3174 构型；`src/labs-theme.css` 视觉；`docs/16`、`docs/17` 动效与像素基线
-- 内容: 视口平移（触控板双指、空格拖动、中键）、缩放 10%–400%（以指针为锚点、捏合）；网格背景；节点外框、标题、执行方标签、端口（按类型着色）、状态角标、旁路与未接入外观；三次贝塞尔连线与选中态；节点、端口、连线命中测试；悬停高亮。
+- 内容: 视口平移（触控板双指、空格拖动、中键）、缩放 25%–200%（与网页版 ReactFlow 一致，PC00 已实现夹紧；以指针为锚点、捏合）；网格背景；节点外框、标题、执行方标签、端口（按类型着色）、状态角标、旁路与未接入外观；三次贝塞尔连线与选中态；节点、端口、连线命中测试；悬停高亮。
 - 验收: 100 节点、150 连线拖动与缩放 60 fps（Instruments 截图入证据）；逐帧测试无闪烁（沿用 T44 的方法）；离屏快照对照。
 - 估时: 4–5 天
 
@@ -264,7 +264,7 @@ public enum GraphCommand { case addNodes([GraphNode]), removeNodes(Set<String>),
 - 估时: 3 天（不含 X04）
 
 ### PC09 · 本地资源与本地节点
-- write: `Sources/LabsGraphRunner/Local/**`、`Sources/LabsGraphRunner/Resources/**`
+- write: `Sources/LabsGraphRunner/Local/**`、`Sources/LabsGraphRunner/Resources/**`、`Tests/LabsGraphRunnerTests/`（新增文件）、`tests/fixtures/palette/**`（2026-12-08 补充：测试与黄金样例）
 - 依赖: PC00、D4
 - 参考: `server/illustrations/`、`server/styles/`、`shared/design-md/`、`shared/palette.js`、`server/vectorize.js`、`server/pose-composite.js`、`index.js` 中 sips 调用
 - 内容: 资源打包与清单加载；io.brief / io.image / io.output / design.palette 本地执行（色板提取与源算法一致）；插画与风格目录浏览与本地筛选；SVG→PNG 与 JPEG 转换的原生实现。
