@@ -17,8 +17,7 @@ final class EnvImportTests: XCTestCase {
         super.setUp()
         store = KeychainCredentialStore(service: service)
         store.removeAll()
-        tempDir = FileManager.default.temporaryDirectory.appendingPathComponent("pc04-env-\(UUID().uuidString)")
-        try? FileManager.default.createDirectory(at: tempDir, withIntermediateDirectories: true)
+        tempDir = Pc04Temp.subdirectory()
     }
 
     override func tearDown() {

@@ -131,7 +131,7 @@ final class URLSessionTransportTests: XCTestCase {
     // MARK: - upload
 
     func testUploadSuccess() async throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("pc04-upload.png")
+        let file = Pc04Temp.root.appendingPathComponent("pc04-upload.png")
         try Data([0x89, 0x50, 0x4E, 0x47]).write(to: file)
         defer { try? FileManager.default.removeItem(at: file) }
         ReplayURLProtocol.enqueue(.init(body: Data(#"{"data":{"file_id":"file-777"}}"#.utf8)))
@@ -147,7 +147,7 @@ final class URLSessionTransportTests: XCTestCase {
     }
 
     func testUploadFailureKeepsSourceMessageShape() async throws {
-        let file = FileManager.default.temporaryDirectory.appendingPathComponent("pc04-upload2.png")
+        let file = Pc04Temp.root.appendingPathComponent("pc04-upload2.png")
         try Data([0x00]).write(to: file)
         defer { try? FileManager.default.removeItem(at: file) }
         ReplayURLProtocol.enqueue(.init(status: 500, body: Data("内部错误".utf8)))

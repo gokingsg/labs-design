@@ -76,8 +76,11 @@ public final class KeychainCredentialStore: CredentialStore, @unchecked Sendable
     public func deleteSession() { remove(account: Self.sessionAccount) }
 
     /// 删除本 service 名下全部条目。供设置页「清除全部」与测试清理（测试用独立 service 名）。
+    /// 注意：macOS 传统钥匙串上，只按 class+service 的 SecItemDelete 每次只删第一条匹配项，
+    /// 必须循环删到不再返回 errSecSuccess（集成审查实测会残留多条）。
     public func removeAll() {
-        SecItemDelete([kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service] as CFDictionary)
+        let query = [kSecClass as String: kSecClassGenericPassword, kSecAttrService as String: service] as CFDictionary
+        while SecItemDelete(query) == errSecSuccess {}
     }
 
     // MARK: - SecItem 基础操作
