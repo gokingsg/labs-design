@@ -149,19 +149,23 @@ struct CanvasBodyHistoryDialog: View {
             Text("查看本机存档。恢复图像运行会插入新节点，保留现有画布，不重新生成。")
                 .font(Labs.caption).foregroundStyle(Labs.muted)
             if let notice { Text(notice).font(Labs.caption).textSelection(.enabled) }
-            if let listing = listing ?? initialListing {
-                if let problem = listing.problem {
-                    Text(problem).font(Labs.body).foregroundStyle(Labs.error)
-                } else if listing.entries.isEmpty {
-                    Text("还没有运行存档。生成结果后可回到这里查看。").font(Labs.body).foregroundStyle(Labs.muted)
-                } else {
-                    ScrollView {
-                        LazyVStack(alignment: .leading, spacing: Labs.radiusM) {
-                            ForEach(listing.entries) { entry in row(entry, history: history) }
+            // 弹窗在打开那一刻按内容定高；存档是异步读取的，读取中只有一行，读完后弹窗不会再长高，
+            // 结果只露出第一条（用户实测 2026-12-09）。内容区在各状态下都占同一固定高度。
+            Group {
+                if let listing = listing ?? initialListing {
+                    if let problem = listing.problem {
+                        Text(problem).font(Labs.body).foregroundStyle(Labs.error)
+                    } else if listing.entries.isEmpty {
+                        Text("还没有运行存档。生成结果后可回到这里查看。").font(Labs.body).foregroundStyle(Labs.muted)
+                    } else {
+                        ScrollView {
+                            LazyVStack(alignment: .leading, spacing: Labs.radiusM) {
+                                ForEach(listing.entries) { entry in row(entry, history: history) }
+                            }
                         }
-                    }.frame(maxHeight: Labs.settingsHeight - Labs.toolbarHeight)
-                }
-            } else { ProgressView("正在读取运行历史…").controlSize(.small) }
+                    }
+                } else { ProgressView("正在读取运行历史…").controlSize(.small) }
+            }.frame(maxWidth: .infinity, minHeight: Self.listHeight, maxHeight: Self.listHeight, alignment: .topLeading)
         }.padding(Labs.pagePadding).frame(width: Labs.sheetWidth).foregroundStyle(Labs.ink).background(Labs.paper)
             .task(id: history) {
                 guard initialListing == nil else { return }
@@ -171,6 +175,8 @@ struct CanvasBodyHistoryDialog: View {
             }
             .sheet(item: $preview) { CanvasBodyLightbox(selection: $0, history: history) }
     }
+
+    static let listHeight = Labs.settingsHeight - Labs.toolbarHeight
 
     private func row(_ entry: CanvasBodyHistoryEntry, history: URL) -> some View {
         VStack(alignment: .leading, spacing: Labs.radiusS) {

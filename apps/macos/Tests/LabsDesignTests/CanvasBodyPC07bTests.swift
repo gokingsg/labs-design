@@ -209,6 +209,22 @@ final class CanvasBodyPC07bTests: XCTestCase {
                           height: Labs.settingsHeight, name: "04-运行历史")
     }
 
+    /// 用户实测（2026-12-09）：弹窗打开时存档仍在后台读取，按「正在读取」一行定高，读完不再长高，只露出第一条。
+    /// 读取中与读取后的理想高度必须一致，且容得下多条存档。
+    func testHistoryDialogKeepsListHeightWhileLoading() throws {
+        func ideal(_ listing: CanvasBodyHistoryArchive.Listing?) -> CGFloat {
+            NSHostingController(rootView: CanvasBodyHistoryDialog(model: CanvasPageModel(dataDirectory: nil), initialListing: listing))
+                .sizeThatFits(in: CGSize(width: Labs.sheetWidth, height: CGFloat.infinity)).height
+        }
+        let entries = (0..<6).map { index in
+            CanvasBodyHistoryEntry(id: "e\(index)", item: .object(["kind": .string("m1"), "at": .string("2026-12-09T0\(index):00:00Z"),
+                                                                    "title": .string("存档 \(index)")]), mock: false, problems: [])
+        }
+        let loading = ideal(nil), loaded = ideal(.init(entries: entries))
+        XCTAssertEqual(loading, loaded, accuracy: 1, "读取中与读取后弹窗高度应一致")
+        XCTAssertGreaterThanOrEqual(loading, CanvasBodyHistoryDialog.listHeight)
+    }
+
     func testHistoryReportsCorruptionMissingFilesAndSymlinks() throws {
         let folder = try scratch()
         let history = folder.appendingPathComponent("history")
