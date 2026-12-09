@@ -80,10 +80,21 @@ final class PC12BodyRefreshTests: XCTestCase {
         XCTAssertGreaterThan(grown, reported, "结果出现后节点应变高")
         XCTAssertEqual(view.contentHeights[id], grown)
 
-        // 卸载后回到离屏测量。
+        // 用户实测（2026-12-09）：缩放时节点反复卸载、挂载，卸载就丢屏上高度，节点高度来回变、内容闪动。
+        // 卸载（缩小到快照）后保留屏上高度，节点不变高也不重新离屏测量。
+        let measured = model.bodyHeights.measurements
         view.removeBody(for: id)
         try await Task.sleep(for: .milliseconds(100))
-        XCTAssertNil(model.bodyHeights.renderedHeight(id))
+        model.updateBodyHeights()
+        XCTAssertEqual(model.bodyHeights.renderedHeight(id), grown, "卸载后保留屏上高度")
+        XCTAssertEqual(view.contentHeights[id], grown, "卸载后节点高度不变")
+        XCTAssertEqual(model.bodyHeights.measurements, measured)
+
+        // 卸载期间内容变了：旧高度作废，回到离屏测量。
+        model.runs.restoreStoredOutputs([:])
+        model.updateBodyHeights()
+        XCTAssertNil(model.bodyHeights.renderedHeight(id), "排版输入变了，旧的屏上高度作废")
+        XCTAssertNotEqual(view.contentHeights[id], grown, "回到无结果时的离屏高度（可能直接命中最初的测量缓存）")
     }
 
     /// 用户实测（2026-12-09 傍晚）：画布缩小时运行结束，节点仍显示运行中的旧快照且被拉伸。

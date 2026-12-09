@@ -249,10 +249,6 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         if bodyHeights.report(id, height: height) { scheduleBodyHeights() }
     }
 
-    func forgetBodyHeight(_ id: String) {
-        if bodyHeights.forget(id) { scheduleBodyHeights() }
-    }
-
     func updateBodyHeights() {
         guard let canvasView else { return }
         canvasView.contentHeights = bodyHeights.heights(for: self, inset: canvasView.theme.contentInset)

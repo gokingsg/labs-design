@@ -28,20 +28,21 @@ final class CanvasBodyHeights {
     private var cache: [String: (signature: Signature, height: CGFloat)] = [:]
     /// 已挂载节点体从实际渲染回报的自然高度（与 React Flow / SwiftFlow 量渲染结果同一思路）。
     /// 有它就不再离屏排版第二份：省掉每个约 15 ms 的主线程开销，也不会出现离屏与屏上排版不一致。
-    private var rendered: [String: CGFloat] = [:]
+    ///
+    /// 节点体卸载（缩小到快照、滚出视野）时**保留**这份高度：用户实测（2026-12-09）缩放时节点反复挂载卸载，
+    /// 卸载就退回离屏高度、挂载又回报屏上高度，节点高度来回变，内容跳动闪烁。
+    /// 改为记下回报时的排版输入（Signature），输入变了才作废、回到离屏测量。
+    private var rendered: [String: (height: CGFloat, signature: Signature?)] = [:]
 
-    /// 返回是否有变化（小于 1 点的抖动忽略）。
+    /// 返回是否有变化（小于 1 点的抖动忽略）。签名在下一次 heights() 时补上当前值。
     func report(_ id: String, height: CGFloat) -> Bool {
         let value = height.rounded(.up)
-        guard value.isFinite, value > 0, abs((rendered[id] ?? -1) - value) >= 1 else { return false }
-        rendered[id] = value
+        guard value.isFinite, value > 0, abs((rendered[id]?.height ?? -1) - value) >= 1 else { return false }
+        rendered[id] = (value, nil)
         return true
     }
 
-    func renderedHeight(_ id: String) -> CGFloat? { rendered[id] }
-
-    /// 节点体卸载或不再处于完整排版时调用：之后内容可能在屏外变化，回到离屏测量。
-    func forget(_ id: String) -> Bool { rendered.removeValue(forKey: id) != nil }
+    func renderedHeight(_ id: String) -> CGFloat? { rendered[id]?.height }
     private var host: NSHostingController<AnyView>?
     private(set) var measurements = 0
 
@@ -63,8 +64,13 @@ final class CanvasBodyHeights {
                                       output: model.runs.outputs[node.id], status: model.runs.statuses[node.id],
                                       active: CanvasNodeBody.isActive(node.id, runs: model.runs))
             if let reported = rendered[node.id] {
-                result[node.id] = Self.clamp(reported, definition: definition)
-                continue
+                if reported.signature == nil || reported.signature == signature {
+                    rendered[node.id] = (reported.height, signature)
+                    result[node.id] = Self.clamp(reported.height, definition: definition)
+                    continue
+                }
+                // 回报后排版输入变了（例如缩小时运行结果到达）：旧高度作废；仍挂载的节点体会再回报。
+                rendered.removeValue(forKey: node.id)
             }
             if let cached = cache[node.id], cached.signature == signature {
                 result[node.id] = cached.height

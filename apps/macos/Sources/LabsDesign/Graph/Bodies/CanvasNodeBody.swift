@@ -101,7 +101,6 @@ struct CanvasNodeBody: View {
             guard let content = parts[.content], let footer = parts[.footer] else { return }
             MainActor.assumeIsolated { model.reportBodyHeight(id, content + Labs.nodeFooterGap + footer) }
         }
-        .onDisappear { [model, id] in model.forgetBodyHeight(id) }
     }
 
     private var content: some View {
