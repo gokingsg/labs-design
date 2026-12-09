@@ -96,9 +96,11 @@ final class ProjectLibrary: ObservableObject {
     }
 
     @discardableResult
-    func create(name: String, brief: String = "", style: String = "editorial", at url: URL? = nil) throws -> ProjectFolder {
+    /// `id` 只在给旧项目绑定文件夹时传入（沿用原 ID）；新项目自动生成。
+    func create(name: String, brief: String = "", style: String = "editorial", at url: URL? = nil,
+                id: String = UUID().uuidString.lowercased()) throws -> ProjectFolder {
         guard let index, let target = url ?? suggestedFolder(for: name) else { throw Self.unavailable }
-        let folder = try ProjectFolder.create(at: target, name: name, brief: brief, style: style)
+        let folder = try ProjectFolder.create(at: target, name: name, brief: brief, style: style, id: id)
         try index.add(folder)
         folders[folder.manifest.id] = folder
         reload()

@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import LabsProjectStore
 
 // MARK: - 数据模型（兼容 workspace.json）
 
@@ -169,6 +170,8 @@ final class AppModel: ObservableObject {
     @Published var search = ""
     @Published var styleGuideTab = "控件"
     @Published var canvasRequest: CanvasOpenRequest?
+    /// 资产 › 素材的筛选范围（docs/20）：nil 为全部；项目页「在资产中查看」设为该项目。
+    @Published var assetScope: AssetDestination?
 
     func openCanvas(_ target: CanvasOpenRequest.Target) {
         canvasRequest = CanvasOpenRequest(target: target)

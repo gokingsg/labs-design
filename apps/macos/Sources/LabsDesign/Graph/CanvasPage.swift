@@ -96,6 +96,8 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     }
     var runs: CanvasRunController { session.runs }
     var projectID: String? { session.projectID }
+    /// 当前画布在项目文件夹里的名称（docs/20）。A2 接入多画布前固定为「主视觉」。
+    var workflowName: String { "主视觉" }
     var saveStatus: CanvasProjectSession.SaveStatus { session.saveStatus }
     @Published var projects: [Project] = []
     @Published var replay: CanvasReplay?
