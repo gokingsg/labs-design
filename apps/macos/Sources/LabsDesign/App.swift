@@ -14,6 +14,7 @@ struct LabsDesignApp: App {
                 .environmentObject(store)
                 .environmentObject(model)
                 .environmentObject(library)
+                .task { store.attach(library) }
                 .frame(minWidth: 980, minHeight: 640)
                 .preferredColorScheme(.light)
         }
@@ -104,8 +105,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let (url, size, routeName) = Self.snapshotArguments() else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             let store = WorkspaceStore()
+            // 快照渲染的是本机真实界面，只读取项目索引，不会新建或改写项目。
+            let library = ProjectLibrary()
+            store.attach(library)
             let model = AppModel()
-            let library = ProjectLibrary(locations: nil)  // 快照不读写真实项目
             if let route = Self.route(named: routeName) { model.route = route }
             if let tab = Self.snapshotTab() { model.styleGuideTab = tab }
             let content: AnyView
