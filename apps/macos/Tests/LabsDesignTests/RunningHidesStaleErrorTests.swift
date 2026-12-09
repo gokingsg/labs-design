@@ -13,13 +13,6 @@ final class RunningHidesStaleErrorTests: XCTestCase {
         XCTAssertTrue(CanvasNodeBody.showsPreviousResult(failed, active: false))
     }
 
-    /// 数据框内只用右上角小点表示状态，运行中一律为运行态（不显示旧状态）。
-    func testStatusDotFollowsActiveRun() {
-        let failed = NodeOutput(status: .error, notes: "x", mock: false)
-        XCTAssertEqual(CanvasNodeBody.dotStatus(failed, active: true), .running)
-        XCTAssertEqual(CanvasNodeBody.dotStatus(failed, active: false), .error)
-    }
-
     func testActiveNodeKeepsPreviousSuccessfulResultWithoutOldNotes() {
         let done = NodeOutput(status: .done, notes: "alphamate workflow 1 · 12s", mock: false, result: .object([:]))
         XCTAssertNil(CanvasNodeBody.shownNotes(done, active: true))

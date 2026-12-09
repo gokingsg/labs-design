@@ -28,7 +28,6 @@ enum Labs {
     static let clear = Color.clear
     static let radiusXS: CGFloat = 4
     static let radiusS: CGFloat = 6
-    static let statusDot: CGFloat = 7 // 数据框右上角的执行状态小点
     static let radiusM: CGFloat = 8
     static let radiusL: CGFloat = 12
     static let radiusXL: CGFloat = 16
@@ -210,8 +209,7 @@ struct LabsBadge: View {
             .padding(.horizontal, 7).frame(height: 22)
             .background(background).clipShape(Capsule())
     }
-    private var foreground: Color { Self.color(tone) }
-    static func color(_ tone: Tone) -> Color {
+    private var foreground: Color {
         switch tone {
         case .neutral: return Labs.muted
         case .accent: return Labs.link
