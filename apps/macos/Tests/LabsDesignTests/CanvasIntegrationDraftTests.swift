@@ -18,6 +18,25 @@ final class CanvasIntegrationDraftTests: XCTestCase {
 
     override func tearDown() async throws { try FileManager.default.removeItem(at: root) }
 
+    /// 用户反馈（2026-12-09）：移动画布就触发保存太频繁。只平移/缩放不显示「保存中」，5 秒内不写盘，退出时照样写。
+    func testViewportOnlyChangesSaveQuietlyAndLazily() async throws {
+        let model = CanvasPageModel(dataDirectory: root)
+        let view = GraphCanvasView(registry: NodeCatalog.standard)
+        model.attach(view)
+        let main = try files.file(for: nil)
+        model.apply(.addNodes([Self.brief("a")]))
+        try await waitForSave(model)
+        let written = try Data(contentsOf: main)
+        let status = model.saveStatus
+        for step in 1...10 { view.pan(by: CGPoint(x: step, y: 0)) }
+        view.setZoom(0.8, anchor: .zero)
+        XCTAssertEqual(model.saveStatus, status, "平移缩放不显示保存中")
+        try await Task.sleep(for: .milliseconds(800))
+        XCTAssertEqual(try Data(contentsOf: main), written, "停手不到 5 秒不写盘")
+        NotificationCenter.default.post(name: NSApplication.willTerminateNotification, object: nil)
+        XCTAssertEqual(try files.load(nil).document.viewport?.zoom, 0.8, "退出时视口照样保存")
+    }
+
     func testDebounceAndViewportSaveAndSynchronousQuitFlush() async throws {
         let model = CanvasPageModel(dataDirectory: root)
         let view = GraphCanvasView(registry: NodeCatalog.standard)

@@ -288,7 +288,7 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         // 平移/缩放不进入撤销历史；过滤设置整份草稿时的回声。
         guard !syncingViewport, viewport != document.viewport else { return }
         editor.setViewport(viewport)
-        session.changed()
+        session.viewportChanged()
     }
 
     // PC03 编辑交互：画布识别快捷键后交给宿主，撤销历史与剪贴板都在 GraphEditor（集成接线，2026-12-08）。

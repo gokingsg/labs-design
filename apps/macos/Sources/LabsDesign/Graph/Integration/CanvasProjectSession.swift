@@ -149,14 +149,30 @@ final class CanvasProjectSession: ObservableObject {
         }
     }
 
+    /// 内容改动（节点、连线、参数）停手 300 毫秒后保存。
     func changed() {
         guard files != nil else { return }
         dirty = true
+        contentPending = true
         guard writeBlock == nil else { return }
         if saveStatus != .saving { saveStatus = .saving }
+        schedule(after: .milliseconds(300))
+    }
+
+    /// 只有平移/缩放：不显示「保存中」，停手 5 秒后顺带写盘；切页、切项目、退出时也会立即写（用户反馈 2026-12-09：移动画布就保存太频繁）。
+    func viewportChanged() {
+        guard files != nil else { return }
+        dirty = true
+        // 已有内容保存在排队时，视口随它一起写，不另排、不推迟它。
+        guard writeBlock == nil, !contentPending else { return }
+        schedule(after: .seconds(5))
+    }
+
+    private var contentPending = false
+    private func schedule(after delay: Duration) {
         pendingSave?.cancel()
         pendingSave = Task { [weak self] in
-            do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
+            do { try await Task.sleep(for: delay) } catch { return }
             self?.flush()
         }
     }
@@ -165,6 +181,7 @@ final class CanvasProjectSession: ObservableObject {
     func flush() -> Bool {
         pendingSave?.cancel()
         pendingSave = nil
+        contentPending = false
         guard dirty, let files else { return true }
         // 拒绝覆盖不可读/较新文件，不拦住用户切走；会话驻留且可手动导出。
         guard writeBlock == nil else { return false }
