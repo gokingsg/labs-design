@@ -204,21 +204,43 @@ struct CanvasBodyHistoryDialog: View {
 
     private func pictures(_ entry: CanvasBodyHistoryEntry, history: URL) -> some View {
         let pictures = CanvasBodyResult(entry.item).candidates
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: Labs.listRowHeight * 2), spacing: Labs.radiusM)], spacing: Labs.radiusM) {
+        let exports: [CanvasBodyLightbox.Export?] = entry.candidates.map { candidate in
+            candidate["file"]?.stringValue.map { .init(id: entry.id, filename: $0) }
+        }
+        let context = saveContext(for: entry)
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: Labs.cardWidth + Labs.radiusL), spacing: Labs.radiusM)], spacing: Labs.radiusM) {
             ForEach(pictures.indices, id: \.self) { index in
                 VStack(spacing: Labs.radiusXS) {
                     Button {
-                        preview = .init(images: pictures, index: index, label: entry.sourceLabel, plan: CanvasBodyResult(entry.item).text)
+                        preview = .init(images: pictures, index: index, label: entry.sourceLabel, plan: CanvasBodyResult(entry.item).text,
+                                        exports: exports, assetSaveContext: context)
                     } label: {
                         CanvasBodyThumbnail(picture: pictures[index], history: history, height: Labs.listRowHeight)
                     }.buttonStyle(LabsPlainPressStyle()).accessibilityLabel("放大\(pictures[index].title)")
                     Text(pictures[index].title).font(Labs.micro).lineLimit(1)
-                    if let filename = entry.candidates[index]["file"]?.stringValue {
-                        CanvasBodyCandidateExport(history: history, id: entry.id, filename: filename) { notice = $0 }
+                    if let export = exports[index] {
+                        HStack(spacing: Labs.radiusS) {
+                            CanvasBodyCandidateExport(history: history, id: export.id, filename: export.filename) { notice = $0 }
+                            context.button(history: history, runID: export.id, filename: export.filename,
+                                           title: context.titles[index]) { notice = $0 }
+                        }
                     }
                 }
             }
         }
+    }
+
+    private func saveContext(for entry: CanvasBodyHistoryEntry) -> CanvasAssetSaveContext {
+        let job = model.sessions.jobs.records.first { $0.historyIds.contains(entry.id) }
+        let nodes = job?.outputs.keys.sorted().filter { node in
+            guard let output = job?.outputs[node] else { return false }
+            return CanvasArchiveReference.collect(from: [node: output]).images.contains { $0.id == entry.id }
+        } ?? []
+        // 当索引能定位到生成节点时保留真实来源；早期裸存档没有节点 ID，不猜测。
+        let node = job?.currentNode.flatMap { nodes.contains($0) ? $0 : nil } ?? nodes.first ?? (job?.nodes.count == 1 ? job?.nodes.first?.id : nil)
+        return CanvasAssetSaveContext(library: model.library, projectID: model.projectID, workflow: model.workflowName,
+                                      nodeID: node ?? "", mock: entry.mock == true, sourceProjectID: job?.projectId,
+                                      titles: CanvasAssetSaveContext.candidateTitles(entry.item))
     }
 
     private func restore(_ entry: CanvasBodyHistoryEntry, history: URL) {

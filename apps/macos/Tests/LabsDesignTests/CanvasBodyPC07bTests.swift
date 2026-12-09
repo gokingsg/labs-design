@@ -271,8 +271,6 @@ final class CanvasBodyPC07bTests: XCTestCase {
         XCTAssertEqual(params["images"], .array([.string("data:image/png;base64," + png.base64EncodedString())]))
         XCTAssertEqual(params["value"], .null)
         model.undo(); XCTAssertEqual(model.document.nodes.first, input)
-        try await capture(CanvasBodyAssetPicker(model: model, id: input.id, source: source, initialListing: listing),
-                          width: Labs.sheetWidth, height: Labs.coverHeight + Labs.toolbarHeight + Labs.pagePadding, name: "05-素材选择器")
         XCTAssertEqual(try Data(contentsOf: fixtures.appendingPathComponent("workspace.json")), manifest)
         let link = images.appendingPathComponent("brand.png")
         try FileManager.default.removeItem(at: link)

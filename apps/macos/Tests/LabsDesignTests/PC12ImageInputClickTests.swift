@@ -15,7 +15,14 @@ final class PC12ImageInputClickTests: XCTestCase {
     }
 
     private func click(_ name: String, offset: CGPoint, zoom: Double = 1) async throws -> (panel: Bool, sheet: Bool, hit: String) {
-        let model = CanvasPageModel()
+        let scratch = CanvasDataDirectory.testScratch.appendingPathComponent("image-click-\(UUID().uuidString)", isDirectory: true)
+        let library = ProjectLibrary(locations: .scratch(scratch))
+        defer {
+            withExtendedLifetime(library) {}
+            try? FileManager.default.removeItem(at: scratch)
+        }
+        let model = CanvasPageModel(dataDirectory: scratch)
+        model.attach(library: library)
         let app = AppModel()
         app.route = .canvas
         let host = NSHostingView(rootView: CanvasPage(model: model).environmentObject(app)

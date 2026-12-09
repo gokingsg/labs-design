@@ -455,7 +455,10 @@ struct CanvasNodeBody: View {
                     lightbox = .init(images: images + pictures, index: index + images.count, label: mockLabel, plan: plan,
                                      exports: exports, offset: images.count,
                                      selected: choosable ? params["selectedCand"]?.doubleValue.map { Int($0) } : nil,
-                                     select: choosable && !running ? { [model, id] in model.selectBodyCandidate(id, index: $0) } : nil)
+                                     select: choosable && !running ? { [model, id] in model.selectBodyCandidate(id, index: $0) } : nil,
+                                     assetSaveContext: allowExport ? CanvasAssetSaveContext(library: model.library, projectID: model.projectID,
+                                         workflow: model.workflowName, nodeID: id, mock: visibleOutput?.mock ?? (mockLabel == "模拟"),
+                                         titles: CanvasAssetSaveContext.candidateTitles(visibleOutput?.result)) : nil)
                 } label: {
                     VStack(spacing: Labs.radiusXS) {
                         CanvasBodyThumbnail(picture: pictures[index], history: history,
