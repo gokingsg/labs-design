@@ -45,7 +45,7 @@ struct CanvasPage: View {
                         .frame(width: Labs.searchWidth + Labs.gridGap)
                     separator
                     CanvasSurface(model: model, status: status ?? [:], onInspectNode: { inspectorOverride = true })
-                        .id(model.projectID)
+                        .id("\(model.projectID ?? "")|\(model.workflowName)")
                         .onDrop(of: [CanvasNodeDrag.type], delegate: CanvasNodeDrop(model: model))
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
                     if showInspector && !compact { separator; inspector }
@@ -97,7 +97,9 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     var runs: CanvasRunController { session.runs }
     var projectID: String? { session.projectID }
     /// 当前画布在项目文件夹里的名称（docs/20）。接入多画布前固定为「主视觉」。
-    var workflowName: String { CanvasProjectFolderBridge.defaultWorkflow }
+    var workflowName: String { session.workflow }
+    /// 每个项目上次打开的工作流（键为项目 ID，未归属项目为空串）。
+    var lastWorkflow: [String: String] = [:]
     /// 应用持有的项目与素材入口。节点体由独立的 NSHostingView 承载、预览窗是 sheet，都继承不到根视图环境，
     /// 因此画布内的界面一律经这里取，不用 @EnvironmentObject（A4 核对指出）。测试未接入时为 nil。
     private(set) weak var library: ProjectLibrary?

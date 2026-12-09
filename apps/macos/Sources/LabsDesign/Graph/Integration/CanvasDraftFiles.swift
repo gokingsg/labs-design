@@ -155,18 +155,54 @@ struct CanvasDraftFiles {
     let root: URL
     private var directory: URL { CanvasDataDirectory.canvas(in: root) }
 
-    func file(for project: String?) throws -> URL {
+    /// 一个项目可有多份工作流（用户决定 2026-12-09）：主工作流沿用旧文件 `<项目>.json`，
+    /// 其它工作流存为同目录的 `<项目>@<工作流>.json`（仍在 canvas/ 内，不建子目录）。
+    func file(for project: String?, workflow: String = CanvasProjectFolderBridge.defaultWorkflow) throws -> URL {
         let key = project ?? "unassigned"
-        guard !key.isEmpty, key != ".", key != "..", !key.contains("/"), !key.contains(":"),
-              key.unicodeScalars.allSatisfy({ !CharacterSet.controlCharacters.contains($0) }),
+        guard Self.safe(key), !key.contains("@"),
               key.lowercased() != "jobs", project == nil || key.lowercased() != "unassigned" else {
             throw CanvasFileError("项目 ID 无法用作草稿文件名。")
         }
-        return directory.appendingPathComponent(key + ".json")
+        if workflow == CanvasProjectFolderBridge.defaultWorkflow { return directory.appendingPathComponent(key + ".json") }
+        guard Self.safe(workflow) else { throw CanvasFileError("工作流名称无法用作草稿文件名。") }
+        return directory.appendingPathComponent(key + "@" + workflow + ".json")
     }
 
-    func load(_ project: String?) throws -> Loaded {
-        let main = try file(for: project), backup = main.appendingPathExtension("bak")
+    private static func safe(_ name: String) -> Bool {
+        !name.isEmpty && name != "." && name != ".." && !name.hasPrefix(".") && !name.contains("/") && !name.contains(":")
+            && name.unicodeScalars.allSatisfy { !CharacterSet.controlCharacters.contains($0) }
+    }
+
+    /// 本项目已保存的工作流名称（按修改时间从新到旧）；一份都没有时为空。
+    func workflows(for project: String?) -> [(name: String, modifiedAt: Date?)] {
+        let key = project ?? "unassigned"
+        let names = (try? FileManager.default.contentsOfDirectory(at: directory, includingPropertiesForKeys: [.contentModificationDateKey])) ?? []
+        return names.compactMap { url -> (String, Date?)? in
+            guard url.pathExtension == "json" else { return nil }
+            let stem = url.deletingPathExtension().lastPathComponent
+            let date = try? url.resourceValues(forKeys: [.contentModificationDateKey]).contentModificationDate
+            if stem == key { return (CanvasProjectFolderBridge.defaultWorkflow, date) }
+            guard stem.hasPrefix(key + "@") else { return nil }
+            let name = String(stem.dropFirst(key.count + 1))
+            return name.isEmpty ? nil : (name, date)
+        }.sorted { ($0.1 ?? .distantPast) > ($1.1 ?? .distantPast) }
+    }
+
+    /// 改名：连同备份一起移动；目标已存在时报错。
+    func rename(_ project: String?, from old: String, to new: String) throws {
+        let source = try file(for: project, workflow: old), target = try file(for: project, workflow: new)
+        try CanvasDataDirectory.check(source, in: root)
+        try CanvasDataDirectory.check(target, in: root)
+        guard !FileManager.default.fileExists(atPath: target.path) else { throw CanvasFileError("已有同名工作流「\(new)」。") }
+        try FileManager.default.moveItem(at: source, to: target)
+        let backup = source.appendingPathExtension("bak")
+        if FileManager.default.fileExists(atPath: backup.path) {
+            try? FileManager.default.moveItem(at: backup, to: target.appendingPathExtension("bak"))
+        }
+    }
+
+    func load(_ project: String?, workflow: String = CanvasProjectFolderBridge.defaultWorkflow) throws -> Loaded {
+        let main = try file(for: project, workflow: workflow), backup = main.appendingPathExtension("bak")
         try CanvasDataDirectory.check(main, in: root)
         try CanvasDataDirectory.check(backup, in: root)
         var damaged = [URL]()
@@ -187,9 +223,9 @@ struct CanvasDraftFiles {
         return Loaded(notice: damaged.isEmpty ? nil : "没有可用的草稿，已打开空画布并保留损坏文件。")
     }
 
-    func save(_ document: GraphDocument, for project: String?) throws {
+    func save(_ document: GraphDocument, for project: String?, workflow: String = CanvasProjectFolderBridge.defaultWorkflow) throws {
         let data = try CanvasDraftSnapshot.write(document)
-        let main = try file(for: project), backup = main.appendingPathExtension("bak")
+        let main = try file(for: project, workflow: workflow), backup = main.appendingPathExtension("bak")
         try CanvasDataDirectory.check(main, in: root)
         try CanvasDataDirectory.check(backup, in: root)
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)

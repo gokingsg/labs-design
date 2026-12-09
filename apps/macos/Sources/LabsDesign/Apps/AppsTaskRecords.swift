@@ -44,11 +44,11 @@ struct AppsTaskRecords: View {
         var records: [CanvasJob]
     }
 
-    /// 画布运行按项目（当前一个项目一条工作流）分组，应用运行按应用分组；保持记录原有的时间倒序。
+    /// 画布运行按「项目 · 工作流」分组（早期记录没有工作流，归入主工作流），应用运行按应用分组；保持记录原有的时间倒序。
     static func groups(_ records: [CanvasJob]) -> [Group] {
         var order: [String] = [], byKey: [String: Group] = [:]
         for job in records {
-            let key = job.app.map { "app:\($0.id)" } ?? "canvas:\(job.projectId)"
+            let key = job.app.map { "app:\($0.id)" } ?? "canvas:\(job.projectId):\(job.workflowName)"
             if byKey[key] == nil { order.append(key); byKey[key] = Group(id: key, isApp: job.app != nil, records: []) }
             byKey[key]?.records.append(job)
         }
@@ -58,7 +58,7 @@ struct AppsTaskRecords: View {
     private func groupTitle(_ group: Group) -> String {
         guard let first = group.records.first else { return "" }
         if let app = first.app { return "应用 · \(app.name)" }
-        return canvasProjectLabel(first.labsProject, projects: projects) + " · 画布工作流"
+        return canvasProjectLabel(first.labsProject, projects: projects) + " · " + first.workflowName
     }
 
     private func row(_ job: CanvasJob) -> some View {

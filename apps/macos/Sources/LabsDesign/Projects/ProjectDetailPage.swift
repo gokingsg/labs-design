@@ -30,6 +30,7 @@ struct ProjectDetailPage: View {
     @StateObject private var actions = ProjectActions()
     @State private var section: ProjectDetailSection
     @State private var loaded: (LoadKey, Result<ProjectDetailData.Content?, Error>)?
+    @State private var canvasStats: ProjectCanvasStats?
 
     private struct LoadKey: Equatable {
         let project: Project
@@ -155,15 +156,18 @@ struct ProjectDetailPage: View {
             }
             HStack(alignment: .top, spacing: Labs.gridGap) {
                 LabsPanel {
-                    LabsSectionHeader("节点图", subtitle: "历史工作区统计")
+                    LabsSectionHeader("画布统计", subtitle: "本项目全部工作流")
                     HStack(spacing: 32) {
-                        metric("节点", project.nodeCount)
-                        metric("连线", project.edgeCount)
-                        metric("区块", project.sectionCount)
+                        metric("工作流", canvasStats?.workflows ?? 0)
+                        metric("节点", canvasStats?.nodes ?? 0)
+                        metric("连线", canvasStats?.edges ?? 0)
+                        metric("运行次数", canvasStats?.runs ?? 0)
                         Spacer(minLength: 0)
                     }.padding(.top, 18)
-                    LabsHint(text: "此处为历史工作区统计，不代表当前原生草稿。").padding(.top, 16)
+                    Text(canvasStats?.lastRun.map { "最近运行 \(ProjectDates.full($0))" } ?? "尚无运行记录")
+                        .font(Labs.caption).foregroundStyle(Labs.muted).padding(.top, 16)
                 }
+                .task(id: project) { await loadCanvasStats(project) }
                 LabsPanel {
                     LabsSectionHeader("网站交付", subtitle: project.websiteVersion > 0 ? "历史版本 v\(project.websiteVersion)" : "尚未生成")
                     Text("1440 / 375 双宽检查通过后才允许导出。当前原生版本暂未接入。")
@@ -181,9 +185,11 @@ struct ProjectDetailPage: View {
 
     private func workflows(_ entries: [WorkflowEntry], projectID: String) -> some View {
         LabsPanel {
-            LabsSectionHeader("项目工作流", subtitle: "\(entries.count) 张画布")
+            LabsSectionHeader("项目工作流", subtitle: "\(entries.count) 张画布") {
+                LabsButton(title: "新建工作流", symbol: "plus") { model.openCanvas(.newWorkflow(projectID)) }
+            }
             if entries.isEmpty {
-                LabsHint(text: "专业画布的画布将保存在项目的“工作流”文件夹中（即将接入）").padding(.top, Labs.radiusL)
+                LabsHint(text: "还没有工作流。新建后，画布保存在项目的「工作流」文件夹中。").padding(.top, Labs.radiusL)
             } else {
                 ForEach(entries, id: \.name) { entry in
                     Divider().overlay(Labs.hairline).padding(.vertical, Labs.radiusM)
@@ -241,6 +247,17 @@ struct ProjectDetailPage: View {
             Text(value).font(Labs.body).foregroundStyle(Labs.ink).textSelection(.enabled)
             Spacer(minLength: 0)
         }
+    }
+
+    private func loadCanvasStats(_ project: Project) async {
+        let id = project.id
+        let folder = project.folder == nil ? nil : try? library.folder(id)
+        let root = CanvasDataDirectory.live
+        var stats = await Task.detached(priority: .utility) {
+            ProjectCanvasStats.load(project: id, folder: folder, dataRoot: root)
+        }.value
+        stats.addRuns(project: id, jobs: .appDefault())
+        canvasStats = stats
     }
 
     private func metric(_ label: String, _ value: Int) -> some View {

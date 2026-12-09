@@ -12,6 +12,8 @@ struct CanvasToolbar: View {
     @State private var showMore = false
     @State private var publishing: PublishSheet?
     @State private var showHistory = false
+    @State private var renaming = false
+    @State private var renameText = ""
     @EnvironmentObject private var navigation: AppModel
     @Environment(\.openSettings) private var openSettings
 
@@ -35,6 +37,7 @@ struct CanvasToolbar: View {
             }
             HStack(spacing: Labs.gridGap) {
                 projectMenu
+                workflowMenu
                 if let status {
                     let counts = CanvasRunCounts(status: status, nodeIDs: Set(model.document.nodes.map(\.id)))
                     LabsBadge(text: "运行中 \(counts.running)", tone: .accent)
@@ -57,6 +60,34 @@ struct CanvasToolbar: View {
             }
         }
         .sheet(isPresented: $showHistory) { CanvasBodyHistoryDialog(model: model) }
+    }
+
+    /// 一个项目可有多份工作流（用户决定 2026-12-09）：切换、新建空白工作流、改名。
+    private var workflowMenu: some View {
+        Menu {
+            ForEach(model.workflowNames, id: \.self) { name in
+                Button { model.switchWorkflow(name) } label: {
+                    if model.workflowName == name { Label(name, systemImage: "checkmark") } else { Text(name) }
+                }
+            }
+            Divider()
+            Button { model.newWorkflow() } label: { Label("新建工作流", systemImage: "plus") }
+            Button {
+                renameText = model.workflowName
+                renaming = true
+            } label: { Label("重命名当前工作流…", systemImage: "pencil") }
+            .disabled(model.runs.isRunning)
+        } label: {
+            Label("工作流：\(model.workflowName)", systemImage: "point.3.connected.trianglepath.dotted")
+                .font(Labs.caption).lineLimit(1)
+        }
+        .fixedSize()
+        .help("切换或新建本项目的工作流；每份工作流有独立的画布、撤销历史和运行记录。")
+        .alert("重命名工作流", isPresented: $renaming) {
+            TextField("工作流名称", text: $renameText)
+            Button("取消", role: .cancel) {}
+            Button("确定") { model.renameWorkflow(to: renameText) }
+        }
     }
 
     private var projectMenu: some View {

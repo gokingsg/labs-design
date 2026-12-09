@@ -79,7 +79,8 @@ final class CanvasProjectSession: ObservableObject {
     /// 已绑定文件夹的项目（A2）：画布与运行归档写进项目文件夹；nil 时沿用数据目录。
     private let folders: (String) -> ProjectFolder?
     private(set) var folder: ProjectFolder?
-    let workflow = CanvasProjectFolderBridge.defaultWorkflow
+    /// 本会话编辑的工作流（一个项目可有多份，用户决定 2026-12-09）。改名后随之更新。
+    private(set) var workflow: String
     private var writeBlock: String?
     private var jobID: String?
     private var pendingSave: Task<Void, Never>?
@@ -105,9 +106,10 @@ final class CanvasProjectSession: ObservableObject {
         }()
     }
 
-    init(projectID: String?, files: CanvasDraftFiles?, jobs: CanvasJobs, environment: CanvasRunEnvironment,
-         folders: @escaping (String) -> ProjectFolder? = { _ in nil }) {
+    init(projectID: String?, workflow: String = CanvasProjectFolderBridge.defaultWorkflow, files: CanvasDraftFiles?,
+         jobs: CanvasJobs, environment: CanvasRunEnvironment, folders: @escaping (String) -> ProjectFolder? = { _ in nil }) {
         self.projectID = projectID
+        self.workflow = workflow
         self.files = files
         self.folders = folders
         runs = CanvasRunController(environment: environment)
@@ -116,7 +118,8 @@ final class CanvasProjectSession: ObservableObject {
         editor = CanvasProjectEditor(loaded.document)
 
         runs.didStart = { [weak self] event in
-            self?.jobID = jobs.start(event, project: projectID, history: environment.historyDirectory)
+            guard let self else { return }
+            self.jobID = jobs.start(event, project: projectID, workflow: self.workflow, history: environment.historyDirectory)
         }
         runs.didFinish = { [weak self] event in
             guard let id = self?.jobID else { return }
@@ -134,7 +137,7 @@ final class CanvasProjectSession: ObservableObject {
         folder = projectID.flatMap(folders)
         do {
             if let folder, let stored = try CanvasProjectFolderBridge.load(workflow, from: folder) { loaded = stored }
-            else if let files { loaded = try files.load(projectID) }
+            else if let files { loaded = try files.load(projectID, workflow: workflow) }
         } catch {
             block = error.localizedDescription
             loaded.notice = "无法打开草稿：\(error.localizedDescription) 原文件未改动。"
@@ -210,7 +213,7 @@ final class CanvasProjectSession: ObservableObject {
         guard writeBlock == nil else { return false }
         do {
             if let folder { try CanvasProjectFolderBridge.save(editor.document, as: workflow, to: folder) }
-            else { try files?.save(editor.document, for: projectID) }
+            else { try files?.save(editor.document, for: projectID, workflow: workflow) }
             dirty = false
             saveStatus = .saved(Date())
             return true
@@ -218,6 +221,23 @@ final class CanvasProjectSession: ObservableObject {
             saveStatus = .failure(error.localizedDescription)
             return false
         }
+    }
+
+    /// 改名：先落盘再移动文件；返回实际名称（项目文件夹会按安全命名规则调整）。
+    func rename(to requested: String) throws -> String {
+        let name = SafeName.sanitize(requested.trimmingCharacters(in: .whitespacesAndNewlines))
+        guard !name.isEmpty else { throw CanvasFileError("工作流名称不能为空。") }
+        guard name != workflow else { return workflow }
+        guard writeBlock == nil else { throw CanvasFileError(writeBlock ?? "当前工作流不可写。") }
+        dirty = true
+        guard flush() else { throw CanvasFileError("当前工作流未能保存，暂不改名。") }
+        if let folder {
+            workflow = try folder.renameWorkflow(workflow, to: name)
+        } else if let files {
+            try files.rename(projectID, from: workflow, to: name)
+            workflow = name
+        } else { workflow = name }
+        return workflow
     }
 
     /// 项目文件夹的单写者锁：每分钟续期，退出时释放（崩溃留下的锁按 A1 规则可被抢占）。
@@ -259,7 +279,7 @@ final class CanvasProjectSession: ObservableObject {
 
 @MainActor
 final class CanvasSessions {
-    private enum Key: Hashable { case unassigned, project(String) }
+    private struct Key: Hashable { let project: String?; let workflow: String }
     private let files: CanvasDraftFiles?
     private let environment: CanvasRunEnvironment
     let jobs: CanvasJobs
@@ -274,13 +294,13 @@ final class CanvasSessions {
         self.environment = environment
     }
 
-    func session(_ id: String?) -> CanvasProjectSession {
-        let key = id.map(Key.project) ?? .unassigned
+    func session(_ id: String?, workflow: String = CanvasProjectFolderBridge.defaultWorkflow) -> CanvasProjectSession {
+        let key = Key(project: id, workflow: workflow)
         if let existing = sessions[key] {
             existing.reloadIfClean()
             return existing
         }
-        let session = CanvasProjectSession(projectID: id, files: files, jobs: jobs, environment: environment,
+        let session = CanvasProjectSession(projectID: id, workflow: workflow, files: files, jobs: jobs, environment: environment,
                                            folders: { [weak self] in self?.projectFolder($0) })
         sessions[key] = session
         if lockTimer == nil, session.folder != nil {
@@ -289,6 +309,41 @@ final class CanvasSessions {
             }
         }
         return session
+    }
+
+    /// 项目的全部工作流名称：已保存的按修改时间从新到旧，再补上本次打开过但还没落盘的；至少有主工作流。
+    func workflows(for project: String?) -> [String] {
+        var names: [String]
+        if let project, let folder = projectFolder(project) {
+            names = ((try? folder.workflows()) ?? []).sorted { $0.modifiedAt > $1.modifiedAt }.map(\.name)
+        } else {
+            names = files?.workflows(for: project).map(\.name) ?? []
+        }
+        for key in sessions.keys where key.project == project && !names.contains(key.workflow) { names.append(key.workflow) }
+        if names.isEmpty { names = [CanvasProjectFolderBridge.defaultWorkflow] }
+        return names
+    }
+
+    /// 新建空白工作流的名称：「未命名工作流」「未命名工作流 2」……，不与已有的重名。
+    func newWorkflowName(for project: String?) -> String {
+        let existing = Set(workflows(for: project))
+        let base = "未命名工作流"
+        if !existing.contains(base) { return base }
+        var index = 2
+        while existing.contains("\(base) \(index)") { index += 1 }
+        return "\(base) \(index)"
+    }
+
+    /// 会话改名后换键，保留撤销历史与运行状态。
+    func rename(_ session: CanvasProjectSession, to name: String) throws {
+        let old = Key(project: session.projectID, workflow: session.workflow)
+        let target = SafeName.sanitize(name.trimmingCharacters(in: .whitespacesAndNewlines))
+        if target != session.workflow, workflows(for: session.projectID).contains(target) {
+            throw CanvasFileError("已有同名工作流「\(target)」。")
+        }
+        let actual = try session.rename(to: target)
+        sessions[old] = nil
+        sessions[Key(project: session.projectID, workflow: actual)] = session
     }
 
     func flush() { for session in sessions.values { session.flush() } }

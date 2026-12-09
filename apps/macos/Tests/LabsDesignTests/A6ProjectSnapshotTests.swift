@@ -74,7 +74,7 @@ final class A6ProjectSnapshotTests: XCTestCase {
             assertContains(["未绑定文件夹", "ProjectFolderActions"], in: unboundTree)
         }
         try await render(view(ProjectDetailPage(projectID: missing.manifest.id)), evidence: "06-项目详情-文件夹缺失")
-        for (section, text): (ProjectDetailSection, String) in [(.workflows, "即将接入"), (.outputs, "运行专业画布后"), (.assets, "暂无项目素材")] {
+        for (section, text): (ProjectDetailSection, String) in [(.workflows, "还没有工作流"), (.outputs, "运行专业画布后"), (.assets, "暂无项目素材")] {
             let result = Result { try ProjectDetailData.load(section, folder: newerFolder) }
             let tree = treeStrings(detail.sectionContent(newer, section: section, result: result, actions: actions))
             assertContains([text], in: tree)

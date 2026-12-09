@@ -68,7 +68,7 @@ final class CanvasIntegrationJobsTests: XCTestCase {
         let stored = try XCTUnwrap(JSONValue.parse(Data(contentsOf: jobsFile)).arrayValue)
         XCTAssertEqual(stored.count, 2)
         XCTAssertEqual(Set(try XCTUnwrap(stored[0].objectValue).keys), Set([
-            "id", "name", "projectId", "version", "source", "status", "inputs", "nodes", "currentNode", "completed", "createdAt",
+            "id", "name", "projectId", "workflow", "version", "source", "status", "inputs", "nodes", "currentNode", "completed", "createdAt",
             "mode", "finishedAt", "durationMs", "error", "mock", "alphaProjectId", "historyIds", "candidates", "outputs", "draft"
         ]))
         XCTAssertEqual(stored[0]["version"], .null)
@@ -205,7 +205,7 @@ final class CanvasIntegrationJobsTests: XCTestCase {
         jobs.start(.init(mode: .live, nodeID: nil, document: graph, alphaProject: "4076"), project: "A", history: history,
                    app: .init(id: "app1", name: "海报", version: 2), captureArchive: false)
         let groups = AppsTaskRecords.groups(jobs.records)
-        XCTAssertEqual(groups.map(\.id), ["app:app1", "canvas:A", "canvas:B"], "组按最近一次运行排序")
+        XCTAssertEqual(groups.map(\.id), ["app:app1", "canvas:A:主视觉", "canvas:B:主视觉"], "组按最近一次运行排序（同项目同工作流一组）")
         XCTAssertEqual(groups[1].records.count, 2)
         XCTAssertTrue(groups[0].isApp)
     }

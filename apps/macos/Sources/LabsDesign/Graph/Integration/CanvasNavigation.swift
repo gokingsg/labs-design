@@ -5,8 +5,8 @@ import LabsGraphRunner
 import SwiftUI
 
 struct CanvasOpenRequest: Equatable {
-    /// `workflow`：项目文件夹里的某张画布（docs/20）。A2 接入多画布前与 `project` 相同，只切项目。
-    enum Target: Equatable { case project(String), workflow(project: String, name: String), record(String) }
+    /// `workflow`：项目里的某张画布（一个项目可有多份工作流，2026-12-09）；`newWorkflow`：在项目里新建空白工作流。
+    enum Target: Equatable { case project(String), workflow(project: String, name: String), newWorkflow(String), record(String) }
     let id = UUID()
     let target: Target
 }
@@ -21,13 +21,41 @@ struct CanvasReplay {
 extension CanvasPageModel {
     var projectLabel: String { canvasProjectLabel(projectID, projects: projects) }
 
-    func switchProject(_ id: String?) {
-        guard projectID != id else { return }
+    /// 切换项目或工作流。不指定工作流时回到该项目上次打开的工作流（没有则取最近修改的一份）。
+    func switchProject(_ id: String?, workflow: String? = nil) {
+        if workflow == nil, projectID == id { return }
+        let target = workflow ?? lastWorkflow[id ?? ""] ?? sessions.workflows(for: id).first ?? CanvasProjectFolderBridge.defaultWorkflow
+        guard projectID != id || workflowName != target else { return }
         bodyEdits.flush()
         let saved = session.flush()
-        activate(sessions.session(id))
-        if !saved { showNotice("上一个项目的草稿未能保存，改动仍保留在本次会话中。可切回并导出工作流。") }
+        activate(sessions.session(id, workflow: target))
+        lastWorkflow[id ?? ""] = target
+        if !saved { showNotice("上一张画布的草稿未能保存，改动仍保留在本次会话中。可切回并导出工作流。") }
     }
+
+    func switchWorkflow(_ name: String) { switchProject(projectID, workflow: name) }
+
+    /// 工具栏「新建工作流」：在当前项目里开一张空白画布，首次改动时落盘。
+    func newWorkflow() {
+        let name = sessions.newWorkflowName(for: projectID)
+        switchProject(projectID, workflow: name)
+        // 新建即落盘，项目详情与其它入口立刻能看到它。
+        session.changed()
+        session.flush()
+        objectWillChange.send()
+    }
+
+    func renameWorkflow(to name: String) {
+        guard !runs.isRunning else { showNotice("请在运行结束后再改名。"); return }
+        bodyEdits.flush()
+        do {
+            try sessions.rename(session, to: name)
+            lastWorkflow[projectID ?? ""] = workflowName
+            objectWillChange.send()
+        } catch { showNotice("改名失败：\(error.localizedDescription)") }
+    }
+
+    var workflowNames: [String] { sessions.workflows(for: projectID) }
 
     func flushDrafts() {
         bodyEdits.flush()
@@ -80,7 +108,9 @@ extension CanvasPageModel {
 
     func navigate(_ request: CanvasOpenRequest.Target) {
         switch request {
-        case .project(let id), .workflow(let id, _): switchProject(id); replay = nil
+        case .project(let id): switchProject(id); replay = nil
+        case .workflow(let id, let name): switchProject(id, workflow: name); replay = nil
+        case .newWorkflow(let id): switchProject(id); newWorkflow(); replay = nil
         case .record(let id):
             guard let job = sessions.jobs.record(id) else { showNotice("这条画布运行记录已不存在。"); return }
             openRecord(job)
@@ -88,7 +118,7 @@ extension CanvasPageModel {
     }
 
     private func openRecord(_ job: CanvasJob) {
-        switchProject(job.labsProject)
+        switchProject(job.labsProject, workflow: job.workflowName)
         let restored = job.draft.document.nodes.first { $0.id == job.focusNode }
         guard let restored, document.nodes.contains(where: { $0.id == restored.id && $0.data.defId == restored.data.defId }) else {
             runNodeToReveal = nil
@@ -121,7 +151,7 @@ extension CanvasPageModel {
     /// 当前工作流各节点的最近结果。每次运行都会登记任务记录，所以只看记录即可，
     /// 不会把上一次打开旧记录时叠加的旧结果带过来。
     func workflowOutputs() -> [String: NodeOutput] {
-        sessions.jobs.latestOutputs(project: projectID, matching: document)
+        sessions.jobs.latestOutputs(project: projectID, workflow: workflowName, matching: document)
     }
 
     private func showStoredResult(_ job: CanvasJob) {

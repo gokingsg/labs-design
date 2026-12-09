@@ -58,6 +58,9 @@ struct CanvasJob: Identifiable, Codable {
     let id: String
     let name: String
     let projectId: String
+    /// 运行所在的工作流（一个项目可有多份，2026-12-09 起记录）；早期记录没有，读作主工作流。
+    let workflow: String?
+    var workflowName: String { workflow ?? CanvasProjectFolderBridge.defaultWorkflow }
     // Optional JSONValue 经合成 Codable；.null 会写出显式 null，与浏览器任务同构。
     private(set) var version: JSONValue? = .null
     private(set) var source = "canvas"
@@ -79,11 +82,12 @@ struct CanvasJob: Identifiable, Codable {
     let draft: CanvasDraftSnapshot
     let app: App?
 
-    init(project: String?, mode: Mode, nodeID: String?, document: GraphDocument,
+    init(project: String?, workflow: String? = nil, mode: Mode, nodeID: String?, document: GraphDocument,
          alphaProject: String, now: Date, app: App? = nil, id: String? = nil, mock: Bool = false) {
         self.id = id ?? UUID().uuidString.lowercased()
         self.app = app
         projectId = project ?? "unassigned"
+        self.workflow = app == nil ? workflow : nil
         self.mode = mode
         nodes = document.nodes.filter { mode != .node || $0.id == nodeID }.map {
             Node(id: $0.id, title: NodeCatalog.standard.definition($0.data.defId)?.title ?? $0.data.defId)
@@ -101,7 +105,7 @@ struct CanvasJob: Identifiable, Codable {
     }
 
     private enum CodingKeys: String, CodingKey {
-        case id, name, projectId, version, source, status, inputs, nodes, currentNode, completed, createdAt
+        case id, name, projectId, workflow, version, source, status, inputs, nodes, currentNode, completed, createdAt
         case mode, finishedAt, durationMs, error, mock, alphaProjectId, historyIds, candidates, outputs, draft, app
     }
 
@@ -110,6 +114,7 @@ struct CanvasJob: Identifiable, Codable {
         try values.encode(id, forKey: .id)
         try values.encode(name, forKey: .name)
         try values.encode(projectId, forKey: .projectId)
+        try values.encodeIfPresent(workflow, forKey: .workflow)
         try values.encodeNil(forKey: .version)
         try values.encode("canvas", forKey: .source)
         try values.encode(status, forKey: .status)
@@ -208,13 +213,13 @@ final class CanvasJobs: ObservableObject {
     }
 
     @discardableResult
-    func start(_ event: CanvasRunStart, project: String?, history: URL, app: CanvasJob.App? = nil,
+    func start(_ event: CanvasRunStart, project: String?, workflow: String? = nil, history: URL, app: CanvasJob.App? = nil,
                runID: String? = nil, mock: Bool = false, captureArchive: Bool = true) -> String {
         if let runID, record(runID) != nil {
             if captureArchive, activeArchives[runID] == nil { captureBaseline(runID, in: history) }
             return runID
         }
-        let job = CanvasJob(project: project, mode: event.mode, nodeID: event.nodeID, document: event.document,
+        let job = CanvasJob(project: project, workflow: workflow, mode: event.mode, nodeID: event.nodeID, document: event.document,
                             alphaProject: event.alphaProject, now: now(), app: app, id: runID, mock: mock)
         if captureArchive { captureBaseline(job.id, in: history) }
         records.insert(job, at: 0)
@@ -258,11 +263,12 @@ final class CanvasJobs: ObservableObject {
 
     /// 与 sea flow 画板一致：画布保留整条工作流每个节点的最近结果，而不只是某一次运行的节点。
     /// 按节点取本项目记录里最新的一份输出（节点 ID 与类型都要与当前文档一致；记录已按时间倒序）。
-    func latestOutputs(project: String?, matching document: GraphDocument) -> [String: NodeOutput] {
+    func latestOutputs(project: String?, workflow: String = CanvasProjectFolderBridge.defaultWorkflow,
+                       matching document: GraphDocument) -> [String: NodeOutput] {
         let key = project ?? "unassigned"
         let wanted = Dictionary(document.nodes.map { ($0.id, $0.data.defId) }, uniquingKeysWith: { first, _ in first })
         var result: [String: NodeOutput] = [:]
-        for job in records where job.projectId == key && job.app == nil {
+        for job in records where job.projectId == key && job.app == nil && job.workflowName == workflow {
             let types = Dictionary(job.draft.document.nodes.map { ($0.id, $0.data.defId) }, uniquingKeysWith: { first, _ in first })
             for (id, output) in job.outputs where result[id] == nil && wanted[id] != nil && types[id] == wanted[id] {
                 result[id] = output.value
