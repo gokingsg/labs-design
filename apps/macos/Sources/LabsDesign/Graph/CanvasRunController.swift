@@ -170,11 +170,17 @@ final class CanvasRunController: ObservableObject {
         let titles = Dictionary(document.nodes.map { node in
             (node.id, NodeCatalog.standard.definition(node.data.defId)?.title ?? node.data.defId)
         }, uniquingKeysWith: { first, _ in first })
+        // 计划在主线程算好（只读输出缓存与参数），立刻把要跑的节点标为排队中，并说明先跑哪些上游。
+        let upstream = runner.upstreamNeedingRun(id, document: document, context: context)
+        for step in upstream + [id] { statuses[step] = .queued }
+        if !upstream.isEmpty {
+            notify("先运行上游：" + upstream.map { titles[$0] ?? $0 }.joined(separator: "、") + "，完成后再运行本节点。")
+        }
         return Task { [weak self] in
             // 先补跑还没有可用结果的上游（按拓扑序），再跑本节点；任一上游失败就停在那里。
             let steps = await Task.detached { () -> [(String, WorkflowRunner.SingleNodeRunResult)] in
                 var done: [(String, WorkflowRunner.SingleNodeRunResult)] = []
-                for step in runner.upstreamNeedingRun(id, document: document, context: context) + [id] {
+                for step in upstream + [id] {
                     if token.isCancelled { break }
                     let result = await runner.runNode(step, document: document, context: context, observer: observer)
                     done.append((step, result))
@@ -197,6 +203,10 @@ final class CanvasRunController: ObservableObject {
                 self.statuses[step] = result.output.status
                 outputs[step] = result.output
                 if !result.paramPatch.isEmpty { patches[step] = result.paramPatch }
+            }
+            // 取消或上游失败后没跑到的节点，去掉「排队中」。
+            for step in upstream + [id] where !steps.contains(where: { $0.0 == step }) {
+                if self.statuses[step] == .queued { self.statuses[step] = self.outputs[step]?.status }
             }
             let results = steps.map(\.1.output)
             let failedStep = steps.first { $0.1.output.status == .error }

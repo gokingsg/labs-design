@@ -125,7 +125,7 @@ struct CanvasNodeBody: View {
 
     private var emptyPreviewText: String {
         if key == "io.output" { return "连接上游节点，结果将在这里显示。" }
-        if active { return "正在生成结果…" }
+        if active { return status == .queued ? "等待上游节点完成…" : "正在生成结果…" }
         if key == "M1", upstreamText("brief")?.isEmpty != false { return "连接并填写设计需求，生成后查看候选图。" }
         return "尚未生成，结果将在这里显示。"
     }
@@ -156,9 +156,18 @@ struct CanvasNodeBody: View {
         else if !running { model.generateFromBody(id) }
     }
 
-    private var runControl: some View {
-        LabsButton(title: active ? "取消" : generateTitle, kind: .primary, action: generateOrCancel)
-            .disabled(!active && (running || !CanvasBodyPresentation.canRun(self)))
+    /// 运行中主按钮变成不可点的「生成中」，取消单独放旁边：避免以为没反应再点一次就把整次运行取消（用户实测 2026-12-09）。
+    @ViewBuilder private var runControl: some View {
+        if active {
+            HStack(spacing: Labs.radiusXS) {
+                LabsButton(title: "取消", symbol: "stop", kind: .quiet) { model.runs.cancel() }
+                LabsButton(title: status == .queued ? "等待上游…" : "生成中…", kind: .primary) {}
+                    .disabled(true)
+            }
+        } else {
+            LabsButton(title: generateTitle, kind: .primary, action: generateOrCancel)
+                .disabled(running || !CanvasBodyPresentation.canRun(self))
+        }
     }
 
     @ViewBuilder private var inputs: some View {
