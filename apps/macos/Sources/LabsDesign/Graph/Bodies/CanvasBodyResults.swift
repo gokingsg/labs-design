@@ -43,6 +43,10 @@ struct CanvasBodyResult {
     }
 
     var colors: [JSONValue] { value?["colors"]?.arrayValue ?? [] }
+
+    /// 结果以图片为主时，附带的说明文字（提示词、设计说明）只在侧边栏「运行」区显示，节点里只放图（2026-12-09）；
+    /// 结果本身就是文字时仍在节点里显示。
+    static func textBelongsInNode(_ result: CanvasBodyResult) -> Bool { result.candidates.isEmpty && result.images.isEmpty }
 }
 
 struct CanvasBodySwatches: View {

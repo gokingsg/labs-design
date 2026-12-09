@@ -426,7 +426,7 @@ struct CanvasNodeBody: View {
         } else if !result.images.isEmpty {
             pictureGrid(result.images, label: "参考图", mockLabel: nil, plan: result.text)
         }
-        if let text = result.text {
+        if let text = result.text, CanvasBodyResult.textBelongsInNode(result) {
             Text(text).font(Labs.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             if key == "design.rationale" {
                 LabsButton(title: "复制英文说明", symbol: "doc.on.doc", kind: .quiet) {

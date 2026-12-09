@@ -13,6 +13,16 @@ final class RunningHidesStaleErrorTests: XCTestCase {
         XCTAssertTrue(CanvasNodeBody.showsPreviousResult(failed, active: false))
     }
 
+    /// 图片结果附带的长说明只在侧边栏显示；纯文字结果仍在节点里显示（2026-12-09）。
+    func testImageResultTextMovesToSidebar() {
+        let refine = CanvasBodyResult(.object(["candidates": .array([.object(["url": .string("/api/history/r/1.png")])]),
+                                               "prompt": .string("Refine and enhance …")]))
+        XCTAssertNotNil(refine.text)
+        XCTAssertFalse(CanvasBodyResult.textBelongsInNode(refine))
+        let rationale = CanvasBodyResult(.object(["text": .string("设计说明")]))
+        XCTAssertTrue(CanvasBodyResult.textBelongsInNode(rationale))
+    }
+
     func testActiveNodeKeepsPreviousSuccessfulResultWithoutOldNotes() {
         let done = NodeOutput(status: .done, notes: "alphamate workflow 1 · 12s", mock: false, result: .object([:]))
         XCTAssertNil(CanvasNodeBody.shownNotes(done, active: true))
