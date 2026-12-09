@@ -9,6 +9,8 @@ public protocol GraphCanvasDelegate: AnyObject {
     func canvas(_ view: GraphCanvasView, selectionChanged ids: Set<String>)
     /// 节点体由 PC07 提供；返回 nil 时画布显示占位摘要。
     func canvas(_ view: GraphCanvasView, bodyViewFor node: GraphNode) -> NSView?
+    /// 缩小到不挂载节点体时用于离屏截图的节点体；返回 nil（默认）则不截图，只画空白卡片。
+    func canvas(_ view: GraphCanvasView, snapshotBodyFor node: GraphNode) -> NSView?
     /// 视口变化不进撤销栈，但要写回草稿（与网页版一致）。
     func canvas(_ view: GraphCanvasView, viewportChanged viewport: Viewport)
     func canvasCopy(_ view: GraphCanvasView, selection: Set<String>)
@@ -33,6 +35,7 @@ public protocol CanvasScaledBody: NSView {
 extension GraphCanvasDelegate {
     public func canvas(_ view: GraphCanvasView, selectionChanged ids: Set<String>) {}
     public func canvas(_ view: GraphCanvasView, bodyViewFor node: GraphNode) -> NSView? { nil }
+    public func canvas(_ view: GraphCanvasView, snapshotBodyFor node: GraphNode) -> NSView? { nil }
     public func canvas(_ view: GraphCanvasView, viewportChanged viewport: Viewport) {}
     public func canvasCopy(_ view: GraphCanvasView, selection: Set<String>) {}
     public func canvasPaste(_ view: GraphCanvasView) {}

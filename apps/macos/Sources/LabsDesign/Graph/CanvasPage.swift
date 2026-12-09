@@ -187,6 +187,13 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     var canUndo: Bool { editor.canUndo }
     var canRedo: Bool { editor.canRedo }
 
+    /// 画布隐藏时交出键盘焦点（焦点在画布或节点体输入框里时）。
+    func resignKeyboard() {
+        guard let view = canvasView, let window = view.window,
+              let responder = window.firstResponder as? NSView, responder === view || responder.isDescendant(of: view) else { return }
+        window.makeFirstResponder(nil)
+    }
+
     func attach(_ view: GraphCanvasView) {
         canvasView = view
         view.delegate = self
@@ -230,6 +237,9 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
 
     func canvas(_ view: GraphCanvasView, apply command: GraphCommand) { apply(command) }
     func canvas(_ view: GraphCanvasView, bodyViewFor node: GraphNode) -> NSView? {
+        CanvasBodyFactory.make(for: node, model: self)
+    }
+    func canvas(_ view: GraphCanvasView, snapshotBodyFor node: GraphNode) -> NSView? {
         CanvasBodyFactory.make(for: node, model: self)
     }
 

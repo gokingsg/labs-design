@@ -7,12 +7,32 @@ struct RootView: View {
     /// 专业画布的图与运行状态随窗口存活：切换侧栏不丢图，运行中离开页面结果仍会落回（集成修正，2026-12-08）。
     /// 草稿落盘仍归 PC08，退出应用后不保留。
     @StateObject private var canvasModel = CanvasPageModel()
+    /// 专业画布第一次打开后常驻：切到其它页面只隐藏，回来不重建画布、不重拍节点快照（用户建议 2026-12-09）。
+    @State private var canvasResident = false
+
+    private var onCanvas: Bool { model.route == .canvas }
 
     var body: some View {
         HStack(spacing: 0) {
             SidebarView()
             Rectangle().fill(Labs.hairline).frame(width: Labs.hairlineWidth)
-            page.frame(maxWidth: .infinity, maxHeight: .infinity)
+            ZStack {
+                if canvasResident || onCanvas {
+                    CanvasPage(model: canvasModel)
+                        .opacity(onCanvas ? 1 : 0)
+                        .allowsHitTesting(onCanvas)
+                        .disabled(!onCanvas)
+                        .accessibilityHidden(!onCanvas)
+                }
+                if !onCanvas { page }
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+        .onAppear { if onCanvas { canvasResident = true } }
+        .onChange(of: model.route) { old, new in
+            if new == .canvas { canvasResident = true }
+            // 隐藏的画布不能留着键盘焦点，否则在别的页面按删除键会删节点。
+            if old == .canvas, new != .canvas { canvasModel.resignKeyboard() }
         }
         .background(Labs.paper)
         .ignoresSafeArea(.container, edges: .top)
@@ -41,7 +61,7 @@ struct RootView: View {
         case .tasks: TasksPage()
         case .account: AccountPage()
         case .styleguide: StyleGuidePage()
-        case .canvas: CanvasPage(model: canvasModel)
+        case .canvas: EmptyView()  // 由常驻层显示
         case .apps: AppsLibraryPage(projectID: canvasModel.projectID)
         case .website:
             PlaceholderPage(title: "网站画布", subtitle: "从结构到双宽交付", items: [

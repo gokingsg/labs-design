@@ -185,11 +185,12 @@ extension GraphCanvasView {
 
     /// 节点体离屏渲染后截图，不挂到可见区域、不接收输入；图片缩略图异步加载，稍等再截。
     private func scheduleSnapshots(for nodes: [CanvasNodeLayout]) {
-        guard let delegate else { return }
+        // 没有窗口时离屏视图也画不出来，不白建。
+        guard let delegate, window != nil else { return }
         var hosts: [(id: String, host: CanvasBodyHost)] = []
         for node in nodes where bodySnapshots[node.id] == nil && !snapshotAttempts.contains(node.id) {
             snapshotAttempts.insert(node.id)
-            guard let body = delegate.canvas(self, bodyViewFor: node.node) else { continue }
+            guard let body = delegate.canvas(self, snapshotBodyFor: node.node) else { continue }
             let host = CanvasBodyHost(body: body)
             host.acceptsInput = false
             let size = node.bodyFrame.size
