@@ -106,6 +106,9 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         guard self.library !== library else { return }
         self.library = library
         sessions.projectFolder = { [weak library] id in try? library?.folder(id) }
+        let resolver = library.assetResolver
+        runs.resolveAsset = resolver?.dataURL
+        CanvasBodyImageLoader.setAssetResolver(resolver?.fileURL)
     }
     var saveStatus: CanvasProjectSession.SaveStatus { session.saveStatus }
     @Published var projects: [Project] = []

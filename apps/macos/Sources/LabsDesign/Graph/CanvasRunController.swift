@@ -13,6 +13,12 @@ struct CanvasRunEnvironment {
     var credentials: () -> CredentialStore
     var executors: () -> [String: NodeExecutor]
 
+    // 同一画布的项目会话共用宿主解析器，包括 attach 后才创建的会话。
+    final class AssetResolution {
+        @MainActor var resolve: (@Sendable (String) throws -> String)?
+    }
+    let assetResolution = AssetResolution()
+
     @MainActor static func live() -> CanvasRunEnvironment {
         if NSClassFromString("XCTestCase") != nil { return inert() }
         let center = AlphaAccountCenter.shared
@@ -88,6 +94,10 @@ final class CanvasRunController: ObservableObject {
     var notify: (String) -> Void = { _ in }
     var didStart: (CanvasRunStart) -> Void = { _ in }
     var didFinish: (CanvasRunFinish) -> Void = { _ in }
+    var resolveAsset: (@Sendable (String) throws -> String)? {
+        get { environment.assetResolution.resolve }
+        set { environment.assetResolution.resolve = newValue }
+    }
 
     /// 仅恢复呈现态，不向运行器注入历史缓存，也不触发执行或参数写回。
     func restoreStoredOutputs(_ stored: [String: NodeOutput]) {
@@ -144,15 +154,21 @@ final class CanvasRunController: ObservableObject {
                        document: document, alphaProject: context.projectId))
         let observer = bridge()
         let runner = runner
+        let resolve = resolveAsset
         return Task { [weak self] in
-            let outcome = await Task.detached {
-                await runner.run(document: document, mode: mode, context: context, observer: observer)
-            }.value
-            await Task.yield()
-            guard let self else { return }
-            self.finish(outcome.paramPatches, event: .init(outputs: outcome.outputs, summary: outcome.summary))
-            if mode == .simulate { self.notify(Self.summaryText(outcome.summary)) }
-            else if let error = outcome.summary.error { self.notify(error) }
+            do {
+                let outcome = try await Task.detached {
+                    let expanded = try Self.expand(document, resolve: resolve)
+                    return await runner.run(document: expanded, mode: mode, context: context, observer: observer)
+                }.value
+                await Task.yield()
+                guard let self else { return }
+                self.finish(outcome.paramPatches, event: .init(outputs: outcome.outputs, summary: outcome.summary))
+                if mode == .simulate { self.notify(Self.summaryText(outcome.summary)) }
+                else if let error = outcome.summary.error { self.notify(error) }
+            } catch {
+                self?.failExpansion(error, target: nil, mock: mode == .simulate)
+            }
         }
     }
 
@@ -170,24 +186,54 @@ final class CanvasRunController: ObservableObject {
         let titles = Dictionary(document.nodes.map { node in
             (node.id, NodeCatalog.standard.definition(node.data.defId)?.title ?? node.data.defId)
         }, uniquingKeysWith: { first, _ in first })
-        // 计划在主线程算好（只读输出缓存与参数），立刻把要跑的节点标为排队中，并说明先跑哪些上游。
-        let upstream = runner.upstreamNeedingRun(id, document: document, context: context)
-        for step in upstream + [id] { statuses[step] = .queued }
-        if !upstream.isEmpty {
-            notify("先运行上游：" + upstream.map { titles[$0] ?? $0 }.joined(separator: "、") + "，完成后再运行本节点。")
+        let enqueue: @MainActor @Sendable ([String]) -> Void = { [weak self] upstream in
+            guard let self else { return }
+            for step in upstream + [id] { self.statuses[step] = .queued }
+            if !upstream.isEmpty {
+                self.notify("先运行上游：" + upstream.map { titles[$0] ?? $0 }.joined(separator: "、") + "，完成后再运行本节点。")
+            }
+        }
+        let resolve = resolveAsset
+        let planned: [String]?
+        if AssetReferenceExpansion.references(in: document).isEmpty {
+            // 没有引用时仍立即显示排队状态。
+            let upstream = runner.upstreamNeedingRun(id, document: document, context: context)
+            enqueue(upstream)
+            planned = upstream
+        } else {
+            statuses[id] = .queued
+            planned = nil
         }
         return Task { [weak self] in
             // 先补跑还没有可用结果的上游（按拓扑序），再跑本节点；任一上游失败就停在那里。
-            let steps = await Task.detached { () -> [(String, WorkflowRunner.SingleNodeRunResult)] in
-                var done: [(String, WorkflowRunner.SingleNodeRunResult)] = []
-                for step in upstream + [id] {
-                    if token.isCancelled { break }
-                    let result = await runner.runNode(step, document: document, context: context, observer: observer)
-                    done.append((step, result))
-                    if step != id, result.output.status == .error { break }
-                }
-                return done
-            }.value
+            typealias Step = (String, WorkflowRunner.SingleNodeRunResult)
+            let upstream: [String]
+            let steps: [Step]
+            do {
+                (upstream, steps) = try await Task.detached { () -> ([String], [Step]) in
+                    let expanded: GraphDocument
+                    let upstream: [String]
+                    if let planned {
+                        expanded = document
+                        upstream = planned
+                    } else {
+                        expanded = try Self.expand(document, resolve: resolve)
+                        upstream = runner.upstreamNeedingRun(id, document: expanded, context: context)
+                        await enqueue(upstream)
+                    }
+                    var done: [Step] = []
+                    for step in upstream + [id] {
+                        if token.isCancelled { break }
+                        let result = await runner.runNode(step, document: expanded, context: context, observer: observer)
+                        done.append((step, result))
+                        if step != id, result.output.status == .error { break }
+                    }
+                    return (upstream, done)
+                }.value
+            } catch {
+                self?.failExpansion(error, target: id, mock: false)
+                return
+            }
             await Task.yield()
             guard let self else { return }
             var outputs: [String: NodeOutput] = [:]
@@ -222,6 +268,36 @@ final class CanvasRunController: ObservableObject {
             self.finish(patches, event: .init(outputs: outputs, summary: summary))
             if let error { self.notify(error) }
         }
+    }
+
+    private nonisolated static func expand(_ document: GraphDocument,
+                                           resolve: (@Sendable (String) throws -> String)?) throws -> GraphDocument {
+        try AssetReferenceExpansion.expand(document) { reference in
+            guard let resolve else { throw CanvasFileError("项目存储不可用") }
+            return try resolve(reference)
+        }
+    }
+
+    private func failExpansion(_ error: Error, target: String?, mock: Bool) {
+        var failed = Set([target].compactMap { $0 })
+        let message: String
+        if let failure = error as? AssetReferenceExpansion.Failure {
+            failed.insert(failure.nodeID)
+            // 去掉原错误末尾已存在的句号，避免提示里出现两个句号。
+            let reason = failure.underlyingError.localizedDescription
+            message = "参考图「\(failure.reference)」找不到：\(reason.hasSuffix("。") ? String(reason.dropLast()) : reason)。可在节点里重新选择。"
+        } else {
+            message = error.localizedDescription
+        }
+        let output = NodeOutput(status: .error, notes: message, mock: mock)
+        for id in failed {
+            statuses[id] = .error
+            outputs[id] = output
+        }
+        let summary = RunSummary(ok: false, total: failed.count, failed: failed.count, review: 0,
+                                 skipped: 0, cancelled: false, error: message)
+        finish([:], event: .init(outputs: Dictionary(uniqueKeysWithValues: failed.map { ($0, output) }), summary: summary))
+        notify(message)
     }
 
     private func finish(_ patches: [String: [String: JSONValue?]], event: CanvasRunFinish) {

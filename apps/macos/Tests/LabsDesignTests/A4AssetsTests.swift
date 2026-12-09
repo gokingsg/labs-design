@@ -124,7 +124,7 @@ final class A4AssetsTests: XCTestCase {
         let node = try f.addNode()
         try await f.pick([local], for: node)
         let value = try XCTUnwrap(try f.params(node)["images"]?.arrayValue?.first?.stringValue)
-        XCTAssertTrue(value.hasPrefix("data:image/png;base64,"))
+        XCTAssertEqual(value, local.string)
         XCTAssertEqual(try f.params(node)["value"], .null)
     }
 
@@ -150,7 +150,7 @@ final class A4AssetsTests: XCTestCase {
         let picks = try await AssetPickerFlow.materialize(references, into: f.projectID, existingCount: 0, library: f.library)
         XCTAssertEqual(picks.map(\.reference), references)
         let local = try await Task.detached { try picks.map { try $0.dataURL() } }.value
-        XCTAssertEqual(try f.params(node)["images"]?.arrayValue, local.map(JSONValue.string))
+        XCTAssertEqual(try f.params(node)["images"]?.arrayValue, references.map { .string($0.string) })
         XCTAssertTrue(local.allSatisfy { $0.hasPrefix("data:image/png;base64,") })
     }
 

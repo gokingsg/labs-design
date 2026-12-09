@@ -175,7 +175,7 @@ final class CanvasIntegrationDraftTests: XCTestCase {
         XCTAssertEqual(try files.load(nil).document, GraphDocument())
     }
 
-    func testImportExportUndoAndChineseValidationErrors() throws {
+    func testImportExportUndoAndChineseValidationErrors() async throws {
         let model = CanvasPageModel(dataDirectory: root)
         let imported = root.appendingPathComponent("web.json"), output = root.appendingPathComponent("export.json")
         let graph = GraphDocument(nodes: [Self.brief("imported")], viewport: Viewport(x: 3, y: 7, zoom: 1.8), extra: ["future": "保留"])
@@ -184,7 +184,7 @@ final class CanvasIntegrationDraftTests: XCTestCase {
         let before = model.document
         try model.importWorkflow(from: imported)
         XCTAssertEqual(model.document, graph)
-        try model.exportWorkflow(to: output)
+        try await model.exportWorkflow(to: output)
         XCTAssertEqual(try CanvasWorkflowFiles.read(output), graph)
         model.undo()
         XCTAssertEqual(model.document, before)

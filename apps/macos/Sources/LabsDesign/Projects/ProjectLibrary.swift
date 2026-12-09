@@ -1,5 +1,7 @@
 import Foundation
+import ImageIO
 import LabsProjectStore
+import UniformTypeIdentifiers
 
 /// 应用里唯一的项目与素材入口（docs/20）：项目索引、公共素材库、统一保存。
 /// 各页面只通过它访问 LabsProjectStore；真实路径只在 `Locations.live` 出现，测试一律传临时目录。
@@ -174,6 +176,43 @@ final class ProjectLibrary: ObservableObject {
         let result = try await Task.detached(priority: .userInitiated) { try saver.importReference(reference, into: projectID) }.value
         assetRevision += 1
         return result
+    }
+
+    /// 给画布后台任务使用；只捕获线程安全的存储，不访问页面状态。
+    nonisolated var assetResolver: (dataURL: @Sendable (String) throws -> String,
+                                   fileURL: @Sendable (String) throws -> URL)? {
+        guard let saver else { return nil }
+        return ({ try Self.assetDataURL($0, saver: saver) },
+                { try Self.resolveImage($0, saver: saver).url })
+    }
+
+    nonisolated private static func assetDataURL(_ reference: String, saver: LocalAssetSaver) throws -> String {
+        let (record, url) = try resolveImage(reference, saver: saver)
+        let limit = 15_000_000
+        let file = try FileHandle(forReadingFrom: url)
+        defer { try? file.close() }
+        var data = Data()
+        while data.count <= limit,
+              let chunk = try file.read(upToCount: min(1_048_576, limit + 1 - data.count)), !chunk.isEmpty {
+            data.append(chunk)
+        }
+        guard !data.isEmpty, data.count <= limit else {
+            throw CanvasFileError("项目素材文件缺失或大小不受支持。")
+        }
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let type = CGImageSourceGetType(source), let mime = UTType(type as String)?.preferredMIMEType,
+              mime.hasPrefix("image/"), mime == record.mime else {
+            throw CanvasFileError("项目素材不是有效的图片。")
+        }
+        return "data:\(mime);base64,\(data.base64EncodedString())"
+    }
+
+    nonisolated private static func resolveImage(_ value: String, saver: LocalAssetSaver) throws -> (record: AssetRecord, url: URL) {
+        guard let reference = AssetReference(value) else { throw CanvasFileError("无法识别素材引用格式") }
+        let asset = try saver.resolve(reference)
+        guard asset.record.trashedAt == nil else { throw CanvasFileError("素材已移入废纸篓") }
+        guard asset.record.kind == .image else { throw CanvasFileError("项目素材不是有效的图片") }
+        return asset
     }
 
     private struct Resolved: Sendable { let record: AssetRecord; let url: URL }

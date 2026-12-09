@@ -2,6 +2,7 @@ import AppKit
 import ImageIO
 import LabsGraphCore
 import LabsGraphRunner
+import os
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -26,9 +27,15 @@ struct CanvasBodyPicture: Equatable {
     }
 }
 
-/// 单一后台解码通道，避免快速滚动时同时展开整屏原图；缓存仅保留降采样的存档和内置图。
+/// 单一后台解码通道，缓存仅保留按路径和尺寸降采样的文件图。
 actor CanvasBodyImageLoader {
     static let shared = CanvasBodyImageLoader()
+    private static let resolver = OSAllocatedUnfairLock<(@Sendable (String) throws -> URL)?>(initialState: nil)
+
+    static func setAssetResolver(_ resolve: (@Sendable (String) throws -> URL)?) {
+        resolver.withLock { $0 = resolve }
+    }
+
     private let cache: NSCache<NSString, CGImage> = {
         let cache = NSCache<NSString, CGImage>()
         cache.totalCostLimit = 32 * 1024 * 1024
@@ -41,6 +48,10 @@ actor CanvasBodyImageLoader {
         let inline: String?
         switch source {
         case .bundled(let path): file = try? RunnerResources.url(path); inline = nil
+        case .reference(let value) where value.hasPrefix("asset:"):
+            let resolve = Self.resolver.withLock { $0 }
+            file = try? resolve?(value)
+            inline = nil
         case .reference(let value):
             file = Self.historyFile(value, history: history)
             inline = value.hasPrefix("data:image/") ? value : nil

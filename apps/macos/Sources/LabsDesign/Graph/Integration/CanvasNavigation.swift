@@ -1,6 +1,7 @@
 import Foundation
 import LabsGraphCanvas
 import LabsGraphCore
+import LabsGraphRunner
 import SwiftUI
 
 struct CanvasOpenRequest: Equatable {
@@ -41,9 +42,25 @@ extension CanvasPageModel {
         replaceDraft(next)
     }
 
-    func exportWorkflow(to url: URL) throws {
+    func exportWorkflow(to url: URL) async throws {
         bodyEdits.flush()
-        try CanvasWorkflowFiles.write(document, to: url)
+        let snapshot = document
+        let resolve = runs.resolveAsset
+        let missing = try await Task.detached(priority: .userInitiated) {
+            var unreadable: Set<String> = []
+            let expanded = try AssetReferenceExpansion.expand(snapshot) { reference in
+                do {
+                    guard let resolve else { throw CanvasFileError("项目存储不可用") }
+                    return try resolve(reference)
+                } catch {
+                    unreadable.insert(reference)
+                    return reference
+                }
+            }
+            try CanvasDraftSnapshot.write(expanded).write(to: url, options: .atomic)
+            return unreadable.count
+        }.value
+        showNotice(missing == 0 ? "已导出工作流 JSON。" : "有 \(missing) 张参考图无法读取，已保留引用")
     }
 
     func chooseWorkflowImport() {
@@ -55,8 +72,10 @@ extension CanvasPageModel {
     func chooseWorkflowExport() {
         bodyEdits.flush()
         guard let file = CanvasWorkflowFiles.chooseExport() else { return }
-        do { try exportWorkflow(to: file); showNotice("已导出工作流 JSON。") }
-        catch { showNotice("导出失败：\(error.localizedDescription)") }
+        Task {
+            do { try await exportWorkflow(to: file) }
+            catch { showNotice("导出失败：\(error.localizedDescription)") }
+        }
     }
 
     func navigate(_ request: CanvasOpenRequest.Target) {
