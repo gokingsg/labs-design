@@ -131,6 +131,13 @@ struct CanvasToolbar: View {
                 }
                 Divider()
             }
+            let selectionOnly = model.selection.count >= 2
+            let running = model.runs.isRunning
+            LabsButton(title: selectionOnly ? "整理所选节点" : "整理布局", kind: .quiet) {
+                showMore = false
+                model.tidyLayout(selectionOnly: selectionOnly)
+            }.disabled(running || model.document.nodes.isEmpty)
+                .help(running ? "运行中不可整理布局" : "从左到右排列节点，可撤销。")
             LabsButton(title: "导入工作流", kind: .quiet) {
                 showMore = false; model.chooseWorkflowImport()
             }.disabled(model.runs.isRunning)

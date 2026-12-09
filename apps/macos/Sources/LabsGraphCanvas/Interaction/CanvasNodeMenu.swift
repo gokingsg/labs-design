@@ -33,8 +33,19 @@ extension GraphCanvasView {
             item.representedObject = node.id
             menu.addItem(item)
         }
+        if selectedNodeIDs.count >= 2 {
+            let item = NSMenuItem(title: "整理所选节点", action: #selector(tidySelectedNodes), keyEquivalent: "")
+            item.target = self
+            item.isEnabled = !layoutIsRunning
+            if layoutIsRunning { item.toolTip = "运行中不可整理布局" }
+            menu.autoenablesItems = false
+            menu.addItem(.separator())
+            menu.addItem(item)
+        }
         return menu
     }
+
+    @objc private func tidySelectedNodes() { tidyLayout(selectionOnly: true) }
 
     @objc func performNodeMenuItem(_ item: NSMenuItem) {
         guard let action = NodeAction(rawValue: item.tag), let id = item.representedObject as? String,
