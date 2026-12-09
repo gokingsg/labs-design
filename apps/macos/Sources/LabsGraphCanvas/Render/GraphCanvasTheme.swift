@@ -107,6 +107,14 @@ public struct GraphCanvasTheme {
     public var connectionDash: [CGFloat] = [5, 4]
     public var connectionLineWidth: CGFloat = 1.6
     public var connectionHalo: CGFloat = 3
+    public var connectionSnapRadius: CGFloat = 20 // 视图点，和缩放无关。
+    public var autoPanEdge: CGFloat = 40 // 视图点。
+    public var autoPanSpeed: CGFloat = 15 // 每个 60 Hz 步进的最大视图位移。
+    static let autoPanInterval: TimeInterval = 1.0 / 60
+    static let nudgeStep: CGFloat = 1
+    static let nudgeShiftStep: CGFloat = 10
+    static let nudgeIdle: Duration = .milliseconds(500)
+    static let scrollOverflowTolerance: CGFloat = 0.5
     public var resizeHandleSize: CGFloat = 7
     public var resizeHitSize: CGFloat = 16
     public var resizeHandleRadius: CGFloat = 2

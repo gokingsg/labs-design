@@ -11,6 +11,7 @@ struct CanvasConnection {
         case direction = "请连接一个输出端口和一个输入端口。"
         case duplicate = "连线重复。"
         case cycle = "连线会形成环。"
+        case occupied = "没有空闲的输入端口。"
     }
 
     private struct Address: Hashable {
@@ -71,6 +72,27 @@ struct CanvasConnection {
         return nil
     }
 
+    /// 节点松手不覆盖已有的单入线；显式端口松手仍沿用替换语义。
+    func firstFreePort(on node: CanvasNodeLayout) -> Result<GraphCanvasPort, Rejection> {
+        var reason: Rejection = .port
+        let candidates = node.ports.lazy.map(\.id).filter { $0.direction != origin.direction }
+        if candidates.isEmpty, !node.ports.isEmpty { reason = .direction }
+        for port in candidates {
+            if let rejected = rejection(for: port) {
+                if reason != .occupied { reason = rejected }
+                continue
+            }
+            if port.direction == .input,
+               definitions[port.nodeID]?.inputs.first(where: { $0.name == port.name })?.multi == false,
+               incoming[Address(node: port.nodeID, name: port.name)]?.isEmpty == false {
+                reason = .occupied
+                continue
+            }
+            return .success(port)
+        }
+        return .failure(reason)
+    }
+
     func command(for edge: GraphEdge) -> GraphCommand {
         guard definitions[edge.target]?.inputs.first(where: { $0.name == edge.targetHandle })?.multi == false else {
             return .connect(edge)
@@ -84,6 +106,7 @@ struct CanvasWireDrag {
     let connection: CanvasConnection
     let start: CGPoint
     var end: CGPoint
+    var snappedPort: GraphCanvasPort?
     /// 每个节点的可连端口只在开始拖线时求一次。
     let eligible: [String: Set<String>]
 

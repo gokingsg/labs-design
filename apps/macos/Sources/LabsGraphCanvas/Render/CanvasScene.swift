@@ -205,9 +205,17 @@ struct CanvasScene {
     let nodeByID: [String: CanvasNodeLayout]
     let edgeByID: [String: CanvasEdgeLayout]
     let nodeBounds: CGRect
+    private(set) var paintOrder: [CanvasNodeLayout]
+
+    mutating func elevate(_ selected: Set<String>) {
+        guard !selected.isEmpty else { paintOrder = nodes; return }
+        // 稳定分区，节点、连线和索引均沿用原来的几何缓存。
+        paintOrder = nodes.filter { !selected.contains($0.id) } + nodes.filter { selected.contains($0.id) }
+    }
 
     init(document: GraphDocument = GraphDocument(), old: CanvasScene? = nil, registry: NodeRegistry, theme: GraphCanvasTheme,
-         moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil, contentHeights: [String: CGFloat] = [:]) {
+         moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil, contentHeights: [String: CGFloat] = [:],
+         selected: Set<String> = []) {
         let definitions = Dictionary(document.nodes.compactMap { node in
             registry.definition(node.data.defId).map { (node.id, $0) }
         }, uniquingKeysWith: { _, last in last })
@@ -255,10 +263,12 @@ struct CanvasScene {
             return CanvasEdgeLayout(id: edge.id, start: start, end: end, typeError: error)
         }
         self.nodes = nodes
+        paintOrder = nodes
         nodeBounds = nodes.reduce(CGRect.null) { $0.union($1.paintBounds) }
         self.edges = edges
         nodeByID = index
         edgeByID = Dictionary(edges.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
+        elevate(selected)
     }
 
     /// 网页版节点高度由内容决定（React Flow 不写高度）；原生在节点没有显式高度时，用宿主报告的节点体内容高度

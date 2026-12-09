@@ -91,7 +91,7 @@ extension GraphCanvasView {
             ctx.addPath(edge.path)
             ctx.strokePath()
         }
-        for node in scene.nodes where node.paintBounds.intersects(canvasDirty) {
+        for node in scene.paintOrder where node.paintBounds.intersects(canvasDirty) {
             drawNode(node, in: ctx)
         }
         ctx.restoreGState()
@@ -163,9 +163,11 @@ extension GraphCanvasView {
         for port in node.ports {
             let point = port.center, radius = t.portRadius
             let hover = hoveredItem == .port(port.id)
-            let connectable: Bool
-            if case .wire(let wire) = editGesture { connectable = wire.highlights(port.id) }
-            else { connectable = false }
+            var connectable = false, snapped = false
+            if case .wire(let wire) = editGesture {
+                connectable = wire.highlights(port.id)
+                snapped = wire.snappedPort == port.id
+            }
             let typeColor = t.portColors[port.id.type] ?? t.unavailablePort
             let error = port.state.typeError != nil
             let color = error ? t.errorInk : unavailable ? t.unavailablePort : typeColor
@@ -179,8 +181,8 @@ extension GraphCanvasView {
             ctx.setFillColor(t.background.cgColor)
             ctx.fillEllipse(in: plate)
             ctx.restoreGState()
-            if error || connectable || hover {
-                let halo = error ? t.errorInk.withAlphaComponent(t.portErrorOpacity) : (hover ? t.accent : t.connectionColor)
+            if error || connectable || hover || snapped {
+                let halo = snapped ? t.accent : error ? t.errorInk.withAlphaComponent(t.portErrorOpacity) : (hover ? t.accent : t.connectionColor)
                 ctx.setFillColor(halo.cgColor)
                 ctx.fillEllipse(in: circle(point, radius: radius + (error ? t.portErrorHalo : t.connectionHalo)))
             }

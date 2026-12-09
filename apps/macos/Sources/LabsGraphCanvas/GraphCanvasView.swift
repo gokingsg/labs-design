@@ -11,6 +11,7 @@ public final class GraphCanvasView: NSView {
     /// 用显示框架整理全图或选区；文档和撤销历史仍由宿主维护。
     public func tidyLayout(selectionOnly: Bool) {
         guard !layoutIsRunning, let delegate, !selectionOnly || selectedNodeIDs.count >= 2 else { return }
+        commitNudge()
         cancelEditing(restoreSelection: false)
         let frames = scene.nodeByID.compactMapValues { node in
             !selectionOnly || selectedNodeIDs.contains(node.id) ? node.frame : nil
@@ -83,8 +84,14 @@ public final class GraphCanvasView: NSView {
     /// 本轮缩小状态下已尝试离屏截图的节点，避免重复渲染；放大挂载后清空。
     var snapshotAttempts: Set<String> = []
     private var canvasTrackingArea: NSTrackingArea?
+    private var nodeGestureMonitor: CanvasNodeGestureMonitor?
     private var spaceHeld = false
     private var panDrag: (button: Int, lastPoint: CGPoint)?
+    var isPanning: Bool { panDrag != nil || spaceHeld }
+    var autoPanTimer: Timer?
+    var autoPanPointer: (point: CGPoint, modifiers: NSEvent.ModifierFlags)?
+    var nudgePositions: [String: CGPoint] = [:]
+    var nudgeTask: Task<Void, Never>?
 
     public init(document: GraphDocument = GraphDocument(), registry: NodeRegistry, theme: GraphCanvasTheme = GraphCanvasTheme()) {
         storedDocument = Self.normalizedDocument(document)
@@ -157,6 +164,11 @@ public final class GraphCanvasView: NSView {
         guard previousNodes != nodes || previousEdge != edge else { return }
         selectedNodeIDs = nodes
         selectedEdgeID = edge
+        if previousNodes != nodes {
+            scene.elevate(nodes)
+            updateBodyViews(geometryChanged: true, stackingChanged: true)
+            refreshHover()
+        }
         for id in nodes.symmetricDifference(previousNodes) {
             invalidate(item: .node(id))
             if let node = scene.nodeByID[id] {
@@ -193,8 +205,14 @@ public final class GraphCanvasView: NSView {
     private func rebuildScene(reloadAll: Bool = false, reloadBodies: Bool = false) {
         let old = scene
         edgeIDs = Set(storedDocument.edges.map(\.id))
-        scene = CanvasScene(document: storedDocument, old: reloadAll ? nil : old, registry: registry, theme: theme,
-                            contentHeights: contentHeights)
+        let committed = CanvasScene(document: storedDocument, old: reloadAll ? nil : (nudgeTask == nil ? old : baseScene),
+                                    registry: registry, theme: theme, contentHeights: contentHeights, selected: selectedNodeIDs)
+        if nudgeTask != nil {
+            // 节点体测高可在按键序列中回报；更新基础框架，但保留未提交的微移。
+            baseScene = committed
+            scene = CanvasScene(document: storedDocument, old: old, registry: registry, theme: theme,
+                                moving: nudgePositions, contentHeights: contentHeights, selected: selectedNodeIDs)
+        } else { scene = committed }
         if reloadAll {
             needsDisplay = true
         } else {
@@ -218,7 +236,7 @@ public final class GraphCanvasView: NSView {
                 removeBody(for: id)
             }
         }
-        if reloadBodies { reloadBodyViews() } else { updateBodyViews(geometryChanged: true) }
+        if reloadBodies { reloadBodyViews() } else { updateBodyViews(geometryChanged: true, stackingChanged: true) }
         // 小地图的投影域可能改变，需要清掉旧的缩略节点位置。
         if let map = minimap { setNeedsDisplay(map.rect.insetBy(dx: -theme.widgetLineWidth, dy: -theme.widgetLineWidth)) }
         if old.nodes.isEmpty != scene.nodes.isEmpty { needsDisplay = true }
@@ -257,6 +275,7 @@ public final class GraphCanvasView: NSView {
     }
 
     public override func viewWillMove(toWindow newWindow: NSWindow?) {
+        nodeGestureMonitor = nil
         if let window {
             NotificationCenter.default.removeObserver(self, name: NSWindow.didResignKeyNotification, object: window)
         }
@@ -267,6 +286,7 @@ public final class GraphCanvasView: NSView {
     public override func viewDidMoveToWindow() {
         super.viewDidMoveToWindow()
         if let window {
+            nodeGestureMonitor = CanvasNodeGestureMonitor(canvas: self)
             NotificationCenter.default.addObserver(self, selector: #selector(windowResignedKey(_:)), name: NSWindow.didResignKeyNotification, object: window)
         }
         visibleAreaChanged()
@@ -311,6 +331,7 @@ public final class GraphCanvasView: NSView {
     public override func scrollWheel(with event: NSEvent) {
         guard editGesture == nil else { return }
         let point = point(for: event)
+        guard nodeGestureRoute(at: point, type: .scrollWheel) != .nativeScroll else { return }
         if let map = minimap, map.rect.contains(point) {
             zoomForScrollWheel(event, anchor: viewPoint(fromCanvas: map.canvasPoint(point)))
         } else {
@@ -337,10 +358,12 @@ public final class GraphCanvasView: NSView {
         else { super.keyDown(with: event) }
     }
     public override func keyUp(with event: NSEvent) {
-        if event.keyCode == 49 && spaceHeld { spaceHeld = false }
+        if window?.firstResponder === self, Self.nudgeDirection(event.keyCode) != nil, nudgeTask != nil { commitNudge() }
+        else if event.keyCode == 49 && spaceHeld { spaceHeld = false }
         else { super.keyUp(with: event) }
     }
     public override func flagsChanged(with event: NSEvent) {
+        if let pointer = autoPanPointer { autoPanPointer = (pointer.point, event.modifierFlags) }
         if case .move = editGesture, baseScene != nil, let hoverPoint { updateEditing(at: hoverPoint, modifiers: event.modifierFlags) }
         super.flagsChanged(with: event)
     }
@@ -358,6 +381,7 @@ public final class GraphCanvasView: NSView {
     }
 
     public override func mouseDown(with event: NSEvent) {
+        commitNudge()
         window?.makeFirstResponder(self)
         let point = point(for: event)
         if spaceHeld { cancelEditing(); panDrag = (event.buttonNumber, point); return }
@@ -370,7 +394,11 @@ public final class GraphCanvasView: NSView {
     }
     public override func mouseDragged(with event: NSEvent) {
         if panDrag != nil { dragViewport(with: event) }
-        else { updateEditing(at: point(for: event), modifiers: event.modifierFlags) }
+        else {
+            let point = point(for: event)
+            updateEditing(at: point, modifiers: event.modifierFlags)
+            updateAutoPan(at: point, modifiers: event.modifierFlags)
+        }
     }
     public override func mouseUp(with event: NSEvent) {
         if panDrag != nil { endPan(with: event) }
@@ -378,7 +406,7 @@ public final class GraphCanvasView: NSView {
     }
 
     public override func otherMouseDown(with event: NSEvent) {
-        if event.buttonNumber == 2 { cancelEditing(); panDrag = (2, point(for: event)) }
+        if event.buttonNumber == 2 { commitNudge(); cancelEditing(); panDrag = (2, point(for: event)) }
         else { super.otherMouseDown(with: event) }
     }
     public override func otherMouseDragged(with event: NSEvent) {
@@ -404,6 +432,7 @@ public final class GraphCanvasView: NSView {
     }
 
     private func resetInput() {
+        commitNudge()
         spaceHeld = false
         panDrag = nil
         cancelEditing()

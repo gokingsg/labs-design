@@ -5,6 +5,7 @@ import QuartzCore
 final class CanvasBodyHost: NSView {
     let body: NSView
     var acceptsInput = true
+    var stackIndex = -1 // 离屏快照放在可见宿主之下。
     private var occlusion: CGPath?
     override var isFlipped: Bool { true }
 
@@ -103,7 +104,7 @@ extension GraphCanvasView {
         }
     }
 
-    func updateBodyViews(geometryChanged: Bool = false) {
+    func updateBodyViews(geometryChanged: Bool = false, stackingChanged: Bool = false) {
         defer { updateChromeOverlay() }
         if !bodySnapshots.isEmpty {
             let alive = Set(scene.nodes.map(\.id))
@@ -125,11 +126,12 @@ extension GraphCanvasView {
         snapshotAttempts.removeAll()
         let visibleOnCanvas = CGRect(origin: canvasPoint(fromView: visible.origin),
                                      size: CGSize(width: visible.width / viewport.zoom, height: visible.height / viewport.zoom))
-        let eligible = scene.nodes.enumerated().filter {
+        let eligible = scene.paintOrder.enumerated().filter {
             !$0.element.frame.intersection(visibleOnCanvas).isEmpty && !$0.element.bodyFrame.isEmpty
         }
         let ids = Set(eligible.map { $0.element.id })
         for id in requestedBodies.subtracting(ids) { removeBody(for: id) }
+        var needsRestack = stackingChanged
         for (index, node) in eligible {
             var mounted = false
             if requestedBodies.insert(node.id).inserted, let body = delegate?.canvas(self, bodyViewFor: node.node) {
@@ -139,13 +141,26 @@ extension GraphCanvasView {
                 addSubview(host, positioned: chromeOverlay == nil ? .above : .below, relativeTo: chromeOverlay)
                 invalidate(item: .node(node.id))
                 mounted = true
+                needsRestack = true
             }
             guard let host = bodies[node.id] else { continue }
+            host.stackIndex = index
             host.place(in: viewRect(fromCanvas: node.bodyFrame), canvasSize: node.bodyFrame.size)
             let unavailable = node.executor == .unavailable, bypass = node.node.data.bypass
             host.acceptsInput = !unavailable && !bypass
             host.alphaValue = unavailable ? theme.unavailableOpacity : bypass ? theme.bypassOpacity : 1
             if mounted || geometryChanged { updateOcclusion(of: host, nodeIndex: index, body: node.bodyFrame) }
+        }
+        if needsRestack, bodies.count > 1 {
+            // 原地移动现有宿主，不重新挂载，也不打断焦点和输入法。
+            sortSubviews({ lhs, rhs, _ in
+                func rank(_ view: NSView) -> Int {
+                    if view is CanvasChromeOverlay { return .max }
+                    return (view as? CanvasBodyHost)?.stackIndex ?? -1
+                }
+                let a = rank(lhs), b = rank(rhs)
+                return a == b ? .orderedSame : a < b ? .orderedAscending : .orderedDescending
+            }, context: nil)
         }
     }
 
@@ -177,7 +192,7 @@ extension GraphCanvasView {
             let region = visible ?? CGPath(rect: CGRect(origin: .zero, size: body.size), transform: nil)
             visible = region.subtracting(CGPath(rect: overlap.offsetBy(dx: -body.minX, dy: -body.minY), transform: nil))
         }
-        for node in scene.nodes.suffix(from: nodeIndex + 1) where body.intersects(node.paintBounds) {
+        for node in scene.paintOrder.suffix(from: nodeIndex + 1) where body.intersects(node.paintBounds) {
             cut(node.frame)
             // paintBounds 只做粗筛；不因外侧标签而挖掉标签之间的大块可编辑区域。
             for port in node.ports {

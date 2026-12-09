@@ -23,13 +23,7 @@ extension GraphCanvasView {
     public func hitTest(at viewPoint: CGPoint) -> GraphCanvasHit? {
         guard viewportVisibleRect.contains(viewPoint) else { return nil }
         let point = canvasPoint(fromView: viewPoint)
-        for node in scene.nodes.reversed() where node.paintBounds.contains(point) {
-            let ports = node.ports.filter { $0.hitFrame(radius: theme.portHitRadius).contains(point) }
-            if let port = ports.min(by: { abs($0.center.y - point.y) < abs($1.center.y - point.y) }) {
-                return .port(port.id)
-            }
-            if node.outline.contains(point) { return .node(node.id) }
-        }
+        if let hit = nodeHit(at: point) { return hit }
         let radius = theme.edgeHitRadius / viewport.zoom
         guard radius > 0 else { return nil }
         for edge in scene.edges.reversed() {
@@ -40,6 +34,51 @@ extension GraphCanvasView {
             }
         }
         return nil
+    }
+
+    func nodeHit(at point: CGPoint) -> GraphCanvasHit? {
+        for node in scene.paintOrder.reversed() where node.paintBounds.contains(point) {
+            let ports = node.ports.filter { $0.hitFrame(radius: theme.portHitRadius).contains(point) }
+            if let port = ports.min(by: { abs($0.center.y - point.y) < abs($1.center.y - point.y) }) {
+                return .port(port.id)
+            }
+            if node.outline.contains(point) { return .node(node.id) }
+        }
+        return nil
+    }
+
+    func nearestWirePort(to viewPoint: CGPoint, drag: CanvasWireDrag) -> CanvasPortLayout? {
+        let visible = viewportVisibleRect
+        let radius = theme.connectionSnapRadius / viewport.zoom
+        guard visible.contains(viewPoint), !editChromeContains(viewPoint), radius.isFinite, radius > 0 else { return nil }
+        let point = canvasPoint(fromView: viewPoint)
+        let search = CGRect(x: point.x - radius, y: point.y - radius, width: 2 * radius, height: 2 * radius)
+        var best: CanvasPortLayout?, limit = radius * radius
+        // 先按包围盒粗筛；等距时保留最上层候选。不吸向被遮挡或在视口外的端口。
+        for node in scene.paintOrder.reversed() where drag.eligible[node.id] != nil && node.paintBounds.intersects(search) {
+            for port in node.ports where drag.highlights(port.id) {
+                let dx = point.x - port.center.x, dy = point.y - port.center.y
+                let distance = dx * dx + dy * dy
+                guard distance <= limit, best == nil || distance < limit else { continue }
+                let center = self.viewPoint(fromCanvas: port.center)
+                guard visible.contains(center), !editChromeContains(center), nodeHit(at: port.center) == .port(port.id) else { continue }
+                best = port
+                limit = distance
+            }
+        }
+        return best
+    }
+
+    func wireDrop(at viewPoint: CGPoint, drag: CanvasWireDrag) -> Result<GraphCanvasPort, CanvasConnection.Rejection>? {
+        guard viewportVisibleRect.contains(viewPoint), !editChromeContains(viewPoint) else { return nil }
+        if let port = nearestWirePort(to: viewPoint, drag: drag) { return .success(port.id) }
+        let point = canvasPoint(fromView: viewPoint)
+        if case .port(let port) = nodeHit(at: point) {
+            guard port != drag.connection.origin else { return nil }
+            if let reason = drag.connection.rejection(for: port) { return .failure(reason) }
+            return .success(port)
+        }
+        return scene.paintOrder.last(where: { $0.frame.contains(point) }).map { drag.connection.firstFreePort(on: $0) }
     }
 
     /// 端口圆心（画布坐标）；供编辑器绘制连线预览。

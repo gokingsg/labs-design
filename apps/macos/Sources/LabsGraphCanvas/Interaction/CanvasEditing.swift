@@ -27,7 +27,7 @@ extension GraphCanvasView {
         let bleed = max(0, (theme.resizeHitSize - theme.resizeHandleSize) / 2)
         // 上层节点可挡住下层拖柄，和普通命中使用同一遮挡顺序。
         let onCanvas = canvasPoint(fromView: point)
-        for node in scene.nodes.reversed() {
+        for node in scene.paintOrder.reversed() {
             if selectedNodeIDs.contains(node.id), resizeHandle(for: node).insetBy(dx: -bleed, dy: -bleed).contains(point) { return node }
             if node.outline.contains(onCanvas) { return nil }
         }
@@ -39,6 +39,7 @@ extension GraphCanvasView {
     }
 
     func beginEditing(at point: CGPoint, modifiers: NSEvent.ModifierFlags) {
+        commitNudge()
         cancelEditing()
         let additive = !modifiers.intersection([.shift, .command]).isEmpty
         let position = canvasPoint(fromView: point)
@@ -89,11 +90,15 @@ extension GraphCanvasView {
         hoverPoint = point
         switch editGesture {
         case .wire(var drag):
-            if !editChromeContains(point), case .port(let port) = hitTest(at: point), drag.highlights(port),
-               let layout = scene.nodeByID[port.nodeID]?.port(port.direction, port.name) {
-                drag.end = layout.anchor(radius: theme.portRadius)
-            } else { drag.end = position }
+            let previous = drag.snappedPort
+            let target = nearestWirePort(to: point, drag: drag)
+            drag.snappedPort = target?.id
+            drag.end = target?.anchor(radius: theme.portRadius) ?? position
             editGesture = .wire(drag)
+            if previous != drag.snappedPort {
+                if let previous { invalidate(item: .port(previous)) }
+                if let target { invalidate(item: .port(target.id)) }
+            }
             invalidateInteraction()
         case .move(let drag, let click, _):
             guard passedThreshold(from: drag.start, to: position) else { return }
@@ -127,22 +132,22 @@ extension GraphCanvasView {
         var selection: Set<String>?
         switch editGesture {
         case .wire(let wire):
-            if !editChromeContains(point), case .port(let port) = hitTest(at: point), port != wire.connection.origin {
-                rejected = wire.connection.rejection(for: port)
+            switch wireDrop(at: point, drag: wire) {
+            case .failure(let reason): rejected = reason
+            case .success(let port):
                 let (output, input) = wire.connection.endpoints(with: port)
-                if rejected == nil {
-                    // 项目可用性可能在拖线期间变化，松手时再查两端。
-                    let nodes = [output.nodeID, input.nodeID].compactMap { scene.nodeByID[$0]?.node }
-                    if nodes.contains(where: { delegate?.canvas(self, canConnect: $0) == false }) {
-                        rejected = .unavailable
-                    } else {
-                        // 导入草稿可以含任意 ID；新边不能与已有边重名。
-                        var id = GraphIDGenerator.shared.nextId("e")
-                        while edgeIDs.contains(id) { id = GraphIDGenerator.shared.nextId("e") }
-                        command = wire.connection.command(for: GraphEdge(id: id, source: output.nodeID, sourceHandle: output.name,
-                                                                         target: input.nodeID, targetHandle: input.name))
-                    }
+                // 项目可用性可能在拖线期间变化，松手时再查两端。
+                let nodes = [output.nodeID, input.nodeID].compactMap { scene.nodeByID[$0]?.node }
+                if nodes.contains(where: { delegate?.canvas(self, canConnect: $0) == false }) {
+                    rejected = .unavailable
+                } else {
+                    // 导入草稿可以含任意 ID；新边不能与已有边重名。
+                    var id = GraphIDGenerator.shared.nextId("e")
+                    while edgeIDs.contains(id) { id = GraphIDGenerator.shared.nextId("e") }
+                    command = wire.connection.command(for: GraphEdge(id: id, source: output.nodeID, sourceHandle: output.name,
+                                                                     target: input.nodeID, targetHandle: input.name))
                 }
+            case nil: break
             }
         case .move(let drag, let click, _):
             if baseScene != nil {
@@ -181,32 +186,43 @@ extension GraphCanvasView {
     func previewGeometry(moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil) {
         if baseScene == nil { baseScene = scene }
         scene = CanvasScene(document: document, old: scene, registry: registry, theme: theme, moving: moving, resizing: resizing,
-                            contentHeights: contentHeights)
+                            contentHeights: contentHeights, selected: selectedNodeIDs)
         updateBodyViews(geometryChanged: true)
         needsDisplay = true
         invalidateInteraction()
     }
 
     func cancelEditing(restoreSelection: Bool = true) {
-        guard let gesture = editGesture else { return }
+        stopAutoPan()
+        let gesture = editGesture
+        guard gesture != nil || nudgeTask != nil else { return }
+        nudgeTask?.cancel()
+        nudgeTask = nil
+        nudgePositions = [:]
         editGesture = nil
-        if let committed = baseScene {
-            scene = committed
-            baseScene = nil
-            updateBodyViews(geometryChanged: true)
-            needsDisplay = true
-        }
+        restorePreview()
         if case .wire = gesture { needsDisplay = true }
         if restoreSelection, case .marquee(_, let previous, let edge, _) = gesture { setSelection(nodes: previous, edge: edge) }
         refreshHover()
         invalidateInteraction()
     }
 
+    func restorePreview() {
+        if let committed = baseScene {
+            scene = committed
+            scene.elevate(selectedNodeIDs)
+            baseScene = nil
+            updateBodyViews(geometryChanged: true)
+            needsDisplay = true
+        }
+    }
+
     func handleEditKey(_ event: NSEvent) -> Bool {
         let modifiers = event.modifierFlags
-        if event.keyCode == 53, editGesture != nil { cancelEditing(); return true }
+        if event.keyCode == 53, editGesture != nil || nudgeTask != nil { cancelEditing(); return true }
         guard modifiers.intersection([.option, .control]).isEmpty else { return false }
         if modifiers.contains(.command) {
+            commitNudge()
             switch event.charactersIgnoringModifiers?.lowercased() {
             case "a": cancelEditing(); setSelection(nodes: Set(scene.nodeByID.keys))
             case "c": delegate?.canvasCopy(self, selection: selectedNodeIDs)
@@ -219,7 +235,9 @@ extension GraphCanvasView {
             }
             return true
         }
+        if handleNudge(event) { return true }
         if event.keyCode == 51 || event.keyCode == 117 {
+            commitNudge()
             cancelEditing()
             if !selectedNodeIDs.isEmpty { delegate?.canvas(self, apply: .removeNodes(selectedNodeIDs)) }
             else if let selectedEdgeID { delegate?.canvas(self, apply: .disconnect([selectedEdgeID])) }
