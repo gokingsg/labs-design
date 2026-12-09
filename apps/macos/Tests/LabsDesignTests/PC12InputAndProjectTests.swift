@@ -15,13 +15,17 @@ final class PC12InputAndProjectTests: XCTestCase {
         let folder = scratch
         defer { try? FileManager.default.removeItem(at: folder) }
         let file = folder.appendingPathComponent("projects.json")
+        let locations = ProjectLibrary.Locations.scratch(folder)
+        let library = ProjectLibrary(locations: locations)
         let store = WorkspaceStore(projects: [], localFile: file)
-        store.insert(Project(id: "p1", name: "test", brief: "", style: "editorial", updatedAt: Date(), sectionCount: 0,
-                             websiteVersion: 0, nodeCount: 0, edgeCount: 0, isSample: false))
-        let data = try Data(contentsOf: file)
-        let saved = try JSONSerialization.jsonObject(with: data) as? [[String: Any]]
-        XCTAssertEqual(saved?.first?["name"] as? String, "test", "新建项目写入本机 projects.json")
-        XCTAssertEqual(saved?.first?["isSample"] as? Bool, false, "不再标为示例")
+        store.attach(library)
+        let manifest = try library.create(name: "test").manifest
+        let reopened = WorkspaceStore(projects: [], localFile: file)
+        reopened.attach(ProjectLibrary(locations: locations))
+        XCTAssertEqual(reopened.projects.first?.folder, store.projects.first?.folder)
+        XCTAssertEqual(reopened.projects.first?.id, manifest.id)
+        XCTAssertEqual(canvasProjectLabel(manifest.id, projects: reopened.projects), "test")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "不再创建旧版 projects.json")
     }
 
     func testPlacedNodesAreWideEnough() {

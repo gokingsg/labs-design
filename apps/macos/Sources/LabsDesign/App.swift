@@ -14,6 +14,7 @@ struct LabsDesignApp: App {
                 .environmentObject(store)
                 .environmentObject(model)
                 .environmentObject(library)
+                .task { store.attach(library) }
                 .frame(minWidth: 980, minHeight: 640)
                 .preferredColorScheme(.light)
         }
@@ -104,16 +105,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard let (url, size, routeName) = Self.snapshotArguments() else { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
             let store = WorkspaceStore()
+            let library = ProjectLibrary()
+            store.attach(library)
             let model = AppModel()
             if let route = Self.route(named: routeName) { model.route = route }
             if let tab = Self.snapshotTab() { model.styleGuideTab = tab }
             let content: AnyView
             if routeName == "settings" {
-                content = AnyView(SettingsView().environmentObject(store).environmentObject(model))
+                content = AnyView(SettingsView().environmentObject(store).environmentObject(model).environmentObject(library))
             } else if routeName == "newproject" {
-                content = AnyView(NewProjectSheet().environmentObject(store).environmentObject(model))
+                content = AnyView(NewProjectSheet().environmentObject(store).environmentObject(model).environmentObject(library))
             } else {
-                content = AnyView(RootView().environmentObject(store).environmentObject(model))
+                content = AnyView(RootView().environmentObject(store).environmentObject(model).environmentObject(library))
             }
             let naturalSize: CGSize = routeName == "settings"
                 ? CGSize(width: Labs.settingsWidth, height: Labs.settingsHeight)

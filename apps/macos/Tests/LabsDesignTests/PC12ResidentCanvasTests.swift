@@ -15,8 +15,13 @@ final class PC12ResidentCanvasTests: XCTestCase {
     func testCanvasSurvivesRouteSwitch() async throws {
         let app = AppModel()
         app.route = .canvas
+        let scratch = CanvasDataDirectory.testScratch.appendingPathComponent("A6-resident-\(UUID().uuidString)", isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: scratch) }
+        let library = ProjectLibrary(locations: .scratch(scratch))
+        let store = WorkspaceStore(projects: [])
+        store.attach(library)
         let host = NSHostingView(rootView: RootView().environmentObject(app)
-            .environmentObject(WorkspaceStore(projects: [])).frame(width: 1400, height: 900))
+            .environmentObject(store).environmentObject(library).frame(width: 1400, height: 900))
         let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1400, height: 900),
                               styleMask: [.titled], backing: .buffered, defer: false)
         window.contentView = host
