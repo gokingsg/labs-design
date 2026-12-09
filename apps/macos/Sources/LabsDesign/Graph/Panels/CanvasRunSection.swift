@@ -90,13 +90,6 @@ struct CanvasRunResult: View {
             if !candidates.isEmpty {
                 Text("候选 \(candidates.count) 张").font(Labs.caption).foregroundStyle(Labs.muted)
             }
-            // 图片结果附带的说明文字不在节点里显示，放在这里。
-            let result = CanvasBodyResult(output.result)
-            if let text = result.text, !CanvasBodyResult.textBelongsInNode(result) {
-                Text("生成说明").font(Labs.caption).foregroundStyle(Labs.muted)
-                Text(text).font(Labs.body).foregroundStyle(Labs.ink)
-                    .textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
-            }
             if !thumbnails.isEmpty {
                 LazyVGrid(columns: [GridItem(.adaptive(minimum: 88), spacing: 6)], alignment: .leading, spacing: 6) {
                     ForEach(thumbnails.indices, id: \.self) { index in
