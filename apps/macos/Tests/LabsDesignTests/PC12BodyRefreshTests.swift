@@ -1,0 +1,54 @@
+import AppKit
+import LabsGraphCanvas
+import LabsGraphCore
+import XCTest
+@testable import LabsDesign
+@testable import LabsGraphCanvas
+
+/// 用户实测（2026-12-09）：运行节点或添加节点时节点体像被拉伸、内容停在旧状态，过一会儿才恢复。
+@MainActor
+final class PC12BodyRefreshTests: XCTestCase {
+    private func setup() -> (CanvasPageModel, GraphCanvasView) {
+        let folder = CanvasDataDirectory.testScratch.appendingPathComponent("pc12-refresh-\(UUID().uuidString)")
+        addTeardownBlock { try? FileManager.default.removeItem(at: folder) }
+        let model = CanvasPageModel(environment: .inert(), dataDirectory: folder)
+        let view = GraphCanvasView(registry: NodeCatalog.standard)
+        view.frame = CGRect(x: 0, y: 0, width: 1280, height: 800)
+        model.attach(view)
+        return (model, view)
+    }
+
+    /// 运行一个节点只应重测它自己，不应因全局运行状态变化把整张图都离屏排版一遍（每个约 15 ms，主线程）。
+    func testRunningOneNodeRemeasuresOnlyThatNode() throws {
+        let (model, view) = setup()
+        for (i, kind) in ["io.brief", "M1", "M2", "io.image", "io.style", "design.rationale", "image.fusion", "M1"].enumerated() {
+            XCTAssertTrue(model.dropNode(kind, atViewPoint: CGPoint(x: 40 + Double(i) * 140, y: 60)))
+        }
+        let heights = CanvasBodyHeights()
+        _ = heights.heights(for: model, inset: view.theme.contentInset)
+        let cold = heights.measurements
+        let target = try XCTUnwrap(model.document.nodes.first { $0.data.defId == "io.style" }).id
+        model.generateFromBody(target)
+        _ = heights.heights(for: model, inset: view.theme.contentInset)
+        XCTAssertLessThanOrEqual(heights.measurements - cold, 1, "只有正在运行的节点需要重测")
+    }
+
+    /// 缩小时截下的快照在节点体重新挂载后作废，之后任何卸载都不会画出过期的低清快照。
+    func testSnapshotDroppedOnceBodyMountsAgain() throws {
+        let (model, view) = setup()
+        XCTAssertTrue(model.dropNode("prompt.creative", atViewPoint: CGPoint(x: 200, y: 200)))
+        let id = try XCTUnwrap(model.document.nodes.first).id
+        view.updateBodyViews()
+        XCTAssertNotNil(view.bodies[id])
+        view.bodySnapshots[id] = try XCTUnwrap(CGContext(data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
+                                                       space: CGColorSpaceCreateDeviceRGB(),
+                                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.makeImage())
+        view.reloadBodyViews()
+        XCTAssertNil(view.bodySnapshots[id], "重新挂载后不应保留旧快照")
+        view.removeBody(for: id)
+        XCTAssertNil(view.bodySnapshots[id])
+        let host = try XCTUnwrap(view.bodies[id] ?? { view.updateBodyViews(); return view.bodies[id] }())
+        XCTAssertEqual(host.layerContentsPlacement, .topLeft)
+        XCTAssertEqual(host.body.layerContentsPlacement, .topLeft)
+    }
+}

@@ -22,8 +22,9 @@ struct CanvasNodeBody: View {
     var history: URL { model.runs.environment.historyDirectory }
     var output: NodeOutput? { model.runs.outputs[id] ?? CanvasBodyHistoryRestore.display(node) }
     var status: RunStatus { model.runs.statuses[id] ?? .idle }
-    var active: Bool {
-        model.runs.activity == .node(id) || (running && [.running, .queued].contains(status))
+    var active: Bool { Self.isActive(id, runs: model.runs) }
+    static func isActive(_ id: String, runs: CanvasRunController) -> Bool {
+        runs.activity == .node(id) || (runs.isRunning && [.running, .queued].contains(runs.statuses[id] ?? .idle))
     }
     var canGenerate: Bool { if case .alpha = definition.executor { return true }; return definition.id == "design.palette" }
     var running: Bool { model.runs.isRunning }

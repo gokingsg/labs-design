@@ -20,7 +20,9 @@ final class CanvasBodyHeights {
         let upstreamOutputs: [NodeOutput?]
         let output: NodeOutput?
         let status: RunStatus?
-        let activity: CanvasRunController.Activity?
+        /// 只记本节点是否处于运行态（与 CanvasNodeBody.active 同一规则）：全局运行状态变化不应让所有节点重测
+        /// ——每个节点离屏排版约 15 ms，整图重测会在运行开始、结束时卡住主线程（用户实测 2026-12-09）。
+        let active: Bool
     }
 
     private var cache: [String: (signature: Signature, height: CGFloat)] = [:]
@@ -43,7 +45,7 @@ final class CanvasBodyHeights {
                                       upstream: incoming.map { byID[$0.source] },
                                       upstreamOutputs: incoming.map { model.runs.outputs[$0.source] },
                                       output: model.runs.outputs[node.id], status: model.runs.statuses[node.id],
-                                      activity: model.runs.activity)
+                                      active: CanvasNodeBody.isActive(node.id, runs: model.runs))
             if let cached = cache[node.id], cached.signature == signature {
                 result[node.id] = cached.height
                 continue

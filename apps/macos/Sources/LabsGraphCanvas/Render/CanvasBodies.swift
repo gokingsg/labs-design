@@ -12,6 +12,9 @@ final class CanvasBodyHost: NSView {
         self.body = body
         super.init(frame: .zero)
         clipsToBounds = true
+        // 尺寸先变、内容后到时（节点高度随运行结果改变），旧内容按原尺寸贴左上角，不被拉伸（用户实测 2026-12-09）。
+        layerContentsPlacement = .topLeft
+        body.layerContentsPlacement = .topLeft
         addSubview(body)
     }
 
@@ -93,7 +96,8 @@ extension GraphCanvasView {
     func removeBody(for id: String, snapshot: Bool = false) {
         requestedBodies.remove(id)
         if let old = bodies.removeValue(forKey: id) {
-            if snapshot, let image = old.snapshot() { bodySnapshots[id] = image }
+            // 快照只代表卸载那一刻的外观；不截图的卸载要丢掉旧快照，免得之后画出过期、低清的内容。
+            bodySnapshots[id] = snapshot ? old.snapshot() : nil
             old.removeFromSuperview()
             invalidate(item: .node(id))
         }
@@ -131,6 +135,7 @@ extension GraphCanvasView {
             if requestedBodies.insert(node.id).inserted, let body = delegate?.canvas(self, bodyViewFor: node.node) {
                 let host = CanvasBodyHost(body: body)
                 bodies[node.id] = host
+                bodySnapshots.removeValue(forKey: node.id)
                 addSubview(host, positioned: chromeOverlay == nil ? .above : .below, relativeTo: chromeOverlay)
                 invalidate(item: .node(node.id))
                 mounted = true
