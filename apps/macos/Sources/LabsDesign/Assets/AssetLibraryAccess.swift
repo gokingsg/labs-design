@@ -241,7 +241,7 @@ enum AssetLibraryAccess {
     static func copy(_ entry: AssetLibraryEntry, to destination: AssetDestination, in library: ProjectLibrary) async throws -> AssetSaveResult {
         try requireWritable(entry.owner.destination, in: library)
         try requireWritable(destination, in: library)
-        // importReference 目前同步运行在主线程，含文件复制与图片校验。用相同的引用草稿走异步保存入口。
+        // 目标可能是公共素材库（importReference 只能复制进项目），所以组装同样的引用草稿走统一保存入口；读盘在后台。
         let draft = try await Task.detached(priority: .userInitiated) {
             let id: String?
             if case let .project(projectID) = entry.owner.destination { id = projectID } else { id = nil }

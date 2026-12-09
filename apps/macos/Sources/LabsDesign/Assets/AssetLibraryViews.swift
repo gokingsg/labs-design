@@ -137,7 +137,7 @@ struct AssetLibraryInspector: View {
                 if !entry.owner.canWrite { LabsBadge(text: "只读") }
             }
             if editable {
-                field("名称", binding: $name, symbol: "textformat")
+                field("名称", binding: $name, symbol: "pencil")
                 field("标签（用逗号分隔）", binding: $tags, symbol: "tag")
                 LabsButton(title: "保存修改", symbol: "checkmark") { save(name, parsedTags) }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||

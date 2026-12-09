@@ -35,17 +35,18 @@ enum CanvasProjectFolderBridge {
             output = target
         }
         let value = try JSONValue.parse(record)
-        var runs = try folder.readRuns()
-        runs.removeAll { $0["id"]?.stringValue == runID }
         var stamped = value.objectValue ?? [:]
         if let output { stamped["outputFolder"] = .string(ProjectLayout.outputs + "/" + output.lastPathComponent) }
-        runs.insert(.object(stamped), at: 0)
-        try folder.writeRuns(runs)
         var meta: [String: JSONValue] = ["id": .string(runID), "name": .string(name), "mock": .bool(mock),
                                          "createdAt": .string(createdAt.formatted(Date.ISO8601FormatStyle()))]
         if let folderName = stamped["outputFolder"] { meta["outputFolder"] = folderName }
         meta["historyIds"] = value["historyIds"] ?? .array([])
         try folder.writeHistoryMeta(runID: runID, .object(meta))
+        // 运行记录最后写：读到它时，产出与存档信息都已就绪。
+        var runs = try folder.readRuns()
+        runs.removeAll { $0["id"]?.stringValue == runID }
+        runs.insert(.object(stamped), at: 0)
+        try folder.writeRuns(runs)
         return output
     }
 }

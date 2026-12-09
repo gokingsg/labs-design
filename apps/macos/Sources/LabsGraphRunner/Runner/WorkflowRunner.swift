@@ -225,7 +225,7 @@ public final class WorkflowRunner {
                                    unavailableNodeIDs: Set<String> = []) -> [String] {
         guard let planned = try? plan(document: document, mode: .live, unavailableNodeIDs: unavailableNodeIDs) else { return [] }
         let docNodes = Dictionary(document.nodes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-        let sources = Dictionary(grouping: planned.edges.filter { $0.source != nil }, by: { $0.target ?? "" }).mapValues { $0.compactMap(\.source) }
+        let sources = Dictionary(grouping: planned.edges.filter { $0.source != nil }, by: { $0.target }).mapValues { $0.compactMap(\.source) }
         func usable(_ id: String) -> Bool {
             if let stored = storedOutput(for: id) { return stored.status != .error }
             guard let node = docNodes[id] else { return true }
