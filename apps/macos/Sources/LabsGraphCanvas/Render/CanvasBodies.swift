@@ -66,6 +66,14 @@ final class CanvasBodyHost: NSView {
         CATransaction.commit()
     }
 
+    /// 当前外观的位图（不含遮挡蒙版），供缩小时代替节点体绘制。
+    func snapshot() -> CGImage? {
+        guard window != nil, bounds.width >= 1, bounds.height >= 1,
+              let rep = body.bitmapImageRepForCachingDisplay(in: body.bounds) else { return nil }
+        body.cacheDisplay(in: body.bounds, to: rep)
+        return rep.cgImage
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard acceptsInput, displayedOcclusion?.contains(convert(point, from: superview)) != false else { return nil }
         // 节点体的空白区域仍应选中节点，不吞掉画布的鼠标事件。
@@ -81,9 +89,11 @@ extension GraphCanvasView {
         updateBodyViews()
     }
 
-    func removeBody(for id: String) {
+    /// snapshot 只在缩小到不挂载节点体时为真：其它卸载（滚出视口、数据刷新重建）不必付出截图开销。
+    func removeBody(for id: String, snapshot: Bool = false) {
         requestedBodies.remove(id)
         if let old = bodies.removeValue(forKey: id) {
+            if snapshot, let image = old.snapshot() { bodySnapshots[id] = image }
             old.removeFromSuperview()
             invalidate(item: .node(id))
         }
@@ -91,9 +101,15 @@ extension GraphCanvasView {
 
     func updateBodyViews(geometryChanged: Bool = false) {
         defer { updateChromeOverlay() }
+        if !bodySnapshots.isEmpty {
+            let alive = Set(scene.nodes.map(\.id))
+            if bodySnapshots.keys.contains(where: { !alive.contains($0) }) {
+                bodySnapshots = bodySnapshots.filter { alive.contains($0.key) }
+            }
+        }
         let visible = viewportVisibleRect
         guard delegate != nil, viewport.zoom >= 0.5, !visible.isEmpty else {
-            for id in Array(requestedBodies) { removeBody(for: id) }
+            for id in Array(requestedBodies) { removeBody(for: id, snapshot: viewport.zoom < 0.5) }
             return
         }
         let visibleOnCanvas = CGRect(origin: canvasPoint(fromView: visible.origin),

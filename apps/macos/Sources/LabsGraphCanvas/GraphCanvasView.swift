@@ -62,6 +62,8 @@ public final class GraphCanvasView: NSView {
     var edgeIDs: Set<String>
     var bodies: [String: CanvasBodyHost] = [:]
     var requestedBodies: Set<String> = []
+    /// 节点体卸载前的快照：缩小到不挂载节点体时画它，代替文字占位（用户实测 2026-12-09）。
+    var bodySnapshots: [String: CGImage] = [:]
     private var canvasTrackingArea: NSTrackingArea?
     private var spaceHeld = false
     private var panDrag: (button: Int, lastPoint: CGPoint)?

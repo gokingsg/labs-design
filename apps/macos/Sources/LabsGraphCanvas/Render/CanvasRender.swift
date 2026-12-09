@@ -142,9 +142,21 @@ extension GraphCanvasView {
             }
         }
 
-        if node.bodyFrame.height >= t.summarySize, bodies[node.id] == nil {
+        if bodies[node.id] == nil {
             let opacity: CGFloat = unavailable ? t.unavailableOpacity : bypass ? t.bypassOpacity : 1
-            node.summary.draw(in: ctx, x: left, centerY: node.bodyFrame.midY, color: t.mutedInk.withAlphaComponent(opacity))
+            if let image = bodySnapshots[node.id] {
+                // 画布坐标 y 向下，CGImage 按 y 向上绘制，先翻转。
+                ctx.saveGState()
+                ctx.setAlpha(opacity)
+                ctx.interpolationQuality = .high
+                ctx.translateBy(x: node.bodyFrame.minX, y: node.bodyFrame.maxY)
+                ctx.scaleBy(x: 1, y: -1)
+                ctx.draw(image, in: CGRect(origin: .zero, size: node.bodyFrame.size))
+                ctx.restoreGState()
+            } else if requestedBodies.contains(node.id) || delegate == nil, node.bodyFrame.height >= t.summarySize {
+                // 已请求但宿主没给节点体（如未接入）、或没有宿主时才显示定义说明；不再加「占位」字样。
+                node.summary.draw(in: ctx, x: left, centerY: node.bodyFrame.midY, color: t.mutedInk.withAlphaComponent(opacity))
+            }
         }
         ctx.restoreGState()
 

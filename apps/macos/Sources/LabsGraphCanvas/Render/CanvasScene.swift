@@ -104,7 +104,7 @@ struct CanvasNodeLayout {
         let titleWidth = contentWidth - theme.titleIconSize - theme.menuSize - 2 * theme.headerGap
         title = CanvasText(definition?.title ?? "未知节点 · \(node.data.defId)", size: theme.titleSize, weight: .semibold, limit: titleWidth)
         let summaryText = definition?.summary ?? ""
-        summary = CanvasText(summaryText.isEmpty ? "节点体占位" : "占位 · \(summaryText)", size: theme.summarySize, limit: contentWidth)
+        summary = CanvasText(summaryText, size: theme.summarySize, limit: contentWidth)
 
         let bodyY = min(frame.maxY, frame.minY + theme.headerHeight)
         bodyFrame = CGRect(x: left, y: bodyY, width: contentWidth, height: max(0, frame.maxY - theme.footerInset - bodyY))
