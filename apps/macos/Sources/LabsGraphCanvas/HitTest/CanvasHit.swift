@@ -98,8 +98,10 @@ extension GraphCanvasView {
         updateConnectionHelp(for: hit)
         guard hit != hoveredItem else { return }
         invalidate(item: hoveredItem)
+        let old = hoveredItem
         hoveredItem = hit
         invalidate(item: hit)
+        portHoverChanged(from: old, to: hit)
     }
 
     private func updateConnectionHelp(for hit: GraphCanvasHit?) {

@@ -72,6 +72,12 @@ public struct GraphCanvasTheme {
     public var portLabelLift: CGFloat = 16
     public var portLabelLimit: CGFloat = 96
     public var portLabelHeight: CGFloat = 19
+    /// 端口说明默认隐藏，悬停端口或拖连线时从上到下依次出现（参考 Weavy，2026-12-09）。
+    public var portLabelRevealDuration: Double = 0.18
+    public var portLabelStagger: Double = 0.04
+    public var portLabelHideDuration: Double = 0.12
+    public var portLabelHoverGrace: Double = 0.25
+    public var portLabelDrop: CGFloat = 6
     public var portRequiredSize: CGFloat = 13
     public var portErrorHalo: CGFloat = 5
     public var portErrorOpacity: CGFloat = 0.22

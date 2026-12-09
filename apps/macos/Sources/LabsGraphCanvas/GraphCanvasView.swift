@@ -79,7 +79,17 @@ public final class GraphCanvasView: NSView {
     var gridTile: CanvasGridTile
     var chromeText: CanvasChromeText
     var chromeOverlay: CanvasChromeOverlay?
-    var editGesture: CanvasEditGesture?
+    var editGesture: CanvasEditGesture? {
+        didSet {
+            // 连线拖拽开始或结束时，全图端口说明随之亮起或隐藏。
+            var was = false, now = false
+            if case .wire = oldValue { was = true }
+            if case .wire = editGesture { now = true }
+            if was != now { updatePortLabels() }
+        }
+    }
+    var portLabels = CanvasPortLabelReveal()
+    var portLabelTimer: Timer?
     var baseScene: CanvasScene?
     var marqueeAddsToSelection = false
     var edgeIDs: Set<String>

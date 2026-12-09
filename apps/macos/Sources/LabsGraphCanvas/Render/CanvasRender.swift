@@ -163,6 +163,8 @@ extension GraphCanvasView {
         }
         ctx.restoreGState()
 
+        let labelOrder = CanvasPortLabelReveal.order(of: node)
+        let labelNow = CACurrentMediaTime(), still = reduceMotion
         for port in node.ports {
             let point = port.center, radius = t.portRadius
             let hover = hoveredItem == .port(port.id)
@@ -197,7 +199,11 @@ extension GraphCanvasView {
                 ctx.setFillColor(t.background.cgColor)
                 ctx.fillEllipse(in: circle(point, radius: max(0, radius - t.portBorderWidth)))
             }
-            port.label.draw(in: ctx, x: port.labelFrame.minX, centerY: port.labelFrame.midY, color: typeColor)
+            let look = portLabels.appearance(node: node.id, rank: labelOrder[CanvasPortLabelReveal.key(port.id)] ?? 0, now: labelNow, theme: t, reduceMotion: still)
+            if look.alpha > 0 {
+                port.label.draw(in: ctx, x: port.labelFrame.minX, centerY: port.labelFrame.midY - (1 - look.progress) * t.portLabelDrop,
+                                color: typeColor.withAlphaComponent(typeColor.alphaComponent * look.alpha))
+            }
         }
     }
 
