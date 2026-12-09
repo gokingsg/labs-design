@@ -43,6 +43,9 @@ public struct GraphCanvasTheme {
     // App.jsx Background。
     public var gridColor = color(0xcfc8b8)
     public var gridGap: CGFloat = 28
+    // 横向给两侧端口标签和连线留空间，纵向用两格分开节点卡片。
+    var tidyColumnGap: CGFloat { 8 * gridGap }
+    var tidyRowGap: CGFloat { 2 * gridGap }
     public var gridDotRadius: CGFloat = 1.2
     // labs-theme.css：.sea-node / .node-head / .node-kind / .node-status / .port-row / .port-dot / .react-flow__edge-path。
     public var nodeLineWidth: CGFloat = 1

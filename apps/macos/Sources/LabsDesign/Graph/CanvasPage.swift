@@ -334,6 +334,12 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     func canvasRedo(_ view: GraphCanvasView) { redo() }
     func canvas(_ view: GraphCanvasView, connectionRejected reason: String) { showNotice(reason) }
 
+    /// 一键整理布局（PC14）；运行中不可用。
+    func tidyLayout(selectionOnly: Bool) {
+        guard !runs.isRunning else { return }
+        canvasView?.tidyLayout(selectionOnly: selectionOnly)
+    }
+
     func undo() { if editor.undo() { refresh(savedChange: true) } }
     func redo() { if editor.redo() { refresh(savedChange: true) } }
 

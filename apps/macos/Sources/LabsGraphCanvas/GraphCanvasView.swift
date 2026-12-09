@@ -6,6 +6,22 @@ public final class GraphCanvasView: NSView {
     public static let zoomRange: ClosedRange<CGFloat> = 0.25...2
     public static let fitPadding: CGFloat = 0.1
 
+    var layoutIsRunning: Bool { runState.values.contains { $0 == .running || $0 == .queued } }
+
+    /// 用显示框架整理全图或选区；文档和撤销历史仍由宿主维护。
+    public func tidyLayout(selectionOnly: Bool) {
+        guard !layoutIsRunning, let delegate, !selectionOnly || selectedNodeIDs.count >= 2 else { return }
+        cancelEditing(restoreSelection: false)
+        let frames = scene.nodeByID.compactMapValues { node in
+            !selectionOnly || selectedNodeIDs.contains(node.id) ? node.frame : nil
+        }
+        let positions = CanvasAutoLayout.layered(frames: frames, edges: document.edges.map { ($0.source, $0.target) },
+            options: .init(columnGap: theme.tidyColumnGap, rowGap: theme.tidyRowGap))
+        guard !positions.isEmpty else { return }
+        delegate.canvas(self, apply: .moveNodes(positions))
+        zoomToFit()
+    }
+
     private var storedDocument: GraphDocument
     public var document: GraphDocument {
         get { storedDocument }
@@ -314,6 +330,8 @@ public final class GraphCanvasView: NSView {
     }
 
     public override func keyDown(with event: NSEvent) {
+        // 未消费的按键会沿响应链传给父视图；节点体或其它控件有焦点时不要截走。
+        if let window, window.firstResponder !== self { super.keyDown(with: event); return }
         if handleEditKey(event) { return }
         if event.keyCode == 49 && event.modifierFlags.intersection([.command, .control, .option]).isEmpty { spaceHeld = true }
         else { super.keyDown(with: event) }
@@ -330,6 +348,13 @@ public final class GraphCanvasView: NSView {
     public override func resignFirstResponder() -> Bool {
         resetInput()
         return super.resignFirstResponder()
+    }
+
+    public override func menu(for event: NSEvent) -> NSMenu? {
+        let location = point(for: event)
+        guard !editChromeContains(location), case .node(let id) = hitTest(at: location),
+              let node = scene.nodeByID[id] else { return super.menu(for: event) }
+        return nodeMenu(for: node)
     }
 
     public override func mouseDown(with event: NSEvent) {
