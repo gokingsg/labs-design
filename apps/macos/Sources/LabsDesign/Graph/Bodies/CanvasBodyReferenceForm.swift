@@ -23,10 +23,16 @@ private actor CanvasBodyCatalogs {
     }
 }
 
+/// 已读过的内置参考库，供新建的节点体（包括截快照用的）首帧就用上，不先显示一帧空的再变高。
+@MainActor private enum CanvasBodyCatalogCache {
+    static var styles: StyleManifest?
+    static var people: IllustrationManifest?
+}
+
 struct CanvasBodyReferenceForm: View {
     let bodyModel: CanvasNodeBody
-    @State private var styles: StyleManifest?
-    @State private var people: IllustrationManifest?
+    @State private var styles: StyleManifest? = CanvasBodyCatalogCache.styles
+    @State private var people: IllustrationManifest? = CanvasBodyCatalogCache.people
     @State private var category = ""
     @State private var query = ""
     @State private var failed = false
@@ -47,8 +53,15 @@ struct CanvasBodyReferenceForm: View {
         }
         .task(id: isStyle) {
             do {
-                if isStyle { styles = try await CanvasBodyCatalogs.shared.styles() }
-                else { people = try await CanvasBodyCatalogs.shared.illustrations() }
+                if isStyle {
+                    guard styles == nil else { return }
+                    styles = try await CanvasBodyCatalogs.shared.styles()
+                    CanvasBodyCatalogCache.styles = styles
+                } else {
+                    guard people == nil else { return }
+                    people = try await CanvasBodyCatalogs.shared.illustrations()
+                    CanvasBodyCatalogCache.people = people
+                }
             } catch { failed = true }
         }
     }

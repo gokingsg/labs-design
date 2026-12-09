@@ -9,6 +9,9 @@ struct CanvasNodeBody: View {
     let definition: NodeDefinition
     /// 量高模式：不套滚动与紧凑态，按完整内容排版，供 `CanvasBodyHeights` 离屏测量节点自然高度。
     var measuring = false
+    /// 截快照用的离屏节点体不回报高度：它每次新建、内容异步加载，先矮后高地回报会让快照反复过期重截，
+    /// 节点在缩小时自己跳个不停（用户录屏 2026-12-09）。只有屏上可交互的节点体回报。
+    var reportsHeight = true
     static let textKinds: Set<String> = ["io.brief", "io.config"]
     static var compactThreshold: CGFloat { Labs.controlHeight * 2 }
     private var minimumUsableBodyHeight: CGFloat {
@@ -97,8 +100,8 @@ struct CanvasNodeBody: View {
             footer.background(CanvasBodyNaturalHeight.reader(.footer))
         }
         // 用屏上这份排版的结果定节点高度，不再离屏另排一份（参考 SwiftFlow 的 NodeSizePreferenceKey）。
-        .onPreferenceChange(CanvasBodyNaturalHeight.self) { [model, id] parts in
-            guard let content = parts[.content], let footer = parts[.footer] else { return }
+        .onPreferenceChange(CanvasBodyNaturalHeight.self) { [model, id, reportsHeight] parts in
+            guard reportsHeight, let content = parts[.content], let footer = parts[.footer] else { return }
             MainActor.assumeIsolated { model.reportBodyHeight(id, content + Labs.nodeFooterGap + footer) }
         }
     }

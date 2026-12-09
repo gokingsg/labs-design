@@ -156,4 +156,28 @@ final class PC12BodyRefreshTests: XCTestCase {
         let auto = try XCTUnwrap(view.contentHeights[id])
         XCTAssertGreaterThanOrEqual((tail.last ?? 0) - auto, CanvasBodyReferenceForm.choicesHeight, "手动选取时应显示元素网格")
     }
+
+    /// 用户第二段录屏（2026-12-09）：缩小时插画风格节点在「矮 → 高 → 高但下半截空白」之间循环。
+    /// 截快照用的离屏节点体每次新建、元素库异步加载，先回报矮、再回报高 → 节点尺寸变 → 快照过期重截 → 循环。
+    func testZoomedOutManualStyleSnapshotDoesNotLoop() async throws {
+        let (model, view) = setup()
+        let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1280, height: 800),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = view
+        defer { window.contentView = nil }
+        XCTAssertTrue(model.dropNode("io.style", atViewPoint: CGPoint(x: 300, y: 120)))
+        let id = try XCTUnwrap(model.document.nodes.first).id
+        model.updateParams(id, patch: ["mode": .string("manual"), "limit": .number(1)])
+        view.setZoom(0.3, anchor: nil)
+        view.updateBodyViews()
+        var snapshots: [ObjectIdentifier] = [], heights: [CGFloat] = []
+        for _ in 0..<40 {
+            try await Task.sleep(for: .milliseconds(100)); view.layoutSubtreeIfNeeded(); view.updateBodyViews()
+            if let image = view.bodySnapshots[id], snapshots.last != ObjectIdentifier(image) { snapshots.append(ObjectIdentifier(image)) }
+            if let height = view.contentHeights[id], heights.last != height { heights.append(height) }
+        }
+        XCTAssertNil(view.bodies[id], "缩小到 50% 以下应显示快照")
+        XCTAssertLessThanOrEqual(snapshots.count, 2, "静止时不应反复重截快照：\(snapshots.count) 次")
+        XCTAssertLessThanOrEqual(heights.count, 2, "静止时节点高度不应来回变：\(heights)")
+    }
 }

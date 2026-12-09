@@ -5,9 +5,11 @@ import SwiftUI
 
 @MainActor
 enum CanvasBodyFactory {
-    static func make(for node: GraphNode, model: CanvasPageModel) -> NSView? {
+    static func make(for node: GraphNode, model: CanvasPageModel, snapshot: Bool = false) -> NSView? {
         guard let def = NodeCatalog.standard.definition(node.data.defId), mounts(def) else { return nil }
-        return CanvasScaledHostingView(CanvasNodeBody(model: model, id: node.id, definition: def))
+        var body = CanvasNodeBody(model: model, id: node.id, definition: def)
+        body.reportsHeight = !snapshot
+        return CanvasScaledHostingView(body)
     }
 
     static func mounts(_ def: NodeDefinition) -> Bool {
