@@ -3,7 +3,7 @@ import SwiftUI
 
 // MARK: - 数据模型（兼容 workspace.json）
 
-struct Project: Identifiable, Hashable {
+struct Project: Identifiable, Hashable, Codable {
     var id: String
     var name: String
     var brief: String
@@ -28,10 +28,17 @@ final class WorkspaceStore: ObservableObject {
     @Published private(set) var sourceLabel: String = "示例数据"
     @Published private(set) var isSample = true
 
-    init() { load() }
+    /// 原生端新建的项目写在这里（数据目录下 projects.json）；网页版 workspace.json 仍只读。
+    private let localFile: URL?
+
+    init() {
+        localFile = CanvasDataDirectory.live?.appendingPathComponent("projects.json")
+        load()
+    }
 
     /// 只在内存中构造，不读取数据目录（测试与离屏快照用，集成补充 2026-12-08）。
-    init(projects: [Project], sourceLabel: String = "示例数据", isSample: Bool = true) {
+    init(projects: [Project], sourceLabel: String = "示例数据", isSample: Bool = true, localFile: URL? = nil) {
+        self.localFile = localFile
         self.projects = projects
         self.sourceLabel = sourceLabel
         self.isSample = isSample
@@ -46,6 +53,17 @@ final class WorkspaceStore: ObservableObject {
     }
 
     func load() {
+        let local = loadLocal()
+        defer {
+            // 本机项目排在前面；同 id 以本机为准。
+            if !local.isEmpty {
+                let ids = Set(local.map(\.id))
+                let others = isSample ? [] : projects.filter { !ids.contains($0.id) }
+                projects = (local + others).sorted { ($0.updatedAt ?? .distantPast) > ($1.updatedAt ?? .distantPast) }
+                isSample = false
+                if sourceLabel == "示例数据" { sourceLabel = "本机项目" }
+            }
+        }
         for url in candidates {
             guard let data = try? Data(contentsOf: url),
                   let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -113,8 +131,27 @@ final class WorkspaceStore: ObservableObject {
     ]
 
     func insert(_ project: Project) {
+        if isSample, !project.isSample { projects.removeAll { $0.isSample } }
         projects.insert(project, at: 0)
         isSample = projects.contains { $0.isSample }
+        if !project.isSample { saveLocal(appending: project) }
+    }
+
+    private func loadLocal() -> [Project] {
+        guard let localFile, let data = try? Data(contentsOf: localFile) else { return [] }
+        return (try? JSONDecoder.labsProjects.decode([Project].self, from: data)) ?? []
+    }
+
+    private func saveLocal(appending project: Project) {
+        guard let localFile else { return }
+        var saved = loadLocal().filter { $0.id != project.id }
+        saved.insert(project, at: 0)
+        do {
+            try FileManager.default.createDirectory(at: localFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try JSONEncoder.labsProjects.encode(saved).write(to: localFile, options: .atomic)
+        } catch {
+            NSLog("Labs Design 保存项目失败：%@", error.localizedDescription)
+        }
     }
 }
 
@@ -143,5 +180,22 @@ final class AppModel: ObservableObject {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) { [weak self] in
             if self?.toast == text { self?.toast = nil }
         }
+    }
+}
+
+private extension JSONEncoder {
+    static var labsProjects: JSONEncoder {
+        let encoder = JSONEncoder()
+        encoder.dateEncodingStrategy = .iso8601
+        encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        return encoder
+    }
+}
+
+private extension JSONDecoder {
+    static var labsProjects: JSONDecoder {
+        let decoder = JSONDecoder()
+        decoder.dateDecodingStrategy = .iso8601
+        return decoder
     }
 }

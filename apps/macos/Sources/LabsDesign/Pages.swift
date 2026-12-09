@@ -642,7 +642,7 @@ struct NewProjectSheet: View {
                             Text("仅记录演示选择").font(Labs.font(10)).foregroundStyle(Labs.quiet)
                         }
                     }
-                    LabsHint(text: "演示模式：项目仅保存在本次内存中。不会调用 Agent，不会生成内容或写入磁盘。", symbol: "info.circle")
+                    LabsHint(text: "项目保存在本机数据目录，重启后仍在。创建时不会调用 Agent，也不会生成内容。", symbol: "info.circle")
                 }.padding(24)
             }
             Divider().overlay(Labs.hairline)
@@ -651,20 +651,20 @@ struct NewProjectSheet: View {
                     .font(Labs.caption).foregroundStyle(Labs.quiet)
                 Spacer()
                 LabsButton(title: "取消") { dismiss() }
-                LabsButton(title: "创建演示项目", kind: .primary) { createDemoProject() }
+                LabsButton(title: "创建项目", kind: .primary) { createProject() }
             }.padding(.horizontal, 24).padding(.vertical, 16).background(Labs.sidebar)
         }.frame(width: 760, height: 630).background(Labs.paper)
     }
 
-    private func createDemoProject() {
+    private func createProject() {
         let trimmed = name.trimmingCharacters(in: .whitespacesAndNewlines)
         let project = Project(id: UUID().uuidString, name: trimmed.isEmpty ? "未命名项目" : trimmed,
                               brief: requirement, style: styleID, updatedAt: Date(), sectionCount: 0,
-                              websiteVersion: 0, nodeCount: 0, edgeCount: 0, isSample: true)
+                              websiteVersion: 0, nodeCount: 0, edgeCount: 0, isSample: false)
         store.insert(project)
         dismiss()
         model.route = .project(project.id)
-        model.show("已创建演示项目 · 仅本次有效，未调用 Agent")
+        model.show("已创建项目「\(project.name)」")
     }
 
     private func field<Content: View>(_ label: String, @ViewBuilder content: () -> Content) -> some View {

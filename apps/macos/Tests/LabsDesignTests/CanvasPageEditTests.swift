@@ -30,7 +30,8 @@ final class CanvasPageEditTests: XCTestCase {
         XCTAssertTrue(model.addAtCenter("io.brief"))
         let node = try XCTUnwrap(model.document.nodes.first)
         XCTAssertEqual(node.position, CGPoint(x: 20, y: 90))
-        XCTAssertEqual(node.style?.width, NodeCatalog.standard.definition("io.brief")?.defaultWidth)
+        // PC12 实测修正：网页默认宽放不下节点体，新放置的节点至少 nodePlacedMinimumWidth。
+        XCTAssertEqual(node.style?.width, max(NodeCatalog.standard.definition("io.brief")?.defaultWidth ?? 0, Double(Labs.nodePlacedMinimumWidth)))
         XCTAssertTrue(node.id.hasPrefix("iobrief_"))
         XCTAssertEqual(model.selection, [node.id])
         XCTAssertEqual(view.selectedNodeIDs, [node.id])

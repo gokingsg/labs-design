@@ -35,9 +35,10 @@ struct CanvasBodyDerivation {
     }
 
     func command(source: GraphNode, candidate: Int?) -> GraphCommand {
-        let x = source.position.x + offset, y = source.position.y
+        // 派生节点放在源节点右侧，源节点被拉宽时不与之重叠。
+        let x = source.position.x + max(offset, (source.width ?? source.style?.width ?? 0) + Double(Labs.gridGap * 3)), y = source.position.y
         let position = definition == "M2" ? CGPoint(x: floor(x + 0.5), y: floor(y + 0.5)) : CGPoint(x: x, y: y)
-        let node = NodeCatalog.makeNode(definitionID: definition, position: position)
+        let node = CanvasPageModel.placedNode(definition, at: position)
         let edge = GraphEdge(id: GraphIDGenerator.shared.nextId("e"), source: source.id, sourceHandle: sourcePort,
                              target: node.id, targetHandle: "image", extra: definition == "M2" ? ["type": "default"] : [:])
         var commands: [GraphCommand] = []
@@ -102,14 +103,11 @@ struct CanvasBodyText: View {
     var body: some View {
         let text = draft ?? stored
         ZStack(alignment: .topLeading) {
-            TextEditor(text: Binding(get: { draft ?? stored }, set: { value in
+            CanvasIMETextView(text: text, focused: $focused, label: label) { value in
                 let next = limit.map { String(value.prefix($0)) } ?? value
                 draft = next
                 edits.change(field, to: next)
-            }))
-            .scrollContentBackground(.hidden)
-            .focused($focused)
-            .accessibilityLabel(label)
+            }
             if text.isEmpty {
                 Text(placeholder).foregroundStyle(Labs.muted).lineLimit(rows)
                     .padding(Labs.radiusS).allowsHitTesting(false).accessibilityHidden(true)
@@ -117,18 +115,77 @@ struct CanvasBodyText: View {
         }
         .font(Labs.body)
         .frame(height: fillsBody ? (availableHeight ?? Labs.nodePromptMinimumHeight)
-               : min(availableHeight ?? .infinity, Labs.listRowHeight / 3 * CGFloat(rows)))
+               : min(availableHeight ?? .infinity, Labs.editorLineHeight * CGFloat(max(rows, 3)) + 2 * Labs.radiusS))
         .clipped()
         .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusS))
         .overlay(RoundedRectangle(cornerRadius: Labs.radiusS).stroke(focused ? Labs.link : Labs.hairline, lineWidth: Labs.hairlineWidth))
         .onChange(of: focused) { _, active in if !active { edits.flush(field) } }
-        .onChange(of: stored) { _, _ in
-            // 只在外部值变化时重新同步；普通状态/布局刷新不会中断正在输入的文本。
+        .onChange(of: stored) { _, value in
+            // 自己提交回来的值不动草稿；只有不在输入时的外部修改（撤销、运行写回）才同步进来。
+            guard !focused, value != draft else { return }
             draft = nil
             edits.cancel(field)
         }
         // 离视口/切页时保留最后一笔，不在卸载时同步重入画布布局。
         .onDisappear { Task { @MainActor in edits.flush(field) } }
+    }
+}
+
+/// 节点内的多行输入。SwiftUI TextEditor 在外部值回写时会重设文本，冲掉输入法正在组字的拼音；
+/// 这里组字期间不上报、输入焦点在时不被外部值覆盖（用户实测 2026-12-09）。
+struct CanvasIMETextView: NSViewRepresentable {
+    let text: String
+    @FocusState.Binding var focused: Bool
+    let label: String
+    let onChange: (String) -> Void
+
+    func makeCoordinator() -> Coordinator { Coordinator(self) }
+
+    func makeNSView(context: Context) -> NSScrollView {
+        let scroll = NSTextView.scrollableTextView()
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.borderType = .noBorder
+        guard let view = scroll.documentView as? NSTextView else { return scroll }
+        view.delegate = context.coordinator
+        view.drawsBackground = false
+        view.isRichText = false
+        view.allowsUndo = true
+        view.font = .systemFont(ofSize: Labs.bodySize)
+        view.textColor = NSColor(Labs.ink)
+        view.insertionPointColor = NSColor(Labs.ink)
+        view.textContainerInset = NSSize(width: Labs.radiusS / 2, height: Labs.radiusS)
+        view.isAutomaticQuoteSubstitutionEnabled = false
+        view.isAutomaticDashSubstitutionEnabled = false
+        view.string = text
+        view.setAccessibilityLabel(label)
+        return scroll
+    }
+
+    func updateNSView(_ scroll: NSScrollView, context: Context) {
+        context.coordinator.parent = self
+        guard let view = scroll.documentView as? NSTextView else { return }
+        // 正在输入（第一响应者或组字中）时不回写，避免打断输入法。
+        let editing = view.window?.firstResponder === view || view.hasMarkedText()
+        if !editing, view.string != text { view.string = text }
+    }
+
+    final class Coordinator: NSObject, NSTextViewDelegate {
+        var parent: CanvasIMETextView
+        init(_ parent: CanvasIMETextView) { self.parent = parent }
+
+        func textDidChange(_ notification: Notification) {
+            guard let view = notification.object as? NSTextView, !view.hasMarkedText() else { return }
+            parent.onChange(view.string)
+        }
+
+        func textDidBeginEditing(_ notification: Notification) { parent.focused = true }
+
+        func textDidEndEditing(_ notification: Notification) {
+            if let view = notification.object as? NSTextView { parent.onChange(view.string) }
+            parent.focused = false
+        }
     }
 }
 

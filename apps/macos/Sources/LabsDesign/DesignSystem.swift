@@ -38,8 +38,10 @@ enum Labs {
     static let nodeInset: CGFloat = 16
     static let nodeFooterGap = nodeInset
     static let nodePreviewMinimumHeight: CGFloat = 120
-    static let nodePromptMinimumHeight: CGFloat = 144
+    static let nodePromptMinimumHeight: CGFloat = 200
     static let nodeThumbnailHeight: CGFloat = 88
+    /// 从节点库放到画布的节点最小宽度：网页版 208 宽放不下节点体内容（用户实测 2026-12-09）。
+    static let nodePlacedMinimumWidth: CGFloat = 360
     /// 候选图在节点内的预览：用户实测 88 太小（2026-12-09），按两列宽图排版。
     static let nodeCandidateHeight: CGFloat = 150
     static let nodeCandidateMinimumWidth: CGFloat = 150
@@ -70,6 +72,9 @@ enum Labs {
     static let caption = font(12)
     static let micro = font(11)
     static let groupLabel = font(11, .medium)
+    /// 节点内多行输入框（AppKit 文本视图）的字号与行高，与 body 一致。
+    static let bodySize: CGFloat = 13
+    static let editorLineHeight: CGFloat = 20
     /// 候选图右上角的选用勾。
     static let nodeCandidateCheck = font(17, .medium)
 }

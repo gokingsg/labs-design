@@ -329,10 +329,20 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         return add(id, at: view.canvasPoint(fromView: point))
     }
 
+    /// 新放置的节点按内容需要放宽（不改已有节点与模板布局）。
+    nonisolated static func placedNode(_ definitionID: String, at point: CGPoint) -> GraphNode {
+        var node = NodeCatalog.makeNode(definitionID: definitionID, position: point)
+        let width = node.style?.width ?? 0
+        if width < Double(Labs.nodePlacedMinimumWidth) {
+            node.style = NodeStyle(width: Double(Labs.nodePlacedMinimumWidth), height: node.style?.height, extra: node.style?.extra ?? [:])
+        }
+        return node
+    }
+
     private func add(_ id: String, at point: CGPoint) -> Bool {
         guard !NodeCatalog.isInternal(id), let definition = NodeCatalog.standard.definition(id),
               definition.executor != .unavailable else { return false }
-        let node = NodeCatalog.makeNode(definitionID: id, position: point)
+        let node = Self.placedNode(id, at: point)
         guard apply(.addNodes([node])) else { return false }
         canvasView?.setSelection(nodes: [node.id])
         return true

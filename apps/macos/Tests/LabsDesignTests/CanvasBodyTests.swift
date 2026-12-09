@@ -193,7 +193,8 @@ final class CanvasBodyTests: XCTestCase {
         model.deriveBodyNode(from: "m1", candidate: 1)
         let derived = try XCTUnwrap(model.document.nodes.last)
         XCTAssertEqual(derived.data.defId, "M2")
-        XCTAssertEqual(derived.position, CGPoint(x: 670, y: 40))
+        // PC12 实测修正：派生节点放在源节点（宽 366）右侧 60，不再与源节点重叠。
+        XCTAssertEqual(derived.position, CGPoint(x: 756, y: 40))
         XCTAssertEqual(derived.data.params, [:])
         let edge = try XCTUnwrap(model.document.edges.last)
         XCTAssertEqual(edge.source, "m1")
