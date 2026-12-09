@@ -51,4 +51,38 @@ final class PC12BodyRefreshTests: XCTestCase {
         XCTAssertEqual(host.layerContentsPlacement, .topLeft)
         XCTAssertEqual(host.body.layerContentsPlacement, .topLeft)
     }
+
+    /// 参考 SwiftFlow / React Flow：屏上节点体回报自己的自然高度，画布直接用它，不再离屏另排一份。
+    func testMountedBodyReportsRenderedHeightInsteadOfOffscreenMeasure() async throws {
+        let (model, view) = setup()
+        let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1280, height: 800),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = view
+        defer { window.contentView = nil }
+        XCTAssertTrue(model.dropNode("prompt.creative", atViewPoint: CGPoint(x: 300, y: 200)))
+        let id = try XCTUnwrap(model.document.nodes.first).id
+        func settle() async throws {
+            for _ in 0..<6 { try await Task.sleep(for: .milliseconds(50)); view.layoutSubtreeIfNeeded(); view.updateBodyViews() }
+        }
+        try await settle()
+        let reported = try XCTUnwrap(model.bodyHeights.renderedHeight(id), "挂载后应回报屏上高度")
+        XCTAssertGreaterThan(reported, CanvasNodeBody.compactThreshold)
+        let before = model.bodyHeights.measurements
+        model.updateBodyHeights()
+        XCTAssertEqual(model.bodyHeights.measurements, before, "有屏上高度时不应再离屏测量")
+        XCTAssertEqual(view.contentHeights[id], reported)
+
+        // 运行结果出现（带较长说明）时，屏上回报随之更新，节点跟着变高——用户实测：结果出现后节点不刷新。
+        model.runs.restoreStoredOutputs([id: NodeOutput(status: .done, notes: String(repeating: "本次 KV 围绕年夜饭背后的协作展开。", count: 12),
+                                                        mock: true, result: .string("结果"))])
+        try await settle()
+        let grown = try XCTUnwrap(model.bodyHeights.renderedHeight(id))
+        XCTAssertGreaterThan(grown, reported, "结果出现后节点应变高")
+        XCTAssertEqual(view.contentHeights[id], grown)
+
+        // 卸载后回到离屏测量。
+        view.removeBody(for: id)
+        try await Task.sleep(for: .milliseconds(100))
+        XCTAssertNil(model.bodyHeights.renderedHeight(id))
+    }
 }

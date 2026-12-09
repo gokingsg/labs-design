@@ -26,6 +26,22 @@ final class CanvasBodyHeights {
     }
 
     private var cache: [String: (signature: Signature, height: CGFloat)] = [:]
+    /// 已挂载节点体从实际渲染回报的自然高度（与 React Flow / SwiftFlow 量渲染结果同一思路）。
+    /// 有它就不再离屏排版第二份：省掉每个约 15 ms 的主线程开销，也不会出现离屏与屏上排版不一致。
+    private var rendered: [String: CGFloat] = [:]
+
+    /// 返回是否有变化（小于 1 点的抖动忽略）。
+    func report(_ id: String, height: CGFloat) -> Bool {
+        let value = height.rounded(.up)
+        guard value.isFinite, value > 0, abs((rendered[id] ?? -1) - value) >= 1 else { return false }
+        rendered[id] = value
+        return true
+    }
+
+    func renderedHeight(_ id: String) -> CGFloat? { rendered[id] }
+
+    /// 节点体卸载或不再处于完整排版时调用：之后内容可能在屏外变化，回到离屏测量。
+    func forget(_ id: String) -> Bool { rendered.removeValue(forKey: id) != nil }
     private var host: NSHostingController<AnyView>?
     private(set) var measurements = 0
 
@@ -46,6 +62,10 @@ final class CanvasBodyHeights {
                                       upstreamOutputs: incoming.map { model.runs.outputs[$0.source] },
                                       output: model.runs.outputs[node.id], status: model.runs.statuses[node.id],
                                       active: CanvasNodeBody.isActive(node.id, runs: model.runs))
+            if let reported = rendered[node.id] {
+                result[node.id] = Self.clamp(reported, definition: definition)
+                continue
+            }
             if let cached = cache[node.id], cached.signature == signature {
                 result[node.id] = cached.height
                 continue
@@ -55,6 +75,7 @@ final class CanvasBodyHeights {
             result[node.id] = height
         }
         cache = cache.filter { live.contains($0.key) }
+        rendered = rendered.filter { live.contains($0.key) }
         return result
     }
 
@@ -64,7 +85,10 @@ final class CanvasBodyHeights {
         let controller: NSHostingController<AnyView>
         if let host { host.rootView = view; controller = host } else { controller = NSHostingController(rootView: view); host = controller }
         let size = controller.sizeThatFits(in: CGSize(width: width, height: CanvasBodyHeights.limit))
-        let measured = size.height.isFinite ? size.height.rounded(.up) : 0
+        return Self.clamp(size.height.isFinite ? size.height.rounded(.up) : 0, definition: definition)
+    }
+
+    private static func clamp(_ measured: CGFloat, definition: NodeDefinition) -> CGFloat {
         // 挂载时低于两倍控件高会进入紧凑态（CanvasNodeBody），文本节点除外；自然高度至少留够完整表单。
         let floor = CanvasNodeBody.textKinds.contains(definition.id) ? 0 : CanvasNodeBody.compactThreshold
         return min(CanvasBodyHeights.limit, max(floor, measured))

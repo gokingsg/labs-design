@@ -234,6 +234,15 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         }
     }
 
+    /// 节点体从实际渲染回报自然高度（见 CanvasBodyHeights.rendered）。
+    func reportBodyHeight(_ id: String, _ height: CGFloat) {
+        if bodyHeights.report(id, height: height) { scheduleBodyHeights() }
+    }
+
+    func forgetBodyHeight(_ id: String) {
+        if bodyHeights.forget(id) { scheduleBodyHeights() }
+    }
+
     func updateBodyHeights() {
         guard let canvasView else { return }
         canvasView.contentHeights = bodyHeights.heights(for: self, inset: canvasView.theme.contentInset)

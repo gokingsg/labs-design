@@ -93,9 +93,15 @@ struct CanvasNodeBody: View {
 
     private var expandedContents: some View {
         VStack(spacing: Labs.nodeFooterGap) {
-            ScrollView { content }
-            footer
+            ScrollView { content.background(CanvasBodyNaturalHeight.reader(.content)) }
+            footer.background(CanvasBodyNaturalHeight.reader(.footer))
         }
+        // 用屏上这份排版的结果定节点高度，不再离屏另排一份（参考 SwiftFlow 的 NodeSizePreferenceKey）。
+        .onPreferenceChange(CanvasBodyNaturalHeight.self) { [model, id] parts in
+            guard let content = parts[.content], let footer = parts[.footer] else { return }
+            MainActor.assumeIsolated { model.reportBodyHeight(id, content + Labs.nodeFooterGap + footer) }
+        }
+        .onDisappear { [model, id] in model.forgetBodyHeight(id) }
     }
 
     private var content: some View {
@@ -488,5 +494,18 @@ struct CanvasNodeBody: View {
                 }
             }
         }
+    }
+}
+
+/// 节点体可滚动内容与底栏在屏上的自然高度（布局尺寸，不受画布缩放影响）。
+struct CanvasBodyNaturalHeight: PreferenceKey {
+    enum Part: Hashable, Sendable { case content, footer }
+    static let defaultValue: [Part: CGFloat] = [:]
+    static func reduce(value: inout [Part: CGFloat], nextValue: () -> [Part: CGFloat]) {
+        value.merge(nextValue()) { _, next in next }
+    }
+
+    static func reader(_ part: Part) -> some View {
+        GeometryReader { Color.clear.preference(key: Self.self, value: [part: $0.size.height]) }
     }
 }
