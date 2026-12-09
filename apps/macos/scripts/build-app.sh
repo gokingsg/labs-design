@@ -32,5 +32,10 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 </dict>
 </plist>
 PLIST
-codesign --force --deep --sign - "$APP"
+# 签名身份要固定：临时签名（-）每次打包都变，钥匙串会把新包当成另一个应用，每次启动都弹授权框。
+# 默认取本机第一个 Apple Development 证书；可用 LABS_SIGN_IDENTITY 指定，设为 - 则退回临时签名。
+IDENTITY="${LABS_SIGN_IDENTITY:-$(security find-identity -v -p codesigning 2>/dev/null | sed -n 's/.*"\(Apple Development:[^"]*\)".*/\1/p' | head -1)}"
+IDENTITY="${IDENTITY:--}"
+codesign --force --deep --sign "$IDENTITY" "$APP"
+if [ "$IDENTITY" = "-" ]; then echo "签名：临时签名（每次打包钥匙串都会重新询问）"; else echo "签名：$IDENTITY"; fi
 echo "built: $APP"
