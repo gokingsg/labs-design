@@ -126,7 +126,7 @@ final class AppsLibraryModel: ObservableObject {
             let ok = job.status == .succeeded
             let failures = job.currentNode.flatMap { id in job.error.map { [RunFailure(nodeId: id, reason: $0)] } } ?? []
             records.finish(job.id, CanvasRunFinish(outputs: outputs, summary: RunSummary(ok: ok, total: job.totalNodes,
-                failed: ok ? 0 : 1, review: outputs.values.filter { $0.status == .review }.count, skipped: 0,
+                failed: ok ? 0 : 1, skipped: 0,
                 failures: failures, error: job.error)))
             upsert(job)
         }

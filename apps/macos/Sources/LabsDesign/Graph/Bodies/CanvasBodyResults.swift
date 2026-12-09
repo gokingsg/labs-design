@@ -7,7 +7,7 @@ struct CanvasBodyResult {
 
     static func badge(_ output: NodeOutput) -> String? {
         if output.mock { return "模拟" }
-        return output.result != nil && [.done, .review].contains(output.status) ? "真实结果" : nil
+        return output.result != nil && output.status == .done ? "真实结果" : nil
     }
 
     var candidates: [CanvasBodyPicture] {

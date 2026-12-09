@@ -63,9 +63,9 @@ final class PC05aExecutorTests: XCTestCase {
         ], edges: [Self.edge("e1", "b1", "text", "m1", "brief")])
         let result = await rig.runner.runNode("m1", document: document, context: rig.context)
         let output = result.output
-        XCTAssertEqual(output.status, .review, "M1 真实生成结果标待复核")
+        XCTAssertEqual(output.status, .done, "M1 真实生成结果记为完成")
         XCTAssertTrue(output.mock, "回放结果必须标模拟")
-        XCTAssertEqual(output.notes?.contains("复核"), true, "诚实文案：\(output.notes ?? "")")
+        XCTAssertEqual(output.notes?.hasPrefix("alphamate workflow"), true, "说明只写工作流与耗时：\(output.notes ?? "")")
 
         let call = rig.transport.calls.last { $0.operation == "run" }
         XCTAssertEqual(call?.workflowId, "wf-gen-1")
@@ -113,13 +113,13 @@ final class PC05aExecutorTests: XCTestCase {
             Self.edge("e3", "b2", "text", "m2", "instruction"),
         ])
         let first = await rig.runner.runNode("m1", document: document, context: rig.context)
-        XCTAssertEqual(first.output.status, .review)
+        XCTAssertEqual(first.output.status, .done)
         // 统一工作流：M1 也带 mode。
         let generateCall = rig.transport.calls.last { $0.workflowId == "wf-canvas-1" && $0.operation == "run" && $0.input["mode"]?.stringValue == "generate" }
         XCTAssertEqual(generateCall?.input["mode"]?.stringValue, "generate")
 
         let second = await rig.runner.runNode("m2", document: document, context: rig.context)
-        XCTAssertEqual(second.output.status, .review)
+        XCTAssertEqual(second.output.status, .done)
         XCTAssertTrue(second.output.mock)
         let refineCall = rig.transport.calls.last { $0.workflowId == "wf-canvas-1" && $0.operation == "run" && $0.input["mode"]?.stringValue == "refine" }
         XCTAssertEqual(refineCall?.input["mode"]?.stringValue, "refine")
@@ -249,7 +249,7 @@ final class PC05aExecutorTests: XCTestCase {
             ]),
         ], edges: [])
         let result = await rig.runner.runNode("f1", document: document, context: rig.context)
-        XCTAssertEqual(result.output.status, .review, "融合结果待复核")
+        XCTAssertEqual(result.output.status, .done, "融合结果记为完成")
         XCTAssertTrue(result.output.mock)
         XCTAssertEqual(result.output.notes, "前景背景融合完成，请复核主体与边缘。")
         XCTAssertEqual(rig.transport.calls.filter { $0.operation == "upload" }.count, 2, "背景与前景都先上传")
@@ -278,7 +278,7 @@ final class PC05aExecutorTests: XCTestCase {
             Self.node("s1", "image.separate", ["image": .string(Self.dataURL)]),
         ], edges: [])
         let result = await rig.runner.runNode("s1", document: document, context: rig.context)
-        XCTAssertEqual(result.output.status, .review)
+        XCTAssertEqual(result.output.status, .done)
         XCTAssertTrue(result.output.mock)
         XCTAssertEqual(result.output.notes, "请检查前景的人物与文字；背景遮挡区域由 AI 补全。")
         let call = rig.transport.calls.last { $0.operation == "run" }
@@ -303,7 +303,7 @@ final class PC05aExecutorTests: XCTestCase {
             Self.node("v1", "image.vectorize", ["image": .string(Self.dataURL)]),
         ], edges: [])
         let result = await rig.runner.runNode("v1", document: document, context: rig.context)
-        XCTAssertEqual(result.output.status, .review)
+        XCTAssertEqual(result.output.status, .done)
         XCTAssertTrue(result.output.mock)
         XCTAssertEqual(result.output.notes, "转换已完成，请放大复核五官、手指和文字。")
         let call = rig.transport.calls.last { $0.operation == "run" }

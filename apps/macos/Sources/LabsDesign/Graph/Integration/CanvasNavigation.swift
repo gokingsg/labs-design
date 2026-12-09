@@ -278,7 +278,6 @@ private extension CanvasJob.Status {
         switch self {
         case .running: .accent
         case .done: .success
-        case .review: .warning
         case .error: .danger
         case .interrupted: .neutral
         }

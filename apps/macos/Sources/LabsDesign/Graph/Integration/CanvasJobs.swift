@@ -3,14 +3,22 @@ import LabsGraphCore
 import LabsGraphRunner
 
 struct CanvasJob: Identifiable, Codable {
+    /// 早期记录里的 "review"（待复核）读作 done：产品不设待复核状态（用户决定 2026-12-09）。
     enum Status: String, Codable {
-        case running, done, review, error, interrupted
+        case running, done, error, interrupted
+
+        init(from decoder: Decoder) throws {
+            let raw = try decoder.singleValueContainer().decode(String.self)
+            guard let value = raw == "review" ? .done : Status(rawValue: raw) else {
+                throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "未知任务状态 \(raw)"))
+            }
+            self = value
+        }
 
         var label: String {
             switch self {
             case .running: "运行中"
             case .done: "完成"
-            case .review: "待复核"
             case .error: "失败"
             case .interrupted: "中断"
             }
@@ -220,12 +228,12 @@ final class CanvasJobs: ObservableObject {
         var job = records[index]
         let summary = event.summary
         job.stop(at: now())
-        job.status = summary.cancelled ? .interrupted : (!summary.ok || summary.failed > 0 ? .error : (summary.review > 0 ? .review : .done))
+        job.status = summary.cancelled ? .interrupted : (!summary.ok || summary.failed > 0 ? .error : .done)
         job.error = summary.cancelled ? "运行已取消。" : (summary.error ?? summary.failures.first?.reason)
         job.currentNode = job.mode == .node ? job.nodes.first?.id : (summary.failures.first?.nodeId
-            ?? job.nodes.first(where: { event.outputs[$0.id]?.status == .review })?.id ?? job.nodes.first?.id)
+            ?? job.nodes.first?.id)
         job.completed = job.nodes.map(\.id).filter { id in
-            event.outputs[id].map { [.done, .review].contains($0.status) } ?? false
+            event.outputs[id].map { $0.status == .done } ?? false
         }
         job.mock = job.mock || event.outputs.values.contains(where: \.mock)
         job.outputs = event.outputs.mapValues(CanvasJob.Output.init)

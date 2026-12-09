@@ -105,7 +105,7 @@ public struct VectorizeExecutor: GraphNodeExecutor {
         result["real"] = .bool(true)
         result["module"] = .string("image.vectorize")
         let value = JSONValue.object(result)
-        let output = NodeOutput(status: .review,
+        let output = NodeOutput(status: .done,
                                 notes: "转换已完成，请放大复核五官、手指和文字。",
                                 mock: run.mock,
                                 durationMs: run.elapsedMs ?? 0,

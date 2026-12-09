@@ -94,7 +94,6 @@ struct AppsTaskRecords: View {
         switch status {
         case .running: .accent
         case .done: .success
-        case .review: .warning
         case .error: .danger
         case .interrupted: .neutral
         }

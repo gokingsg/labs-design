@@ -75,7 +75,7 @@ final class AppsLibraryTests: XCTestCase {
         XCTAssertEqual(nativeRecord.name, "应用 · 主视觉生成与精修 v1")
         XCTAssertEqual(nativeRecord.app, .init(id: app.id, name: template.name, version: 1))
         XCTAssertEqual(nativeRecord.projectId, "pc10-test")
-        XCTAssertEqual(nativeRecord.status, .review)
+        XCTAssertEqual(nativeRecord.status, .done)
         XCTAssertEqual(nativeRecord.completed, release1.definition.order)
         XCTAssertTrue(nativeRecord.mock)
         XCTAssertFalse(nativeRecord.candidates.isEmpty)

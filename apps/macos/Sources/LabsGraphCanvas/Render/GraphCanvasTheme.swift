@@ -21,10 +21,8 @@ public struct GraphCanvasTheme {
     public var badgeFill = color(0xf0efeb)
     public var runningFill = color(0xedf3ff)
     public var doneFill = color(0xe9f2ea)
-    public var reviewFill = color(0xf7efe2)
     public var errorFill = color(0xf8eae7)
     public var doneInk = color(0x2e6a3b)
-    public var reviewInk = color(0x8a5a12)
     public var errorInk = color(0x8e3733)
     public var portOutline = color(0xb8b2a8)
     // styles.css：未接入角标及内容弱化；未接入端口用灰色。

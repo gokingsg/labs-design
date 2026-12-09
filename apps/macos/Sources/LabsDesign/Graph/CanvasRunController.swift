@@ -262,7 +262,6 @@ final class CanvasRunController: ObservableObject {
             }
             let summary = RunSummary(ok: failedStep == nil, total: steps.count,
                                      failed: results.filter { $0.status == .error }.count,
-                                     review: results.filter { $0.status == .review }.count,
                                      skipped: results.filter { $0.status == .skipped }.count,
                                      cancelled: token.isCancelled, error: error)
             self.finish(patches, event: .init(outputs: outputs, summary: summary))
@@ -294,7 +293,7 @@ final class CanvasRunController: ObservableObject {
             statuses[id] = .error
             outputs[id] = output
         }
-        let summary = RunSummary(ok: false, total: failed.count, failed: failed.count, review: 0,
+        let summary = RunSummary(ok: false, total: failed.count, failed: failed.count,
                                  skipped: 0, cancelled: false, error: message)
         finish([:], event: .init(outputs: Dictionary(uniqueKeysWithValues: failed.map { ($0, output) }), summary: summary))
         notify(message)
@@ -318,7 +317,6 @@ final class CanvasRunController: ObservableObject {
         if summary.cancelled { return "运行已取消。" }
         var parts = ["\(summary.total) 个节点"]
         if summary.failed > 0 { parts.append("失败 \(summary.failed)") }
-        if summary.review > 0 { parts.append("待复核 \(summary.review)") }
         if summary.skipped > 0 { parts.append("跳过 \(summary.skipped)") }
         return "模拟试跑完成：" + parts.joined(separator: "，") + "（模拟结果，未调用 Alpha）"
     }

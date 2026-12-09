@@ -106,7 +106,7 @@ final class PC05aSchedulerTests: XCTestCase {
         ])
         let runner = WorkflowRunner(executors: ImageSupport.imageExecutors())
         let outcome = await runner.run(document: document, mode: .live, context: context)
-        XCTAssertEqual(outcome.outputs["m1"]?.status, .review)
+        XCTAssertEqual(outcome.outputs["m1"]?.status, .done)
         XCTAssertEqual(outcome.outputs["m1"]?.mock, true, "回放结果标模拟")
         let out = outcome.outputs["out"]
         XCTAssertEqual(out?.mock, true, "下游继承模拟标记")
@@ -179,13 +179,13 @@ final class PC05aSchedulerTests: XCTestCase {
         ])
         let runner = WorkflowRunner(executors: ImageSupport.imageExecutors())
         let result = await runner.runNode("m1", document: document, context: context)
-        XCTAssertEqual(result.output.status, .review)
+        XCTAssertEqual(result.output.status, .done)
         let pushed = try XCTUnwrap(result.pushedOutputs["out"])
-        XCTAssertEqual(pushed.status, .review, "真实结果直达 io.output 标 review（§3.7-4）")
+        XCTAssertEqual(pushed.status, .done, "真实结果直达 io.output 记为完成")
         XCTAssertTrue(pushed.mock)
         XCTAssertEqual(pushed.notes, "结果来自 M1 真实执行（直达显示；链路上的中间模块本次未真实运行）。")
         // 直达结果进入跨运行存储，下游真实运行可用。
-        XCTAssertEqual(runner.storedOutput(for: "out")?.status, .review)
+        XCTAssertEqual(runner.storedOutput(for: "out")?.status, .done)
     }
 
     func testSeparationLivePushSlicesByPort() async throws {
@@ -205,7 +205,7 @@ final class PC05aSchedulerTests: XCTestCase {
         ], edges: [Self.edge("e1", "s1", "background", "out", "result")])
         let runner = WorkflowRunner(executors: ImageSupport.imageExecutors())
         let result = await runner.runNode("s1", document: document, context: context)
-        XCTAssertEqual(result.output.status, .review)
+        XCTAssertEqual(result.output.status, .done)
         // 直达推送按 sourceHandle 切片（shared/separation.js separationPortValue）。
         let pushed = try XCTUnwrap(result.pushedOutputs["out"]?.result)
         XCTAssertEqual(pushed["module"]?.stringValue, "image.layer")

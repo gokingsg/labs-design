@@ -76,7 +76,7 @@ final class CanvasBodyPC07bTests: XCTestCase {
         model.redo(); XCTAssertEqual(styleBody.params["selectedDirection"], direction)
         XCTAssertTrue(CanvasBodyPresentation.canRun(deckBody))
         let built = try await awaitRun(deckBody)
-        XCTAssertEqual(built.status, .review, built.notes ?? "")
+        XCTAssertEqual(built.status, .done, built.notes ?? "")
         let call = try XCTUnwrap(transport.calls.last { $0.workflowId == "pc05b-deck" })
         XCTAssertEqual(call.input["style_name"], choices[1]["spec"]?["name"])
         XCTAssertNotEqual(call.input["style_name"], choices[0]["spec"]?["name"])
@@ -162,7 +162,7 @@ final class CanvasBodyPC07bTests: XCTestCase {
         let nodeBody = try body(model, auto)
         XCTAssertTrue(CanvasBodyPresentation.canRun(nodeBody))
         let output = try await awaitRun(nodeBody)
-        XCTAssertEqual(output.status, .review, output.notes ?? "")
+        XCTAssertEqual(output.status, .done, output.notes ?? "")
         let candidates = try XCTUnwrap(output.result?["candidates"]?.arrayValue)
         let complete = candidates.filter { $0["ok"] == true }
         XCTAssertFalse(complete.isEmpty)

@@ -179,7 +179,7 @@ final class CanvasRenderTests: XCTestCase {
                      GraphEdge(id: "alpha-bypass", source: "alpha", sourceHandle: "品牌色板", target: "bypass", targetHandle: "品牌色板")]
         let view = GraphCanvasView(document: GraphDocument(nodes: nodes, edges: edges), registry: StaticNodeRegistry([alpha, local, concept]))
         view.frame = CGRect(x: 0, y: 0, width: 720, height: 540)
-        view.runState = ["alpha": .review, "local": .done]
+        view.runState = ["alpha": .done, "local": .done]
         return view
     }
 

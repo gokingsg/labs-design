@@ -133,6 +133,6 @@ public struct SlideStyleExecutor: NodeExecutor {
     let failedCount = candidates.count - successCount
     let failureNote = failedCount > 0 ? "，\(failedCount) 个未完成" : ""
     let note = "PPT 样式探索 · \(successCount) 个风格生成成功\(failureNote)；请复核配色、字体与页面。" + (resultMock ? " 模拟回放。" : "")
-    return NodeOutput(status: .review, ports: ["style": value], notes: note, mock: resultMock, durationMs: Int(Date().timeIntervalSince(start) * 1000), result: .object(result), resultType: .slideStyle)
+    return NodeOutput(status: .done, ports: ["style": value], notes: note, mock: resultMock, durationMs: Int(Date().timeIntervalSince(start) * 1000), result: .object(result), resultType: .slideStyle)
   }
 }

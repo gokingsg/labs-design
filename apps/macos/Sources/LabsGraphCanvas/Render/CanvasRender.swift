@@ -10,7 +10,7 @@ struct CanvasBadges {
     init(theme: GraphCanvasTheme) {
         func text(_ label: String) -> CanvasText { CanvasText(label, size: theme.labelSize) }
         statuses = [.queued: text("排队中"), .running: text("运行中"), .done: text("已完成"),
-                    .review: text("待确认"), .error: text("失败"), .skipped: text("已跳过")]
+                    .error: text("失败"), .skipped: text("已跳过")]
         bypass = text("已旁路")
         required = CanvasText("＊", size: theme.portRequiredSize, weight: .semibold)
         let names = ["text.alignleft", "photo", "arrow.up.right.square", "paintpalette", "square.stack", "sparkles", "ellipsis"]
@@ -192,7 +192,7 @@ extension GraphCanvasView {
             ctx.setFillColor(color.cgColor)
             ctx.fillEllipse(in: circle(point, radius: radius))
             if port.isRequired {
-                badges.required.draw(in: ctx, x: point.x - badges.required.width / 2, centerY: point.y, color: t.nodeFill)
+                badges.required.drawCentered(in: ctx, at: point, color: t.nodeFill)
             } else if !port.isFilled {
                 ctx.setFillColor(t.background.cgColor)
                 ctx.fillEllipse(in: circle(point, radius: max(0, radius - t.portBorderWidth)))
@@ -228,7 +228,6 @@ extension GraphCanvasView {
         switch status {
         case .running: return (text, t.runningFill, t.accent)
         case .done: return (text, t.doneFill, t.doneInk)
-        case .review: return (text, t.reviewFill, t.reviewInk)
         case .error: return (text, t.errorFill, t.errorInk)
         default: return (text, t.badgeFill, t.mutedInk)
         }

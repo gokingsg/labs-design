@@ -261,8 +261,8 @@ Swift 类型：`LabsGraphCore.GraphDocument` / `GraphNode` / `GraphEdge`（docs/
 |---|---|
 | `id`, `name`, `projectId` | 小写 UUID、节点名或整图运行名、Labs 项目 ID。未归属时为 `unassigned`，不是实际的 Labs 项目 ID。 |
 | `source`, `version`, `inputs` | 固定为 `"canvas"`、`null`、`{}`。画布输入保存于运行前快照的节点参数；不采集 Alpha 会话或令牌。 |
-| `nodes`, `currentNode`, `completed` | `nodes:[{id,title}]`，单节点任务仅登记发起节点，整图按草稿节点次序；`currentNode:string|null` 是打开结果的定位点（完成时优先定位失败或待复核节点）；`completed:string[]` 为 `done` / `review` 的已登记节点 ID。 |
-| `createdAt`, `status` | 开始时间（ISO 8601 UTC）；`running` 运行中、`done` 完成、`review` 待复核、`error` 失败、`interrupted` 中断。原生的 `review` / `error` 比网页版更细，X04 合并时须显式映射。 |
+| `nodes`, `currentNode`, `completed` | `nodes:[{id,title}]`，单节点任务仅登记发起节点，整图按草稿节点次序；`currentNode:string|null` 是打开结果的定位点（完成时优先定位失败节点）；`completed:string[]` 为 `done` 的已登记节点 ID。 |
+| `createdAt`, `status` | 开始时间（ISO 8601 UTC）；`running` 运行中、`done` 完成、`error` 失败、`interrupted` 中断。**规格修正（2026-12-09，用户决定）**：产品不设 `review`「待复核」状态，节点执行状态与任务状态都只表达成功或失败；早期写入的 `"review"` 读取时按 `done` 处理（节点 `RunStatus` 与任务状态同此规则）。原生的 `error` 比网页版更细，X04 合并时须显式映射。 |
 
 原生扩展：
 

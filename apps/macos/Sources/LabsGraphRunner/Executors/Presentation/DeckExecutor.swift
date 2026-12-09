@@ -117,6 +117,6 @@ public struct DeckExecutor: NodeExecutor {
     meta.merge(["id": .string(deckID), "at": .string(PresentationIO.now()), "kind": "deck", "projectId": .string(context.projectId), "brief": .string(String((payload["brief"]?.stringValue ?? "").prefix(200)))]) { _, new in new }
     try PresentationIO.write(.object(meta), to: directory.appendingPathComponent("meta.json"))
     let value = JSONValue.object(result)
-    return NodeOutput(status: .review, ports: ["presentation": value], notes: "Alpha 工作流 \(credential.workflowId) · \(pageFiles.count) 页 · 请复核内容与版式。" + (mock ? " 模拟回放。" : ""), mock: mock, durationMs: Int(Date().timeIntervalSince(start) * 1000), result: value, resultType: .presentation)
+    return NodeOutput(status: .done, ports: ["presentation": value], notes: "Alpha 工作流 \(credential.workflowId) · \(pageFiles.count) 页 · 请复核内容与版式。" + (mock ? " 模拟回放。" : ""), mock: mock, durationMs: Int(Date().timeIntervalSince(start) * 1000), result: value, resultType: .presentation)
   }
 }

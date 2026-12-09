@@ -36,6 +36,19 @@ struct CanvasText {
         context.setFillColor(color.cgColor)
         CTLineDraw(line, context)
     }
+
+    /// 字形实际轮廓（不含字体行高留白）的中心落在 `center`。符号类字形（如必填星号）在字框里偏上，
+    /// 按行高居中会对不准圆点中心（用户反馈 2026-12-09）。
+    var glyphBounds: CGRect { CTLineGetBoundsWithOptions(line, .useGlyphPathBounds) }
+
+    func drawCentered(in context: CGContext, at center: CGPoint, color: NSColor) {
+        let glyph = glyphBounds
+        context.textMatrix = CGAffineTransform(scaleX: 1, y: -1)
+        // 画布坐标 y 向下，基线向下为正；字形边界以基线为原点、y 向上。
+        context.textPosition = CGPoint(x: center.x - glyph.midX, y: center.y + glyph.midY)
+        context.setFillColor(color.cgColor)
+        CTLineDraw(line, context)
+    }
 }
 
 struct CanvasPortState: Equatable {

@@ -123,7 +123,7 @@ final class CanvasPageEditTests: XCTestCase {
     }
 
     func testRunCountsIgnoreMissingAndUnstartedNodes() {
-        let counts = CanvasRunCounts(status: ["a": .running, "b": .done, "c": .review, "d": .error,
+        let counts = CanvasRunCounts(status: ["a": .running, "b": .done, "c": .done, "d": .error,
                                                "e": .queued, "f": .skipped, "deleted": .error],
                                      nodeIDs: ["a", "b", "c", "d", "e", "f"])
         XCTAssertEqual(counts.running, 1)

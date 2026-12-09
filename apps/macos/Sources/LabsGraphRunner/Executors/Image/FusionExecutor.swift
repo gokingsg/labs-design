@@ -78,7 +78,7 @@ public struct FusionExecutor: GraphNodeExecutor {
         value["real"] = .bool(true)
         value["module"] = .string("image.fusion")
         let valueJSON = JSONValue.object(value)
-        let output = NodeOutput(status: .review,
+        let output = NodeOutput(status: .done,
                                 notes: "前景背景融合完成，请复核主体与边缘。",
                                 mock: run.mock,
                                 durationMs: Int(result.elapsedMs ?? 0),

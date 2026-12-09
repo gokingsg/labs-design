@@ -170,7 +170,7 @@ struct PublishedExecution {
             output.mock = output.mock || styleMock || context.alpha.producesMockResults
             result = output.result
         }
-        if ![.done, .review].contains(output.status) { throw RunnerError(output.notes ?? "节点执行失败。") }
+        if output.status != .done { throw RunnerError(output.notes ?? "节点执行失败。") }
         output.mock = output.mock || ports.values.flatMap { $0 }.contains(where: \.mock)
         outputs[id] = output
     }

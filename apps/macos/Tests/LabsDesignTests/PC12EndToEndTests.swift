@@ -52,7 +52,7 @@ final class PC12EndToEndTests: XCTestCase {
         first.runNode(m1.id)
         try await idle(first.runs)
         let output = try XCTUnwrap(first.runs.outputs[m1.id])
-        XCTAssertTrue([.done, .review].contains(output.status), output.notes ?? "")
+        XCTAssertEqual(output.status, .done, output.notes ?? "")
         XCTAssertTrue(output.mock, "回放结果必须标模拟")
         XCTAssertEqual(alpha.calls.filter { $0.operation == "run" }.map(\.workflowId), ["wf-gen-1"])
         let canvasJob = try XCTUnwrap(firstJobs.records.first)

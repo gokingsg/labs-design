@@ -457,10 +457,8 @@ private struct CanvasSurface: NSViewRepresentable {
         theme.badgeFill = NSColor(Labs.wash)
         theme.runningFill = NSColor(Labs.accentSoft)
         theme.doneFill = NSColor(Labs.successSoft)
-        theme.reviewFill = NSColor(Labs.warningSoft)
         theme.errorFill = NSColor(Labs.errorSoft)
         theme.doneInk = NSColor(Labs.success)
-        theme.reviewInk = NSColor(Labs.warning)
         theme.errorInk = NSColor(Labs.error)
         theme.dividerWidth = Labs.hairlineWidth
         return theme

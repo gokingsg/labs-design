@@ -180,7 +180,7 @@ struct CanvasRunCounts {
         for (id, state) in status where nodeIDs.contains(id) {
             switch state {
             case .running: running += 1
-            case .done, .review: completed += 1
+            case .done: completed += 1
             case .error: failed += 1
             case .idle, .queued, .skipped: break
             }

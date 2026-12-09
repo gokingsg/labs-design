@@ -218,7 +218,7 @@ enum CanvasBodyHistoryRestore {
         if mock { notes += " · 模拟回放，仅恢复展示。" }
         if value["archiveMockKnown"] == false { notes += " · 来源未标注，仅恢复展示。" }
         for warning in params["restoreWarnings"]?.arrayValue ?? [] { if let text = warning.stringValue { notes += "\n\(text)" } }
-        return .init(status: .review, notes: notes, mock: mock, result: value, resultType: .image)
+        return .init(status: .done, notes: notes, mock: mock, result: value, resultType: .image)
     }
 
     private static func elementIDs(_ style: JSONValue?) -> [String] {

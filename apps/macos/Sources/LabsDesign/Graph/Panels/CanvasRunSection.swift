@@ -45,7 +45,7 @@ struct CanvasRunSection: View {
     private func badges(_ status: RunStatus) -> some View {
         HStack(spacing: 6) {
             LabsBadge(text: Self.label(status), tone: Self.tone(status))
-            if let output, [.done, .review].contains(output.status) {
+            if let output, output.status == .done {
                 if output.mock {
                     LabsBadge(text: "模拟", tone: .warning).help("没有真实调用 Alpha 的结果")
                 } else {
@@ -61,7 +61,6 @@ struct CanvasRunSection: View {
         case .queued: return "排队中"
         case .running: return "运行中"
         case .done: return "完成"
-        case .review: return "待复核"
         case .error: return "失败"
         case .skipped: return "已跳过"
         }
@@ -71,7 +70,6 @@ struct CanvasRunSection: View {
         switch status {
         case .running, .queued: return .accent
         case .done: return .success
-        case .review: return .warning
         case .error: return .danger
         case .idle, .skipped: return .neutral
         }

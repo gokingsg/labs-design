@@ -48,7 +48,7 @@ final class CanvasRunControllerTests: XCTestCase {
         model.simulate()
         XCTAssertEqual(model.runs.activity, .simulate)
         try await waitIdle(model)
-        XCTAssertEqual(model.runs.statuses[ids.m1], .review, "源 engine.js：模块节点模拟结果为待复核")
+        XCTAssertEqual(model.runs.statuses[ids.m1], .done, "模块节点模拟结果记为完成（不设待复核）")
         XCTAssertEqual(model.runs.outputs[ids.m1]?.mock, true, "模拟试跑结果必须标模拟")
         XCTAssertTrue(model.notice?.text.contains("模拟结果，未调用 Alpha") == true, model.notice?.text ?? "")
     }
@@ -60,7 +60,7 @@ final class CanvasRunControllerTests: XCTestCase {
         XCTAssertEqual(model.runs.activity, .node(ids.m1))
         try await waitIdle(model)
         let output = try XCTUnwrap(model.runs.outputs[ids.m1])
-        XCTAssertEqual(output.status, .review)
+        XCTAssertEqual(output.status, .done)
         XCTAssertTrue(output.mock, "回放传输层的结果必须标模拟")
         // 结果写回节点参数（网页版 M1 的 value），可撤销。
         let node = try XCTUnwrap(model.document.nodes.first { $0.id == ids.m1 })
@@ -159,7 +159,7 @@ final class CanvasPageLifetimeTests: XCTestCase {
         model.runNode("m1")
         host = nil   // 切走页面
         for _ in 0..<500 where model.runs.isRunning { try await Task.sleep(nanoseconds: 10_000_000) }
-        XCTAssertEqual(model.runs.outputs["m1"]?.status, .review, "离开页面后运行结果仍落回模型")
+        XCTAssertEqual(model.runs.outputs["m1"]?.status, .done, "离开页面后运行结果仍落回模型")
         let back = NSHostingView(rootView: CanvasPage(model: model))
         back.frame = CGRect(x: 0, y: 0, width: 1280, height: 800)
         back.layoutSubtreeIfNeeded()

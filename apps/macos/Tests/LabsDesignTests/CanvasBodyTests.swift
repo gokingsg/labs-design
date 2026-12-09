@@ -176,7 +176,7 @@ final class CanvasBodyTests: XCTestCase {
         for _ in 0..<500 where model.runs.isRunning { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertFalse(model.runs.isRunning)
         let result = try XCTUnwrap(body.visibleOutput)
-        XCTAssertEqual(result.status, .review)
+        XCTAssertEqual(result.status, .done)
         XCTAssertEqual(CanvasBodyResult.badge(result), "模拟")
         let candidates = CanvasBodyResult(result.result).candidates
         XCTAssertEqual(candidates.count, 2)

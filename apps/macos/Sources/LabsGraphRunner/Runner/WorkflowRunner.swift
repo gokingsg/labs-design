@@ -110,7 +110,7 @@ public final class WorkflowRunner {
         } catch {
             let message = (error as? GraphRuleError)?.message ?? String(describing: error)
             observer?.runnerLog(message)
-            return RunOutcome(summary: RunSummary(ok: false, total: 0, failed: 0, review: 0,
+            return RunOutcome(summary: RunSummary(ok: false, total: 0, failed: 0,
                                                   skipped: document.nodes.filter { $0.data.bypass }.count,
                                                   cancelled: false, failures: [], error: message),
                               outputs: [:], paramPatches: [:])
@@ -152,7 +152,7 @@ public final class WorkflowRunner {
             while let result = await group.next() {
                 running -= 1
                 let finalOutput: NodeOutput
-                if context.cancellation.isCancelled, [.done, .review].contains(result.output.status) {
+                if context.cancellation.isCancelled, result.output.status == .done {
                     // 取消时已在本轮中的节点：完成的结果按取消标记，后续节点不再开始。
                     finalOutput = NodeOutput(status: .error, notes: "运行已取消。", mock: false)
                 } else {
@@ -285,7 +285,7 @@ public final class WorkflowRunner {
         observer?.runner(nodeID, output: result.output)
         observer?.runner(nodeID, status: result.output.status)
         var pushed: [String: NodeOutput] = [:]
-        if [.done, .review].contains(result.output.status) {
+        if result.output.status == .done {
             pushed = directPush(node: node, output: result.output, document: document,
                                 edges: plannedEdges.filter { typeErrors[$0.target] == nil }, docNodes: docNodes)
             for (id, push) in pushed {
@@ -420,7 +420,7 @@ public final class WorkflowRunner {
             }
         }
         // 模拟传染：任一输入为模拟时输出标模拟并追加说明（docs/19 §3.7-3）。
-        if [.done, .review].contains(output.status),
+        if output.status == .done,
            collected.contains(where: { $0.items.contains(where: { $0.mock }) }), !output.mock {
             output.mock = true
             output.notes = (output.notes.map { $0 + "（上游含模拟数据，输出按模拟标记。）" }) ?? "上游含模拟数据，输出按模拟标记。"
@@ -457,14 +457,14 @@ public final class WorkflowRunner {
             let note = node.data.defId == "M1"
                 ? "结果来自 M1 真实执行（直达显示；链路上的中间模块本次未真实运行）。"
                 : "结果来自 M2 真实执行(直达显示;链路上的中间模块本次未真实运行)。"
-            outputTargets(from: outIds, value: value, type: .any, status: .review, notes: note)
+            outputTargets(from: outIds, value: value, type: .any, status: .done, notes: note)
         case "image.fusion", "image.vectorize":
             outputTargets(from: downstream.map(\.target), value: value, type: .image,
-                          status: .review, notes: output.notes)
+                          status: .done, notes: output.notes)
         case "image.separate":
             for edge in downstream where docNodes[edge.target]?.data.defId == "io.output" {
                 if let sliced = separationPortValue(value, edge.sourceHandle) {
-                    targets.append((edge.target, sliced, .image, .review, output.notes))
+                    targets.append((edge.target, sliced, .image, .done, output.notes))
                 }
             }
         case "design.rationale":
@@ -507,13 +507,12 @@ private actor RunState {
             failed += 1
             failures.append(RunFailure(nodeId: id, reason: output.notes ?? "执行失败。"))
         }
-        if output.status == .review { review += 1 }
     }
 
     func setCancelled() { cancelled = true }
 
     func summary(skipped: Int, total: Int) -> RunSummary {
-        RunSummary(ok: failed == 0 && !cancelled, total: total, failed: failed, review: review,
+        RunSummary(ok: failed == 0 && !cancelled, total: total, failed: failed,
                    skipped: skipped, cancelled: cancelled, failures: failures)
     }
 }

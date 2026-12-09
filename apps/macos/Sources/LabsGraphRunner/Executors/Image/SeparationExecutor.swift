@@ -83,7 +83,7 @@ public struct SeparationExecutor: GraphNodeExecutor {
         value["real"] = .bool(true)
         value["module"] = .string("image.separate")
         let valueJSON = JSONValue.object(value)
-        let output = NodeOutput(status: .review,
+        let output = NodeOutput(status: .done,
                                 notes: "请检查前景的人物与文字；背景遮挡区域由 AI 补全。",
                                 mock: run.mock,
                                 durationMs: Int(result.elapsedMs ?? 0),

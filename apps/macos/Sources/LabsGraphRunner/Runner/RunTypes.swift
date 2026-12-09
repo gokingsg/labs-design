@@ -15,22 +15,21 @@ public struct RunFailure: Equatable, Sendable {
     public init(nodeId: String, reason: String) { self.nodeId = nodeId; self.reason = reason }
 }
 
-/// 汇总，字段与 engine.js `run` 的 `{ok, total, failed, review, skipped}` 一致；
+/// 汇总，字段沿用 engine.js `run` 的 `{ok, total, failed, skipped}`（网页版的 review「待复核」产品不设，2026-12-09 删除）；
 /// `failures` 与 `cancelled` 为原生新增（失败定位与取消）。
 public struct RunSummary: Equatable, Sendable {
     public var ok: Bool
     public var total: Int
     public var failed: Int
-    public var review: Int
     public var skipped: Int
     public var cancelled: Bool
     public var failures: [RunFailure]
     /// 整次失败的原因（如成环）；逐节点失败在 failures。
     public var error: String?
 
-    public init(ok: Bool, total: Int, failed: Int, review: Int, skipped: Int,
+    public init(ok: Bool, total: Int, failed: Int, skipped: Int,
                 cancelled: Bool = false, failures: [RunFailure] = [], error: String? = nil) {
-        self.ok = ok; self.total = total; self.failed = failed; self.review = review
+        self.ok = ok; self.total = total; self.failed = failed
         self.skipped = skipped; self.cancelled = cancelled; self.failures = failures
         self.error = error
     }

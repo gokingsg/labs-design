@@ -90,7 +90,7 @@ final class PC05aMockGoldenTests: XCTestCase {
         XCTAssertEqual(outcome.summary.ok, scenario.summary.ok, "\(label) summary.ok")
         XCTAssertEqual(outcome.summary.total, scenario.summary.total, "\(label) summary.total")
         XCTAssertEqual(outcome.summary.failed, scenario.summary.failed, "\(label) summary.failed")
-        XCTAssertEqual(outcome.summary.review, scenario.summary.review, "\(label) summary.review")
+        // 网页版的 review「待复核」原生不设（2026-12-09），计入成功；不再比对 summary.done。
         XCTAssertEqual(outcome.summary.skipped, scenario.summary.skipped, "\(label) summary.skipped")
         XCTAssertEqual(Set(outcome.outputs.keys), Set(scenario.outputs.keys), "\(label) 输出节点集合")
         for (id, expected) in scenario.outputs {
@@ -98,7 +98,7 @@ final class PC05aMockGoldenTests: XCTestCase {
                 XCTFail("\(label)/\(id) 缺输出")
                 continue
             }
-            XCTAssertEqual(actual.status.rawValue, expected.status, "\(label)/\(id) status")
+            XCTAssertEqual(actual.status, RunStatus(legacy: expected.status), "\(label)/\(id) status（review 读作 done）")
             // notes：上游含模拟数据时调度器按 docs/19 §3.7-3 追加诚实注记（网页版信封没有这一步），
             // 其余情况逐字一致。
             if actual.notes != expected.notes {

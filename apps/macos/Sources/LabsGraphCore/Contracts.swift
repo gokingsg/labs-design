@@ -299,7 +299,24 @@ public struct StaticNodeRegistry: NodeRegistry {
 
 // MARK: 3.3 执行结果（执行协议在 LabsGraphRunner）
 
-public enum RunStatus: String, Codable, Sendable { case idle, queued, running, done, review, error, skipped }
+/// 执行状态只表达执行结果：成功（done）、失败（error）、跳过（skipped）。
+/// 早期版本（沿用网页版）还有 `review`「待复核」；产品不设这个状态（用户决定 2026-12-09），
+/// 旧草稿、任务记录、存档里的 "review" 读取时按 `done` 处理。
+public enum RunStatus: String, Codable, Sendable {
+    case idle, queued, running, done, error, skipped
+
+    public init(from decoder: Decoder) throws {
+        let raw = try decoder.singleValueContainer().decode(String.self)
+        guard let value = RunStatus(legacy: raw) else {
+            throw DecodingError.dataCorrupted(.init(codingPath: decoder.codingPath, debugDescription: "未知执行状态 \(raw)"))
+        }
+        self = value
+    }
+
+    public init?(legacy raw: String) {
+        if raw == "review" { self = .done } else if let value = RunStatus(rawValue: raw) { self = value } else { return nil }
+    }
+}
 
 public struct NodeOutput: Equatable, Sendable {
     public var status: RunStatus

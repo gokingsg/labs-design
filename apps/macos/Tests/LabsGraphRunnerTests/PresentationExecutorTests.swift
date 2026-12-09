@@ -42,7 +42,7 @@ final class PresentationExecutorTests: XCTestCase {
   func testLibraryReplayUploadsArchivesAndUsesExpectedInputs() async throws {
     let (context, transport) = try context(); defer { try? FileManager.default.removeItem(at: context.historyDirectory) }
     let output = try await SlideStyleExecutor(random: { 0 }).run(node: node("design.slideStyle", params: ["brief": " 品牌 "]), inputs: ["refs": input(image), "palette": input(["colors": [["hex": "#123456", "role": "primary"]]])], context: context)
-    XCTAssertEqual(output.status, .review); XCTAssertTrue(output.mock)
+    XCTAssertEqual(output.status, .done); XCTAssertTrue(output.mock)
     XCTAssertTrue(output.notes?.contains("模拟") == true)
     let value = try XCTUnwrap(output.ports["style"])
     XCTAssertEqual(value["direction"], "1win")
@@ -108,7 +108,7 @@ final class PresentationExecutorTests: XCTestCase {
     let deck = try await DeckExecutor().run(node: deckNode, inputs: ["brief": input(briefValue), "style": input(try XCTUnwrap(style.ports["style"]))], context: context)
     let final = try await LocalNodeExecutor().run(node: outputNode, inputs: ["result": input(try XCTUnwrap(deck.ports["presentation"]))], context: context)
     XCTAssertEqual(final.result, deck.ports["presentation"])
-    XCTAssertTrue(deck.mock); XCTAssertEqual(deck.status, .review)
+    XCTAssertTrue(deck.mock); XCTAssertEqual(deck.status, .done)
     let value = try XCTUnwrap(deck.ports["presentation"])
     XCTAssertEqual(value["pages"]?.arrayValue?.count, 2)
     let id = try XCTUnwrap(value["historyId"]?.stringValue)

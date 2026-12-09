@@ -158,8 +158,8 @@ public struct GenerateExecutor: GraphNodeExecutor {
             "usage": result.usage ?? .null,
         ])
         let seconds = Int((result.elapsedMs ?? 0) / 1000)
-        let output = NodeOutput(status: .review,
-                                notes: "alphamate workflow \(credential.workflowId) · \(seconds)s · AI 生成的草案:需 Labs Design Team 复核、修正后才能交付使用",
+        let output = NodeOutput(status: .done,
+                                notes: "alphamate workflow \(credential.workflowId) · \(seconds)s",
                                 mock: run.mock,
                                 durationMs: Int(result.elapsedMs ?? 0),
                                 result: value, resultType: .image)

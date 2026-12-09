@@ -329,8 +329,8 @@ public struct RefineExecutor: GraphNodeExecutor {
             "usage": .null,
         ])
         let seconds = Int(((result.elapsedMs ?? 0) / 1000).rounded())
-        let output = NodeOutput(status: .review,
-                                notes: "alphamate workflow \(credential.workflowId) · \(seconds)s · AI 生成的草案:需 Labs Design Team 复核、修正后才能交付使用",
+        let output = NodeOutput(status: .done,
+                                notes: "alphamate workflow \(credential.workflowId) · \(seconds)s",
                                 mock: result.mock,
                                 durationMs: Int(result.elapsedMs ?? 0),
                                 result: value, resultType: .image)

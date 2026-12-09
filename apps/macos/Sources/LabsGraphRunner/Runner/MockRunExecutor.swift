@@ -131,7 +131,7 @@ public struct MockRunExecutor {
            ["M1", "M2"].contains(def.id),
            let value = try? JSONValue.parse(Data(raw.utf8)),
            value["real"]?.boolValue == true, value["candidates"]?.arrayValue?.isEmpty == false {
-            return envelope(.review, .image, value, "历史存档结果（未重新生成）。")
+            return envelope(.done, .image, value, "历史存档结果（未重新生成）。")
         }
 
         // 测试节点（lab）与 fusion/separate/vectorize/slideStyle/slideStyleAuto：回放最近一次真实结果。
@@ -173,7 +173,7 @@ public struct MockRunExecutor {
                 let value: JSONValue = .object([
                     "placeholder": .bool(true), "module": .string(def.id), "received": receivedObject,
                 ])
-                return envelope(.review, def.outputs.first?.type ?? .any, value,
+                return envelope(.done, def.outputs.first?.type ?? .any, value,
                                 "本地 mock 占位:模块内部由 \(atoms) 执行,含 AI 能力,需复核;真实执行由 alphamate 工作流承担。",
                                 mock: true)
             }
@@ -218,7 +218,7 @@ public struct MockRunExecutor {
             "placeholder": .bool(true), "capability": .string(def.id),
             "received": .object(Dictionary(uniqueKeysWithValues: received)),
         ])
-        return envelope(.review, def.outputs.first?.type ?? .any, value, Self.mockNote, mock: true)
+        return envelope(.done, def.outputs.first?.type ?? .any, value, Self.mockNote, mock: true)
     }
 
     private func err(_ text: String) -> NodeOutput { NodeOutput(status: .error, notes: text, mock: false) }
