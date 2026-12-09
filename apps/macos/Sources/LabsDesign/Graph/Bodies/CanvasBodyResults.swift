@@ -114,18 +114,43 @@ struct CanvasBodyLightbox: View {
         VStack(alignment: .leading, spacing: Labs.radiusM) {
             HStack {
                 Text(selection.images[index].title).font(Labs.title).lineLimit(1)
-                Text("\(index + 1) / \(selection.images.count)").font(Labs.caption).foregroundStyle(Labs.muted)
+                if pageCount > 1 {
+                    Text("\(index - firstPage + 1) / \(pageCount)").font(Labs.caption).foregroundStyle(Labs.muted)
+                }
                 if let label = selection.label { LabsBadge(text: label, tone: label == "模拟" ? .warning : .success) }
                 Spacer()
                 LabsButton(title: "关闭", symbol: "xmark", kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
             }
-            CanvasBodyThumbnail(picture: selection.images[index], history: history,
+            // 翻页箭头放在图片两侧；有对照图（M2 精修前）时不翻到对照图，改为按住对比。
+            CanvasBodyThumbnail(picture: comparing ? selection.images[0] : selection.images[index], history: history,
                                 height: Labs.settingsHeight - 2 * Labs.toolbarHeight, width: Labs.sheetWidth - 2 * Labs.pagePadding)
-            if selection.images.count > 1 {
-                HStack {
-                    LabsButton(title: "上一张", symbol: "chevron.left", kind: .quiet) { step(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
-                    LabsButton(title: "下一张", symbol: "chevron.right", kind: .quiet) { step(1) }.keyboardShortcut(.rightArrow, modifiers: [])
+                .overlay(alignment: .topLeading) {
+                    if comparing {
+                        LabsBadge(text: selection.images[0].title, tone: .neutral).padding(Labs.radiusS)
+                    }
                 }
+                .overlay {
+                    if pageCount > 1 {
+                        HStack {
+                            pageArrow("chevron.left", label: "上一张") { step(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
+                            Spacer()
+                            pageArrow("chevron.right", label: "下一张") { step(1) }.keyboardShortcut(.rightArrow, modifiers: [])
+                        }.padding(Labs.radiusS)
+                    }
+                }
+            if hasBefore {
+                Text("按住对比原图")
+                    .font(Labs.bodyMedium)
+                    .padding(.horizontal, Labs.radiusM).frame(height: Labs.controlHeight)
+                    .background(comparing ? Labs.accentSoft : Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusS))
+                    .overlay(RoundedRectangle(cornerRadius: Labs.radiusS).stroke(Labs.hairline, lineWidth: Labs.hairlineWidth))
+                    .contentShape(Rectangle())
+                    .gesture(DragGesture(minimumDistance: 0)
+                        .onChanged { _ in if !comparing { comparing = true } }
+                        .onEnded { _ in comparing = false })
+                    .help("按住显示原图，松开显示精修结果")
+                    .accessibilityLabel("对比原图")
+                    .accessibilityAddTraits(.isButton)
             }
             HStack(spacing: Labs.radiusS) {
                 if let select = selection.select, let candidate {
@@ -148,5 +173,24 @@ struct CanvasBodyLightbox: View {
         }.padding(Labs.pagePadding).frame(width: Labs.sheetWidth).foregroundStyle(Labs.ink).background(Labs.paper)
     }
 
-    private func step(_ delta: Int) { index = (index + delta + selection.images.count) % selection.images.count }
+    @State private var comparing = false
+    /// 对照图（offset 之前的图片）不参与翻页。
+    private var hasBefore: Bool { selection.offset > 0 && selection.images.count > selection.offset }
+    private var firstPage: Int { hasBefore ? selection.offset : 0 }
+    private var pageCount: Int { selection.images.count - firstPage }
+
+    private func step(_ delta: Int) {
+        guard pageCount > 0 else { return }
+        index = firstPage + ((index - firstPage + delta) % pageCount + pageCount) % pageCount
+    }
+
+    private func pageArrow(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol).font(Labs.title)
+                .frame(width: Labs.controlHeight + Labs.radiusS, height: Labs.controlHeight + Labs.radiusS)
+                .background(Labs.paper, in: Circle())
+                .overlay(Circle().stroke(Labs.hairline, lineWidth: Labs.hairlineWidth))
+        }
+        .buttonStyle(LabsPlainPressStyle()).help(label).accessibilityLabel(label)
+    }
 }
