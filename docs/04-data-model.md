@@ -281,3 +281,66 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 ## 10. 已退役字段（T39）
 
 `workspace.json` 中的 `graphs`（Labs 内置编辑器草稿）与 `studio`（本机 Studio 版本）不再读写，旧数据原样保留，`/api/state` 仍会带出但前端不使用。对应接口 `/api/graphs/*`、`/api/studio`、`/api/runs`、`/api/handoff`、`/api/alpha/workflow-check` 已删除。`jobs[]` 中历史的本机 Studio 任务仍可在任务记录查看。
+
+## 11. 原生项目文件夹与素材（A0，2026-12-09，用户已确认）
+
+> 规划与取舍见 `docs/20-project-assets-plan.md`；Swift 契约 `apps/macos/Sources/LabsProjectStore/Contracts.swift`，冲突时以代码为准。
+> 本节实现 §1「项目也可为用户选择的任意文件夹（项目自包含）」在原生应用中的落地。只影响原生应用；网页版与 `workspace.json` 不变。
+
+### 11.1 项目文件夹
+
+创建项目时绑定一个本地文件夹（默认 `~/Documents/Labs Design/<项目名>/`，可改；必须为空或不存在）。文件夹自包含：拷到别处用「打开项目文件夹」即可恢复。
+
+```
+<项目文件夹>/
+├── 工作流/<名称>.json        画布文件，内容即 GraphDocument JSON（与 canvas/<项目ID>.json 相同格式），一个项目可多张
+├── 产出/<YYYY-MM-DD HHmm> <节点或运行名>[（模拟）]/<候选标题>.png
+├── 素材/参考/ 素材/选用/ 素材/引用/
+├── 导出/
+└── .labs/
+    ├── project.json          ProjectManifest
+    ├── assets.json           [AssetRecord]
+    ├── runs.json             运行记录数组（格式同 §9 原生 jobs.json 条目，最多 500 条），由 A2 定义写入
+    ├── history/<运行ID>/meta.json  运行存档元信息；图片在 产出/
+    ├── trash/<素材ID>.<ext>  废纸篓，30 天后清除
+    └── .lock                 {"pid":…, "host":"…", "startedAt":"…"}
+```
+
+- 所有 JSON 为 UTF-8，日期为 ISO 8601，写入一律「临时文件 + 原子替换」。
+- 读到未知字段忽略；`formatVersion` 高于应用支持版本时只读打开并提示。
+- 用户可见名称（目录、文件）去掉 `/ : \` 与控制字符，最长 80 字；重名追加「 2」「 3」。
+
+### 11.2 ProjectManifest（`.labs/project.json`）
+
+`{formatVersion:1, id, name, brief, style, createdAt, updatedAt}`。`id` 为小写 UUID；从旧数据迁入的项目沿用原 ID。
+
+### 11.3 AssetRecord（`.labs/assets.json` 数组元素）
+
+| 字段 | 说明 |
+|---|---|
+| `id` | `ast_` + 16 位小写十六进制 |
+| `path` | 相对集合根目录，`/` 分隔 |
+| `sha256`、`mime`、`bytes`、`width?`、`height?` | 文件指纹与基本信息；同一集合内 sha256 唯一（废纸篓里的也算） |
+| `kind` | `image` · `design` · `capture` · `file` |
+| `name` | 显示名 |
+| `origin` | `{"type":"canvasRun",projectId,workflow,runId,nodeId}` · `{"type":"upload",filename?}` · `{"type":"capture",url}` · `{"type":"website",projectId,version,artifact}` · `{"type":"reference",projectId?,projectName?,assetId}` · `{"type":"legacyImport",source,legacyId}` |
+| `mock` | 模拟结果；界面必须标注（AGENTS 硬规则 4） |
+| `tags`、`createdAt`、`trashedAt?` | `trashedAt` 非空时文件位于 `.labs/trash/` |
+
+存放子目录由来源决定：`canvasRun`、`website` → `素材/选用/`；`reference` → `素材/引用/`；其余 → `素材/参考/`。用户在访达里改名或移动素材时，按 sha256 在 `素材/`、`产出/` 下找回并更新 `path`。不自动登记用户直接放进文件夹的文件。
+
+### 11.4 公共素材库与项目索引（应用数据目录）
+
+```
+~/Library/Application Support/Labs Design/
+├── project-index.json   [{id, name, bookmark(base64), lastPath, lastOpenedAt}]，文件夹书签用于找回被移动的项目
+└── library/             公共素材库：素材/… + .labs/assets.json，结构同项目文件夹的素材部分
+```
+
+原有 `projects.json`、`canvas/<项目ID>.json`、`canvas/jobs.json`、`history/` 由 A7 复制迁入项目文件夹后只读保留。
+
+### 11.5 保存与引用
+
+- 统一入口 `AssetSaving.save(AssetDraft, to: .project(id) | .library)`；同一集合内 sha256 相同则不重复保存，返回已有记录（`alreadyExisted = true`，在废纸篓则恢复）。
+- 节点参数引用素材写作 `asset:<项目ID>/<素材ID>` 或 `asset:library/<素材ID>`。跨项目引用时先把文件复制进本项目 `素材/引用/`（来源 `reference`），参数里只写本项目的引用，保证文件夹自包含。
+- 旧的 data URL 参数继续可读、可运行；导出给网页画板时把 `asset:` 展开为 data URL（A3）。

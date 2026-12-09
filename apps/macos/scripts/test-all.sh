@@ -27,5 +27,8 @@ if grep -rnE '^import (SwiftUI|LabsGraphCanvas)' Sources/LabsGraphRunner; then f
 # 契约修订三：Executors/Presentation/WebRender/ 允许 AppKit 与 WebKit（WKWebView 离屏快照），其它目录禁止 WebKit。
 if grep -rnE '^import AppKit' Sources/LabsGraphRunner --exclude-dir=Local --exclude-dir=WebRender; then fail=1; fi
 if grep -rnE '^import WebKit' Sources/LabsGraphRunner --exclude-dir=WebRender; then fail=1; fi
+# LabsProjectStore（docs/20）只用 Foundation：不得引用界面、画布、执行与网络。
+if grep -rnE '^import (AppKit|SwiftUI|LabsGraphCanvas|LabsGraphRunner|LabsAlpha|WebKit)' Sources/LabsProjectStore; then fail=1; fi
+if grep -rnE 'URLSession' Sources/LabsProjectStore; then fail=1; fi
 (( fail == 0 )) || { echo '依赖方向违规（见上）' >&2; exit 1; }
 echo '全部通过'
