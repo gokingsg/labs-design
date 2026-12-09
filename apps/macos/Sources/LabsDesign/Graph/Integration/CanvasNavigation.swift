@@ -4,7 +4,8 @@ import LabsGraphCore
 import SwiftUI
 
 struct CanvasOpenRequest: Equatable {
-    enum Target: Equatable { case project(String), record(String) }
+    /// `workflow`：项目文件夹里的某张画布（docs/20）。A2 接入多画布前与 `project` 相同，只切项目。
+    enum Target: Equatable { case project(String), workflow(project: String, name: String), record(String) }
     let id = UUID()
     let target: Target
 }
@@ -60,7 +61,7 @@ extension CanvasPageModel {
 
     func navigate(_ request: CanvasOpenRequest.Target) {
         switch request {
-        case .project(let id): switchProject(id); replay = nil
+        case .project(let id), .workflow(let id, _): switchProject(id); replay = nil
         case .record(let id):
             guard let job = sessions.jobs.record(id) else { showNotice("这条画布运行记录已不存在。"); return }
             openRecord(job)

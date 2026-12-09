@@ -6,12 +6,14 @@ struct LabsDesignApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var store = WorkspaceStore()
     @StateObject private var model = AppModel()
+    @StateObject private var library = ProjectLibrary()
 
     var body: some Scene {
         WindowGroup("Labs Design") {
             RootView()
                 .environmentObject(store)
                 .environmentObject(model)
+                .environmentObject(library)
                 .frame(minWidth: 980, minHeight: 640)
                 .preferredColorScheme(.light)
         }
@@ -31,6 +33,7 @@ struct LabsDesignApp: App {
             SettingsView()
                 .environmentObject(store)
                 .environmentObject(model)
+                .environmentObject(library)
         }
     }
 }
