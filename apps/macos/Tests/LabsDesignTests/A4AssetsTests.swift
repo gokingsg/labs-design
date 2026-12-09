@@ -232,7 +232,8 @@ final class A4AssetsTests: XCTestCase {
         let preview = CanvasBodyLightbox(selection: selection, history: history)
         try await capture(preview, name: "01-结果预览", expectSaveControl: true)
         let dialog = CanvasBodyHistoryDialog(model: f.model, initialListing: .init(entries: [entry]))
-        try await capture(dialog, name: "02-运行历史", expectSaveControl: true)
+        // 2026-12-09 起按用户要求：运行历史列表不再直接显示导出/保存，只在预览窗口（上面的 01）里提供。
+        try await capture(dialog, name: "02-运行历史", expectSaveControl: false)
     }
 
     func testOffscreenPickerTabsAndMissingFolder() async throws {
@@ -295,6 +296,7 @@ final class A4AssetsTests: XCTestCase {
         let image = try XCTUnwrap(host.bitmapImageRepForCachingDisplay(in: host.bounds))
         host.cacheDisplay(in: host.bounds, to: image)
         if expectSaveControl { XCTAssertEqual(mountedTitle, "保存到素材库", "\(name) 没有挂载保存按钮") }
+        else { XCTAssertNil(mountedTitle, "\(name) 不应直接显示保存按钮") }
         XCTAssertEqual(image.size.width, size.width)
         if ProcessInfo.processInfo.environment["LABS_A4_EVIDENCE"] == "1" {
             let folder = Self.repo.appendingPathComponent("docs/evidence/A4", isDirectory: true)

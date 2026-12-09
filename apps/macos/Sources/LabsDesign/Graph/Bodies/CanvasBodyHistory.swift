@@ -199,13 +199,14 @@ struct CanvasBodyHistoryDialog: View {
                     }
                 }
             }
-            Text(entry.summary).font(Labs.caption).lineLimit(2).textSelection(.enabled)
+            Text(entry.summary).font(Labs.caption).foregroundStyle(Labs.muted).lineLimit(1).help(entry.summary)
             if ["slideStyle", "deck"].contains(entry.kind) { Text("网页版无恢复").font(Labs.caption).foregroundStyle(Labs.muted) }
             if !entry.problems.isEmpty {
                 Text(entry.problems.joined(separator: "\n")).font(Labs.caption).foregroundStyle(Labs.error).textSelection(.enabled)
             }
             if entry.definition != nil, entry.problems.isEmpty { pictures(entry, history: history) }
-        }.padding(Labs.radiusM).background(Labs.subtle, in: RoundedRectangle(cornerRadius: Labs.radiusM))
+        }.padding(Labs.radiusM).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Labs.subtle, in: RoundedRectangle(cornerRadius: Labs.radiusM))
     }
 
     private func pictures(_ entry: CanvasBodyHistoryEntry, history: URL) -> some View {
@@ -214,27 +215,28 @@ struct CanvasBodyHistoryDialog: View {
             candidate["file"]?.stringValue.map { .init(id: entry.id, filename: $0) }
         }
         let context = saveContext(for: entry)
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: Labs.cardWidth + Labs.radiusL), spacing: Labs.radiusM)], spacing: Labs.radiusM) {
+        // 用户反馈（2026-12-09）：导出与保存到素材库只放在预览窗口里；列表只放统一尺寸的缩略图，左对齐排列。
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: Self.thumbWidth, maximum: Self.thumbWidth), spacing: Labs.radiusM, alignment: .topLeading)],
+                         alignment: .leading, spacing: Labs.radiusM) {
             ForEach(pictures.indices, id: \.self) { index in
-                VStack(spacing: Labs.radiusXS) {
-                    Button {
-                        preview = .init(images: pictures, index: index, label: entry.sourceLabel, plan: CanvasBodyResult(entry.item).text,
-                                        exports: exports, assetSaveContext: context)
-                    } label: {
-                        CanvasBodyThumbnail(picture: pictures[index], history: history, height: Labs.listRowHeight)
-                    }.buttonStyle(LabsPlainPressStyle()).accessibilityLabel("放大\(pictures[index].title)")
-                    Text(pictures[index].title).font(Labs.micro).lineLimit(1)
-                    if let export = exports[index] {
-                        HStack(spacing: Labs.radiusS) {
-                            CanvasBodyCandidateExport(history: history, id: export.id, filename: export.filename) { notice = $0 }
-                            context.button(history: history, runID: export.id, filename: export.filename,
-                                           title: context.titles[index]) { notice = $0 }
-                        }
+                Button {
+                    preview = .init(images: pictures, index: index, label: entry.sourceLabel, plan: CanvasBodyResult(entry.item).text,
+                                    exports: exports, assetSaveContext: context)
+                } label: {
+                    VStack(alignment: .leading, spacing: Labs.radiusXS) {
+                        CanvasBodyThumbnail(picture: pictures[index], history: history, height: Self.thumbHeight, width: Self.thumbWidth)
+                        Text(pictures[index].title).font(Labs.micro).foregroundStyle(Labs.muted).lineLimit(1)
+                            .frame(width: Self.thumbWidth, alignment: .leading)
                     }
-                }
+                }.buttonStyle(LabsPlainPressStyle())
+                    .help("预览\(pictures[index].title)；可在预览中导出原图或保存到素材库")
+                    .accessibilityLabel("预览\(pictures[index].title)")
             }
-        }
+        }.frame(maxWidth: .infinity, alignment: .leading)
     }
+
+    static let thumbHeight = Labs.listRowHeight * 2
+    static let thumbWidth = Labs.listRowHeight * 3
 
     private func saveContext(for entry: CanvasBodyHistoryEntry) -> CanvasAssetSaveContext {
         let job = model.sessions.jobs.records.first { $0.historyIds.contains(entry.id) }
