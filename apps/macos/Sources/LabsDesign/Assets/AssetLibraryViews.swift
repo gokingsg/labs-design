@@ -8,7 +8,7 @@ extension Labs {
     static let assetLibraryScopeWidth: CGFloat = 166
     static let assetLibraryTileWidth: CGFloat = 144
     static let assetLibraryTileHeight: CGFloat = 106
-    static let assetLibraryTitleRowHeight: CGFloat = 22 // 对齐有「模拟」徽标和无徽标的卡片。
+    static let assetLibraryTitleRowHeight: CGFloat = 22 // 标题行固定高度，卡片对齐。
     static let assetLibraryInspectorWidth: CGFloat = 278
     static let assetLibraryPreviewHeight: CGFloat = 186
     static let assetLibraryThumbnailPixels = 320
@@ -86,7 +86,6 @@ struct AssetLibraryTile: View {
                     HStack(spacing: 4) {
                         Text(entry.record.name).font(Labs.bodyMedium).foregroundStyle(Labs.ink).lineLimit(1)
                         Spacer(minLength: 0)
-                        if entry.record.mock { LabsBadge(text: "模拟", tone: .warning) }
                     }.frame(minHeight: Labs.assetLibraryTitleRowHeight)
                     Text(entry.owner.name).font(Labs.micro).foregroundStyle(Labs.muted).lineLimit(1)
                     Text(AssetLibraryOrigin.label(for: entry.record.origin)).font(Labs.micro).foregroundStyle(Labs.muted).lineLimit(1)
@@ -133,7 +132,6 @@ struct AssetLibraryInspector: View {
                 .clipShape(RoundedRectangle(cornerRadius: Labs.radiusM))
             HStack {
                 Text(entry.owner.name).font(Labs.bodyMedium)
-                if entry.record.mock { LabsBadge(text: "模拟", tone: .warning) }
                 if !entry.owner.canWrite { LabsBadge(text: "只读") }
             }
             if editable {

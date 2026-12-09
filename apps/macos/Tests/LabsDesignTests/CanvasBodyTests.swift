@@ -177,7 +177,6 @@ final class CanvasBodyTests: XCTestCase {
         XCTAssertFalse(model.runs.isRunning)
         let result = try XCTUnwrap(body.visibleOutput)
         XCTAssertEqual(result.status, .done)
-        XCTAssertEqual(CanvasBodyResult.badge(result), "模拟")
         let candidates = CanvasBodyResult(result.result).candidates
         XCTAssertEqual(candidates.count, 2)
         let terminal = try XCTUnwrap(hosts(in: canvas).first { $0.rootView.content.id == "out" }).rootView.content

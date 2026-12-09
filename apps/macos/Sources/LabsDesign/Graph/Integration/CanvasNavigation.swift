@@ -198,7 +198,6 @@ struct CanvasReplayBanner: View {
                     if let error = job.error { Text(error).font(Labs.caption) }
                 }
                 LabsBadge(text: job.status.label, tone: job.status.tone)
-                if job.mock { LabsBadge(text: "模拟", tone: .warning) }
                 Spacer(minLength: 0)
                 if replay.state == .graphChanged {
                     LabsButton(title: "恢复运行时的图") { model.restoreRunDraft() }
@@ -251,7 +250,6 @@ struct CanvasJobsSection: View {
                     .font(Labs.caption).foregroundStyle(Labs.muted)
             }
             Spacer(minLength: 0)
-            if job.mock { LabsBadge(text: "模拟", tone: .warning) }
             LabsBadge(text: job.status.label, tone: job.status.tone)
             VStack(alignment: .trailing, spacing: Labs.radiusXS) {
                 let start = job.createdAt.formatted(.dateTime.year().month().day().hour(.twoDigits(amPM: .omitted))

@@ -415,7 +415,7 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
 
     // MARK: - 运行（PC05a 接线）
 
-    func simulate() { bodyEdits.flush(); replay = nil; runs.simulate(document) }
+    func runGraph() { bodyEdits.flush(); replay = nil; runs.runGraph(document) }
     func runNode(_ id: String) { bodyEdits.flush(); replay = nil; runs.runNode(id, in: document) }
 
     func setBypass(_ id: String, enabled: Bool) { apply(.setBypass([id], enabled)) }

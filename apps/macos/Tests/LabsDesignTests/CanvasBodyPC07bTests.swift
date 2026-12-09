@@ -42,7 +42,6 @@ final class CanvasBodyPC07bTests: XCTestCase {
         XCTAssertFalse(body.running)
         let output = try XCTUnwrap(body.output)
         XCTAssertTrue(output.mock, output.notes ?? "回放必须标记模拟")
-        XCTAssertEqual(CanvasBodyResult.badge(output), "模拟")
         return output
     }
 
@@ -185,7 +184,6 @@ final class CanvasBodyPC07bTests: XCTestCase {
         let listing = CanvasBodyHistoryArchive.read(history, knownMock: known)
         let archived = try XCTUnwrap(listing.entries.first)
         XCTAssertTrue(archived.canRestore, archived.problems.joined(separator: "；"))
-        XCTAssertEqual(archived.sourceLabel, "模拟")
         XCTAssertFalse(archived.candidates.isEmpty)
         let prepared = try CanvasBodyHistoryRestore.prepare(archived, history: history)
         let old = model.document, before = transport.calls.count

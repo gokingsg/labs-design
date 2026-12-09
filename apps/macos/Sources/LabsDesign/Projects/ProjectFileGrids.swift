@@ -25,7 +25,6 @@ struct ProjectOutputGroup: View {
             HStack {
                 LabsButton(title: output.name, symbol: expanded ? "chevron.down" : "chevron.right", kind: .quiet) { expanded.toggle() }
                     .accessibilityLabel("\(expanded ? "收起" : "展开") \(output.name)")
-                if output.mock { LabsBadge(text: "模拟", tone: .warning) }
                 Spacer()
                 LabsButton(title: "在访达中显示", symbol: "folder") { ProjectActions.reveal(output.url) }
             }
@@ -107,7 +106,6 @@ private struct ProjectThumbnail: View {
             .background(Labs.subtle, in: RoundedRectangle(cornerRadius: Labs.radiusM))
             HStack(alignment: .firstTextBaseline, spacing: Labs.radiusXS) {
                 Text(name).font(Labs.caption).foregroundStyle(Labs.ink).lineLimit(2)
-                if mock { LabsBadge(text: "模拟", tone: .warning) }
             }
         }
         .task {

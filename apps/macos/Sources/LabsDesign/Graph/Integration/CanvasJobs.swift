@@ -25,6 +25,7 @@ struct CanvasJob: Identifiable, Codable {
         }
     }
 
+    /// `simulate` 只用于读出早期的模拟试跑记录，新记录不再使用（app 不再提供模拟试跑，2026-12-09）。
     enum Mode: String, Codable { case node, live, simulate }
     struct App: Codable, Equatable {
         let id: String
@@ -90,7 +91,7 @@ struct CanvasJob: Identifiable, Codable {
         name = switch mode {
         case .node: nodes.first?.title ?? "运行本节点"
         case .live: app?.label ?? "运行整图"
-        case .simulate: "模拟试跑"
+        case .simulate: "运行整图"
         }
         currentNode = nodes.first?.id
         createdAt = now

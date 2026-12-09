@@ -5,11 +5,6 @@ struct CanvasBodyResult {
     let value: JSONValue?
     init(_ value: JSONValue?) { self.value = value }
 
-    static func badge(_ output: NodeOutput) -> String? {
-        if output.mock { return "模拟" }
-        return output.result != nil && output.status == .done ? "真实结果" : nil
-    }
-
     var candidates: [CanvasBodyPicture] {
         let titles = value?["titles"]?.arrayValue ?? []
         let values = value?["candidates"]?.arrayValue ?? []
@@ -118,7 +113,6 @@ struct CanvasBodyLightbox: View {
                 if pageCount > 1 {
                     Text("\(index - firstPage + 1) / \(pageCount)").font(Labs.caption).foregroundStyle(Labs.muted)
                 }
-                if let label = selection.label { LabsBadge(text: label, tone: label == "模拟" ? .warning : .success) }
                 Spacer()
                 LabsButton(title: "关闭", symbol: "xmark", kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
             }

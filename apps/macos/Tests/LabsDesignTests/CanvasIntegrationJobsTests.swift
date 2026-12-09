@@ -56,25 +56,17 @@ final class CanvasIntegrationJobsTests: XCTestCase {
         XCTAssertNil(model.document.nodes[0].data.params["value"])
         model.switchProject("A")
         XCTAssertNotNil(model.document.nodes[1].data.params["value"])
-        model.simulate()
+        // app 不再提供模拟试跑（2026-12-09）；工具栏「运行整图」登记为整图真实运行。
+        model.runGraph()
         XCTAssertEqual(jobs.records.first?.status, .running)
-        XCTAssertEqual(jobs.records.first?.mock, true)
         try await idle(model.runs)
-        let simulation = try XCTUnwrap(jobs.records.first)
-        XCTAssertEqual(simulation.mode, .simulate)
-        XCTAssertEqual(simulation.status, .done)
-        XCTAssertEqual(simulation.nodes.map(\.id), ["brief", "m1"])
-        XCTAssertEqual(simulation.outputs["m1"]?.mock, true)
-        XCTAssertTrue(simulation.historyIds.isEmpty)
-        XCTAssertTrue(simulation.candidates.isEmpty)
-        XCTAssertNotNil(model.runs.runGraph(model.document, mode: .live))
-        try await idle(model.runs)
-        XCTAssertEqual(jobs.records.first?.mode, .live)
-        XCTAssertEqual(jobs.records.first?.status, .done)
-        XCTAssertEqual(jobs.records.first?.mock, true)
+        let whole = try XCTUnwrap(jobs.records.first)
+        XCTAssertEqual(whole.mode, .live)
+        XCTAssertEqual(whole.status, .done)
+        XCTAssertEqual(whole.nodes.map(\.id), ["brief", "m1"])
 
         let stored = try XCTUnwrap(JSONValue.parse(Data(contentsOf: jobsFile)).arrayValue)
-        XCTAssertEqual(stored.count, 3)
+        XCTAssertEqual(stored.count, 2)
         XCTAssertEqual(Set(try XCTUnwrap(stored[0].objectValue).keys), Set([
             "id", "name", "projectId", "version", "source", "status", "inputs", "nodes", "currentNode", "completed", "createdAt",
             "mode", "finishedAt", "durationMs", "error", "mock", "alphaProjectId", "historyIds", "candidates", "outputs", "draft"
@@ -99,7 +91,7 @@ final class CanvasIntegrationJobsTests: XCTestCase {
         encoder.dateEncodingStrategy = .iso8601
         try encoder.encode(seeded).write(to: jobsFile)
         let jobs = CanvasJobs(root: root, now: { time + 1 })
-        let runningID = jobs.start(.init(mode: .simulate, nodeID: nil, document: .init(), alphaProject: "4076"),
+        let runningID = jobs.start(.init(mode: .live, nodeID: nil, document: .init(), alphaProject: "4076"),
                                    project: nil, history: history)
         XCTAssertEqual(jobs.records.count, 500)
         XCTAssertEqual(jobs.records.first?.projectId, "unassigned")
@@ -224,7 +216,7 @@ final class CanvasIntegrationJobsTests: XCTestCase {
         let saved = try buildModel(jobs: jobs)
         saved.switchProject("A")
         _ = try makeGraph(saved)
-        saved.simulate()
+        saved.runGraph()
         try await idle(saved.runs)
         saved.runNode("m1")
         try await idle(saved.runs)

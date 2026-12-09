@@ -43,7 +43,7 @@ enum CanvasBodyPresentation {
             if isDeck {
                 if let input = body.incoming("style").first, let output = body.model.runs.outputs[input.source.id],
                    let style = selected(output, node: input.source), let spec = style["spec"] {
-                    body.hint("风格 · \(spec["name"]?.stringValue ?? "已选用")\(output.mock ? " · 模拟" : "")")
+                    body.hint("风格 · \(spec["name"]?.stringValue ?? "已选用")")
                     CanvasBodyPresentationPalette(spec: spec)
                 } else { body.hint("请连接 PPT 样式节点并选用一个风格。") }
                 body.picker("pageCount", "总页数", (2...30).map { (.number(Double($0)), "\($0) 页") }, fallback: 10)
@@ -250,7 +250,6 @@ struct CanvasBodyDeckPreview: View {
         VStack(alignment: .leading, spacing: Labs.radiusM) {
             HStack {
                 Text(selection.title).font(Labs.title).lineLimit(1)
-                if selection.mock { LabsBadge(text: "模拟", tone: .warning) }
                 Spacer()
                 LabsButton(title: "关闭", symbol: "xmark", kind: .quiet) { dismiss() }.keyboardShortcut(.cancelAction)
             }

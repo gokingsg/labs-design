@@ -22,8 +22,6 @@ struct AppsRunResult: View {
                     Text(job.status == .succeeded ? "运行结果" : "运行进度").font(Labs.bodyMedium).foregroundStyle(Labs.ink)
                     Spacer()
                     LabsBadge(text: job.status.label, tone: statusTone)
-                    if job.mock == true { LabsBadge(text: "模拟", tone: .warning) }
-                    else if job.status == .succeeded, job.result != nil { LabsBadge(text: "真实结果", tone: .success) }
                 }
                 if job.status == .queued || job.status == .running {
                     ProgressView(value: Double(job.completedNodes.count), total: Double(max(1, job.totalNodes)))
@@ -37,7 +35,6 @@ struct AppsRunResult: View {
                 }
                 if let error = job.error { AppsError(text: error) }
                 if job.status == .succeeded {
-                    if job.mock == true { LabsHint(text: "模拟回放，未调用真实平台。") }
                     ForEach(Array(texts.enumerated()), id: \.offset) { _, text in
                         Text(verbatim: text).font(Labs.body).foregroundStyle(Labs.ink).textSelection(.enabled)
                     }

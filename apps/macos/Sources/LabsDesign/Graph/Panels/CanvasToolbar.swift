@@ -81,15 +81,15 @@ struct CanvasToolbar: View {
         .help("切换 Labs 项目；每个项目有独立的草稿和撤销历史。")
     }
 
-    // 源 App.jsx 顶栏「模拟试跑」：运行中禁用；原生在整图运行时改为「停止」。
+    // 源 App.jsx 顶栏「模拟试跑」原生改为真实「运行整图」（用户决定 2026-12-09）；整图运行时改为「停止」。
     @ViewBuilder private var runButton: some View {
-        if model.runs.activity == .simulate {
+        if model.runs.activity == .live {
             LabsButton(title: "停止", symbol: "stop") { model.runs.cancel() }
-                .help("取消本次模拟试跑；正在运行的节点结束后停止")
+                .help("取消本次整图运行；正在运行的节点结束后停止")
         } else {
-            LabsButton(title: "模拟试跑", symbol: "play") { model.simulate() }
+            LabsButton(title: "运行整图", symbol: "play") { model.runGraph() }
                 .disabled(model.runs.isRunning || model.document.nodes.isEmpty)
-                .help("按连线检查整条流程。不调用 Alpha，生成内容为模拟结果；真实生成请用节点上的「生成本节点」。")
+                .help("按连线顺序依次执行全部节点，会调用 Alpha 并消耗平台额度。")
         }
     }
 

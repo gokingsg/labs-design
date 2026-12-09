@@ -14,7 +14,7 @@
 1. **不修改源项目**:`~/Codex/Sea Cloud/design-canvas`、`~/Codex/sea-ai-design-transformation`、`~/Codex/web-to-figma` 只读;迁入代码请拷贝到本仓库对应目录并记录来源。
 2. **不改逆向目标**:`/Applications/SpaceDesign.app` 只读。
 3. **UI 文案中文,禁止 emoji**(用户可见文本、文档、提交信息)。装饰用 SVG / typographic symbols(`→ · ✓ ｜/`),不用彩色表情。
-4. **mock 必须标注**:任何演示数据、假模型输出、占位实现,必须在 UI 和返回值里显式标注(`mock: true` 或 `notes`),不得冒充真实模型结果。这是三个源项目共同的既有原则,继续执行。
+4. **mock 必须标注**:任何演示数据、假模型输出、占位实现,必须在 UI 和返回值里显式标注(`mock: true` 或 `notes`),不得冒充真实模型结果。这是三个源项目共同的既有原则,继续执行。**原生 app 补充(2026-12-09,负责人决定)**:原生 app 不再提供模拟试跑(工具栏改为真实「运行整图」),执行结果不再区分「模拟 / 真实结果 / 待复核」,界面不显示这类徽标;因此正式环境不得再产生 `mock: true` 的结果。测试用回放传输层(MockAlphaTransport)产生的数据仍在数据层标 `mock: true`,只用于测试。
 5. **写作用域**:一个任务只改自己声明的目录;跨域改动必须先改任务卡(在 `docs/09` 里更新 scope)并通知负责人。
 6. **不新增依赖**未经负责人批准;确需新增,在任务卡里写明包名、版本、用途、体积影响。
 7. **安全红线**:渲染进程 `contextIsolation: true` / `nodeIntegration: false`;预览页必须走 CSP sandbox;不得在 Node 侧执行 agent 生成的代码;不得做"剥离 quarantine + 静默替换 app"的自动更新。

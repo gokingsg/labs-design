@@ -106,7 +106,7 @@ final class PC14TidyLayoutTests: XCTestCase {
         let (model, canvas, recorder) = fixture()
         model.select(["a", "c"])
         let before = model.document
-        let run = try XCTUnwrap(model.runs.simulate(model.document))
+        let run = try XCTUnwrap(model.runs.runGraph(model.document))
         XCTAssertTrue(model.runs.isRunning)
         // 工具栏用活动态，节点状态尚未同步时也不能执行。
         model.tidyLayout(selectionOnly: true)

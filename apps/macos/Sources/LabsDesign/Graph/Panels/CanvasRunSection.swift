@@ -3,7 +3,7 @@ import LabsGraphCore
 import SwiftUI
 
 /// 属性栏「运行」区：Alpha 节点的「运行本节点」（网页版节点上的「生成本节点」），以及最近一次运行结果。
-/// 结果明确区分「模拟」与「真实结果」（AGENTS 硬规则 4）。节点体内的完整结果展示归 PC07。集成接线，2026-12-08。
+/// app 不再提供模拟运行，结果不再区分「模拟」与「真实结果」（用户决定 2026-12-09）。节点体内的完整结果展示归 PC07。集成接线，2026-12-08。
 struct CanvasRunSection: View {
     @ObservedObject var model: CanvasPageModel
     let node: GraphNode
@@ -45,13 +45,6 @@ struct CanvasRunSection: View {
     private func badges(_ status: RunStatus) -> some View {
         HStack(spacing: 6) {
             LabsBadge(text: Self.label(status), tone: Self.tone(status))
-            if let output, output.status == .done {
-                if output.mock {
-                    LabsBadge(text: "模拟", tone: .warning).help("没有真实调用 Alpha 的结果")
-                } else {
-                    LabsBadge(text: "真实结果", tone: .success).help("由 Alpha 工作流真实生成")
-                }
-            }
         }
     }
 

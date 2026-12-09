@@ -56,7 +56,7 @@ final class AssetLibraryTests: XCTestCase {
         XCTAssertEqual(filter(.all, .image, .run, "  aZURE "), [first.id])
         XCTAssertEqual(filter(.all, .all, .all, "专题"), [second.id])
         XCTAssertTrue(filter(.trash).isEmpty)
-        XCTAssertEqual(snapshot.entries.first { $0.record.id == first.id }?.title, "Azure 海报（模拟）")
+        XCTAssertEqual(snapshot.entries.first { $0.record.id == first.id }?.title, "Azure 海报", "不再区分模拟（2026-12-09）")
         XCTAssertEqual(AssetLibraryAccess.importDestination(for: initialScope, in: library), .project(a))
         XCTAssertEqual(AssetLibraryAccess.importDestination(for: .all, in: library), .library)
         XCTAssertEqual(AssetLibraryAccess.importDestination(for: .trash, in: library), .library)

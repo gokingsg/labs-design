@@ -26,7 +26,6 @@ struct CanvasBodyHistoryEntry: Identifiable, Sendable {
         default: return definition.flatMap { NodeCatalog.standard.definition($0)?.title } ?? "其他模块"
         }
     }
-    var sourceLabel: String { mock.map { $0 ? "模拟" : "非模拟" } ?? "来源未标注" }
 
     static let definitions = ["m1": "M1", "m2": "M2", "fusion": "image.fusion", "separation": "image.separate", "vectorize": "image.vectorize"]
 }
@@ -184,7 +183,6 @@ struct CanvasBodyHistoryDialog: View {
                 Text(entry.moduleLabel).font(Labs.bodyMedium)
                 Text(Self.time(entry.at)).font(Labs.caption).foregroundStyle(Labs.muted)
                 if entry.item != nil { Text(entry.countLabel).font(Labs.caption).foregroundStyle(Labs.muted) }
-                LabsBadge(text: entry.sourceLabel, tone: entry.mock == false ? .success : .warning)
                 Spacer()
                 if entry.definition != nil, entry.item != nil {
                     LabsButton(title: "恢复", symbol: "plus.rectangle.on.rectangle", kind: .quiet) { restore(entry, history: history) }
@@ -220,7 +218,7 @@ struct CanvasBodyHistoryDialog: View {
                          alignment: .leading, spacing: Labs.radiusM) {
             ForEach(pictures.indices, id: \.self) { index in
                 Button {
-                    preview = .init(images: pictures, index: index, label: entry.sourceLabel, plan: CanvasBodyResult(entry.item).text,
+                    preview = .init(images: pictures, index: index, label: nil, plan: CanvasBodyResult(entry.item).text,
                                     exports: exports, assetSaveContext: context)
                 } label: {
                     VStack(alignment: .leading, spacing: Labs.radiusXS) {

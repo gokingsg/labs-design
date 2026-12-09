@@ -76,11 +76,11 @@ private final class RunBridge: RunObserver, @unchecked Sendable {
     func runnerLog(_ line: String) {}
 }
 
-/// 画布运行：工具栏「模拟试跑」（整图，不调 Alpha）与属性栏「运行本节点」（单节点真实运行，
+/// 画布运行：工具栏「运行整图」（整图真实运行）与属性栏「运行本节点」（单节点真实运行，
 /// 等同网页版节点上的「生成本节点」）。运行器全部在后台任务执行，UI 线程只更新状态。
 @MainActor
 final class CanvasRunController: ObservableObject {
-    enum Activity: Equatable { case simulate, node(String), live }
+    enum Activity: Equatable { case node(String), live }
 
     @Published private(set) var statuses: [String: RunStatus] = [:]
     @Published private(set) var outputs: [String: NodeOutput] = [:]
@@ -135,23 +135,18 @@ final class CanvasRunController: ObservableObject {
                   output: { [weak self] id, output in self?.outputs[id] = output })
     }
 
-    /// engine.js `run`：整图按拓扑序串行，不调用 Alpha，结果一律为模拟。
+    /// 工具栏「运行整图」：按连线顺序真实执行全部节点（调用 Alpha，消耗额度）。
+    /// app 不再提供模拟试跑（用户决定 2026-12-09）。
     @discardableResult
-    func simulate(_ document: GraphDocument) -> Task<Void, Never>? {
-        runGraph(document, mode: .simulate)
-    }
-
-    /// 整图真实执行与模拟共用同一套登记；现有画布工具栏仍只触发模拟。
-    @discardableResult
-    func runGraph(_ document: GraphDocument, mode: RunMode) -> Task<Void, Never>? {
+    func runGraph(_ document: GraphDocument) -> Task<Void, Never>? {
         guard !isRunning, !document.nodes.isEmpty else { return nil }
+        let mode = RunMode.live
         let token = CancellationToken()
         cancellation = token
-        activity = mode == .simulate ? .simulate : .live
+        activity = .live
         statuses = [:]
-        let context = context(live: mode == .live, token: token)
-        didStart(.init(mode: mode == .simulate ? .simulate : .live, nodeID: nil,
-                       document: document, alphaProject: context.projectId))
+        let context = context(live: true, token: token)
+        didStart(.init(mode: .live, nodeID: nil, document: document, alphaProject: context.projectId))
         let observer = bridge()
         let runner = runner
         let resolve = resolveAsset
@@ -164,10 +159,9 @@ final class CanvasRunController: ObservableObject {
                 await Task.yield()
                 guard let self else { return }
                 self.finish(outcome.paramPatches, event: .init(outputs: outcome.outputs, summary: outcome.summary))
-                if mode == .simulate { self.notify(Self.summaryText(outcome.summary)) }
-                else if let error = outcome.summary.error { self.notify(error) }
+                self.notify(Self.summaryText(outcome.summary))
             } catch {
-                self?.failExpansion(error, target: nil, mock: mode == .simulate)
+                self?.failExpansion(error, target: nil, mock: false)
             }
         }
     }
@@ -318,6 +312,6 @@ final class CanvasRunController: ObservableObject {
         var parts = ["\(summary.total) 个节点"]
         if summary.failed > 0 { parts.append("失败 \(summary.failed)") }
         if summary.skipped > 0 { parts.append("跳过 \(summary.skipped)") }
-        return "模拟试跑完成：" + parts.joined(separator: "，") + "（模拟结果，未调用 Alpha）"
+        return "整图运行完成：" + parts.joined(separator: "，")
     }
 }

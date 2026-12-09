@@ -215,8 +215,6 @@ enum CanvasBodyHistoryRestore {
               value["historyId"]?.stringValue == id, value["candidates"]?.arrayValue != nil else { return nil }
         var notes = "历史恢复 · \(id)"
         let mock = value["mock"]?.boolValue == true
-        if mock { notes += " · 模拟回放，仅恢复展示。" }
-        if value["archiveMockKnown"] == false { notes += " · 来源未标注，仅恢复展示。" }
         for warning in params["restoreWarnings"]?.arrayValue ?? [] { if let text = warning.stringValue { notes += "\n\(text)" } }
         return .init(status: .done, notes: notes, mock: mock, result: value, resultType: .image)
     }

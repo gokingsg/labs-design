@@ -49,7 +49,7 @@ struct AssetLibraryEntry: Identifiable, Sendable {
     let owner: AssetLibraryCollection
     let record: AssetRecord
     var id: AssetReference { .init(destination: owner.destination, assetID: record.id) }
-    var title: String { record.mock ? "\(record.name)（模拟）" : record.name }
+    var title: String { record.name }
 
     func workflows() throws -> [String] { try owner.folder?.workflowsReferencing(id) ?? [] }
     func fileURL() throws -> URL { try owner.collection.fileURL(for: record) }

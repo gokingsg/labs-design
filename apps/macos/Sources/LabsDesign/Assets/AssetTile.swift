@@ -34,7 +34,6 @@ struct AssetTile: View {
                 HStack(spacing: Labs.radiusXS) {
                     Text(Self.sourceLabel(record.origin)).font(Labs.caption).foregroundStyle(Labs.muted).lineLimit(1)
                     Spacer(minLength: 0)
-                    if record.mock { LabsBadge(text: "模拟", tone: .warning) }
                 }.frame(height: Labs.rowHeight)
             }
             .padding(Labs.radiusM).frame(maxWidth: .infinity, alignment: .leading)
@@ -45,7 +44,7 @@ struct AssetTile: View {
         }
         .buttonStyle(LabsPlainPressStyle())
         .disabled(atLimit || (image == nil && !selected))
-        .accessibilityLabel([record.name, Self.sourceLabel(record.origin), record.mock ? "模拟" : nil,
+        .accessibilityLabel([record.name, Self.sourceLabel(record.origin), 
                              missing ? "素材文件不可用" : nil].compactMap { $0 }.joined(separator: "，"))
         .accessibilityAddTraits(selected ? .isSelected : [])
         .task(id: LoadKey(record: record, revision: revision, pixels: pixels)) {

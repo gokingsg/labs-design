@@ -67,12 +67,11 @@ struct AppsTaskRecords: View {
             VStack(alignment: .leading, spacing: Labs.radiusXS) {
                 Text(job.app?.label ?? job.name).font(Labs.bodyMedium).foregroundStyle(Labs.ink)
                 let node = job.mode == .node || job.app != nil ? nil : job.nodes.first { $0.id == job.focusNode }?.title
-                let scope = job.app != nil ? "应用运行" : job.mode == .node ? "运行本节点" : job.mode == .simulate ? "模拟试跑" : "运行整图"
+                let scope = job.app != nil ? "应用运行" : job.mode == .node ? "运行本节点" : "运行整图"
                 Text([scope, node].compactMap { $0 }.joined(separator: " · "))
                     .font(Labs.caption).foregroundStyle(Labs.muted)
             }
             Spacer(minLength: 0)
-            if job.mock { LabsBadge(text: "模拟", tone: .warning) }
             LabsBadge(text: job.status.label, tone: tone(job.status))
             VStack(alignment: .trailing, spacing: Labs.radiusXS) {
                 let date = job.createdAt.formatted(.dateTime.year().month().day().hour(.twoDigits(amPM: .omitted))

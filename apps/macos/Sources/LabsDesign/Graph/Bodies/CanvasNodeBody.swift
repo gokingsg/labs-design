@@ -403,11 +403,10 @@ struct CanvasNodeBody: View {
 
     @ViewBuilder private func resultView(_ output: NodeOutput) -> some View {
         let result = CanvasBodyResult(output.result)
-        let badge = output.result?["archiveMockKnown"] == false ? "来源未标注" : CanvasBodyResult.badge(output)
+        // 不再区分模拟与真实结果（用户决定 2026-12-09）：只显示执行状态。
         HStack(spacing: Labs.radiusS) {
             let status = active ? RunStatus.running : output.status
             LabsBadge(text: CanvasRunSection.label(status), tone: CanvasRunSection.tone(status))
-            if let badge { LabsBadge(text: badge, tone: output.mock || badge == "来源未标注" ? .warning : .success) }
         }
         if let notes = output.notes, !notes.isEmpty {
             Text(notes).font(Labs.caption).foregroundStyle(output.status == .error ? Labs.error : Labs.muted)
@@ -417,10 +416,10 @@ struct CanvasNodeBody: View {
             CanvasBodyPresentationResults(bodyModel: self, output: output, result: presentation)
         } else if !result.candidates.isEmpty {
             Text("候选 \(result.candidates.count) 张").font(Labs.caption).foregroundStyle(Labs.muted)
-            pictureGrid(result.candidates, label: "候选图", mockLabel: badge, selectable: !["io.output", "image.separate"].contains(key),
+            pictureGrid(result.candidates, label: "候选图", mockLabel: nil, selectable: !["io.output", "image.separate"].contains(key),
                         plan: result.text, before: beforePicture, allowExport: true)
         } else if !result.images.isEmpty {
-            pictureGrid(result.images, label: "参考图", mockLabel: badge, plan: result.text)
+            pictureGrid(result.images, label: "参考图", mockLabel: nil, plan: result.text)
         }
         if let text = result.text {
             Text(text).font(Labs.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
@@ -466,7 +465,7 @@ struct CanvasNodeBody: View {
                                      selected: choosable ? params["selectedCand"]?.doubleValue.map { Int($0) } : nil,
                                      select: choosable && !running ? { [model, id] in model.selectBodyCandidate(id, index: $0) } : nil,
                                      assetSaveContext: allowExport ? CanvasAssetSaveContext(library: model.library, projectID: model.projectID,
-                                         workflow: model.workflowName, nodeID: id, mock: visibleOutput?.mock ?? (mockLabel == "模拟"),
+                                         workflow: model.workflowName, nodeID: id, mock: visibleOutput?.mock ?? false,
                                          titles: CanvasAssetSaveContext.candidateTitles(visibleOutput?.result)) : nil)
                 } label: {
                     VStack(spacing: Labs.radiusXS) {

@@ -122,7 +122,7 @@ final class A3AssetReferenceTests: XCTestCase {
         model.replaceDraft(graph)
         for target in ["target", nil] as [String?] {
             let task = if let target { model.runs.runNode(target, in: model.document) }
-            else { model.runs.runGraph(model.document, mode: .live) }
+            else { model.runs.runGraph(model.document) }
             await task?.value
             try await waitForFinish(model)
             XCTAssertEqual(model.runs.statuses["target"], .done)
@@ -164,7 +164,7 @@ final class A3AssetReferenceTests: XCTestCase {
         XCTAssertEqual(model.runs.statuses["target"], .error)
         XCTAssertEqual(model.runs.outputs["target"]?.notes, expected)
         model.runs.resolveAsset = nil
-        await model.runs.runGraph(model.document, mode: .live)?.value
+        await model.runs.runGraph(model.document)?.value
         try await waitForFinish(model)
         XCTAssertEqual(model.runs.statuses["target"], .error)
         XCTAssertEqual(model.notice?.text, "参考图「asset:invalid」找不到：项目存储不可用。可在节点里重新选择。")

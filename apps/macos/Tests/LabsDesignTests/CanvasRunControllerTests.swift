@@ -42,15 +42,16 @@ final class CanvasRunControllerTests: XCTestCase {
         XCTAssertFalse(model.runs.isRunning, "运行应在 5 秒内结束")
     }
 
-    func testSimulateMarksEverythingMockAndReports() async throws {
+    /// 工具栏「运行整图」：真实执行全部节点（这里用回放传输层代替网络），不再有模拟试跑（2026-12-09）。
+    func testRunGraphExecutesLiveAndReports() async throws {
         let model = CanvasPageModel(environment: try replayEnvironment())
         let ids = briefToM1(model)
-        model.simulate()
-        XCTAssertEqual(model.runs.activity, .simulate)
+        model.runGraph()
+        XCTAssertEqual(model.runs.activity, .live)
         try await waitIdle(model)
-        XCTAssertEqual(model.runs.statuses[ids.m1], .done, "模块节点模拟结果记为完成（不设待复核）")
-        XCTAssertEqual(model.runs.outputs[ids.m1]?.mock, true, "模拟试跑结果必须标模拟")
-        XCTAssertTrue(model.notice?.text.contains("模拟结果，未调用 Alpha") == true, model.notice?.text ?? "")
+        XCTAssertEqual(model.runs.statuses[ids.m1], .done, model.runs.outputs[ids.m1]?.notes ?? "")
+        XCTAssertTrue(model.notice?.text.hasPrefix("整图运行完成") == true, model.notice?.text ?? "")
+        XCTAssertFalse(model.notice?.text.contains("模拟") == true)
     }
 
     func testRunNodeReplayWritesBackArchivesAndResolvesThumbnails() async throws {
@@ -92,7 +93,7 @@ final class CanvasRunControllerTests: XCTestCase {
     func testDeletingNodeClearsRunState() async throws {
         let model = CanvasPageModel(environment: try replayEnvironment())
         let ids = briefToM1(model)
-        model.simulate()
+        model.runGraph()
         try await waitIdle(model)
         XCTAssertNotNil(model.runs.statuses[ids.m1])
         model.apply(.removeNodes([ids.m1]))
