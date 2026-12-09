@@ -218,6 +218,32 @@ public final class WorkflowRunner {
         public var pushedOutputs: [String: NodeOutput]
     }
 
+    /// 单节点运行前要先补跑的上游，按拓扑序返回（不含本节点）。
+    /// 上游已有可用结果（本次会话的输出或可由参数直接得出）就不再往上追；
+    /// 旁路、不可用节点由执行投影处理，不在这里补跑。用户实测 2026-12-09：不应要求手动按顺序逐个运行。
+    public func upstreamNeedingRun(_ nodeID: String, document: GraphDocument, context: RunContext,
+                                   unavailableNodeIDs: Set<String> = []) -> [String] {
+        guard let planned = try? plan(document: document, mode: .live, unavailableNodeIDs: unavailableNodeIDs) else { return [] }
+        let docNodes = Dictionary(document.nodes.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+        let sources = Dictionary(grouping: planned.edges.filter { $0.source != nil }, by: { $0.target ?? "" }).mapValues { $0.compactMap(\.source) }
+        func usable(_ id: String) -> Bool {
+            if let stored = storedOutput(for: id) { return stored.status != .error }
+            guard let node = docNodes[id] else { return true }
+            return RunnerInputs.synthesize(node: node, registry: registry, context: context,
+                                           nodes: docNodes, edges: document.edges) != nil
+        }
+        var needed: Set<String> = []
+        var queue = sources[nodeID] ?? []
+        var seen: Set<String> = [nodeID]
+        while let id = queue.popLast() {
+            guard seen.insert(id).inserted, let node = docNodes[id], !node.data.bypass,
+                  !planned.unavailable.contains(id), !usable(id) else { continue }
+            needed.insert(id)
+            queue += sources[id] ?? []
+        }
+        return planned.order.filter { needed.contains($0) }
+    }
+
     @discardableResult
     public func runNode(_ nodeID: String, document: GraphDocument, context: RunContext,
                         observer: (any RunObserver)? = nil,

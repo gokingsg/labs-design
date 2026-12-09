@@ -87,15 +87,28 @@ struct CanvasBodyLightbox: View {
         let index: Int
         let label: String?
         let plan: String?
+        /// 与 images 等长；有值的图片可从预览窗口导出原图。
+        var exports: [Export?] = []
+        /// images 前面插入的对照图（如精修前）数量；选用序号不含它们。
+        var offset = 0
+        var selected: Int? = nil
+        /// 非空时预览窗口提供「选用此图」，写回节点的 selectedCand。
+        var select: ((Int?) -> Void)? = nil
     }
+    struct Export { let id: String; let filename: String }
     let selection: Selection
     let history: URL
     @Environment(\.dismiss) private var dismiss
     @State private var index: Int
+    @State private var chosen: Int?
+    @State private var notice: String?
 
     init(selection: Selection, history: URL) {
-        self.selection = selection; self.history = history; _index = State(initialValue: selection.index)
+        self.selection = selection; self.history = history
+        _index = State(initialValue: selection.index); _chosen = State(initialValue: selection.selected)
     }
+
+    private var candidate: Int? { index >= selection.offset ? index - selection.offset : nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: Labs.radiusM) {
@@ -113,6 +126,20 @@ struct CanvasBodyLightbox: View {
                     LabsButton(title: "上一张", symbol: "chevron.left", kind: .quiet) { step(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
                     LabsButton(title: "下一张", symbol: "chevron.right", kind: .quiet) { step(1) }.keyboardShortcut(.rightArrow, modifiers: [])
                 }
+            }
+            HStack(spacing: Labs.radiusS) {
+                if let select = selection.select, let candidate {
+                    let isChosen = chosen == candidate
+                    LabsButton(title: isChosen ? "取消选用" : "选用此图", symbol: isChosen ? "checkmark.circle.fill" : "circle",
+                               kind: isChosen ? .quiet : .primary) {
+                        chosen = isChosen ? nil : candidate
+                        select(chosen)
+                    }
+                }
+                if index < selection.exports.count, let export = selection.exports[index] {
+                    CanvasBodyCandidateExport(history: history, id: export.id, filename: export.filename) { notice = $0 }
+                }
+                if let notice { Text(notice).font(Labs.caption).foregroundStyle(Labs.muted).lineLimit(2) }
             }
             if let plan = selection.plan {
                 ScrollView { Text(plan).font(Labs.body).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }

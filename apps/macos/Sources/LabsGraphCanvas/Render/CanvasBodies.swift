@@ -18,9 +18,20 @@ final class CanvasBodyHost: NSView {
     @available(*, unavailable)
     required init?(coder: NSCoder) { nil }
 
+    /// 自行缩放的节点体（CanvasScaledBody）用视图坐标；其它节点体用画布坐标，由边界缩放。
+    private var scale: CGFloat = 1
+
     func place(in rect: CGRect, canvasSize: CGSize) {
         if frame != rect { frame = rect }
-        if bounds.size != canvasSize { setBoundsSize(canvasSize) }
+        if let scaled = body as? CanvasScaledBody {
+            let next = canvasSize.width > 0 ? rect.width / canvasSize.width : 1
+            if bounds.size != rect.size { setBoundsSize(rect.size) }
+            if body.frame != bounds { body.frame = bounds }
+            scaled.canvasLayout(size: canvasSize, scale: next)
+            if next != scale { scale = next; applyOcclusion() }
+        } else if bounds.size != canvasSize {
+            setBoundsSize(canvasSize)
+        }
         if body.frame != bounds { body.frame = bounds }
         if let mask = layer?.mask, mask.frame != bounds {
             CATransaction.begin()
@@ -30,9 +41,21 @@ final class CanvasBodyHost: NSView {
         }
     }
 
+    /// 遮挡区域按画布坐标给出（相对节点体左上角）。
     func setOcclusion(_ path: CGPath?) {
         occlusion = path
-        guard let path else { layer?.mask = nil; return }
+        applyOcclusion()
+    }
+
+    private var displayedOcclusion: CGPath? {
+        guard let occlusion else { return nil }
+        guard scale != 1 else { return occlusion }
+        var transform = CGAffineTransform(scaleX: scale, y: scale)
+        return occlusion.copy(using: &transform)
+    }
+
+    private func applyOcclusion() {
+        guard let path = displayedOcclusion else { layer?.mask = nil; return }
         wantsLayer = true
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -44,7 +67,7 @@ final class CanvasBodyHost: NSView {
     }
 
     override func hitTest(_ point: NSPoint) -> NSView? {
-        guard acceptsInput, occlusion?.contains(convert(point, from: superview)) != false else { return nil }
+        guard acceptsInput, displayedOcclusion?.contains(convert(point, from: superview)) != false else { return nil }
         // 节点体的空白区域仍应选中节点，不吞掉画布的鼠标事件。
         let hit = super.hitTest(point)
         return hit === self ? nil : hit

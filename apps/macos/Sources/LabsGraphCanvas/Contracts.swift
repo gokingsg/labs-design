@@ -23,6 +23,13 @@ public protocol GraphCanvasDelegate: AnyObject {
     func canvas(_ view: GraphCanvasView, edgeSelectionChanged id: String?)
 }
 
+/// 节点体自己按画布缩放排版（例如 SwiftUI 用 scaleEffect），画布不再缩放它的边界。
+/// NSHostingView 放在缩放边界里绘制正确，但点击坐标不随缩放换算，缩放不是 100% 时按钮点不中
+/// （PC12 实测，2026-12-09）。size 为画布坐标尺寸，scale 为当前缩放。
+public protocol CanvasScaledBody: NSView {
+    func canvasLayout(size: CGSize, scale: CGFloat)
+}
+
 extension GraphCanvasDelegate {
     public func canvas(_ view: GraphCanvasView, selectionChanged ids: Set<String>) {}
     public func canvas(_ view: GraphCanvasView, bodyViewFor node: GraphNode) -> NSView? { nil }

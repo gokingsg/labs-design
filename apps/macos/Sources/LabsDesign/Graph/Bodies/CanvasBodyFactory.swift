@@ -1,4 +1,5 @@
 import AppKit
+import LabsGraphCanvas
 import LabsGraphCore
 import SwiftUI
 
@@ -6,10 +7,7 @@ import SwiftUI
 enum CanvasBodyFactory {
     static func make(for node: GraphNode, model: CanvasPageModel) -> NSView? {
         guard let def = NodeCatalog.standard.definition(node.data.defId), mounts(def) else { return nil }
-        let host = NSHostingView(rootView: CanvasNodeBody(model: model, id: node.id, definition: def))
-        // PC02 控制尺寸与缩放，不向画布宿主安装 SwiftUI 理想尺寸约束。
-        host.sizingOptions = []
-        return host
+        return CanvasScaledHostingView(CanvasNodeBody(model: model, id: node.id, definition: def))
     }
 
     static func mounts(_ def: NodeDefinition) -> Bool {
@@ -133,3 +131,48 @@ struct CanvasBodyText: View {
         .onDisappear { Task { @MainActor in edits.flush(field) } }
     }
 }
+
+/// 节点体按画布坐标排版，再用 scaleEffect 缩到当前缩放；SwiftUI 的点击判定随之换算。
+/// 不能交给 NSView 边界缩放：那样绘制正确但点击坐标不缩放（PC12 实测，2026-12-09）。
+final class CanvasBodyScale: ObservableObject {
+    @Published var size: CGSize = .zero
+    @Published var scale: CGFloat = 1
+}
+
+struct CanvasScaledBodyRoot<Content: View>: View {
+    @ObservedObject var layout: CanvasBodyScale
+    let content: Content
+
+    var body: some View {
+        content
+            .frame(width: layout.size.width, height: layout.size.height, alignment: .topLeading)
+            .scaleEffect(layout.scale, anchor: .topLeading)
+            .frame(width: layout.size.width * layout.scale, height: layout.size.height * layout.scale, alignment: .topLeading)
+    }
+}
+
+final class CanvasScaledHostingView<Content: View>: NSHostingView<CanvasScaledBodyRoot<Content>>, CanvasScaledBody {
+    private let layout: CanvasBodyScale
+
+    init(_ content: Content) {
+        let layout = CanvasBodyScale()
+        self.layout = layout
+        super.init(rootView: CanvasScaledBodyRoot(layout: layout, content: content))
+        // PC02 控制尺寸与缩放，不向画布宿主安装 SwiftUI 理想尺寸约束。
+        sizingOptions = []
+    }
+
+    @available(*, unavailable)
+    required init(rootView: CanvasScaledBodyRoot<Content>) { fatalError("用 init(_:) 构造") }
+
+    @available(*, unavailable)
+    required init?(coder: NSCoder) { nil }
+
+    func canvasLayout(size: CGSize, scale: CGFloat) {
+        if layout.size != size { layout.size = size }
+        if layout.scale != scale { layout.scale = scale }
+    }
+}
+
+/// 画布上的节点体宿主（测试按此类型查找）。
+typealias CanvasNodeBodyHost = CanvasScaledHostingView<CanvasNodeBody>

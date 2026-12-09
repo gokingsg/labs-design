@@ -251,7 +251,7 @@ struct CanvasBodyCandidateExport: View {
     let report: (String) -> Void
 
     var body: some View {
-        LabsButton(title: "导出图像", kind: .quiet) {
+        LabsButton(title: "导出原图", symbol: "square.and.arrow.down", kind: .secondary) {
             do { try CanvasBodyExport(history: history, id: id, filename: filename, kind: .image).choose(report: report) }
             catch { report(error.localizedDescription) }
         }

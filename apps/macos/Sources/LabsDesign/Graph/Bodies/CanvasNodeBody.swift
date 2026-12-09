@@ -429,30 +429,50 @@ struct CanvasNodeBody: View {
     func pictureGrid(_ pictures: [CanvasBodyPicture], label: String, mockLabel: String?, selectable: Bool = false,
                      plan: String? = nil, before: CanvasBodyPicture? = nil, allowExport: Bool = false) -> some View {
         let images = before.map { [$0] } ?? []
-        return LazyVGrid(columns: [GridItem(.adaptive(minimum: Labs.listRowHeight + Labs.gridGap, maximum: Labs.coverHeight), spacing: Labs.radiusS)],
+        let choosable = selectable && pictures.count > 1
+        let large = selectable || allowExport
+        // 网页版：图片右上角勾选即「选用」并流向下游；导出放在点开后的预览窗口里。
+        let exports: [CanvasBodyLightbox.Export?] = images.map { _ in nil } + pictures.map { picture in
+            guard allowExport, case let .reference(reference) = picture.source,
+                  let parts = CanvasBodyArchiveFile.parts(reference) else { return nil }
+            return CanvasBodyLightbox.Export(id: parts.id, filename: parts.name)
+        }
+        let minimum = large ? Labs.nodeCandidateMinimumWidth : Labs.listRowHeight + Labs.gridGap
+        return LazyVGrid(columns: [GridItem(.adaptive(minimum: minimum), spacing: Labs.radiusS)],
                          alignment: .leading, spacing: Labs.radiusS) {
             ForEach(pictures.indices, id: \.self) { index in
                 let selected = params["selectedCand"] == .number(Double(index))
-                VStack(alignment: .leading, spacing: Labs.radiusXS) {
-                    Button {
-                        lightbox = .init(images: images + pictures, index: index + images.count, label: mockLabel, plan: plan)
-                    } label: {
-                        VStack(spacing: Labs.radiusXS) {
-                            CanvasBodyThumbnail(picture: pictures[index], history: history, height: Labs.nodeThumbnailHeight)
-                            Text(pictures[index].title).font(Labs.micro).lineLimit(1)
-                        }
-                    }.buttonStyle(LabsPlainPressStyle()).accessibilityLabel("放大\(label) \(index + 1)")
-                    if selectable && pictures.count > 1 {
-                        LabsButton(title: selected ? "已选用" : "选用", kind: .quiet) {
-                            model.selectBodyCandidate(id, index: selected ? nil : index)
-                        }.disabled(running)
-                    }
-                    if allowExport, case let .reference(reference) = pictures[index].source,
-                       let parts = CanvasBodyArchiveFile.parts(reference) {
-                        CanvasBodyCandidateExport(history: history, id: parts.id, filename: parts.name) { model.showNotice($0) }
+                Button {
+                    lightbox = .init(images: images + pictures, index: index + images.count, label: mockLabel, plan: plan,
+                                     exports: exports, offset: images.count,
+                                     selected: choosable ? params["selectedCand"]?.doubleValue.map { Int($0) } : nil,
+                                     select: choosable && !running ? { [model, id] in model.selectBodyCandidate(id, index: $0) } : nil)
+                } label: {
+                    VStack(spacing: Labs.radiusXS) {
+                        CanvasBodyThumbnail(picture: pictures[index], history: history,
+                                            height: large ? Labs.nodeCandidateHeight : Labs.nodeThumbnailHeight)
+                            .frame(maxWidth: .infinity)
+                            .overlay(RoundedRectangle(cornerRadius: Labs.radiusS)
+                                .stroke(selected ? Labs.link : Labs.clear, lineWidth: Labs.nodeCandidateSelectedStroke))
+                        Text(pictures[index].title).font(Labs.micro).lineLimit(1)
                     }
                 }
-                .background(selected ? Labs.accentSoft : Labs.clear, in: RoundedRectangle(cornerRadius: Labs.radiusS))
+                .buttonStyle(LabsPlainPressStyle()).accessibilityLabel("放大\(label) \(index + 1)")
+                .overlay(alignment: .topTrailing) {
+                    if choosable {
+                        Button { model.selectBodyCandidate(id, index: selected ? nil : index) } label: {
+                            Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                                .font(Labs.nodeCandidateCheck)
+                                .foregroundStyle(selected ? Labs.link : Labs.muted)
+                                .frame(width: Labs.nodeCandidateCheckSize, height: Labs.nodeCandidateCheckSize)
+                                .background(Labs.paper, in: Circle())
+                        }
+                        .buttonStyle(LabsPlainPressStyle()).disabled(running)
+                        .padding(Labs.radiusXS)
+                        .help(selected ? "取消选用" : "选用此图，传给下游节点")
+                        .accessibilityLabel(selected ? "取消选用\(label) \(index + 1)" : "选用\(label) \(index + 1)")
+                    }
+                }
             }
         }
     }

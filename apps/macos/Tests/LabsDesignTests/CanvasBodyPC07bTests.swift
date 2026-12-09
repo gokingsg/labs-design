@@ -143,7 +143,7 @@ final class CanvasBodyPC07bTests: XCTestCase {
         }
         XCTAssertTrue(model.apply(.addNodes(nodes)))
         func mounted(_ root: NSView) -> [String] {
-            if let host = root as? NSHostingView<CanvasNodeBody> { return [host.rootView.id] }
+            if let host = root as? CanvasNodeBodyHost { return [host.rootView.content.id] }
             return root.subviews.flatMap { mounted($0) }
         }
         XCTAssertEqual(Set(mounted(view)), Set(nodes.map(\.id)))

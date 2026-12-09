@@ -156,7 +156,7 @@ final class CanvasRunController: ObservableObject {
         }
     }
 
-    /// 单节点真实运行（网页版「生成本节点」）。
+    /// 单节点真实运行（网页版「生成本节点」）；缺结果的上游先自动补跑。
     @discardableResult
     func runNode(_ id: String, in document: GraphDocument) -> Task<Void, Never>? {
         guard !isRunning, document.nodes.contains(where: { $0.id == id }) else { return nil }
@@ -167,29 +167,50 @@ final class CanvasRunController: ObservableObject {
         didStart(.init(mode: .node, nodeID: id, document: document, alphaProject: context.projectId))
         let observer = bridge()
         let runner = runner
+        let titles = Dictionary(document.nodes.map { node in
+            (node.id, NodeCatalog.standard.definition(node.data.defId)?.title ?? node.data.defId)
+        }, uniquingKeysWith: { first, _ in first })
         return Task { [weak self] in
-            let result = await Task.detached {
-                await runner.runNode(id, document: document, context: context, observer: observer)
+            // 先补跑还没有可用结果的上游（按拓扑序），再跑本节点；任一上游失败就停在那里。
+            let steps = await Task.detached { () -> [(String, WorkflowRunner.SingleNodeRunResult)] in
+                var done: [(String, WorkflowRunner.SingleNodeRunResult)] = []
+                for step in runner.upstreamNeedingRun(id, document: document, context: context) + [id] {
+                    if token.isCancelled { break }
+                    let result = await runner.runNode(step, document: document, context: context, observer: observer)
+                    done.append((step, result))
+                    if step != id, result.output.status == .error { break }
+                }
+                return done
             }.value
             await Task.yield()
             guard let self else { return }
-            // 运行器只对单节点回报状态，直达下游输出节点的推送在这里补上。
-            for (target, output) in result.pushedOutputs {
-                self.outputs[target] = output
-                self.statuses[target] = output.status
+            var outputs: [String: NodeOutput] = [:]
+            var patches: [String: [String: JSONValue?]] = [:]
+            for (step, result) in steps {
+                // 运行器只对单节点回报状态，直达下游输出节点的推送在这里补上。
+                for (target, output) in result.pushedOutputs {
+                    self.outputs[target] = output
+                    self.statuses[target] = output.status
+                    outputs[target] = output
+                }
+                self.outputs[step] = result.output
+                self.statuses[step] = result.output.status
+                outputs[step] = result.output
+                if !result.paramPatch.isEmpty { patches[step] = result.paramPatch }
             }
-            self.outputs[id] = result.output
-            self.statuses[id] = result.output.status
-            let failed = result.output.status == .error
-            let summary = RunSummary(ok: !failed, total: 1, failed: failed ? 1 : 0,
-                                     review: result.output.status == .review ? 1 : 0,
-                                     skipped: result.output.status == .skipped ? 1 : 0,
-                                     cancelled: token.isCancelled, error: failed ? result.output.notes : nil)
-            var outputs = result.pushedOutputs
-            outputs[id] = result.output
-            self.finish(result.paramPatch.isEmpty ? [:] : [id: result.paramPatch],
-                        event: .init(outputs: outputs, summary: summary))
-            if failed, let notes = result.output.notes { self.notify(notes) }
+            let results = steps.map(\.1.output)
+            let failedStep = steps.first { $0.1.output.status == .error }
+            var error = failedStep?.1.output.notes
+            if let failedStep, failedStep.0 != id {
+                error = "上游节点「\(titles[failedStep.0] ?? failedStep.0)」运行失败：" + (error ?? "未知错误")
+            }
+            let summary = RunSummary(ok: failedStep == nil, total: steps.count,
+                                     failed: results.filter { $0.status == .error }.count,
+                                     review: results.filter { $0.status == .review }.count,
+                                     skipped: results.filter { $0.status == .skipped }.count,
+                                     cancelled: token.isCancelled, error: error)
+            self.finish(patches, event: .init(outputs: outputs, summary: summary))
+            if let error { self.notify(error) }
         }
     }
 

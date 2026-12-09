@@ -41,8 +41,8 @@ final class CanvasAnatomyBodyTests: XCTestCase {
             XCTAssertNil(node.height)
         }
 
-        let hosts = collect(canvas, NSHostingView<CanvasNodeBody>.self)
-        let editor = try XCTUnwrap(collect(try XCTUnwrap(hosts.first { $0.rootView.id == brief.id }), NSTextView.self).first)
+        let hosts = collect(canvas, CanvasNodeBodyHost.self)
+        let editor = try XCTUnwrap(collect(try XCTUnwrap(hosts.first { $0.rootView.content.id == brief.id }), NSTextView.self).first)
         XCTAssertTrue(window.makeFirstResponder(editor))
         editor.setSelectedRange(NSRange(location: editor.string.utf16.count, length: 0))
         let key = try XCTUnwrap(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [], timestamp: 0,
@@ -55,8 +55,8 @@ final class CanvasAnatomyBodyTests: XCTestCase {
         _ = window.makeFirstResponder(canvas)
         try snapshot(canvas, "01-三节点-未运行")
 
-        let body = try XCTUnwrap(hosts.first { $0.rootView.id == m1.id })
-        XCTAssertEqual(body.rootView.generateTitle, "生成本节点")
+        let body = try XCTUnwrap(hosts.first { $0.rootView.content.id == m1.id })
+        XCTAssertEqual(body.rootView.content.generateTitle, "生成本节点")
         let y = body.isFlipped ? body.bounds.maxY - Labs.controlHeight / 2 : body.bounds.minY + Labs.controlHeight / 2
         let location = body.convert(CGPoint(x: body.bounds.maxX - 58, y: y), to: nil)
         for type in [NSEvent.EventType.leftMouseDown, .leftMouseUp] {
@@ -67,7 +67,7 @@ final class CanvasAnatomyBodyTests: XCTestCase {
         XCTAssertEqual(model.runs.activity, .node(m1.id), "在右下操作栏点击运行")
         for _ in 0..<500 where model.runs.isRunning { try await Task.sleep(for: .milliseconds(10)) }
         XCTAssertEqual(model.runs.outputs[m1.id]?.mock, true)
-        XCTAssertEqual(CanvasBodyResult(body.rootView.visibleOutput?.result).candidates.count, 2)
+        XCTAssertEqual(CanvasBodyResult(body.rootView.content.visibleOutput?.result).candidates.count, 2)
         XCTAssertEqual(model.runs.outputs[out.id]?.mock, true)
         canvas.runState = model.runs.statuses
         try await settle(canvas, delay: 350)

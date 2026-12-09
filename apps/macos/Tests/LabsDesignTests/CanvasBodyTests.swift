@@ -35,8 +35,8 @@ final class CanvasBodyTests: XCTestCase {
         return value
     }
 
-    private func hosts(in view: NSView) -> [NSHostingView<CanvasNodeBody>] {
-        collect(view, as: NSHostingView<CanvasNodeBody>.self)
+    private func hosts(in view: NSView) -> [CanvasNodeBodyHost] {
+        collect(view, as: CanvasNodeBodyHost.self)
     }
 
     private func collect<T: NSView>(_ view: NSView, as type: T.Type) -> [T] {
@@ -65,11 +65,11 @@ final class CanvasBodyTests: XCTestCase {
             node(def, def, Double(i % 5) * 420 + 10, Double(i / 5) * 380 + 10, height: 340)
         }
         model.apply(.addNodes(nodes))
-        XCTAssertEqual(Set(hosts(in: canvas).map { $0.rootView.id }), Set(defs))
+        XCTAssertEqual(Set(hosts(in: canvas).map { $0.rootView.content.id }), Set(defs))
         canvas.setZoom(0.49, anchor: canvas.bounds.origin)
         XCTAssertTrue(hosts(in: canvas).isEmpty)
         canvas.setZoom(0.5, anchor: canvas.bounds.origin)
-        XCTAssertEqual(Set(hosts(in: canvas).map { $0.rootView.id }), Set(defs))
+        XCTAssertEqual(Set(hosts(in: canvas).map { $0.rootView.content.id }), Set(defs))
     }
 
     func testBriefNativeTypingDeleteSpaceAndUndoStayInEditor() async throws {
@@ -154,8 +154,8 @@ final class CanvasBodyTests: XCTestCase {
           .connect(GraphEdge(id: "e2", source: "m1", sourceHandle: "candidates", target: "out", targetHandle: "result"))]))
         try await settle(canvas)
         try snapshot(canvas, "01-三节点-未运行")
-        let m1Host = try XCTUnwrap(hosts(in: canvas).first { $0.rootView.id == "m1" })
-        let body = m1Host.rootView
+        let m1Host = try XCTUnwrap(hosts(in: canvas).first { $0.rootView.content.id == "m1" })
+        let body = m1Host.rootView.content
         XCTAssertEqual(body.generateTitle, "生成本节点")
         canvas.setSelection(nodes: [brief.id])
         let y = m1Host.isFlipped ? m1Host.bounds.maxY - Labs.controlHeight / 2 : m1Host.bounds.minY + Labs.controlHeight / 2
@@ -180,7 +180,7 @@ final class CanvasBodyTests: XCTestCase {
         XCTAssertEqual(CanvasBodyResult.badge(result), "模拟")
         let candidates = CanvasBodyResult(result.result).candidates
         XCTAssertEqual(candidates.count, 2)
-        let terminal = try XCTUnwrap(hosts(in: canvas).first { $0.rootView.id == "out" }).rootView
+        let terminal = try XCTUnwrap(hosts(in: canvas).first { $0.rootView.content.id == "out" }).rootView.content
         XCTAssertEqual(terminal.visibleOutput?.mock, true)
         XCTAssertEqual(CanvasBodyResult(terminal.visibleOutput?.result).candidates.count, candidates.count)
         try await settle(canvas, ms: 350)
@@ -254,7 +254,7 @@ final class CanvasBodyTests: XCTestCase {
         try await settle(canvas)
         var count = hosts(in: canvas).count
         var turnover = 0
-        var previous = Set(hosts(in: canvas).map { $0.rootView.id })
+        var previous = Set(hosts(in: canvas).map { $0.rootView.content.id })
         let bitmap = try XCTUnwrap(canvas.bitmapImageRepForCachingDisplay(in: canvas.bounds))
         var samples: [(Double, Double)] = []
         for frame in 0..<130 {
@@ -265,7 +265,7 @@ final class CanvasBodyTests: XCTestCase {
             let mounted = DispatchTime.now().uptimeNanoseconds
             canvas.cacheDisplay(in: canvas.bounds, to: bitmap)
             let end = DispatchTime.now().uptimeNanoseconds
-            let visible = Set(hosts(in: canvas).map { $0.rootView.id })
+            let visible = Set(hosts(in: canvas).map { $0.rootView.content.id })
             count = max(count, visible.count)
             turnover += visible.symmetricDifference(previous).count
             previous = visible

@@ -40,6 +40,11 @@ enum Labs {
     static let nodePreviewMinimumHeight: CGFloat = 120
     static let nodePromptMinimumHeight: CGFloat = 144
     static let nodeThumbnailHeight: CGFloat = 88
+    /// 候选图在节点内的预览：用户实测 88 太小（2026-12-09），按两列宽图排版。
+    static let nodeCandidateHeight: CGFloat = 150
+    static let nodeCandidateMinimumWidth: CGFloat = 150
+    static let nodeCandidateCheckSize: CGFloat = 22
+    static let nodeCandidateSelectedStroke: CGFloat = 2
     static let controlHeight: CGFloat = 32
     static let rowHeight: CGFloat = 30
     static let listRowHeight: CGFloat = 48
@@ -65,6 +70,8 @@ enum Labs {
     static let caption = font(12)
     static let micro = font(11)
     static let groupLabel = font(11, .medium)
+    /// 候选图右上角的选用勾。
+    static let nodeCandidateCheck = font(17, .medium)
 }
 
 extension Color {
