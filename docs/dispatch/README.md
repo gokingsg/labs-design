@@ -115,3 +115,11 @@ PC05b 返工时为「隔离钥匙串」把测试进程的 `HOME` 改到 worktree
 | PC13 节点外观与连线对齐 Weavy | gpt-6.2-sol（反馈 1 轮：输出端口样式、旧几何断言授权；勿用 TMPDIR 改测试路径） | `LabsGraphCanvas/**`、`Bodies/**`、`GraphEditor` 建线规则、`WorkflowRunner` 错误连线拦截 | 与 PC07b 同改 `Bodies/`，PC07b 合入后派 |
 
 **额度回退（用户 2026-12-08 指示）**：`ais-switch` 额度用完时，改用 `seawork` 的 `pro`：`scripts/dispatch-pi.sh <任务号> pro seawork`；中断的会话用 `pi -p --provider seawork --model pro --session <会话文件>` 续接。先看日志确认是额度错误再切换。`pro` 无思考模式，单次输出约 32K。
+
+## 第 4 批：项目文件夹与素材（2026-12-09，docs/20）
+
+A0 契约由集成负责人完成（`426bd38`：`LabsProjectStore` target、数据结构、统一保存接口、docs/04 §11）。
+
+| 任务 | 模型 | 写作用域要点 | 顺序 |
+|---|---|---|---|
+| A1 项目文件夹与素材存储 | gpt-6.2-sol | `Sources/LabsProjectStore/**`（不含 Contracts.swift）、新增测试、证据 | 先行；A2–A7 依赖它 |
