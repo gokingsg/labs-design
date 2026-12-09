@@ -1,3 +1,4 @@
+import LabsProjectStore
 import SwiftUI
 
 // MARK: - 我的项目
@@ -6,7 +7,14 @@ struct ProjectsPage: View {
     @EnvironmentObject private var store: WorkspaceStore
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var library: ProjectLibrary
+    @Environment(\.legacyMigrationSource) private var legacySource
     @StateObject private var actions = ProjectActions()
+    @StateObject private var migration = LegacyMigrationModel()
+    var chooseMigrationParent: ((URL?) -> URL?)? = nil
+
+    private var unbound: [Project] {
+        store.isSample ? [] : store.projects.filter { $0.folderStatus == .unbound }
+    }
 
     private var filtered: [Project] {
         let key = model.search.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -18,6 +26,16 @@ struct ProjectsPage: View {
         PageContainer {
             LabsToolbar(title: "我的项目", subtitle: "\(store.projects.count) 个项目 · \(store.sourceLabel)") {
                 LabsTextField(placeholder: "搜索项目", text: $model.search).frame(width: Labs.searchWidth)
+                if unbound.count > 1, let source = legacySource {
+                    LabsButton(title: "全部迁入…", symbol: "folder.badge.plus") {
+                        let projects = unbound
+                        let suggested = library.locations?.defaultParent
+                        let parent = if let chooseMigrationParent { chooseMigrationParent(suggested) }
+                        else { ProjectDirectoryPanel.choose(title: "选择全部项目的上级目录", parent: suggested, canCreate: true) }
+                        guard let parent else { return }
+                        Task { await migration.migrateAll(projects, under: parent, library: library, source: source) }
+                    }.disabled(migration.busy || !library.isAvailable)
+                }
                 LabsButton(title: "打开项目文件夹", symbol: "folder") { actions.chooseProject(library: library, model: model) }
                     .disabled(!library.isAvailable)
                 LabsButton(title: "新建项目", symbol: "plus", kind: .primary) { model.showNewProject = true }
@@ -25,6 +43,9 @@ struct ProjectsPage: View {
         } content: {
             ScrollView {
                 VStack(alignment: .leading, spacing: 28) {
+                    if let notice = migration.notice {
+                        LegacyMigrationBanner(notice: notice, dismiss: migration.clear)
+                    }
                     if let problem = library.problem { LabsHint(text: problem) }
                     if store.isSample {
                         LabsHint(text: "当前为示例项目，仅用于界面演示。", symbol: "info.circle")
