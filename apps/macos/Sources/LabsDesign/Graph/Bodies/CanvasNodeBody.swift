@@ -109,7 +109,11 @@ struct CanvasNodeBody: View {
     private var content: some View {
         VStack(alignment: .leading, spacing: Labs.radiusM) {
             if canGenerate || key == "io.output" { preview }
-            else if let output = visibleOutput { resultView(output) }
+            else if let output = visibleOutput {
+                VStack(alignment: .leading, spacing: Labs.radiusS) { resultView(output) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .overlay(alignment: .topTrailing) { statusDot(output) }
+            }
             inputs.disabled(active)
         }.frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -130,6 +134,17 @@ struct CanvasNodeBody: View {
         .padding(Labs.radiusM)
         .frame(minHeight: Labs.nodePreviewMinimumHeight)
         .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusXS))
+        .overlay(alignment: .topTrailing) { visibleOutput.map { statusDot($0).padding(Labs.radiusS) } }
+    }
+
+    /// 执行状态只用数据框右上角的小点表示；标题下已有「已完成」等文字，框内不再重复（2026-12-09）。
+    static func dotStatus(_ output: NodeOutput, active: Bool) -> RunStatus { active ? .running : output.status }
+    private func statusDot(_ output: NodeOutput) -> some View {
+        let status = Self.dotStatus(output, active: active)
+        return Circle().fill(LabsBadge.color(CanvasRunSection.tone(status)))
+            .frame(width: Labs.statusDot, height: Labs.statusDot)
+            .help(CanvasRunSection.label(status))
+            .accessibilityLabel("运行状态：\(CanvasRunSection.label(status))")
     }
 
     private var emptyPreviewText: String {
@@ -401,18 +416,23 @@ struct CanvasNodeBody: View {
         return output
     }
 
+    /// 运行中只显示「运行中」：上一次的说明（含失败原因）属于上一次运行，不能和运行中同时出现。
+    static func shownNotes(_ output: NodeOutput, active: Bool) -> String? {
+        guard !active, let notes = output.notes, !notes.isEmpty else { return nil }
+        return notes
+    }
+    /// 运行中仍保留上一次成功的结果作参照；上一次失败则不显示任何旧内容。
+    static func showsPreviousResult(_ output: NodeOutput, active: Bool) -> Bool { !(active && output.status == .error) }
+
     @ViewBuilder private func resultView(_ output: NodeOutput) -> some View {
         let result = CanvasBodyResult(output.result)
-        // 不再区分模拟与真实结果（用户决定 2026-12-09）：只显示执行状态。
-        HStack(spacing: Labs.radiusS) {
-            let status = active ? RunStatus.running : output.status
-            LabsBadge(text: CanvasRunSection.label(status), tone: CanvasRunSection.tone(status))
-        }
-        if let notes = output.notes, !notes.isEmpty {
+        if let notes = Self.shownNotes(output, active: active) {
             Text(notes).font(Labs.caption).foregroundStyle(output.status == .error ? Labs.error : Labs.muted)
                 .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
+                .padding(.trailing, Labs.statusDot + Labs.radiusS) // 让出右上角状态点
         }
-        if let presentation = output.result, presentation["type"] == "slideStyle" || presentation["type"] == "deck" {
+        if !Self.showsPreviousResult(output, active: active) { EmptyView() }
+        else if let presentation = output.result, presentation["type"] == "slideStyle" || presentation["type"] == "deck" {
             CanvasBodyPresentationResults(bodyModel: self, output: output, result: presentation)
         } else if !result.candidates.isEmpty {
             Text("候选 \(result.candidates.count) 张").font(Labs.caption).foregroundStyle(Labs.muted)

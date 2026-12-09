@@ -20,7 +20,10 @@ struct CanvasRunSection: View {
                 Text("运行").font(Labs.bodyMedium).accessibilityAddTraits(.isHeader)
                 if isAlpha && !node.data.bypass { runControl }
                 if let status { badges(status) }
-                if let output { CanvasRunResult(output: output, history: model.runs.environment.historyDirectory) }
+                // 运行中不显示上一次的失败原因（与「运行中」矛盾）。
+                if let output, !(CanvasNodeBody.isActive(node.id, runs: model.runs) && output.status == .error) {
+                    CanvasRunResult(output: output, history: model.runs.environment.historyDirectory)
+                }
             }
         }
     }
