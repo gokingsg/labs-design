@@ -3,6 +3,7 @@ import SwiftUI
 struct RootView: View {
     @EnvironmentObject private var store: WorkspaceStore
     @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var library: ProjectLibrary
     @Environment(\.accessibilityReduceMotion) private var reduced
     /// 专业画布的图与运行状态随窗口存活：切换侧栏不丢图，运行中离开页面结果仍会落回（集成修正，2026-12-08）。
     /// 草稿落盘仍归 PC08，退出应用后不保留。
@@ -28,7 +29,10 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
-        .onAppear { if onCanvas { canvasResident = true } }
+        .onAppear {
+            canvasModel.attach(library: library)
+            if onCanvas { canvasResident = true }
+        }
         .onChange(of: model.route) { old, new in
             if new == .canvas { canvasResident = true }
             // 隐藏的画布不能留着键盘焦点，否则在别的页面按删除键会删节点。

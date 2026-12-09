@@ -1,6 +1,7 @@
 import AppKit
 import LabsGraphCore
 import LabsGraphRunner
+import LabsProjectStore
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -75,6 +76,10 @@ final class CanvasProjectSession: ObservableObject {
     private(set) var loadNotice: String?
 
     private let files: CanvasDraftFiles?
+    /// 已绑定文件夹的项目（A2）：画布与运行归档写进项目文件夹；nil 时沿用数据目录。
+    private let folders: (String) -> ProjectFolder?
+    private(set) var folder: ProjectFolder?
+    let workflow = CanvasProjectFolderBridge.defaultWorkflow
     private var writeBlock: String?
     private var jobID: String?
     private var pendingSave: Task<Void, Never>?
@@ -100,22 +105,15 @@ final class CanvasProjectSession: ObservableObject {
         }()
     }
 
-    init(projectID: String?, files: CanvasDraftFiles?, jobs: CanvasJobs, environment: CanvasRunEnvironment) {
+    init(projectID: String?, files: CanvasDraftFiles?, jobs: CanvasJobs, environment: CanvasRunEnvironment,
+         folders: @escaping (String) -> ProjectFolder? = { _ in nil }) {
         self.projectID = projectID
         self.files = files
+        self.folders = folders
         runs = CanvasRunController(environment: environment)
-        var loaded = CanvasDraftFiles.Loaded()
-        var block: String?
-        do { if let files { loaded = try files.load(projectID) } }
-        catch {
-            block = error.localizedDescription
-            loaded.notice = "无法打开草稿：\(error.localizedDescription) 原文件未改动。"
-        }
+        editor = CanvasProjectEditor()
+        let loaded = load()
         editor = CanvasProjectEditor(loaded.document)
-        loadNotice = loaded.notice
-        writeBlock = block
-        if let block { saveStatus = .failure(block) }
-        else if let stamp = loaded.savedAt { saveStatus = .saved(stamp) }
 
         runs.didStart = { [weak self] event in
             self?.jobID = jobs.start(event, project: projectID, history: environment.historyDirectory)
@@ -124,34 +122,59 @@ final class CanvasProjectSession: ObservableObject {
             guard let id = self?.jobID else { return }
             self?.jobID = nil
             jobs.finish(id, event)
+            if let record = jobs.record(id) { self?.archive(record, history: environment.historyDirectory) }
         }
         runs.applyPatches = { [weak self] in self?.applyRunPatches($0) }
     }
 
+    /// 选定存放位置并读取草稿：项目文件夹里有这张画布就读它；否则读数据目录里的旧草稿（下次保存写进项目文件夹）。
+    private func load() -> CanvasDraftFiles.Loaded {
+        var loaded = CanvasDraftFiles.Loaded()
+        var block: String?
+        folder = projectID.flatMap(folders)
+        do {
+            if let folder, let stored = try CanvasProjectFolderBridge.load(workflow, from: folder) { loaded = stored }
+            else if let files { loaded = try files.load(projectID) }
+        } catch {
+            block = error.localizedDescription
+            loaded.notice = "无法打开草稿：\(error.localizedDescription) 原文件未改动。"
+        }
+        // 先读后锁：被别处占用或只读时仍显示画布，只是不保存。
+        if block == nil, let folder {
+            if folder.isReadOnly { block = "项目文件夹由更新版本的应用创建，当前只读，改动不会保存。" }
+            else {
+                do { try folder.acquireLock() }
+                catch { block = "\(error.localizedDescription)。改动不会保存。" }
+            }
+            if let block, loaded.notice == nil { loaded.notice = block }
+        }
+        loadNotice = loaded.notice
+        writeBlock = block
+        if let block { saveStatus = .failure(block) }
+        else if let stamp = loaded.savedAt { saveStatus = .saved(stamp) }
+        else { saveStatus = .empty }
+        return loaded
+    }
+
+    private var canPersist: Bool { files != nil || folder != nil }
+
     func isRunning(_ record: CanvasJob) -> Bool { jobID == record.id && runs.isRunning }
 
     func reloadIfClean() {
-        guard !dirty, !runs.isRunning, let files else { return }
-        do {
-            let loaded = try files.load(projectID)
-            if loaded.document != editor.document {
-                // 文件在离开期间被外部更改：不要让原来的撤销命令覆盖它。
-                editor = CanvasProjectEditor(loaded.document)
-                runs.restoreStoredOutputs([:])
-            }
-            loadNotice = loaded.notice
-            writeBlock = nil
-            saveStatus = loaded.savedAt.map(SaveStatus.saved) ?? .empty
-        } catch {
-            writeBlock = error.localizedDescription
-            loadNotice = "无法打开草稿：\(error.localizedDescription) 原文件未改动。"
-            saveStatus = .failure(error.localizedDescription)
+        guard !dirty, !runs.isRunning, canPersist || projectID.flatMap(folders) != nil else { return }
+        let loaded = load()
+        // 读取失败时 load() 返回空画布，不能拿它覆盖当前内容。
+        let unreadable = writeBlock != nil && loaded.document == GraphDocument()
+        if !unreadable, loaded.document != editor.document {
+            // 文件在离开期间被外部更改（或项目刚绑定文件夹）：不要让原来的撤销命令覆盖它。
+            editor = CanvasProjectEditor(loaded.document)
+            runs.restoreStoredOutputs([:])
         }
     }
 
     /// 内容改动（节点、连线、参数）停手 300 毫秒后保存。
     func changed() {
-        guard files != nil else { return }
+        guard canPersist else { return }
         dirty = true
         contentPending = true
         guard writeBlock == nil else { return }
@@ -161,7 +184,7 @@ final class CanvasProjectSession: ObservableObject {
 
     /// 只有平移/缩放：不显示「保存中」，停手 5 秒后顺带写盘；切页、切项目、退出时也会立即写（用户反馈 2026-12-09：移动画布就保存太频繁）。
     func viewportChanged() {
-        guard files != nil else { return }
+        guard canPersist else { return }
         dirty = true
         // 已有内容保存在排队时，视口随它一起写，不另排、不推迟它。
         guard writeBlock == nil, !contentPending else { return }
@@ -182,17 +205,41 @@ final class CanvasProjectSession: ObservableObject {
         pendingSave?.cancel()
         pendingSave = nil
         contentPending = false
-        guard dirty, let files else { return true }
+        guard dirty, canPersist else { return true }
         // 拒绝覆盖不可读/较新文件，不拦住用户切走；会话驻留且可手动导出。
         guard writeBlock == nil else { return false }
         do {
-            try files.save(editor.document, for: projectID)
+            if let folder { try CanvasProjectFolderBridge.save(editor.document, as: workflow, to: folder) }
+            else { try files?.save(editor.document, for: projectID) }
             dirty = false
             saveStatus = .saved(Date())
             return true
         } catch {
             saveStatus = .failure(error.localizedDescription)
             return false
+        }
+    }
+
+    /// 项目文件夹的单写者锁：每分钟续期，退出时释放（崩溃留下的锁按 A1 规则可被抢占）。
+    func refreshLock() { if writeBlock == nil { try? folder?.refreshLock() } }
+    func releaseLock() { folder?.releaseLock() }
+
+    /// 运行结束后把结果图与运行记录归档进项目文件夹（后台执行）；未绑定文件夹的项目只有数据目录里的记录。
+    private func archive(_ job: CanvasJob, history: URL) {
+        guard let folder, writeBlock == nil, let record = try? CanvasJobs.encode(job) else { return }
+        let images = job.candidates.compactMap { candidate in
+            CanvasBodyImageLoader.historyFile(candidate.url, history: history).map { (file: $0, title: candidate.title) }
+        }
+        let (id, name, createdAt, mock) = (job.id, job.name, job.createdAt, job.mock)
+        Task { [weak self] in
+            let failure = await Task.detached(priority: .utility) { () -> String? in
+                do {
+                    try CanvasProjectFolderBridge.archive(run: record, runID: id, name: name, createdAt: createdAt, mock: mock,
+                                                          images: images, to: folder)
+                    return nil
+                } catch { return error.localizedDescription }
+            }.value
+            if let failure { self?.loadNotice = "运行结果未能归档到项目文件夹：\(failure)" }
         }
     }
 
@@ -217,6 +264,9 @@ final class CanvasSessions {
     private let environment: CanvasRunEnvironment
     let jobs: CanvasJobs
     private var sessions: [Key: CanvasProjectSession] = [:]
+    /// 由应用接入（`CanvasPageModel.attach(library:)`）；测试未接入时所有项目都用数据目录。
+    var projectFolder: (String) -> ProjectFolder? = { _ in nil }
+    private var lockTimer: Timer?
 
     init(root: URL?, jobs: CanvasJobs, environment: CanvasRunEnvironment) {
         files = root.map(CanvasDraftFiles.init)
@@ -230,12 +280,19 @@ final class CanvasSessions {
             existing.reloadIfClean()
             return existing
         }
-        let session = CanvasProjectSession(projectID: id, files: files, jobs: jobs, environment: environment)
+        let session = CanvasProjectSession(projectID: id, files: files, jobs: jobs, environment: environment,
+                                           folders: { [weak self] in self?.projectFolder($0) })
         sessions[key] = session
+        if lockTimer == nil, session.folder != nil {
+            lockTimer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+                MainActor.assumeIsolated { self?.sessions.values.forEach { $0.refreshLock() } }
+            }
+        }
         return session
     }
 
     func flush() { for session in sessions.values { session.flush() } }
+    func releaseLocks() { for session in sessions.values { session.releaseLock() } }
 }
 
 @MainActor

@@ -96,8 +96,17 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     }
     var runs: CanvasRunController { session.runs }
     var projectID: String? { session.projectID }
-    /// 当前画布在项目文件夹里的名称（docs/20）。A2 接入多画布前固定为「主视觉」。
-    var workflowName: String { "主视觉" }
+    /// 当前画布在项目文件夹里的名称（docs/20）。接入多画布前固定为「主视觉」。
+    var workflowName: String { CanvasProjectFolderBridge.defaultWorkflow }
+    /// 应用持有的项目与素材入口。节点体由独立的 NSHostingView 承载、预览窗是 sheet，都继承不到根视图环境，
+    /// 因此画布内的界面一律经这里取，不用 @EnvironmentObject（A4 核对指出）。测试未接入时为 nil。
+    private(set) weak var library: ProjectLibrary?
+
+    func attach(library: ProjectLibrary) {
+        guard self.library !== library else { return }
+        self.library = library
+        sessions.projectFolder = { [weak library] id in try? library?.folder(id) }
+    }
     var saveStatus: CanvasProjectSession.SaveStatus { session.saveStatus }
     @Published var projects: [Project] = []
     @Published var replay: CanvasReplay?
@@ -122,6 +131,8 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
             .merge(with: NotificationCenter.default.publisher(for: NSWindow.willCloseNotification))
             .sink { [weak self] _ in self?.flushDrafts() }.store(in: &bag)
+        NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
+            .sink { [weak self] _ in self?.sessions.releaseLocks() }.store(in: &bag)
     }
 
     func activate(_ next: CanvasProjectSession) {

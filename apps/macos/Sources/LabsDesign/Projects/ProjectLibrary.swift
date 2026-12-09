@@ -151,24 +151,32 @@ final class ProjectLibrary: ObservableObject {
         return try saver.collection(for: .library)
     }
 
+    // 以下三个方法的文件读写与图片解码都在后台执行，只有结果回到主线程（A4 核对指出）。
+
     func save(_ draft: AssetDraft, to destination: AssetDestination) async throws -> AssetSaveResult {
         guard let saver else { throw Self.unavailable }
-        let result = try await saver.save(draft, to: destination)
+        let result = try await Task.detached(priority: .userInitiated) { try await saver.save(draft, to: destination) }.value
         assetRevision += 1
         return result
     }
 
-    func resolve(_ reference: AssetReference) throws -> (record: AssetRecord, url: URL) {
+    func resolve(_ reference: AssetReference) async throws -> (record: AssetRecord, url: URL) {
         guard let saver else { throw Self.unavailable }
-        return try saver.resolve(reference)
+        let resolved = try await Task.detached(priority: .userInitiated) { () -> Resolved in
+            let value = try saver.resolve(reference)
+            return Resolved(record: value.record, url: value.url)
+        }.value
+        return (resolved.record, resolved.url)
     }
 
-    func importReference(_ reference: AssetReference, into projectID: String) throws -> AssetSaveResult {
+    func importReference(_ reference: AssetReference, into projectID: String) async throws -> AssetSaveResult {
         guard let saver else { throw Self.unavailable }
-        let result = try saver.importReference(reference, into: projectID)
+        let result = try await Task.detached(priority: .userInitiated) { try saver.importReference(reference, into: projectID) }.value
         assetRevision += 1
         return result
     }
+
+    private struct Resolved: Sendable { let record: AssetRecord; let url: URL }
 
     /// 素材删除、改名等由集合直接完成后调用，通知列表重读。
     func assetsChanged() { assetRevision += 1 }

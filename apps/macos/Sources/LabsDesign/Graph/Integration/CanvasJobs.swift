@@ -247,16 +247,22 @@ final class CanvasJobs: ObservableObject {
 
     func record(_ id: String) -> CanvasJob? { records.first { $0.id == id } }
 
+    /// 与 jobs.json 相同的编码（项目文件夹的 runs.json 复用，A2）。
+    static var recordEncoder: JSONEncoder {
+        let encoder = CanvasDraftSnapshot.encoder
+        encoder.dateEncodingStrategy = .custom { date, encoder in
+            var container = encoder.singleValueContainer()
+            try container.encode(date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
+        }
+        return encoder
+    }
+    static func encode(_ job: CanvasJob) throws -> Data { try recordEncoder.encode(job) }
+
     private func persist() {
         guard let root, let file, readable else { return }
         do {
             try CanvasDataDirectory.check(file, in: root)
-            let encoder = CanvasDraftSnapshot.encoder
-            encoder.dateEncodingStrategy = .custom { date, encoder in
-                var container = encoder.singleValueContainer()
-                try container.encode(date.formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true)))
-            }
-            let encoded = try encoder.encode(records)
+            let encoded = try Self.recordEncoder.encode(records)
             let data: Data
             if !importedRecords.isEmpty, let array = try JSONValue.parse(encoded).arrayValue {
                 let merged = array.map { value in

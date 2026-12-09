@@ -50,12 +50,13 @@ final class ProjectLibraryTests: XCTestCase {
         let again = try await library.save(draft, to: .project(a.manifest.id))
         XCTAssertTrue(again.alreadyExisted)
 
-        let copied = try library.importReference(AssetReference(destination: .project(a.manifest.id), assetID: saved.record.id),
+        let copied = try await library.importReference(AssetReference(destination: .project(a.manifest.id), assetID: saved.record.id),
                                                  into: b.manifest.id)
         XCTAssertEqual(copied.record.path, "素材/引用/围桌团圆.png")
         XCTAssertEqual(try library.collection(.project(b.manifest.id)).records().count, 1)
         let shared = try await library.save(draft, to: .library)
-        XCTAssertEqual(try library.resolve(AssetReference(destination: .library, assetID: shared.record.id)).record.sha256, saved.record.sha256)
+        let resolved = try await library.resolve(AssetReference(destination: .library, assetID: shared.record.id))
+        XCTAssertEqual(resolved.record.sha256, saved.record.sha256)
     }
 
     func testMissingFolderAndReopen() throws {

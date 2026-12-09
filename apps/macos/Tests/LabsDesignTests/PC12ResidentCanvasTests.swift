@@ -15,7 +15,7 @@ final class PC12ResidentCanvasTests: XCTestCase {
     func testCanvasSurvivesRouteSwitch() async throws {
         let app = AppModel()
         app.route = .canvas
-        let host = NSHostingView(rootView: RootView().environmentObject(app)
+        let host = NSHostingView(rootView: RootView().environmentObject(app).environmentObject(ProjectLibrary(locations: nil))
             .environmentObject(WorkspaceStore(projects: [])).frame(width: 1400, height: 900))
         let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1400, height: 900),
                               styleMask: [.titled], backing: .buffered, defer: false)
