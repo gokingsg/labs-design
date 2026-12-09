@@ -131,9 +131,14 @@ struct AssetsPage: View {
     private var scopes: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 4) {
-                Text("范围").font(Labs.groupLabel).foregroundStyle(Labs.muted).padding(.bottom, 6)
                 scopeRow("全部", symbol: "square.grid.2x2", value: .all)
+                // 用户建议（2026-12-09）：分成公共素材库与项目素材库两类，层级更清楚。
+                Divider().padding(.vertical, 6)
                 scopeRow(AssetLibraryAccess.publicName, symbol: "tray", value: .collection(.library))
+                scopeHeader("项目素材库")
+                if library.items.isEmpty {
+                    Text("还没有项目").font(Labs.caption).foregroundStyle(Labs.muted).padding(.horizontal, 8).padding(.vertical, 4)
+                }
                 ForEach(library.items) { item in
                     scopeRow(item.name, symbol: "folder", value: .collection(.project(item.id)), status: AssetLibraryAccess.status(item)?.label)
                 }
@@ -144,6 +149,12 @@ struct AssetsPage: View {
         .frame(width: Labs.assetLibraryScopeWidth)
         .frame(maxHeight: .infinity)
         .background(Labs.sidebar)
+    }
+
+    private func scopeHeader(_ title: String) -> some View {
+        Text(title).font(Labs.groupLabel).foregroundStyle(Labs.muted)
+            .padding(.horizontal, 8).padding(.top, 14).padding(.bottom, 2)
+            .accessibilityAddTraits(.isHeader)
     }
 
     private func scopeRow(_ name: String, symbol: String, value: AssetLibraryScope, status: String? = nil) -> some View {
