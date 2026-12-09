@@ -94,6 +94,7 @@ struct CanvasBodyLightbox: View {
         var selected: Int? = nil
         /// 非空时预览窗口提供「选用此图」，写回节点的 selectedCand。
         var select: ((Int?) -> Void)? = nil
+        var assetSaveContext: CanvasAssetSaveContext? = nil
     }
     struct Export { let id: String; let filename: String }
     let selection: Selection
@@ -168,8 +169,12 @@ struct CanvasBodyLightbox: View {
                 }
                 if index < selection.exports.count, let export = selection.exports[index] {
                     CanvasBodyCandidateExport(history: history, id: export.id, filename: export.filename) { notice = $0 }
+                    if let context = selection.assetSaveContext {
+                        let title = candidate.flatMap { context.titles.indices.contains($0) ? context.titles[$0] : nil }
+                        context.button(history: history, runID: export.id, filename: export.filename, title: title) { notice = $0 }
+                    }
                 }
-                if let notice { Text(notice).font(Labs.caption).foregroundStyle(Labs.muted).lineLimit(2) }
+                if let notice { Text(notice).font(Labs.caption).foregroundStyle(Labs.muted).lineLimit(2).help(notice) }
             }
             if let plan = selection.plan {
                 ScrollView { Text(plan).font(Labs.body).textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
