@@ -51,7 +51,13 @@ public final class GraphCanvasView: NSView {
 
     public var runState: [String: RunStatus] = [:] {
         didSet {
-            for id in Set(oldValue.keys).union(runState.keys) where oldValue[id] != runState[id] { invalidate(item: .node(id)) }
+            var changed = false
+            for id in Set(oldValue.keys).union(runState.keys) where oldValue[id] != runState[id] {
+                invalidate(item: .node(id))
+                changed = markSnapshotStale(id) || changed
+            }
+            // 缩小时节点体以快照显示；运行状态变了要重截，否则会一直停在「生成中」（用户实测 2026-12-09）。
+            if changed { updateBodyViews() }
         }
     }
     public var theme: GraphCanvasTheme {
@@ -81,6 +87,16 @@ public final class GraphCanvasView: NSView {
     var requestedBodies: Set<String> = []
     /// 节点体卸载前的快照：缩小到不挂载节点体时画它，代替文字占位（用户实测 2026-12-09）。
     var bodySnapshots: [String: CGImage] = [:]
+    /// 内容或尺寸已变、等待重截的快照；新快照就绪前仍按原比例显示旧快照。
+    var staleSnapshots: Set<String> = []
+
+    @discardableResult
+    func markSnapshotStale(_ id: String) -> Bool {
+        guard bodySnapshots[id] != nil else { return false }
+        staleSnapshots.insert(id)
+        snapshotAttempts.remove(id)
+        return true
+    }
     /// 本轮缩小状态下已尝试离屏截图的节点，避免重复渲染；放大挂载后清空。
     var snapshotAttempts: Set<String> = []
     private var canvasTrackingArea: NSTrackingArea?
@@ -228,6 +244,9 @@ public final class GraphCanvasView: NSView {
             for node in scene.nodes where nodesReordered || old.nodeByID[node.id]?.node != node.node
                 || old.nodeByID[node.id]?.frame != node.frame || old.nodeByID[node.id]?.portStates != node.portStates {
                 invalidate(canvasRect: node.paintBounds)
+                if old.nodeByID[node.id]?.node != node.node || old.nodeByID[node.id]?.bodyFrame.size != node.bodyFrame.size {
+                    markSnapshotStale(node.id)
+                }
             }
             for edge in old.edges where edgesReordered || scene.edgeByID[edge.id]?.path !== edge.path { invalidateEdge(edge) }
             for edge in scene.edges where edgesReordered || old.edgeByID[edge.id]?.path !== edge.path { invalidateEdge(edge) }

@@ -99,6 +99,7 @@ extension GraphCanvasView {
         if let old = bodies.removeValue(forKey: id) {
             // 快照只代表卸载那一刻的外观；不截图的卸载要丢掉旧快照，免得之后画出过期、低清的内容。
             bodySnapshots[id] = snapshot ? old.snapshot() : nil
+            staleSnapshots.remove(id)
             old.removeFromSuperview()
             invalidate(item: .node(id))
         }
@@ -110,6 +111,7 @@ extension GraphCanvasView {
             let alive = Set(scene.nodes.map(\.id))
             if bodySnapshots.keys.contains(where: { !alive.contains($0) }) {
                 bodySnapshots = bodySnapshots.filter { alive.contains($0.key) }
+                staleSnapshots.formIntersection(alive)
             }
         }
         let visible = viewportVisibleRect
@@ -138,6 +140,7 @@ extension GraphCanvasView {
                 let host = CanvasBodyHost(body: body)
                 bodies[node.id] = host
                 bodySnapshots.removeValue(forKey: node.id)
+                staleSnapshots.remove(node.id)
                 addSubview(host, positioned: chromeOverlay == nil ? .above : .below, relativeTo: chromeOverlay)
                 invalidate(item: .node(node.id))
                 mounted = true
@@ -208,7 +211,7 @@ extension GraphCanvasView {
         // 没有窗口时离屏视图也画不出来，不白建。
         guard let delegate, window != nil else { return }
         var hosts: [(id: String, host: CanvasBodyHost)] = []
-        for node in nodes where bodySnapshots[node.id] == nil && !snapshotAttempts.contains(node.id) {
+        for node in nodes where (bodySnapshots[node.id] == nil || staleSnapshots.contains(node.id)) && !snapshotAttempts.contains(node.id) {
             snapshotAttempts.insert(node.id)
             guard let body = delegate.canvas(self, snapshotBodyFor: node.node) else { continue }
             let host = CanvasBodyHost(body: body)
@@ -224,6 +227,7 @@ extension GraphCanvasView {
                 for (id, host) in hosts {
                     if let self, self.bodies[id] == nil, let image = host.snapshot() {
                         self.bodySnapshots[id] = image
+                        self.staleSnapshots.remove(id)
                         self.invalidate(item: .node(id))
                     }
                     host.removeFromSuperview()

@@ -85,4 +85,35 @@ final class PC12BodyRefreshTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertNil(model.bodyHeights.renderedHeight(id))
     }
+
+    /// 用户实测（2026-12-09 傍晚）：画布缩小时运行结束，节点仍显示运行中的旧快照且被拉伸。
+    /// 缩小状态下运行状态或节点尺寸变化后，快照应在后台重截。
+    func testZoomedOutSnapshotRefreshesWhenRunStateChanges() async throws {
+        let (model, view) = setup()
+        let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1280, height: 800),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = view
+        defer { window.contentView = nil }
+        XCTAssertTrue(model.dropNode("prompt.creative", atViewPoint: CGPoint(x: 300, y: 200)))
+        let id = try XCTUnwrap(model.document.nodes.first).id
+        func settle() async throws {
+            for _ in 0..<8 { try await Task.sleep(for: .milliseconds(100)); view.layoutSubtreeIfNeeded() }
+        }
+        view.setZoom(0.4, anchor: nil)
+        view.updateBodyViews()
+        try await settle()
+        XCTAssertNil(view.bodies[id], "缩小到 50% 以下不挂载节点体")
+        let first = try XCTUnwrap(view.bodySnapshots[id], "缩小后应有离屏快照")
+
+        view.runState = [id: .running]
+        XCTAssertTrue(view.staleSnapshots.contains(id), "运行状态变化后旧快照应标为过期")
+        try await settle()
+        let second = try XCTUnwrap(view.bodySnapshots[id])
+        XCTAssertFalse(first === second, "应重截快照")
+        XCTAssertFalse(view.staleSnapshots.contains(id))
+
+        view.runState = [:]
+        try await settle()
+        XCTAssertFalse(second === view.bodySnapshots[id], "运行结束后再次重截")
+    }
 }
