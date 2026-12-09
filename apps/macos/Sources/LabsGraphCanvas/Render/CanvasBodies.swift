@@ -110,8 +110,15 @@ extension GraphCanvasView {
         let visible = viewportVisibleRect
         guard delegate != nil, viewport.zoom >= 0.5, !visible.isEmpty else {
             for id in Array(requestedBodies) { removeBody(for: id, snapshot: viewport.zoom < 0.5) }
+            if delegate != nil, viewport.zoom < 0.5, !visible.isEmpty {
+                // 切页回来或一打开就是缩小状态时没有快照：离屏渲染一次补上（用户实测 2026-12-09）。
+                let onCanvas = CGRect(origin: canvasPoint(fromView: visible.origin),
+                                      size: CGSize(width: visible.width / viewport.zoom, height: visible.height / viewport.zoom))
+                scheduleSnapshots(for: scene.nodes.filter { !$0.bodyFrame.isEmpty && $0.frame.intersects(onCanvas) })
+            }
             return
         }
+        snapshotAttempts.removeAll()
         let visibleOnCanvas = CGRect(origin: canvasPoint(fromView: visible.origin),
                                      size: CGSize(width: visible.width / viewport.zoom, height: visible.height / viewport.zoom))
         let eligible = scene.nodes.enumerated().filter {
@@ -174,5 +181,33 @@ extension GraphCanvasView {
             }
         }
         host.setOcclusion(visible)
+    }
+
+    /// 节点体离屏渲染后截图，不挂到可见区域、不接收输入；图片缩略图异步加载，稍等再截。
+    private func scheduleSnapshots(for nodes: [CanvasNodeLayout]) {
+        guard let delegate else { return }
+        var hosts: [(id: String, host: CanvasBodyHost)] = []
+        for node in nodes where bodySnapshots[node.id] == nil && !snapshotAttempts.contains(node.id) {
+            snapshotAttempts.insert(node.id)
+            guard let body = delegate.canvas(self, bodyViewFor: node.node) else { continue }
+            let host = CanvasBodyHost(body: body)
+            host.acceptsInput = false
+            let size = node.bodyFrame.size
+            host.place(in: CGRect(origin: CGPoint(x: -100_000, y: -100_000), size: size), canvasSize: size)
+            addSubview(host, positioned: .below, relativeTo: nil)
+            hosts.append((node.id, host))
+        }
+        guard !hosts.isEmpty else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { [weak self] in
+            MainActor.assumeIsolated {
+                for (id, host) in hosts {
+                    if let self, self.bodies[id] == nil, let image = host.snapshot() {
+                        self.bodySnapshots[id] = image
+                        self.invalidate(item: .node(id))
+                    }
+                    host.removeFromSuperview()
+                }
+            }
+        }
     }
 }

@@ -54,4 +54,40 @@ final class PC12ZoomedOutBodiesTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(100))
         XCTAssertNil(canvas.bodySnapshots["img"], "删除节点后丢弃快照")
     }
+
+    /// 切出再回来：同一个模型挂到新建的画布视图上，缩放仍在 50% 以下，没有旧快照可用。
+    func testReturningToZoomedOutCanvasRendersSnapshots() async throws {
+        let model = CanvasPageModel()
+        var brief = NodeCatalog.makeNode(definitionID: "io.brief", position: .zero)
+        brief.id = "brief"
+        brief.data.params["value"] = .string("年会主视觉")
+        var image = NodeCatalog.makeNode(definitionID: "io.image", position: CGPoint(x: 360, y: 0))
+        image.id = "img"
+        model.apply(.addNodes([brief, image]))
+        for round in 0..<2 {
+            let app = AppModel()
+            app.route = .canvas
+            let host = NSHostingView(rootView: CanvasPage(model: model, initialInspector: false, bindWorkspace: false)
+                .environmentObject(app).environmentObject(WorkspaceStore(projects: [])).frame(width: 1200, height: 800))
+            let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1200, height: 800),
+                                  styleMask: [.borderless], backing: .buffered, defer: false)
+            window.contentView = host
+            window.orderFrontRegardless()
+            for _ in 0..<4 { try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded() }
+            let canvas = try XCTUnwrap(Self.canvasView(in: host))
+            if round == 0 { canvas.setZoom(0.4, anchor: .zero) }
+            XCTAssertLessThan(canvas.viewport.zoom, 0.5)
+            for _ in 0..<8 { try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded() }
+            XCTAssertTrue(canvas.bodies.isEmpty)
+            XCTAssertEqual(Set(canvas.bodySnapshots.keys), ["brief", "img"], "第 \(round + 1) 次打开：缩小状态也有节点快照，不是空白卡片")
+            if round == 1, let folder = ProcessInfo.processInfo.environment["LABS_PC12_EVIDENCE"] {
+                let rep = try XCTUnwrap(canvas.bitmapImageRepForCachingDisplay(in: canvas.bounds))
+                canvas.cacheDisplay(in: canvas.bounds, to: rep)
+                try XCTUnwrap(rep.representation(using: .png, properties: [:]))
+                    .write(to: URL(fileURLWithPath: folder).appendingPathComponent("缩小-切页返回.png"), options: .atomic)
+            }
+            window.orderOut(nil)
+            window.contentView = nil
+        }
+    }
 }

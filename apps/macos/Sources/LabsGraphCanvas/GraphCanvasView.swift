@@ -64,6 +64,8 @@ public final class GraphCanvasView: NSView {
     var requestedBodies: Set<String> = []
     /// 节点体卸载前的快照：缩小到不挂载节点体时画它，代替文字占位（用户实测 2026-12-09）。
     var bodySnapshots: [String: CGImage] = [:]
+    /// 本轮缩小状态下已尝试离屏截图的节点，避免重复渲染；放大挂载后清空。
+    var snapshotAttempts: Set<String> = []
     private var canvasTrackingArea: NSTrackingArea?
     private var spaceHeld = false
     private var panDrag: (button: Int, lastPoint: CGPoint)?
