@@ -26,6 +26,7 @@ struct ProjectDetailPage: View {
     @EnvironmentObject private var store: WorkspaceStore
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var library: ProjectLibrary
+    @Environment(\.legacyMigrationSource) private var legacySource
     @StateObject private var actions = ProjectActions()
     @State private var section: ProjectDetailSection
     @State private var loaded: (LoadKey, Result<ProjectDetailData.Content?, Error>)?
@@ -63,7 +64,7 @@ struct ProjectDetailPage: View {
                         .padding(.horizontal, Labs.pagePadding).padding(.vertical, Labs.radiusM)
                     ScrollView {
                         sectionContent(project, section: key.section, result: loaded?.0 == key ? loaded?.1 : nil,
-                                       actions: actions, assetRevision: key.assetRevision)
+                                       actions: actions, assetRevision: key.assetRevision, legacySource: legacySource)
                             .frame(maxWidth: Labs.contentMaxWidth, alignment: .leading)
                             .padding(.horizontal, Labs.pagePadding).padding(.vertical, Labs.gridGap)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -87,9 +88,9 @@ struct ProjectDetailPage: View {
     }
 
     @ViewBuilder func sectionContent(_ project: Project, section: ProjectDetailSection, result: Result<ProjectDetailData.Content?, Error>?,
-                                     actions: ProjectActions, assetRevision: Int = 0) -> some View {
+                                     actions: ProjectActions, assetRevision: Int = 0, legacySource: LegacyMigrationSource? = nil) -> some View {
         if section == .overview {
-            overview(project, actions: actions)
+            overview(project, actions: actions, legacySource: legacySource)
         } else if project.status == .unbound || project.status == .missing {
             LabsPanel {
                 LabsSectionHeader(section.rawValue, subtitle: project.status.rawValue)
@@ -118,7 +119,7 @@ struct ProjectDetailPage: View {
         }
     }
 
-    private func overview(_ project: Project, actions: ProjectActions) -> some View {
+    private func overview(_ project: Project, actions: ProjectActions, legacySource: LegacyMigrationSource?) -> some View {
         VStack(alignment: .leading, spacing: Labs.gridGap) {
             HStack(alignment: .top, spacing: Labs.gridGap) {
                 LabsPreview(kind: project.style).frame(width: Labs.cardWidth, height: Labs.coverHeight)
@@ -147,6 +148,10 @@ struct ProjectDetailPage: View {
                     keyValue("更新时间", ProjectDates.full(project.updatedAt))
                 }.padding(.top, Labs.radiusL)
                 statusActions(project, actions: actions)
+                if let legacySource, project.folder != nil, project.status == .available || project.status == .readOnly {
+                    LegacyProjectMigrationRow(project: project, source: legacySource)
+                        .id(project.id)
+                }
             }
             HStack(alignment: .top, spacing: Labs.gridGap) {
                 LabsPanel {
