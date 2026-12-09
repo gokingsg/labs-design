@@ -99,7 +99,17 @@ struct CanvasBodyReferenceForm: View {
 
     private struct Entry: Identifiable { let id: String; let data: CatalogEntry }
 
+    /// 参考元素可能有上百个。懒加载网格的总高度是估算值，随可见区域变化；节点按屏上高度定尺寸时会互相牵动，
+    /// 节点高度来回跳（用户录屏 2026-12-09）。网格放进固定高度的滚动框，节点高度与元素数量无关。
+    static let choicesHeight = Labs.listRowHeight * 5
+
     private func choices(_ entries: [CatalogEntry], pathKey: String, prefix: String) -> some View {
+        ScrollView { choiceGrid(entries, pathKey: pathKey, prefix: prefix).padding(Labs.radiusXS) }
+            .frame(height: Self.choicesHeight)
+            .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusS))
+    }
+
+    private func choiceGrid(_ entries: [CatalogEntry], pathKey: String, prefix: String) -> some View {
         LazyVGrid(columns: [GridItem(.adaptive(minimum: Labs.listRowHeight + Labs.radiusL), spacing: Labs.radiusXS)], spacing: Labs.radiusXS) {
             ForEach(entries.map { Entry(id: $0["id"], data: $0) }) { item in
                 let entry = item.data

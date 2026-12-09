@@ -127,4 +127,33 @@ final class PC12BodyRefreshTests: XCTestCase {
         try await settle()
         XCTAssertFalse(second === view.bodySnapshots[id], "运行结束后再次重截")
     }
+
+    /// 用户录屏（2026-12-09）：插画风格节点选「手动选取」后，静止不动也在不停跳动。
+    /// 元素网格是懒加载的，总高度是随可见区域变化的估算值；节点按屏上高度定尺寸，二者互相牵动。
+    func testManualStyleNodeHeightSettles() async throws {
+        let (model, view) = setup()
+        let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1280, height: 800),
+                              styleMask: [.borderless], backing: .buffered, defer: false)
+        window.contentView = view
+        defer { window.contentView = nil }
+        XCTAssertTrue(model.dropNode("io.style", atViewPoint: CGPoint(x: 300, y: 120)))
+        let id = try XCTUnwrap(model.document.nodes.first).id
+        model.updateParams(id, patch: ["mode": .string("manual"), "limit": .number(1)])
+        view.setZoom(0.6, anchor: nil)
+        view.updateBodyViews()
+        var heights: [CGFloat] = []
+        for _ in 0..<40 {
+            try await Task.sleep(for: .milliseconds(100)); view.layoutSubtreeIfNeeded(); view.updateBodyViews()
+            if let height = view.contentHeights[id] { heights.append(height) }
+        }
+        let tail = Array(heights.suffix(20))
+        XCTAssertEqual(Set(tail).count, 1, "静止时节点高度应稳定，实际 \(tail)")
+        XCTAssertLessThan(tail.last ?? .infinity, CanvasBodyHeights.limit, "元素网格不应把节点撑到上限")
+        // 修复前网格在节点里的高度为 0（一个元素也看不到）；固定高度后应占出完整的元素框。
+        // 与同一节点的「AI 按需求检索」（没有网格）比较。
+        model.updateParams(id, patch: ["mode": .string("auto")])
+        for _ in 0..<15 { try await Task.sleep(for: .milliseconds(100)); view.layoutSubtreeIfNeeded(); view.updateBodyViews() }
+        let auto = try XCTUnwrap(view.contentHeights[id])
+        XCTAssertGreaterThanOrEqual((tail.last ?? 0) - auto, CanvasBodyReferenceForm.choicesHeight, "手动选取时应显示元素网格")
+    }
 }
