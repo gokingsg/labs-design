@@ -265,47 +265,6 @@ struct DocumentsPage: View {
 
 // MARK: - 素材
 
-struct AssetsPage: View {
-    @EnvironmentObject private var model: AppModel
-    @State private var category = "全部"
-    @State private var search = ""
-    private let assets: [DemoGalleryItem] = [
-        .init(id: "kv-1", title: "品牌主视觉", detail: "图像 · 设计示意", category: "图像", kind: "editorial", symbol: "photo"),
-        .init(id: "kv-2", title: "产品发布封面", detail: "图像 · 设计示意", category: "图像", kind: "dark", symbol: "photo"),
-        .init(id: "logo", title: "品牌字标排版", detail: "矢量 · 设计示意", category: "矢量", kind: "system", symbol: "square.on.circle"),
-        .init(id: "banner", title: "活动横幅", detail: "图像 · 设计示意", category: "图像", kind: "editorial", symbol: "rectangle"),
-        .init(id: "icons", title: "界面图标集", detail: "图标 · 设计示意", category: "图标", kind: "system", symbol: "square.grid.2x2"),
-        .init(id: "type", title: "字体与层级", detail: "文档 · 设计示意", category: "文档", kind: "editorial", symbol: "textformat")
-    ]
-    private var filtered: [DemoGalleryItem] { filterGallery(assets, category: category, search: search) }
-
-    var body: some View {
-        PageContainer {
-            LabsToolbar(title: "素材", subtitle: "上传、捕获与运行结果") {
-                LabsTextField(placeholder: "搜索素材", text: $search).frame(width: Labs.searchWidth)
-                LabsButton(title: "导入", symbol: "plus", kind: .primary) { model.show("演示模式：素材导入尚未接入") }
-            }
-        } content: {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    LabsFilterBar(items: ["全部", "图像", "矢量", "图标", "文档"], selection: $category)
-                    LabsHint(text: "示例素材 · 封面为原生绘制示意，不是真实素材或生成结果。")
-                    if filtered.isEmpty {
-                        LabsEmpty(symbol: "photo", title: "没有匹配的素材", detail: "试试其他分类或关键词。")
-                    } else {
-                        LazyVGrid(columns: galleryColumns, alignment: .leading, spacing: Labs.gridGap) {
-                            ForEach(Array(filtered.enumerated()), id: \.element.id) { index, item in
-                                DemoGalleryCard(item: item).labsEntrance(index: index)
-                            }
-                        }
-                    }
-                }.frame(maxWidth: Labs.contentMaxWidth, alignment: .leading)
-                    .padding(Labs.pagePadding).frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-}
-
 // MARK: - 风格
 
 struct StylesPage: View {
