@@ -123,3 +123,6 @@ A0 契约由集成负责人完成（`426bd38`：`LabsProjectStore` target、数�
 | 任务 | 模型 | 写作用域要点 | 顺序 |
 |---|---|---|---|
 | A1 项目文件夹与素材存储 | gpt-6.2-sol | `Sources/LabsProjectStore/**`（不含 Contracts.swift）、新增测试、证据 | 先行；A2–A7 依赖它 |
+| A4 保存到素材库按钮与素材选择器 | gpt-6.2-sol | `Assets/`（按钮、选择器、缩略格）、`CanvasBodyAssetPicker`、预览窗与历史的导出按钮旁 | A1 与接线（`5219154`、`2ff3832`）合入后，与 A5、A6 并行 |
+| A5 资产 › 素材页 | gpt-6.2-sol | `Assets/AssetLibrary*`、`Pages.swift` 只删 `AssetsPage` | 与 A4、A6 并行 |
+| A6 新建/打开项目与项目详情 | gpt-6.2-sol | `Store.swift`、`Projects/` 新文件、`Pages.swift` 移出项目相关页面、`App.swift` 几行 | 与 A4、A5 并行；画布落盘 A2 由集成负责人做 |
