@@ -131,6 +131,7 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
             ? CanvasJobs.appDefault() : CanvasJobs(root: dataDirectory)), environment: runEnvironment)
         session = sessions.session(nil)
         observeSession()
+        restoreWorkflowOutputs()
         NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
             .merge(with: NotificationCenter.default.publisher(for: NSWindow.willCloseNotification))
             .sink { [weak self] _ in self?.flushDrafts() }.store(in: &bag)
@@ -144,7 +145,16 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         runNodeToReveal = nil
         select([])
         observeSession()
+        restoreWorkflowOutputs()
         refresh()
+    }
+
+    /// 打开项目画布时带回各节点最近一次的结果（sea flow 画板的结果随工作流保存）；
+    /// 本会话已有结果或正在运行时不动。
+    private func restoreWorkflowOutputs() {
+        guard !runs.isRunning, runs.outputs.isEmpty else { return }
+        let stored = workflowOutputs()
+        if !stored.isEmpty { runs.restoreStoredOutputs(stored) }
     }
 
     private func observeSession() {

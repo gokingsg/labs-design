@@ -247,6 +247,22 @@ final class CanvasJobs: ObservableObject {
 
     func record(_ id: String) -> CanvasJob? { records.first { $0.id == id } }
 
+    /// 与 sea flow 画板一致：画布保留整条工作流每个节点的最近结果，而不只是某一次运行的节点。
+    /// 按节点取本项目记录里最新的一份输出（节点 ID 与类型都要与当前文档一致；记录已按时间倒序）。
+    func latestOutputs(project: String?, matching document: GraphDocument) -> [String: NodeOutput] {
+        let key = project ?? "unassigned"
+        let wanted = Dictionary(document.nodes.map { ($0.id, $0.data.defId) }, uniquingKeysWith: { first, _ in first })
+        var result: [String: NodeOutput] = [:]
+        for job in records where job.projectId == key && job.app == nil {
+            let types = Dictionary(job.draft.document.nodes.map { ($0.id, $0.data.defId) }, uniquingKeysWith: { first, _ in first })
+            for (id, output) in job.outputs where result[id] == nil && wanted[id] != nil && types[id] == wanted[id] {
+                result[id] = output.value
+            }
+            if result.count == wanted.count { break }
+        }
+        return result
+    }
+
     /// 与 jobs.json 相同的编码（项目文件夹的 runs.json 复用，A2）。
     static var recordEncoder: JSONEncoder {
         let encoder = CanvasDraftSnapshot.encoder

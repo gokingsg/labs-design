@@ -69,7 +69,9 @@ final class PC12EndToEndTests: XCTestCase {
         XCTAssertEqual(second.document.nodes.map(\.id), saved.nodes.map(\.id), "重启后草稿仍在")
         XCTAssertEqual(second.document.nodes.first { $0.id == briefNode.id }?.data.params["value"], .string(brief), "编辑内容已落盘")
         XCTAssertNotNil(jobs.record(canvasJob.id), "重启后任务记录仍在")
-        XCTAssertNil(second.runs.outputs[m1.id], "重启后不自动带回运行态")
+        // 2026-12-09 起按用户要求：与 sea flow 画板一致，重开项目带回各节点最近结果（模拟标记随之保留）。
+        XCTAssertEqual(second.runs.outputs[m1.id], canvasJob.outputs[m1.id]?.value, "重启后带回各节点最近结果")
+        XCTAssertEqual(second.runs.outputs[m1.id]?.mock, true)
 
         // 3. 任务记录 → 回到画布并恢复该次结果。
         second.switchProject(nil)

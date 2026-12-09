@@ -173,6 +173,51 @@ final class CanvasIntegrationJobsTests: XCTestCase {
         XCTAssertEqual(model.document.nodes.map(\.id), ["foreign"])
     }
 
+    /// 用户反馈（2026-12-09）：从任务记录进入画板只有当前节点有内容。应像 sea flow 画板一样
+    /// 保留整条工作流各节点的最近结果，再高亮进入的节点；重新打开项目时也带回结果。
+    func testOpeningNodeRecordKeepsWholeWorkflowResults() async throws {
+        let recording = CanvasJobs(root: root)
+        let original = try buildModel(jobs: recording)
+        original.switchProject("A")
+        _ = try makeGraph(original)
+        original.runNode("brief")
+        try await idle(original.runs)
+        original.runNode("m1")
+        try await idle(original.runs)
+        original.flushDrafts()
+        XCTAssertEqual(recording.records.count, 2)
+        let briefOutput = try XCTUnwrap(recording.records.last?.outputs["brief"]).value
+        let m1Job = try XCTUnwrap(recording.records.first)
+        XCTAssertEqual(m1Job.focusNode, "m1")
+
+        let reopened = try buildModel(jobs: CanvasJobs(root: root))
+        reopened.switchProject("A")
+        XCTAssertEqual(reopened.runs.outputs["brief"], briefOutput, "打开项目时带回各节点最近结果")
+        XCTAssertNotNil(reopened.runs.outputs["m1"])
+
+        let model = try buildModel(jobs: CanvasJobs(root: root))
+        model.navigate(.record(m1Job.id))
+        XCTAssertEqual(model.projectID, "A")
+        XCTAssertEqual(model.selection, ["m1"], "只高亮进入的节点")
+        XCTAssertEqual(model.runs.outputs["m1"], m1Job.outputs["m1"]?.value)
+        XCTAssertEqual(model.runs.outputs["brief"], briefOutput, "其它节点保留最近结果，不再清空")
+    }
+
+    func testTaskRecordsGroupByProjectWorkflowAndApp() throws {
+        let jobs = CanvasJobs(root: root)
+        let graph = GraphDocument(nodes: [CanvasIntegrationDraftTests.brief("brief")])
+        let start = CanvasRunStart(mode: .node, nodeID: "brief", document: graph, alphaProject: "4076")
+        jobs.start(start, project: "A", history: history, captureArchive: false)
+        jobs.start(start, project: "B", history: history, captureArchive: false)
+        jobs.start(start, project: "A", history: history, captureArchive: false)
+        jobs.start(.init(mode: .live, nodeID: nil, document: graph, alphaProject: "4076"), project: "A", history: history,
+                   app: .init(id: "app1", name: "海报", version: 2), captureArchive: false)
+        let groups = AppsTaskRecords.groups(jobs.records)
+        XCTAssertEqual(groups.map(\.id), ["app:app1", "canvas:A", "canvas:B"], "组按最近一次运行排序")
+        XCTAssertEqual(groups[1].records.count, 2)
+        XCTAssertTrue(groups[0].isApp)
+    }
+
     func testSnapshotsAndRouteConsumptionWithInjectedProjects() async throws {
         _ = NSApplication.shared
         let jobs = CanvasJobs(root: root, now: { Date(timeIntervalSince1970: 1_796_729_113) })

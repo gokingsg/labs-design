@@ -93,6 +93,7 @@ extension CanvasPageModel {
         guard let restored, document.nodes.contains(where: { $0.id == restored.id && $0.data.defId == restored.data.defId }) else {
             runNodeToReveal = nil
             select([])
+            if !runs.isRunning { runs.restoreStoredOutputs(workflowOutputs()) }
             replay = CanvasReplay(job: job, state: .graphChanged)
             return
         }
@@ -117,12 +118,21 @@ extension CanvasPageModel {
         showStoredResult(job)
     }
 
+    /// 当前工作流各节点的最近结果。每次运行都会登记任务记录，所以只看记录即可，
+    /// 不会把上一次打开旧记录时叠加的旧结果带过来。
+    func workflowOutputs() -> [String: NodeOutput] {
+        sessions.jobs.latestOutputs(project: projectID, matching: document)
+    }
+
     private func showStoredResult(_ job: CanvasJob) {
         let history = runs.environment.historyDirectory
         let missing = CanvasArchiveReference.missing(in: job, history: history)
         let definitions = Dictionary(uniqueKeysWithValues: job.draft.document.nodes.map { ($0.id, $0.data.defId) })
         let matching = Set(document.nodes.filter { definitions[$0.id] == $0.data.defId }.map(\.id))
-        var outputs = job.outputs.filter { matching.contains($0.key) }.mapValues(\.value)
+        // 先铺整条工作流各节点的最近结果，再用这条记录自己的结果覆盖，
+        // 只高亮进入的节点；不再把其它节点清空（用户反馈 2026-12-09）。
+        var outputs = workflowOutputs()
+        for (id, output) in job.outputs where matching.contains(id) { outputs[id] = output.value }
         if let id = job.focusNode, matching.contains(id) {
             if let error = job.error, outputs[id] == nil { outputs[id] = .init(status: .error, notes: error, mock: job.mock) }
             if missing, var output = outputs[id] {
