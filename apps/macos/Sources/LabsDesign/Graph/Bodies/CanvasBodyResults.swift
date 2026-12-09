@@ -129,6 +129,25 @@ struct CanvasBodyLightbox: View {
                         LabsBadge(text: selection.images[0].title, tone: .neutral).padding(Labs.radiusS)
                     }
                 }
+                .overlay(alignment: .topTrailing) {
+                    if hasBefore {
+                        // 修图软件式对比：按住显示原图，松开回到精修结果。
+                        Image(systemName: "square.split.2x1")
+                            .font(Labs.title)
+                            .foregroundStyle(comparing ? Labs.link : Labs.ink)
+                            .frame(width: Labs.controlHeight + Labs.radiusS, height: Labs.controlHeight + Labs.radiusS)
+                            .background(comparing ? Labs.accentSoft : Labs.paper, in: Circle())
+                            .overlay(Circle().stroke(Labs.hairline, lineWidth: Labs.hairlineWidth))
+                            .contentShape(Circle())
+                            .gesture(DragGesture(minimumDistance: 0)
+                                .onChanged { _ in if !comparing { comparing = true } }
+                                .onEnded { _ in comparing = false })
+                            .padding(Labs.radiusS)
+                            .help("按住对比原图")
+                            .accessibilityLabel("按住对比原图")
+                            .accessibilityAddTraits(.isButton)
+                    }
+                }
                 .overlay {
                     if pageCount > 1 {
                         HStack {
@@ -138,20 +157,6 @@ struct CanvasBodyLightbox: View {
                         }.padding(Labs.radiusS)
                     }
                 }
-            if hasBefore {
-                Text("按住对比原图")
-                    .font(Labs.bodyMedium)
-                    .padding(.horizontal, Labs.radiusM).frame(height: Labs.controlHeight)
-                    .background(comparing ? Labs.accentSoft : Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusS))
-                    .overlay(RoundedRectangle(cornerRadius: Labs.radiusS).stroke(Labs.hairline, lineWidth: Labs.hairlineWidth))
-                    .contentShape(Rectangle())
-                    .gesture(DragGesture(minimumDistance: 0)
-                        .onChanged { _ in if !comparing { comparing = true } }
-                        .onEnded { _ in comparing = false })
-                    .help("按住显示原图，松开显示精修结果")
-                    .accessibilityLabel("对比原图")
-                    .accessibilityAddTraits(.isButton)
-            }
             HStack(spacing: Labs.radiusS) {
                 if let select = selection.select, let candidate {
                     let isChosen = chosen == candidate
