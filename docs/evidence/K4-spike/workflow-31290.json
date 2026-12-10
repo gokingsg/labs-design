@@ -1,0 +1,324 @@
+{
+  "workflowID": 31290,
+  "project": 0,
+  "schema": {
+    "nodes": [
+      {
+        "type": "start",
+        "id": "start",
+        "fields": [
+          {
+            "id": "time_min_id",
+            "name": "time_min",
+            "label": "开始时间",
+            "description": "RFC 3339，含时区，如 2026-12-07T00:00:00+08:00",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "max_length": 40
+            }
+          },
+          {
+            "id": "time_max_id",
+            "name": "time_max",
+            "label": "结束时间",
+            "description": "RFC 3339，含时区，不含该时刻",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "max_length": 40
+            }
+          },
+          {
+            "id": "calendar_id_id",
+            "name": "calendar_id",
+            "label": "日历 ID",
+            "description": "URL 编码后的日历 ID，主日历填 primary",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "max_length": 300
+            }
+          },
+          {
+            "id": "time_zone_id",
+            "name": "time_zone",
+            "label": "时区",
+            "description": "IANA 时区，如 Asia/Singapore；返回的日期与时间按此时区",
+            "type": "string",
+            "constraints": {
+              "required": true,
+              "max_length": 60
+            }
+          }
+        ]
+      },
+      {
+        "type": "tools.auth.google",
+        "id": "google_auth",
+        "inputs": [
+          {
+            "name": "type",
+            "type": "number",
+            "value": 1
+          },
+          {
+            "name": "scopes",
+            "type": "array[string]",
+            "value": [
+              "https://www.googleapis.com/auth/calendar.events.readonly"
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "access_token_id",
+            "name": "access_token",
+            "type": "string"
+          },
+          {
+            "id": "token_type_id",
+            "name": "token_type",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "type": "tools.request.http",
+        "id": "list_events",
+        "inputs": [
+          {
+            "name": "method",
+            "type": "string",
+            "value": "GET"
+          },
+          {
+            "name": "endpoint",
+            "type": "string",
+            "value": "https://www.googleapis.com/calendar/v3/calendars/{{start:calendar_id_id}}/events"
+          },
+          {
+            "name": "authorization_type",
+            "type": "string",
+            "value": "bearer"
+          },
+          {
+            "name": "authorization_header",
+            "type": "string",
+            "value": "Authorization"
+          },
+          {
+            "name": "authorization_value",
+            "type": "array",
+            "value": [
+              "{{google_auth:access_token_id}}"
+            ]
+          },
+          {
+            "name": "headers",
+            "type": "array",
+            "value": []
+          },
+          {
+            "name": "query",
+            "type": "array",
+            "value": [
+              {
+                "field_key": "timeMin",
+                "field_value": "{{start:time_min_id}}"
+              },
+              {
+                "field_key": "timeMax",
+                "field_value": "{{start:time_max_id}}"
+              },
+              {
+                "field_key": "timeZone",
+                "field_value": "{{start:time_zone_id}}"
+              },
+              {
+                "field_key": "singleEvents",
+                "field_value": "true"
+              },
+              {
+                "field_key": "orderBy",
+                "field_value": "startTime"
+              },
+              {
+                "field_key": "maxResults",
+                "field_value": "250"
+              }
+            ]
+          },
+          {
+            "name": "connect_timeout_seconds",
+            "type": "number",
+            "value": 0
+          },
+          {
+            "name": "read_timeout_seconds",
+            "type": "number",
+            "value": 0
+          },
+          {
+            "name": "write_timeout_seconds",
+            "type": "number",
+            "value": 0
+          },
+          {
+            "name": "max_retries",
+            "type": "number",
+            "value": 0
+          },
+          {
+            "name": "retry_interval_ms",
+            "type": "number",
+            "value": 1000
+          }
+        ],
+        "outputs": [
+          {
+            "id": "status_code_id",
+            "name": "status_code",
+            "type": "number"
+          },
+          {
+            "id": "body_id",
+            "name": "body",
+            "type": "string"
+          },
+          {
+            "id": "headers_id",
+            "name": "headers",
+            "type": "object"
+          },
+          {
+            "id": "file_id",
+            "name": "file",
+            "type": "file"
+          }
+        ]
+      },
+      {
+        "type": "tools.code",
+        "id": "shape_events",
+        "inputs": [
+          {
+            "name": "language",
+            "type": "string",
+            "value": "python3"
+          },
+          {
+            "name": "snippet",
+            "type": "string",
+            "value": "import json\nfrom datetime import date, timedelta\n\ndef _day(text):\n    return date.fromisoformat(text[:10])\n\ndef main(status_code, body):\n    if status_code != 200:\n        message = \"\"\n        try:\n            message = json.loads(body).get(\"error\", {}).get(\"message\", \"\")\n        except Exception:\n            message = (body or \"\")[:200]\n        return {\"events\": [], \"count\": 0, \"error\": \"Google 日历返回 HTTP %s：%s\" % (status_code, message)}\n    data = json.loads(body)\n    events = []\n    for item in data.get(\"items\", []):\n        kind = item.get(\"eventType\", \"default\")\n        if kind in (\"workingLocation\", \"birthday\", \"fromGmail\"):\n            continue\n        start = item.get(\"start\", {})\n        end = item.get(\"end\", {})\n        all_day = \"date\" in start\n        if all_day:\n            s = _day(start[\"date\"])\n            e = _day(end.get(\"date\", start[\"date\"])) - timedelta(days=1)\n            if e < s:\n                e = s\n            from_time = to_time = \"\"\n        else:\n            sdt = start.get(\"dateTime\", \"\")\n            edt = end.get(\"dateTime\", sdt)\n            s = _day(sdt)\n            e = _day(edt)\n            from_time = sdt[11:16]\n            to_time = edt[11:16]\n            if e > s and to_time == \"00:00\":\n                e = e - timedelta(days=1)\n                to_time = \"24:00\"\n        response = \"\"\n        attendees = []\n        for person in item.get(\"attendees\", []) or []:\n            if person.get(\"email\"):\n                attendees.append(person[\"email\"])\n            if person.get(\"self\"):\n                response = person.get(\"responseStatus\", \"\")\n        organizer = item.get(\"organizer\", {}) or {}\n        if not response and organizer.get(\"self\"):\n            response = \"accepted\"\n        meeting = item.get(\"hangoutLink\", \"\")\n        if not meeting:\n            for point in (item.get(\"conferenceData\", {}) or {}).get(\"entryPoints\", []) or []:\n                if point.get(\"entryPointType\") == \"video\" and point.get(\"uri\"):\n                    meeting = point[\"uri\"]\n                    break\n        events.append({\n            \"eventId\": item.get(\"id\", \"\"),\n            \"eventType\": kind,\n            \"summary\": item.get(\"summary\", \"\"),\n            \"description\": (item.get(\"description\", \"\") or \"\")[:1200],\n            \"location\": item.get(\"location\", \"\") or \"\",\n            \"isAllDay\": all_day,\n            \"startDate\": s.isoformat(),\n            \"endDate\": e.isoformat(),\n            \"fromTime\": from_time,\n            \"toTime\": to_time,\n            \"organizer\": organizer.get(\"email\", \"\"),\n            \"organizerName\": organizer.get(\"displayName\", \"\"),\n            \"attendees\": attendees[:50],\n            \"status\": item.get(\"status\", \"\"),\n            \"responseStatus\": response,\n            \"htmlLink\": item.get(\"htmlLink\", \"\"),\n            \"meetingLink\": meeting,\n            \"updatedAt\": item.get(\"updated\", \"\"),\n        })\n    return {\"events\": events, \"count\": len(events), \"error\": \"\"}\n"
+          },
+          {
+            "name": "arguments",
+            "type": "array",
+            "value": [
+              {
+                "label": "HTTP 状态码",
+                "name": "status_code",
+                "reference": "list_events:status_code_id",
+                "type": "number"
+              },
+              {
+                "label": "响应正文",
+                "name": "body",
+                "reference": "list_events:body_id",
+                "type": "string"
+              }
+            ]
+          }
+        ],
+        "outputs": [
+          {
+            "id": "events_id",
+            "name": "events",
+            "type": "array[object]"
+          },
+          {
+            "id": "count_id",
+            "name": "count",
+            "type": "number"
+          },
+          {
+            "id": "error_id",
+            "name": "error",
+            "type": "string"
+          }
+        ]
+      },
+      {
+        "type": "end",
+        "id": "end",
+        "outputs": [
+          {
+            "id": "out_events_id",
+            "name": "events",
+            "label": "精简后的日程",
+            "reference": "shape_events:events_id",
+            "type": "array[object]"
+          },
+          {
+            "id": "out_count_id",
+            "name": "count",
+            "label": "日程条数",
+            "reference": "shape_events:count_id",
+            "type": "number"
+          },
+          {
+            "id": "out_error_id",
+            "name": "error",
+            "label": "错误说明，成功时为空",
+            "reference": "shape_events:error_id",
+            "type": "string"
+          }
+        ]
+      }
+    ],
+    "edges": [
+      {
+        "from_id": "start",
+        "to_id": "google_auth"
+      },
+      {
+        "from_id": "google_auth",
+        "to_id": "list_events"
+      },
+      {
+        "from_id": "list_events",
+        "to_id": "shape_events"
+      },
+      {
+        "from_id": "shape_events",
+        "to_id": "end"
+      }
+    ],
+    "agent_links": [],
+    "node_groups": [],
+    "meta": {
+      "start": {
+        "title": "开始",
+        "description": "时间范围、日历与时区"
+      },
+      "google_auth": {
+        "title": "Google 授权",
+        "description": "运行者本人授权，只读日程"
+      },
+      "list_events": {
+        "title": "读取日程",
+        "description": "Google Calendar events.list，展开重复日程"
+      },
+      "shape_events": {
+        "title": "精简字段",
+        "description": "只保留 Labs 需要的字段，不输出令牌"
+      },
+      "end": {
+        "title": "结束",
+        "description": "返回日程、条数与错误说明"
+      }
+    },
+    "custom_types": []
+  }
+}

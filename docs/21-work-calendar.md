@@ -28,7 +28,16 @@ Labs 登录拿到的是 `ai.insea.io` 的 `session` cookie（SeaAuth），里面
 
 补授权入口：浏览器打开 `https://ai.insea.io/userauth/launch?provider=google&grant_type=2&scopes=<空格分隔、URL 编码>&show_close=true`，再轮询 `GET /webapi/auth/connection?provider=google`，直到 `userOAuth.scopes` 含所需范围（alphamate `scripts/add-scopes.sh` 的做法）。
 
-**读取日程本身**没有直接的 REST 接口，计划经一个 Alpha 工作流读取（Google 授权节点 + 调 Calendar API，只返回结构化日程，**不把访问令牌返回客户端**）。待用户在 Alpha 连接 Google 后由集成负责人验证，再派 K4。
+**读取日程本身**没有直接的 REST 接口，经 Alpha 工作流读取。
+
+### 2.1 授权与日程读取验证（2026-12-10 下午，用户授权后）
+
+- 用户在浏览器完成补授权后，`/webapi/auth/connection?provider=google` 返回 200（`org: sea`，含两项日历只读范围）；`/webapi/event-trigger-provider/google/calendars` 用 Alpha 会话直接返回 18 个日历：本人主日历、共享日历（reader/owner）、假期日历，以及同事与会议室（`freeBusyReader`，以后可做成员忙闲）。
+- 测试工作流 31290（用户个人空间，未发布，schema 见 `docs/evidence/K4-spike/workflow-31290.json`）：开始（`time_min` / `time_max` / `calendar_id` / `time_zone`）→ Google 授权（运行者本人授权，`calendar.events.readonly`）→ HTTP 调 `events.list`（`singleEvents=true`、`orderBy=startTime`、`timeZone`）→ 代码节点精简为 `ExternalCalendarEvent` 同名字段并过滤「工作地点」类日程 → 结束（`events`、`count`、`error`）。
+- 试跑两次：本周 12 条、两周 13 条（过滤后），全天、定时、跨天解析正确，`responseStatus` 取本人回复。首次运行触发 `auth.consent.required`（试跑脚本自动同意），之后正常完成。
+- **令牌注意**：试跑的 SSE 里，授权节点的 `node.completed` 带出了 Google 访问令牌。现有账号运行路径（`/webapi/app/workflows/<id>/run/<version>?webapp=true&sse=true`）同样推送 `node.completed`（`PresentationStream` 依赖它），因此 K4 客户端必须：只读取 `workflow.completed` 与 `auth.*`，丢弃其它帧；不打印、不落盘原始 SSE；不写入画布运行记录。
+- 应用内目前没有处理 `auth.consent.required` 的代码，K4 需要补：向用户说明后由用户确认，再 `POST /webapi/auth/consent`。
+- 正式使用前须把工作流发布到 Labs 用户都能运行的团队项目（发布前另行征得负责人同意）。
 
 ## 3. 契约（K0，集成负责人，已完成）
 

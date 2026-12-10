@@ -24,4 +24,8 @@ enum CalendarServices {
     /// 「周会演示」：参数为当前可见的团队排期与所在周的周一。K3 合入后由集成负责人接线；
     /// 为 nil 时按钮置灰并提示「周会演示尚未接入」。
     static var presentWeeklyMeeting: (([CalendarItem], CalendarDay) -> Void)? = nil
+
+    /// 读取 Google 日程的 Alpha 工作流 id（已发布到团队项目、运行者本人授权，docs/21 §2.1）。
+    /// 由集成负责人在工作流发布后填写；为 nil 时界面显示「Google 日历同步尚未配置」。
+    static var googleEventsWorkflowId: String? = nil
 }
