@@ -57,7 +57,7 @@ final class CanvasBodyTests: XCTestCase {
         view.layoutSubtreeIfNeeded()
     }
 
-    func testEachSupportedBodyMountsAndFollowsZoomGate() throws {
+    func testEachSupportedBodyMountsAtAnyZoom() throws {
         let model = CanvasPageModel(environment: try environment())
         let canvas = view(model, size: CGSize(width: 2200, height: 2000))
         let defs = (CanvasBodyFactory.kinds.union(["io.file", "io.config"])).sorted()
@@ -66,9 +66,7 @@ final class CanvasBodyTests: XCTestCase {
         }
         model.apply(.addNodes(nodes))
         XCTAssertEqual(Set(hosts(in: canvas).map { $0.rootView.content.id }), Set(defs))
-        canvas.setZoom(0.49, anchor: canvas.bounds.origin)
-        XCTAssertTrue(hosts(in: canvas).isEmpty)
-        canvas.setZoom(0.5, anchor: canvas.bounds.origin)
+        canvas.setZoom(0.3, anchor: canvas.bounds.origin)
         XCTAssertEqual(Set(hosts(in: canvas).map { $0.rootView.content.id }), Set(defs))
     }
 

@@ -5,8 +5,8 @@ import SwiftUI
 import XCTest
 @testable import LabsDesign
 
-/// 用户实测（2026-12-09）：缩小后节点体位置显示「占位 · 说明」很奇怪。
-/// 现在缩小时画节点体卸载前的快照；不再出现「占位」字样。
+/// 用户反馈（2026-12-10）：缩放低于 50% 时节点体换成静态快照，看起来和真节点一样却点不动。
+/// 现在任何缩放下节点体都挂载、可操作，不再有快照。
 @MainActor
 final class PC12ZoomedOutBodiesTests: XCTestCase {
     private static func canvasView(in view: NSView) -> GraphCanvasView? {
@@ -14,7 +14,7 @@ final class PC12ZoomedOutBodiesTests: XCTestCase {
         return view.subviews.lazy.compactMap { canvasView(in: $0) }.first
     }
 
-    func testZoomedOutCanvasDrawsBodySnapshots() async throws {
+    func testZoomedOutCanvasKeepsBodiesMounted() async throws {
         let model = CanvasPageModel()
         let app = AppModel()
         app.route = .canvas
@@ -37,10 +37,11 @@ final class PC12ZoomedOutBodiesTests: XCTestCase {
         for _ in 0..<4 { try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded() }
         XCTAssertEqual(canvas.bodies.count, 2, "100% 时两个节点体都挂载")
 
-        canvas.setZoom(0.4, anchor: .zero)
-        for _ in 0..<3 { try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded() }
-        XCTAssertTrue(canvas.bodies.isEmpty, "缩小到 50% 以下仍卸载节点体（性能）")
-        XCTAssertEqual(Set(canvas.bodySnapshots.keys), ["brief", "img"], "卸载前留下快照，缩小时画快照而不是占位文字")
+        for zoom in [0.4, GraphCanvasView.zoomRange.lowerBound] {
+            canvas.setZoom(zoom, anchor: .zero)
+            for _ in 0..<3 { try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded() }
+            XCTAssertEqual(Set(canvas.bodies.keys), ["brief", "img"], "缩放 \(zoom) 时节点体仍挂载、可操作")
+        }
 
         let rep = try XCTUnwrap(canvas.bitmapImageRepForCachingDisplay(in: canvas.bounds))
         canvas.cacheDisplay(in: canvas.bounds, to: rep)
@@ -50,13 +51,12 @@ final class PC12ZoomedOutBodiesTests: XCTestCase {
         }
 
         model.apply(.removeNodes(["img"]))
-        canvas.setZoom(0.35, anchor: .zero)
         try await Task.sleep(for: .milliseconds(100))
-        XCTAssertNil(canvas.bodySnapshots["img"], "删除节点后丢弃快照")
+        XCTAssertNil(canvas.bodies["img"], "删除节点后卸载节点体")
     }
 
-    /// 切出再回来：同一个模型挂到新建的画布视图上，缩放仍在 50% 以下，没有旧快照可用。
-    func testReturningToZoomedOutCanvasRendersSnapshots() async throws {
+    /// 切出再回来、或一打开就是缩小状态（用户的草稿存着 48.5%）：节点体照常挂载。
+    func testReturningToZoomedOutCanvasMountsBodies() async throws {
         let model = CanvasPageModel()
         var brief = NodeCatalog.makeNode(definitionID: "io.brief", position: .zero)
         brief.id = "brief"
@@ -78,8 +78,7 @@ final class PC12ZoomedOutBodiesTests: XCTestCase {
             if round == 0 { canvas.setZoom(0.4, anchor: .zero) }
             XCTAssertLessThan(canvas.viewport.zoom, 0.5)
             for _ in 0..<8 { try await Task.sleep(for: .milliseconds(100)); host.layoutSubtreeIfNeeded() }
-            XCTAssertTrue(canvas.bodies.isEmpty)
-            XCTAssertEqual(Set(canvas.bodySnapshots.keys), ["brief", "img"], "第 \(round + 1) 次打开：缩小状态也有节点快照，不是空白卡片")
+            XCTAssertEqual(Set(canvas.bodies.keys), ["brief", "img"], "第 \(round + 1) 次打开：缩小状态下节点体也挂载、可操作")
             if round == 1, let folder = ProcessInfo.processInfo.environment["LABS_PC12_EVIDENCE"] {
                 let rep = try XCTUnwrap(canvas.bitmapImageRepForCachingDisplay(in: canvas.bounds))
                 canvas.cacheDisplay(in: canvas.bounds, to: rep)

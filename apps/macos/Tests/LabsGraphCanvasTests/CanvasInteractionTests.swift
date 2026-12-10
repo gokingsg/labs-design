@@ -94,12 +94,13 @@ final class CanvasInteractionTests: XCTestCase {
 
     func testVirtualizedBodiesDoNotReloadForPanZoomOrParamChanges() throws {
         let view = makeCanvas(), d = Recorder()
+        // 任何缩放下都挂载节点体（用户决定 2026-12-10）：0.49 也立即请求。
         view.setZoom(0.49, anchor: .zero)
         d.missing = ["b"]
         view.delegate = d
-        XCTAssertEqual(d.requested, [])
-        view.setZoom(0.5, anchor: .zero)
         XCTAssertEqual(d.requested, ["a", "b"])
+        view.setZoom(0.5, anchor: .zero)
+        XCTAssertEqual(d.requested, ["a", "b"], "缩放变化不重新请求")
         let firstBody = try XCTUnwrap(d.supplied["a"])
         let firstHost = try XCTUnwrap(firstBody.superview)
         let bodySize = firstBody.frame.size
@@ -115,10 +116,8 @@ final class CanvasInteractionTests: XCTestCase {
         XCTAssertEqual(d.requested, ["a", "b", "c"])
         let unavailable = try XCTUnwrap(d.supplied["c"]?.superview as? CanvasBodyHost)
         XCTAssertFalse(unavailable.acceptsInput)
-        view.setZoom(0.49, anchor: .zero)
-        XCTAssertTrue(view.subviews.isEmpty)
         view.document.viewport = Viewport()
-        XCTAssertEqual(d.requested, ["a", "b", "c", "a", "b"])
+        XCTAssertEqual(d.requested, ["a", "b", "c", "a", "b"], "滚回视口时重新请求 a；b 宿主没给节点体，也再请求一次")
         XCTAssertFalse(d.supplied["a"] === firstBody)
     }
 

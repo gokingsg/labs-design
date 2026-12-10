@@ -180,8 +180,8 @@ enum CanvasRecordCamera {
     static func viewport(toReveal node: GraphNode, in view: GraphCanvasView) -> Viewport? {
         let frame = view.frame(of: node)
         let header = view.viewPoint(fromCanvas: CGPoint(x: frame.midX, y: frame.minY + view.theme.headerHeight / 2))
-        // 50% 以下画布只画占位摘要，至少放大到能显示节点体。
-        guard view.viewport.zoom < 0.5 || !view.bounds.contains(header) else { return nil }
+        // 节点已在视野里就不动镜头；否则移过去，并至少放大到看得清。
+        guard !view.bounds.contains(header) else { return nil }
         let zoom = max(view.viewport.zoom, 0.75)
         let top = max(view.theme.headerHeight, (view.bounds.height - frame.height * zoom) / 2)
         return Viewport(x: view.bounds.midX - frame.midX * zoom,

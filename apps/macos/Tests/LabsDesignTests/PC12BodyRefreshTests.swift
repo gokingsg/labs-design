@@ -33,20 +33,15 @@ final class PC12BodyRefreshTests: XCTestCase {
         XCTAssertLessThanOrEqual(heights.measurements - cold, 1, "只有正在运行的节点需要重测")
     }
 
-    /// 缩小时截下的快照在节点体重新挂载后作废，之后任何卸载都不会画出过期的低清快照。
-    func testSnapshotDroppedOnceBodyMountsAgain() throws {
+    /// 节点体重新挂载后，尺寸先变、内容后到时旧内容贴左上角，不被拉伸。
+    func testRemountedBodyKeepsTopLeftPlacement() throws {
         let (model, view) = setup()
         XCTAssertTrue(model.dropNode("prompt.creative", atViewPoint: CGPoint(x: 200, y: 200)))
         let id = try XCTUnwrap(model.document.nodes.first).id
         view.updateBodyViews()
         XCTAssertNotNil(view.bodies[id])
-        view.bodySnapshots[id] = try XCTUnwrap(CGContext(data: nil, width: 2, height: 2, bitsPerComponent: 8, bytesPerRow: 0,
-                                                       space: CGColorSpaceCreateDeviceRGB(),
-                                                       bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)?.makeImage())
         view.reloadBodyViews()
-        XCTAssertNil(view.bodySnapshots[id], "重新挂载后不应保留旧快照")
         view.removeBody(for: id)
-        XCTAssertNil(view.bodySnapshots[id])
         let host = try XCTUnwrap(view.bodies[id] ?? { view.updateBodyViews(); return view.bodies[id] }())
         XCTAssertEqual(host.layerContentsPlacement, .topLeft)
         XCTAssertEqual(host.body.layerContentsPlacement, .topLeft)
@@ -97,9 +92,8 @@ final class PC12BodyRefreshTests: XCTestCase {
         XCTAssertNotEqual(view.contentHeights[id], grown, "回到无结果时的离屏高度（可能直接命中最初的测量缓存）")
     }
 
-    /// 用户实测（2026-12-09 傍晚）：画布缩小时运行结束，节点仍显示运行中的旧快照且被拉伸。
-    /// 缩小状态下运行状态或节点尺寸变化后，快照应在后台重截。
-    func testZoomedOutSnapshotRefreshesWhenRunStateChanges() async throws {
+    /// 缩小状态下运行：节点体一直挂载，运行状态变化直接反映在可操作的节点上（用户决定 2026-12-10）。
+    func testZoomedOutBodyStaysMountedAcrossRunState() async throws {
         let (model, view) = setup()
         let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1280, height: 800),
                               styleMask: [.borderless], backing: .buffered, defer: false)
@@ -107,25 +101,12 @@ final class PC12BodyRefreshTests: XCTestCase {
         defer { window.contentView = nil }
         XCTAssertTrue(model.dropNode("prompt.creative", atViewPoint: CGPoint(x: 300, y: 200)))
         let id = try XCTUnwrap(model.document.nodes.first).id
-        func settle() async throws {
-            for _ in 0..<8 { try await Task.sleep(for: .milliseconds(100)); view.layoutSubtreeIfNeeded() }
-        }
         view.setZoom(0.4, anchor: nil)
         view.updateBodyViews()
-        try await settle()
-        XCTAssertNil(view.bodies[id], "缩小到 50% 以下不挂载节点体")
-        let first = try XCTUnwrap(view.bodySnapshots[id], "缩小后应有离屏快照")
-
+        let host = try XCTUnwrap(view.bodies[id], "缩小到 50% 以下仍挂载节点体")
         view.runState = [id: .running]
-        XCTAssertTrue(view.staleSnapshots.contains(id), "运行状态变化后旧快照应标为过期")
-        try await settle()
-        let second = try XCTUnwrap(view.bodySnapshots[id])
-        XCTAssertFalse(first === second, "应重截快照")
-        XCTAssertFalse(view.staleSnapshots.contains(id))
-
         view.runState = [:]
-        try await settle()
-        XCTAssertFalse(second === view.bodySnapshots[id], "运行结束后再次重截")
+        XCTAssertTrue(view.bodies[id] === host, "运行状态变化不重建节点体")
     }
 
     /// 用户录屏（2026-12-09）：插画风格节点选「手动选取」后，静止不动也在不停跳动。
@@ -158,8 +139,8 @@ final class PC12BodyRefreshTests: XCTestCase {
     }
 
     /// 用户第二段录屏（2026-12-09）：缩小时插画风格节点在「矮 → 高 → 高但下半截空白」之间循环。
-    /// 截快照用的离屏节点体每次新建、元素库异步加载，先回报矮、再回报高 → 节点尺寸变 → 快照过期重截 → 循环。
-    func testZoomedOutManualStyleSnapshotDoesNotLoop() async throws {
+    /// 现在缩小时也是屏上节点体，静止时高度应稳定。
+    func testZoomedOutManualStyleHeightSettles() async throws {
         let (model, view) = setup()
         let window = NSWindow(contentRect: CGRect(x: -4000, y: -4000, width: 1280, height: 800),
                               styleMask: [.borderless], backing: .buffered, defer: false)
@@ -170,14 +151,12 @@ final class PC12BodyRefreshTests: XCTestCase {
         model.updateParams(id, patch: ["mode": .string("manual"), "limit": .number(1)])
         view.setZoom(0.3, anchor: nil)
         view.updateBodyViews()
-        var snapshots: [ObjectIdentifier] = [], heights: [CGFloat] = []
+        var heights: [CGFloat] = []
         for _ in 0..<40 {
             try await Task.sleep(for: .milliseconds(100)); view.layoutSubtreeIfNeeded(); view.updateBodyViews()
-            if let image = view.bodySnapshots[id], snapshots.last != ObjectIdentifier(image) { snapshots.append(ObjectIdentifier(image)) }
             if let height = view.contentHeights[id], heights.last != height { heights.append(height) }
         }
-        XCTAssertNil(view.bodies[id], "缩小到 50% 以下应显示快照")
-        XCTAssertLessThanOrEqual(snapshots.count, 2, "静止时不应反复重截快照：\(snapshots.count) 次")
-        XCTAssertLessThanOrEqual(heights.count, 2, "静止时节点高度不应来回变：\(heights)")
+        XCTAssertNotNil(view.bodies[id], "缩小时节点体也挂载")
+        XCTAssertLessThanOrEqual(heights.count, 3, "静止时节点高度不应来回变：\(heights)")
     }
 }

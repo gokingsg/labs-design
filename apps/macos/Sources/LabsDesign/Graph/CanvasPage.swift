@@ -271,9 +271,6 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
     func canvas(_ view: GraphCanvasView, bodyViewFor node: GraphNode) -> NSView? {
         CanvasBodyFactory.make(for: node, model: self)
     }
-    func canvas(_ view: GraphCanvasView, snapshotBodyFor node: GraphNode) -> NSView? {
-        CanvasBodyFactory.make(for: node, model: self, snapshot: true)
-    }
 
     lazy var bodyEdits = CanvasBodyEdits(model: self)
 

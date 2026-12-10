@@ -144,19 +144,7 @@ extension GraphCanvasView {
 
         if bodies[node.id] == nil {
             let opacity: CGFloat = unavailable ? t.unavailableOpacity : bypass ? t.bypassOpacity : 1
-            if let image = bodySnapshots[node.id] {
-                // 画布坐标 y 向下，CGImage 按 y 向上绘制，先翻转。
-                ctx.saveGState()
-                ctx.setAlpha(opacity)
-                ctx.interpolationQuality = .high
-                // 按快照自身比例贴顶绘制并裁到节点体内：尺寸已变、新快照未到时不拉伸变形。
-                let height = image.width > 0 ? node.bodyFrame.width * CGFloat(image.height) / CGFloat(image.width) : node.bodyFrame.height
-                ctx.clip(to: node.bodyFrame)
-                ctx.translateBy(x: node.bodyFrame.minX, y: node.bodyFrame.minY + height)
-                ctx.scaleBy(x: 1, y: -1)
-                ctx.draw(image, in: CGRect(origin: .zero, size: CGSize(width: node.bodyFrame.width, height: height)))
-                ctx.restoreGState()
-            } else if requestedBodies.contains(node.id) || delegate == nil, node.bodyFrame.height >= t.summarySize {
+            if requestedBodies.contains(node.id) || delegate == nil, node.bodyFrame.height >= t.summarySize {
                 // 已请求但宿主没给节点体（如未接入）、或没有宿主时才显示定义说明；不再加「占位」字样。
                 node.summary.draw(in: ctx, x: left, centerY: node.bodyFrame.midY, color: t.mutedInk.withAlphaComponent(opacity))
             }

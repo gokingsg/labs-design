@@ -38,7 +38,7 @@ final class PC12ResidentCanvasTests: XCTestCase {
         try await settle()
         canvas.setZoom(0.4, anchor: .zero)
         try await settle()
-        let snapshot = try XCTUnwrap(canvas.bodySnapshots["brief"])
+        let mounted = try XCTUnwrap(canvas.bodies["brief"], "缩小后节点体仍挂载、可操作")
         window.makeFirstResponder(canvas)
 
         app.route = .projects
@@ -50,6 +50,6 @@ final class PC12ResidentCanvasTests: XCTestCase {
         XCTAssertEqual(again.count, 1)
         XCTAssertTrue(again.first === canvas, "切回来是同一块画布，不重建")
         XCTAssertEqual(canvas.viewport.zoom, 0.4, accuracy: 0.001)
-        XCTAssertTrue(canvas.bodySnapshots["brief"] === snapshot, "快照仍在，不必重拍")
+        XCTAssertTrue(canvas.bodies["brief"] === mounted, "节点体仍是原来那个，不必重建")
     }
 }

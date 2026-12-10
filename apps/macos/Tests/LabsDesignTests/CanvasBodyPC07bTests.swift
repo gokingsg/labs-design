@@ -132,7 +132,7 @@ final class CanvasBodyPC07bTests: XCTestCase {
         XCTAssertTrue(listing.entries.allSatisfy { $0.mock == true && $0.problems.isEmpty && !$0.canRestore })
     }
 
-    func testPresentationBodyFactoryMountAndZoomGate() throws {
+    func testPresentationBodyFactoryMountsAtAnyZoom() throws {
         let (model, _) = try model(at: scratch(), fixture: "presentation", roles: [:])
         let view = GraphCanvasView(registry: NodeCatalog.standard)
         view.frame = CGRect(x: 0, y: 0, width: 1500, height: 800)
@@ -146,9 +146,7 @@ final class CanvasBodyPC07bTests: XCTestCase {
             return root.subviews.flatMap { mounted($0) }
         }
         XCTAssertEqual(Set(mounted(view)), Set(nodes.map(\.id)))
-        view.setZoom(0.49, anchor: view.bounds.origin)
-        XCTAssertTrue(mounted(view).isEmpty)
-        view.setZoom(0.5, anchor: view.bounds.origin)
+        view.setZoom(0.3, anchor: view.bounds.origin)
         XCTAssertEqual(Set(mounted(view)), Set(nodes.map(\.id)))
     }
 
