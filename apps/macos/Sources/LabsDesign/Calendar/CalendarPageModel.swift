@@ -37,7 +37,6 @@ struct CalendarPageRow: Identifiable, Sendable {
 
 enum CalendarPageDialog: Identifiable {
     case editor(CalendarItem), details(CalendarEntry)
-    /// 预览与编辑用不同的 id：从预览进编辑时系统会先关再开，弹窗按各自尺寸显示。
     var id: String {
         switch self {
         case .editor(let item): return "editor:" + (item.id.isEmpty ? "draft" : item.id)
@@ -68,6 +67,8 @@ final class CalendarPageModel: ObservableObject {
     @Published private(set) var writing = false
     @Published var expanded: CalendarDay?
     @Published var dialog: CalendarPageDialog?
+    /// 预览关闭后要接着打开的弹窗。macOS 在同一弹窗里换内容会排错版，所以先关再开。
+    private(set) var pendingDialog: CalendarPageDialog?
 
     var hasRepository: Bool { worker != nil }
     var activeMember: String { member ?? owner }
@@ -215,7 +216,15 @@ final class CalendarPageModel: ObservableObject {
     func edit(_ item: CalendarItem) {
         let latest = items.first { $0.id == item.id } ?? item
         guard canEdit(latest) else { return }
-        dialog = .editor(latest)
+        pendingDialog = .editor(latest)
+        dialog = nil
+    }
+
+    /// 弹窗关闭动画结束时调用：有排队的弹窗就接着打开。
+    func dialogDismissed() {
+        guard dialog == nil, let next = pendingDialog else { return }
+        pendingDialog = nil
+        dialog = next
     }
 
     func newItem(_ range: CalendarDayRange, fromToolbar: Bool = false) {

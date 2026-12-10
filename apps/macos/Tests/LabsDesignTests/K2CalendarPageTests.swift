@@ -26,9 +26,11 @@ final class K2CalendarPageTests: XCTestCase {
         else { XCTFail("点时间条先显示预览") }
         model.dialog = nil
         model.edit(own)
-        if case .editor(let value) = model.dialog { XCTAssertEqual(value.id, own.id) } else { XCTFail("预览里可进编辑") }
+        XCTAssertNil(model.dialog, "先关掉预览")
+        model.dialogDismissed()
+        if case .editor(let value) = model.dialog { XCTAssertEqual(value.id, own.id) } else { XCTFail("预览关闭后打开编辑") }
         model.dialog = nil
-        model.edit(shared)
+        model.edit(shared); model.dialogDismissed()
         XCTAssertNil(model.dialog, "他人主责的排期不能编辑")
         model.open(.item(shared))
         if case .details(.item(let value)) = model.dialog { XCTAssertEqual(value.id, shared.id) }

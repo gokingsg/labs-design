@@ -64,7 +64,7 @@ struct CalendarPageContent: View {
             }
         }
         .task { await calendar.observe(notify: app.show) }
-        .sheet(item: $calendar.dialog) { dialog in
+        .sheet(item: $calendar.dialog, onDismiss: calendar.dialogDismissed) { dialog in
             switch dialog {
             case .editor(let item):
                 CalendarEditor(item: item, people: calendar.members,
