@@ -158,62 +158,6 @@ struct InspirationPage: View {
     }
 }
 
-// MARK: - 工作日历
-
-struct CalendarPage: View {
-    @EnvironmentObject private var model: AppModel
-    private let events = [
-        (day: 1, title: "品牌开放日 · 主视觉评审", kind: "设计"),
-        (day: 2, title: "GPU 落地页 · 内容确认", kind: "设计"),
-        (day: 3, title: "周会", kind: "会议"),
-        (day: 4, title: "活动 Banner 交付", kind: "设计"),
-        (day: 5, title: "周会准备", kind: "会议")
-    ]
-    private let weekdays = ["一", "二", "三", "四", "五", "六", "日"]
-
-    var body: some View {
-        PageContainer {
-            LabsToolbar(title: "工作日历", subtitle: "2026 年 12 月 · 示例周历") {
-                LabsButton(title: "本周") { model.show("演示模式：日历切换尚未接入") }
-                LabsButton(title: "登记", symbol: "plus", kind: .primary) { model.show("演示模式：排期编辑尚未接入") }
-            }
-        } content: {
-            ScrollView {
-                VStack(alignment: .leading, spacing: 20) {
-                    LabsHint(text: "示例排期，尚未读取本机日历或同步团队。")
-                    LabsPanel(padding: 0) {
-                        HStack(alignment: .top, spacing: 0) {
-                            ForEach(weekdays.indices, id: \.self) { index in
-                                VStack(alignment: .leading, spacing: 0) {
-                                    HStack {
-                                        Text("周" + weekdays[index]).foregroundStyle(Labs.muted)
-                                        Spacer(minLength: 0)
-                                        Text("\(index + 1)").foregroundStyle(Labs.quiet)
-                                    }.font(Labs.font(11, .medium)).padding(12)
-                                    Divider().overlay(Labs.hairline)
-                                    VStack(alignment: .leading, spacing: 8) {
-                                        ForEach(events.indices.filter { events[$0].day == index + 1 }, id: \.self) { eventIndex in
-                                            let event = events[eventIndex]
-                                            VStack(alignment: .leading, spacing: 6) {
-                                                Text(event.kind).font(Labs.font(10, .medium)).foregroundStyle(Labs.quiet)
-                                                Text(event.title).font(Labs.font(11, .medium)).foregroundStyle(Labs.ink).lineLimit(3)
-                                            }.padding(10).frame(maxWidth: .infinity, alignment: .leading)
-                                                .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusS))
-                                        }
-                                        Spacer(minLength: 0)
-                                    }.padding(8).frame(height: 230, alignment: .top)
-                                }.frame(maxWidth: .infinity)
-                                if index < weekdays.count - 1 { Rectangle().fill(Labs.hairline).frame(width: 1) }
-                            }
-                        }.fixedSize(horizontal: false, vertical: true)
-                    }
-                }.frame(maxWidth: Labs.contentMaxWidth, alignment: .leading)
-                    .padding(Labs.pagePadding).frame(maxWidth: .infinity, alignment: .leading)
-            }
-        }
-    }
-}
-
 // MARK: - 任务记录
 
 struct TasksPage: View {
