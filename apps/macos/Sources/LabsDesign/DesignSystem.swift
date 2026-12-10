@@ -81,6 +81,7 @@ enum Labs {
     static let canvasPanelWidth: CGFloat = 272
     static let canvasTileHeight: CGFloat = 84
     static let canvasRailIcon = font(18)
+    static let canvasPanelSlide: Double = 0.2
     /// 候选图右上角的选用勾。
     static let nodeCandidateCheck = font(17, .medium)
 }

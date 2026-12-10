@@ -15,7 +15,6 @@ struct CanvasToolbar: View {
     @State private var renaming = false
     @State private var renameText = ""
     @EnvironmentObject private var navigation: AppModel
-    @Environment(\.openSettings) private var openSettings
 
     private struct PublishSheet: Identifiable {
         let id = UUID()
@@ -31,7 +30,7 @@ struct CanvasToolbar: View {
                 if !compact { history }
                 LabsButton(title: "更多", symbol: "chevron.down") { showMore.toggle() }
                     .popover(isPresented: $showMore, arrowEdge: .bottom) { more }
-                if !compact { access; publish }
+                if !compact { publish }
                 LabsButton(title: "", symbol: "sidebar.right", kind: .icon, action: toggleInspector)
                     .accessibilityLabel(inspectorAction).help(inspectorAction)
             }
@@ -128,10 +127,6 @@ struct CanvasToolbar: View {
     private var history: some View {
         LabsButton(title: "运行历史", symbol: "clock") { showHistory = true }
     }
-    private var access: some View {
-        LabsButton(title: "Alpha 访问") { AlphaSettingsLink.openAccount { openSettings() } }
-            .help("打开设置「账号」页管理 Alpha 登录与凭据")
-    }
     private var publish: some View {
         LabsButton(title: "封装为应用", kind: .primary) { openPublish(export: false) }
     }
@@ -156,10 +151,6 @@ struct CanvasToolbar: View {
                     showMore = false; showHistory = true
                 }
                 LabsButton(title: "封装为应用", kind: .quiet) { openPublish(export: false) }
-                LabsButton(title: "Alpha 访问", kind: .quiet) {
-                    showMore = false
-                    AlphaSettingsLink.openAccount { openSettings() }
-                }
                 Divider()
             }
             let selectionOnly = model.selection.count >= 2

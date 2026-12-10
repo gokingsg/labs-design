@@ -137,6 +137,7 @@ struct CanvasSidebar<Canvas: View>: View {
     @ObservedObject var memory: CanvasSidebarMemory
     @State private var open: CanvasSidebarCategory?
     @State private var query: String
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     /// 默认只留图标栏；带初始搜索词时直接打开「搜索」。
     init(initialQuery: String = "", memory: CanvasSidebarMemory? = nil,
@@ -160,9 +161,12 @@ struct CanvasSidebar<Canvas: View>: View {
                         panel(open)
                             .frame(width: Labs.canvasPanelWidth)
                             .overlay(alignment: .trailing) { Rectangle().fill(Labs.hairline).frame(width: Labs.hairlineWidth) }
-                            .onExitCommand { self.open = nil }
+                            .onExitCommand { toggle(nil) }
+                            .transition(.move(edge: .leading))
                     }
                 }
+                // 面板从图标栏下方由左向右滑出，滑动时不越过图标栏。
+                .clipped()
         }
     }
 
@@ -188,8 +192,7 @@ struct CanvasSidebar<Canvas: View>: View {
     private func railItem(_ category: CanvasSidebarCategory) -> some View {
         let selected = open == category
         return Button {
-            query = ""
-            open = selected ? nil : category
+            toggle(selected ? nil : category)
         } label: {
             VStack(spacing: Labs.radiusXS) {
                 Image(systemName: category.symbol).font(Labs.canvasRailIcon)
@@ -206,6 +209,14 @@ struct CanvasSidebar<Canvas: View>: View {
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
+    /// 展开、收起时面板由左向右滑动；在已展开时切换类别只换内容，不重播。系统开了「减少动态效果」时直接切换。
+    private func toggle(_ category: CanvasSidebarCategory?) {
+        query = ""
+        let slides = (open == nil) != (category == nil)
+        guard slides, !reduceMotion else { open = category; return }
+        withAnimation(.easeOut(duration: Labs.canvasPanelSlide)) { open = category }
+    }
+
     @ViewBuilder private func panel(_ category: CanvasSidebarCategory) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             VStack(alignment: .leading, spacing: Labs.radiusM) {
@@ -217,10 +228,11 @@ struct CanvasSidebar<Canvas: View>: View {
             }.padding(Labs.radiusL + Labs.radiusXS)
             ScrollView {
                 VStack(alignment: .leading, spacing: Labs.radiusM) { content(category) }
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, Labs.radiusL + Labs.radiusXS).padding(.bottom, Labs.gridGap)
             }
         }
-        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Labs.paper)
     }
 
