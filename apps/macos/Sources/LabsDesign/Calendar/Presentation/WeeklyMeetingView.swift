@@ -91,15 +91,12 @@ private struct WeeklyMeetingCard: View {
                 VStack(alignment: .leading, spacing: Labs.radiusXS) {
                     HStack(spacing: 8) {
                         Text(item.type.label).font(Labs.font(16, .semibold)).foregroundStyle(Labs.ink)
-                        CalendarVisuals.levelTag(item.effectiveLevel)
+                        CalendarVisuals.levelTag(item.effectiveLevel, itemColor: item.color)
                     }
                     if let start = item.startDay, let end = item.endDay {
                         detail(WeeklyMeetingSchedule.dateRange(from: start, through: end))
                     }
-                    if item.type == .meeting {
-                        detail("\(item.fromTime)–\(item.toTime)"
-                               + (CalendarVisuals.duration(item.fromTime, item.toTime).map { " · " + $0 } ?? "")).monospacedDigit()
-                    }
+                    if let length = item.meetingMinutes { detail("时长 \(CalendarVisuals.duration(minutes: length))") }
                 }
                 .frame(width: Labs.searchWidth, alignment: .leading)
 

@@ -4,23 +4,19 @@ import SwiftUI
 
 @MainActor
 enum CalendarVisuals {
-    /// 优先级色块：P0 红、P1 橙、P2 蓝、P3 灰。
-    static func levelColor(_ level: CalendarItemLevel) -> Color {
-        switch level {
-        case .p0: return Labs.error
-        case .p1: return Labs.warning
-        case .p2: return Labs.link
-        case .p3: return Labs.quiet
-        }
-    }
-
-    /// 椭圆优先级标签，白字实色底，时间条与预览共用。
-    static func levelTag(_ level: CalendarItemLevel) -> some View {
-        Text(level.label).font(Labs.micro).monospacedDigit().foregroundStyle(Labs.white)
+    /// 椭圆优先级标签，配色跟随排期颜色：`fill` 为底色，`text` 为字色。
+    static func levelTag(_ level: CalendarItemLevel, fill: Color, text: Color) -> some View {
+        Text(level.label).font(Labs.micro).monospacedDigit().foregroundStyle(text)
             .lineLimit(1).fixedSize()
             .padding(.horizontal, 6).padding(.vertical, 1)
-            .background(levelColor(level), in: Capsule())
+            .background(fill, in: Capsule())
             .accessibilityLabel("优先级 \(level.label)")
+    }
+
+    /// 预览、周会卡片用：排期色作底，配可读字色。
+    static func levelTag(_ level: CalendarItemLevel, itemColor hex: String) -> some View {
+        let fill = color(hex)
+        return levelTag(level, fill: fill, text: ink(on: fill))
     }
 
     static func color(_ hex: String) -> Color {
@@ -50,19 +46,15 @@ enum CalendarVisuals {
         address.lowercased().hasSuffix("resource.calendar.google.com")
     }
 
-    /// `HH:mm` → 当天分钟数。
-    static func minutes(_ clock: String) -> Int? {
-        guard CalendarValidation.isTime(clock) else { return nil }
-        let parts = clock.split(separator: ":")
-        return Int(parts[0])! * 60 + Int(parts[1])!
+    /// Google 日程的时长文案（同一天、起止合法时）。
+    static func duration(_ from: String, _ to: String) -> String? {
+        guard let a = CalendarValidation.clockMinutes(from), let b = CalendarValidation.clockMinutes(to), b > a
+        else { return nil }
+        return duration(minutes: b - a)
     }
 
-    static func clock(_ minutes: Int) -> String { String(format: "%02d:%02d", minutes / 60, minutes % 60) }
-
-    /// 会议时长文案：「1小时」「1.5小时」「45分钟」。起止不合法或不在同一天时为空。
-    static func duration(_ from: String, _ to: String) -> String? {
-        guard let a = minutes(from), let b = minutes(to), b > a else { return nil }
-        let total = b - a
+    /// 时长文案：「1小时」「1.5小时」「45分钟」。
+    static func duration(minutes total: Int) -> String {
         if total < 60 { return "\(total)分钟" }
         let hours = Double(total) / 60
         let text = hours == hours.rounded() ? String(Int(hours)) : String(format: "%g", (hours * 100).rounded() / 100)
@@ -130,27 +122,13 @@ struct CalendarEditor: View {
                         Spacer(minLength: 0)
                     }
                     .onChange(of: value.type) { _, type in
-                        if type == .meeting {
-                            if value.fromTime.isEmpty { value.fromTime = "14:00" }
-                            if value.toTime.isEmpty { value.toTime = "15:00" }
-                        }
+                        if type == .meeting, value.minutes == nil { value.minutes = value.meetingMinutes ?? 60 }
                     }
                     if value.type == .meeting {
-                        HStack(alignment: .bottom, spacing: 12) {
-                            field("开始时间", hint: "14:00", text: $value.fromTime, symbol: "clock")
-                            labeled("时长 · \(CalendarVisuals.duration(value.fromTime, value.toTime) ?? "—")") {
-                                Slider(value: hours, in: 0.5...maxHours, step: 0.5).tint(Labs.ink)
-                                    .frame(height: Labs.controlHeight)
-                                    .disabled(CalendarVisuals.minutes(value.fromTime) == nil)
-                                    .accessibilityLabel("会议时长")
-                            }.frame(maxWidth: .infinity, alignment: .leading)
-                        }
-                        // 改开始时间时保持时长不变，结束时间跟着走。
-                        .onChange(of: value.fromTime) { old, new in
-                            guard let start = CalendarVisuals.minutes(new) else { return }
-                            let kept = CalendarVisuals.minutes(old).flatMap { a in CalendarVisuals.minutes(value.toTime).map { $0 - a } }
-                            let length = min(max(kept ?? 60, 30), Int(maxHours * 60))
-                            value.toTime = CalendarVisuals.clock(start + length)
+                        labeled("时长 · \(CalendarVisuals.duration(minutes: Int(hours.wrappedValue * 60)))") {
+                            Slider(value: hours, in: 0.5...8, step: 0.5).tint(Labs.ink)
+                                .frame(height: Labs.controlHeight)
+                                .accessibilityLabel("会议时长")
                         }
                     }
                     labeled("项目颜色") { palette }
@@ -247,22 +225,10 @@ struct CalendarEditor: View {
         value.participants.append(candidate); person = ""
     }
 
-    /// 会议最长 8 小时，且结束不晚于 23:59。
-    private var maxHours: Double {
-        guard let start = CalendarVisuals.minutes(value.fromTime) else { return 8 }
-        return max(0.5, min(8, Double((1439 - start) / 30) / 2))
-    }
-
-    /// 滑块按半小时调整，写回结束时间。
+    /// 会议时长，半小时一档，0.5–8 小时；只记时长，不记开始时间。
     private var hours: Binding<Double> {
-        Binding(get: {
-            guard let a = CalendarVisuals.minutes(value.fromTime), let b = CalendarVisuals.minutes(value.toTime), b > a
-            else { return 1 }
-            return min(max(Double(b - a) / 60, 0.5), maxHours)
-        }, set: { newValue in
-            guard let a = CalendarVisuals.minutes(value.fromTime) else { return }
-            value.toTime = CalendarVisuals.clock(a + Int((newValue * 60).rounded()))
-        })
+        Binding(get: { min(max(Double(value.meetingMinutes ?? 60) / 60, 0.5), 8) },
+                set: { value.minutes = Int(($0 * 60).rounded()) })
     }
 
     private func field(_ title: String, hint: String, text: Binding<String>, symbol: String?) -> some View {
@@ -352,11 +318,12 @@ struct CalendarDetails: View {
     private func itemDetails(_ item: CalendarItem) -> some View {
         VStack(alignment: .leading, spacing: 14) {
             heading(item.title, color: CalendarVisuals.color(item.color))
-            HStack(spacing: 6) { LabsBadge(text: item.type.label); CalendarVisuals.levelTag(item.effectiveLevel) }
+            HStack(spacing: 6) {
+                LabsBadge(text: item.type.label)
+                CalendarVisuals.levelTag(item.effectiveLevel, itemColor: item.color)
+            }
             line("日期", CalendarVisuals.span(item.start, item.end))
-            line("时间", item.type == .meeting
-                ? "\(item.fromTime)–\(item.toTime)" + (CalendarVisuals.duration(item.fromTime, item.toTime).map { " · " + $0 } ?? "")
-                : "全天")
+            if let length = item.meetingMinutes { line("时长", CalendarVisuals.duration(minutes: length)) }
             if let url = CalendarVisuals.url(item.url) { linkLine("原稿链接", url) }
             line("主责", item.owner)
             line("参与成员", item.participants.isEmpty ? "无" : item.participants.joined(separator: "、"))

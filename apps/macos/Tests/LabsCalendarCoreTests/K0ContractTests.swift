@@ -63,7 +63,15 @@ final class K0ContractTests: XCTestCase {
         }
         fails({ $0.end = "2026-12-06" }, "请选择有效的开始与结束日期。")
         fails({ $0.color = "red" }, "请选择有效颜色。")
-        fails({ $0.type = .meeting; $0.fromTime = "15:00"; $0.toTime = "14:00" }, "会议结束时间需要晚于开始时间。")
+        fails({ $0.type = .meeting; $0.fromTime = "15:00"; $0.toTime = "14:00" }, "请选择会议时长。")
+        fails({ $0.type = .meeting; $0.minutes = 0 }, "请选择会议时长。")
+        var legacy = base; legacy.type = .meeting; legacy.fromTime = "14:00"; legacy.toTime = "15:30"
+        let converted = try CalendarValidation.normalized(legacy, owner: "我")
+        XCTAssertEqual(converted.minutes, 90, "旧数据的起止时间换算成时长")
+        XCTAssertEqual(converted.fromTime, ""); XCTAssertEqual(converted.toTime, "", "不记开始时间")
+        var timed = base; timed.type = .meeting; timed.minutes = 120
+        XCTAssertEqual(try CalendarValidation.normalized(timed, owner: "我").minutes, 120)
+        XCTAssertNil(try CalendarValidation.normalized(base, owner: "我").minutes, "设计类没有时长")
         fails({ $0.title = "   " }, "请检查必填字段或内容长度。")
         var noLink = base; noLink.url = "  "
         XCTAssertEqual(try CalendarValidation.normalized(noLink, owner: "我").url, "", "原稿链接选填")

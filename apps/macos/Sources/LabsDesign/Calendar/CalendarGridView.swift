@@ -275,10 +275,9 @@ private struct CalendarTimeBar: View {
             bar(title: "新排期", start: nil, duration: nil, tag: nil, level: nil, color: Labs.link, filled: false)
                 .accessibilityHidden(true)
         case .item(let item):
-            let time = item.type == .meeting ? "\(item.fromTime)–\(item.toTime)" : nil
+            let time = item.meetingMinutes.map { CalendarVisuals.duration(minutes: $0) }
             Button(action: action) {
-                bar(title: item.title, start: item.type == .meeting ? item.fromTime : nil,
-                    duration: item.type == .meeting ? CalendarVisuals.duration(item.fromTime, item.toTime) : nil,
+                bar(title: item.title, start: nil, duration: time,
                     tag: nil, level: item.effectiveLevel,
                     color: CalendarVisuals.color(item.color), filled: item.type == .design)
             }.buttonStyle(LabsTabStyle())
@@ -318,7 +317,11 @@ private struct CalendarTimeBar: View {
                 } else { barTitle(title, tag: tag) }
             }.frame(maxWidth: .infinity, alignment: .leading)
             if let duration { barTime(duration) }
-            if let level { CalendarVisuals.levelTag(level) }
+            // 优先级标签跟随时间条配色：实心条用条上文字色的浅底，描边条用条色作底。
+            if let level {
+                if filled { CalendarVisuals.levelTag(level, fill: foreground.opacity(0.12), text: foreground) }
+                else { CalendarVisuals.levelTag(level, fill: color, text: CalendarVisuals.ink(on: color)) }
+            }
         }
         .foregroundStyle(foreground)
         .padding(.horizontal, inset).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)

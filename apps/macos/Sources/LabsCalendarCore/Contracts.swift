@@ -121,7 +121,8 @@ public enum CalendarItemLevel: String, Codable, CaseIterable, Comparable, Sendab
     public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rank < rhs.rank }
 }
 
-/// 一条排期。起止日期都包含在内。会议另有 `fromTime`–`toTime`（`HH:mm`），设计类为空串。
+/// 一条排期。起止日期都包含在内。会议只记时长 `minutes`（2026-12-10 负责人决定，不记开始时间）；
+/// 网页版与旧数据的会议带 `fromTime`–`toTime`（`HH:mm`），读入时换算成时长，保存后清空。
 public struct CalendarItem: Codable, Identifiable, Hashable, Sendable {
     public var id: String
     public var title: String
@@ -145,16 +146,27 @@ public struct CalendarItem: Codable, Identifiable, Hashable, Sendable {
     public var order: Double?
     /// 优先级 P0–P3。原生新增，可选；缺省（网页版或旧数据）见 `effectiveLevel`。
     public var level: CalendarItemLevel?
+    /// 会议时长（分钟）。原生新增，可选；设计类为空。
+    public var minutes: Int?
 
     public init(id: String = "", title: String, url: String, description: String = "",
                 start: String, end: String, type: CalendarItemKind = .design, priority: CalendarItemPriority = .primary,
                 color: String, fromTime: String = "", toTime: String = "", owner: String,
                 participants: [String] = [], updatedAt: String? = nil, order: Double? = nil,
-                level: CalendarItemLevel? = nil) {
+                level: CalendarItemLevel? = nil, minutes: Int? = nil) {
         self.id = id; self.title = title; self.url = url; self.description = description
         self.start = start; self.end = end; self.type = type; self.priority = priority; self.color = color
         self.fromTime = fromTime; self.toTime = toTime; self.owner = owner; self.participants = participants
-        self.updatedAt = updatedAt; self.order = order; self.level = level
+        self.updatedAt = updatedAt; self.order = order; self.level = level; self.minutes = minutes
+    }
+
+    /// 会议时长（分钟）：优先 `minutes`，没有时由旧数据的起止时间换算。非会议为空。
+    public var meetingMinutes: Int? {
+        guard type == .meeting else { return nil }
+        if let minutes { return minutes }
+        guard let a = CalendarValidation.clockMinutes(fromTime), let b = CalendarValidation.clockMinutes(toTime), b > a
+        else { return nil }
+        return b - a
     }
 
     /// 实际使用的优先级：没设过时，网页版次排视为 P3，其余为默认 P2。
@@ -217,8 +229,8 @@ public enum CalendarValidation {
         }
         guard isHexColor(item.color) else { throw CalendarStoreError.invalid("请选择有效颜色。") }
         if item.type == .meeting {
-            guard isTime(item.fromTime), isTime(item.toTime), item.fromTime < item.toTime else {
-                throw CalendarStoreError.invalid("会议结束时间需要晚于开始时间。")
+            guard let length = item.meetingMinutes, (1...meetingLimit).contains(length) else {
+                throw CalendarStoreError.invalid("请选择会议时长。")
             }
         }
         var out = item
@@ -235,12 +247,24 @@ public enum CalendarValidation {
         out.owner = owner
         out.start = s.text
         out.end = e.text
-        if item.type == .design { out.fromTime = ""; out.toTime = "" }
+        // 不记开始时间：会议只留时长，设计类两者皆空。
+        out.minutes = item.meetingMinutes
+        out.fromTime = ""; out.toTime = ""
         return out
     }
 
     public static func isHexColor(_ value: String) -> Bool {
         value.count == 7 && value.hasPrefix("#") && value.dropFirst().allSatisfy(\.isHexDigit)
+    }
+
+    /// 会议时长上限（分钟）。
+    public static let meetingLimit = 24 * 60
+
+    /// `HH:mm` → 当天分钟数；不合法为空。
+    public static func clockMinutes(_ value: String) -> Int? {
+        guard isTime(value) else { return nil }
+        let parts = value.split(separator: ":")
+        return Int(parts[0])! * 60 + Int(parts[1])!
     }
 
     public static func isTime(_ value: String) -> Bool {

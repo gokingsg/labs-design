@@ -71,7 +71,7 @@ final class K2CalendarPageTests: XCTestCase {
         XCTAssertEqual(blank.type, .design); XCTAssertEqual(blank.priority, .primary)
         XCTAssertEqual(blank.level, .p2)
         XCTAssertEqual(blank.color, CalendarPalette.defaults[0].hex)
-        XCTAssertEqual(blank.fromTime, "14:00"); XCTAssertEqual(blank.toTime, "15:00")
+        XCTAssertEqual(blank.fromTime, ""); XCTAssertNil(blank.minutes, "会议时长在选会议类型时再定")
         XCTAssertTrue(model.items.isEmpty)
         var messages: [String] = []
         do { try await model.save(blank) { messages.append($0) }; XCTFail("不允许保存空标题") }
@@ -241,7 +241,7 @@ private final class K2RecordingRepository: CalendarRepository, @unchecked Sendab
         XCTAssertEqual(CalendarVisuals.duration("10:00", "12:20"), "2.33小时")
         XCTAssertNil(CalendarVisuals.duration("15:00", "14:00"))
         XCTAssertNil(CalendarVisuals.duration("", "14:00"))
-        XCTAssertEqual(CalendarVisuals.clock(CalendarVisuals.minutes("09:30")! + 90), "11:00")
+        XCTAssertEqual(CalendarVisuals.duration(minutes: 480), "8小时")
     }
 
 }
