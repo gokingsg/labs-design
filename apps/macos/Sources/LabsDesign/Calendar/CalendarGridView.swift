@@ -301,16 +301,19 @@ private struct CalendarTimeBar: View {
         let foreground = filled ? CalendarVisuals.ink(on: color) : Labs.ink
         return Group {
             if let time {
+                // 泳道只有一行高：放不下时先截断标题保留时间，再窄只留标题（集成修正：原两行退路会压住下一泳道）。
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 6) {
                         barTitle(title, tag: tag)
                         Spacer(minLength: 0)
                         barTime(time)
                     }.fixedSize(horizontal: true, vertical: false)
-                    VStack(alignment: .leading, spacing: 0) {
-                        barTitle(title, tag: tag, font: Labs.micro)
-                        barTime(time)
-                    }
+                    HStack(spacing: 4) {
+                        barTitle(title, tag: tag, font: Labs.micro).layoutPriority(0)
+                        Spacer(minLength: 0)
+                        barTime(time).layoutPriority(1)
+                    }.frame(minWidth: 96)
+                    barTitle(title, tag: tag, font: Labs.micro)
                 }
             } else { barTitle(title, tag: tag) }
         }

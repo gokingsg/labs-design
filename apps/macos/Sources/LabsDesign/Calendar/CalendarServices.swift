@@ -28,4 +28,21 @@ enum CalendarServices {
     /// 读取 Google 日程的 Alpha 工作流 id（已发布到团队项目、运行者本人授权，docs/21 §2.1）。
     /// 由集成负责人在工作流发布后填写；为 nil 时界面显示「Google 日历同步尚未配置」。
     static var googleEventsWorkflowId: String? = nil
+
+    /// 应用启动时调用一次（`AppDelegate.applicationWillFinishLaunching`）。测试进程不接真实数据目录。
+    /// 接线：K1 文件存储（`<数据目录>/calendar/events.json`）并在后台只读导入旧网页版排期；
+    /// K3 周会演示；已发布到 Alpha 项目 4076 的 Google 日程工作流 31291（1.0，2026-12-10）。
+    static func bootstrap() {
+        guard repository == nil, let root = CanvasDataDirectory.live else { return }
+        let files = FileCalendarRepository(root: root)
+        repository = files
+        presentWeeklyMeeting = { items, week in WeeklyMeetingPresenter.present(items: items, week: week) }
+        googleEventsWorkflowId = "31291"
+        let legacy = [
+            root.deletingLastPathComponent().appendingPathComponent("Labs Design Browser/workspace.json"),
+            root.appendingPathComponent("workspace.json")
+        ]
+        // 导入成功会写 events.json，页面经 observe 自动刷新；失败不影响使用，下次启动再试。
+        Task.detached(priority: .utility) { _ = try? files.importLegacy(from: legacy) }
+    }
 }

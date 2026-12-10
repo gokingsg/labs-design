@@ -40,6 +40,11 @@ struct LabsDesignApp: App {
 }
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
+    func applicationWillFinishLaunching(_ notification: Notification) {
+        // 在窗口与页面创建前接好工作日历存储、周会演示与 Google 工作流（docs/21 §4）。
+        CalendarServices.bootstrap()
+    }
+
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.regular)
         NSApp.appearance = NSAppearance(named: .aqua)
