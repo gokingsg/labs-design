@@ -46,6 +46,8 @@ final class GoldenGraphTests: XCTestCase {
             case "unavailable": executor = .unavailable
             default: XCTFail("未知执行方：\(row.executor)"); continue
             }
+            // 2026-12-10 起原生节点目录与源项目分叉（docs/04）：这几个节点的端口按负责人决定改过，另行断言。
+            if Self.divergedFromSource.contains(row.id) { continue }
             XCTAssertEqual(registry.definition(row.id), NodeDefinition(
                 id: row.id, title: row.title, group: row.group, kind: row.kind, summary: row.summary,
                 boundary: row.boundary, inputs: row.inputs, outputs: row.outputs, defaultParams: row.defaultParams,
@@ -56,9 +58,20 @@ final class GoldenGraphTests: XCTestCase {
             XCTAssertEqual(node.style?.width, row.defaultWidth, row.id)
             XCTAssertEqual(node.data.params, row.defaultParams, row.id)
         }
-        XCTAssertEqual(Set(golden.types), Set(PortType.allCases))
+        XCTAssertEqual(Set(golden.types), Set(PortType.allCases).subtracting([.extra]), "附加端口类型是原生新增")
         XCTAssertEqual(golden.types.map { from in golden.types.map { registry.compatible(from, $0) } }, golden.compatibility)
+        // 分叉部分：色板以图片和文字输出；PPT 样式不再有色板输入；附加端口只收文字和图片。
+        XCTAssertEqual(registry.definition("design.palette")?.outputs.map(\.name), ["image", "text"])
+        XCTAssertEqual(registry.definition("design.palette")?.outputs.map(\.type), [.image, .text])
+        for id in ["design.slideStyle", "design.slideStyleAuto"] {
+            XCTAssertEqual(registry.definition(id)?.inputs.map(\.name), ["brief", "refs"], id)
+        }
+        XCTAssertFalse(registry.all.contains { $0.inputs.contains { $0.type == .palette } || $0.outputs.contains { $0.type == .palette } },
+                       "色板不再作为端口类型")
+        XCTAssertEqual(PortType.allCases.filter { registry.compatible($0, .extra) }.sorted { $0.rawValue < $1.rawValue }, [.brief, .image, .text])
     }
+
+    static let divergedFromSource: Set<String> = ["design.palette", "design.slideStyle", "design.slideStyleAuto"]
 
     func testIDFormatAndCounter() throws {
         struct Row: Decodable { let prefix: String?; let id: String }

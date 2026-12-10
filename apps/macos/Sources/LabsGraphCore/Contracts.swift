@@ -212,8 +212,12 @@ public struct Viewport: JSONObjectCodable, Equatable {
 
 // MARK: 3.2 节点定义与端口
 
+/// `palette` 自 2026-12-10 起只作色板节点的结果类型（节点内展示），不再用作端口：
+/// 色板以图片和文字两个端口输出，可接到任何图片或文字输入（负责人决定）。
 public enum PortType: String, Codable, CaseIterable, Sendable {
     case brief, text, image, layers, mask, regions, report, assets, config, file, any, palette, presentation, slideStyle
+    /// 附加端口（ExtraPorts）：只收文字和图片。
+    case extra
 }
 
 public struct PortSpec: Codable, Equatable, Sendable {
@@ -281,7 +285,12 @@ public protocol NodeRegistry {
 
 extension NodeRegistry {
     /// registry.js `compatible`：类型相同，或任一端为 any。
-    public func compatible(_ from: PortType, _ to: PortType) -> Bool { from == to || from == .any || to == .any }
+    /// 附加端口另有规则：只收文字和图片（ExtraPorts，2026-12-10）。
+    public func compatible(_ from: PortType, _ to: PortType) -> Bool {
+        if to == .extra { return [.text, .brief, .image].contains(from) }
+        if from == .extra { return false }
+        return from == to || from == .any || to == .any
+    }
 }
 
 /// 以定义列表构成的注册表。PC01 用迁移后的完整节点表实例化它。

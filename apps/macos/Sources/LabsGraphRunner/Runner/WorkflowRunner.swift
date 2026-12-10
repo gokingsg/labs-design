@@ -318,7 +318,7 @@ public final class WorkflowRunner {
         var errors: [String: String] = [:]
         for edge in edges where errors[edge.target] == nil {
             guard let from = nodes[edge.source].flatMap({ registry.definition($0.data.defId) }),
-                  let to = nodes[edge.target].flatMap({ registry.definition($0.data.defId) }),
+                  let to = nodes[edge.target].flatMap({ registry.definition(for: $0, edges: edges) }),
                   let output = from.outputs.first(where: { edge.sourceHandle == nil || $0.name == edge.sourceHandle }),
                   let input = to.inputs.first(where: { edge.targetHandle == nil || $0.name == edge.targetHandle }),
                   !registry.compatible(output.type, input.type) else { continue }
@@ -365,9 +365,9 @@ public final class WorkflowRunner {
                 value = RunnerInputs.resolveSlideStyle(value, output: upstreamOutput, upstream: sourceNode)
             }
             if mode == .live, let sourceNode = docNodes[source],
-               let targetDef = registry.definition(node.data.defId),
+               let targetDef = registry.definition(for: node, edges: document.edges),
                let port = targetDef.inputs.first(where: { $0.name == edge.targetHandle }),
-               port.type == .image, !["io.output", "io.image"].contains(targetDef.id) {
+               port.type == .image || port.type == .extra, !["io.output", "io.image"].contains(targetDef.id) {
                 value = RunnerInputs.resolveFlowingImage(value, upstream: sourceNode)
             }
             let input = PortInput(value: value, sourceNode: source, sourcePort: edge.sourceHandle,
@@ -414,6 +414,9 @@ public final class WorkflowRunner {
                     (output, patch) = try await patching.runWithPatch(node: node, inputs: dict, context: context)
                 } else {
                     output = try await chosen.run(node: node, inputs: dict, context: context)
+                }
+                if output.status == .done, let usage = ExtraInputs.usage[def.id] {
+                    output = output.noting(ExtraInputs(dict).ignoredNote(usesText: usage.text, usesImages: usage.images))
                 }
             } catch {
                 output = NodeOutput(status: .error, notes: runnerMessage(error), mock: false)

@@ -1,4 +1,6 @@
-// 由 tests/fixtures/graph/export-graph-fixtures.mjs --swift 生成，请勿手改。
+// 最初由 tests/fixtures/graph/export-graph-fixtures.mjs --swift 从源项目 node-canvas 生成。
+// 2026-12-10 起原生 app 在本仓库手工维护（负责人决定，docs/04 §节点目录分叉）：
+// 色板节点改为输出图片与文字、去掉 PPT 链路的色板输入。与源项目的差异只在这里改，不再重新生成。
 
 extension NodeCatalog {
     static let definitions: [NodeDefinition] = [
@@ -179,7 +181,7 @@ extension NodeCatalog {
               executor: .unavailable, defaultWidth: 208),
         .init(id: "design.palette", title: "品牌 · 五色色板", group: "m", kind: "module",
               summary: "从图像提取五个参考色，区分主色与辅助色，可手动调整。", boundary: "确定性像素取色，不是完整品牌规范；使用前复核对比度。",
-              inputs: [.init(name: "image", type: .image)], outputs: [.init(name: "palette", type: .palette)],
+              inputs: [.init(name: "image", type: .image)], outputs: [.init(name: "image", type: .image), .init(name: "text", type: .text)],
               defaultParams: ["image": .null], param: nil,
               executor: .local, defaultWidth: 380),
         .init(id: "design.presentation", title: "生成 · PPT 演示文稿", group: "m", kind: "module",
@@ -189,12 +191,12 @@ extension NodeCatalog {
               executor: .alpha(role: "deck"), defaultWidth: 380),
         .init(id: "design.slideStyle", title: "PPT · 样式探索", group: "m", kind: "module",
               summary: "每次从 74 个设计系统风格库（awesome-design-md）随机抽 3 个，结合参考图与文字迁移到 Sea 模版的 6 个关键页；只有封面生图。选用一个传给下游。", boundary: "字体限于本机字体；只借鉴设计语言，不使用原品牌名称与标识。需人工复核。",
-              inputs: [.init(name: "brief", type: .text, optional: true), .init(name: "refs", type: .image, optional: true, multi: true), .init(name: "palette", type: .palette, optional: true)], outputs: [.init(name: "style", type: .slideStyle)],
+              inputs: [.init(name: "brief", type: .text, optional: true), .init(name: "refs", type: .image, optional: true, multi: true)], outputs: [.init(name: "style", type: .slideStyle)],
               defaultParams: ["brief": ""], param: nil,
               executor: .alpha(role: "slideStyle"), defaultWidth: 380),
         .init(id: "design.slideStyleAuto", title: "PPT · 风格自拟（对比）", group: "m", kind: "module",
               summary: "对比调试用：不预选风格，由工作流理解提示词与参考图后自己构思 3 个风格（可借鉴 awesome-design-md 的设计语言），各写一份 DESIGN.md，再迁移到同样的 6 个关键页。", boundary: "字体限于本机字体；需人工复核。",
-              inputs: [.init(name: "brief", type: .text, optional: true), .init(name: "refs", type: .image, optional: true, multi: true), .init(name: "palette", type: .palette, optional: true)], outputs: [.init(name: "style", type: .slideStyle)],
+              inputs: [.init(name: "brief", type: .text, optional: true), .init(name: "refs", type: .image, optional: true, multi: true)], outputs: [.init(name: "style", type: .slideStyle)],
               defaultParams: ["brief": ""], param: nil,
               executor: .alpha(role: "slideStyleAuto"), defaultWidth: 380),
         .init(id: "design.rationale", title: "英文设计说明", group: "m", kind: "module",

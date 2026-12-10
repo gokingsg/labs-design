@@ -156,7 +156,7 @@ public final class GraphCanvasView: NSView {
 
     /// 节点在画布坐标中的外框：宽取 width → style.width → 定义默认宽；高取 height → style.height → 内容自然高 → 占位高。
     public func frame(of node: GraphNode) -> CGRect {
-        CanvasScene.frame(of: node, definition: registry.definition(node.data.defId), theme: theme,
+        CanvasScene.frame(of: node, definition: registry.definition(for: node, edges: document.edges), theme: theme,
                           contentHeight: contentHeights[node.id])
     }
 

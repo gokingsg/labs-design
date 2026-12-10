@@ -90,6 +90,9 @@ public enum GraphCompiler {
         var edges: [CompiledGraph.Edge] = []
         var occupied: [String: Set<String>] = [:]
         for edge in graph.edges {
+            if ExtraPorts.index(edge.targetHandle) != nil {
+                throw GraphRuleError("发布版暂不支持附加端口，请先断开接到「附加」端口的连线。")
+            }
             guard let from = byID[edge.source], let to = byID[edge.target], let fromPort = edge.sourceHandle, let toPort = edge.targetHandle,
                   let output = ports[from.defId]?.outputs[fromPort],
                   let input = ports[to.defId]?.inputs.first(where: { $0.name == toPort }),

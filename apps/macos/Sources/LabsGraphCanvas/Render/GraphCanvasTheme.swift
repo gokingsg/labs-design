@@ -36,7 +36,7 @@ public struct GraphCanvasTheme {
         .palette: color(0x927340), .presentation: color(0x537b79), .slideStyle: color(0x6d5a8c),
         .brief: color(0x7c6530), .text: color(0x8a7a55), .image: color(0xa44c3b), .layers: color(0xb06a4d),
         .mask: color(0xc08356), .regions: color(0x386a91), .report: color(0x386d58), .assets: color(0x5a6e46),
-        .config: color(0x6b5e85), .file: color(0x555555), .any: color(0x999999)
+        .config: color(0x6b5e85), .file: color(0x555555), .any: color(0x999999), .extra: color(0x8a7a55)
     ]
     // App.jsx Background。
     public var gridColor = color(0xcfc8b8)

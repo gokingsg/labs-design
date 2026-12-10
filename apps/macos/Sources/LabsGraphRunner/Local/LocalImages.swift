@@ -143,3 +143,31 @@ public enum LocalImages {
     return output as Data
   }
 }
+
+extension LocalImages {
+  /// 色板的图片输出：五色纵向等分堆叠的纯色 PNG（参考 Weavy 的 Color palette）。
+  public static func palettePNG(_ hexes: [String], width: Int = 1000, band: Int = 200) -> Data? {
+    let colors = hexes.compactMap(rgb)
+    guard !colors.isEmpty, let space = CGColorSpace(name: CGColorSpace.sRGB),
+      let ctx = CGContext(
+        data: nil, width: width, height: band * colors.count, bitsPerComponent: 8, bytesPerRow: 0,
+        space: space, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue)
+    else { return nil }
+    // CG 原点在左下：第一种颜色画在最上面。
+    for (index, color) in colors.enumerated() {
+      ctx.setFillColor(CGColor(srgbRed: color.0, green: color.1, blue: color.2, alpha: 1))
+      ctx.fill(CGRect(x: 0, y: band * (colors.count - 1 - index), width: width, height: band))
+    }
+    guard let image = ctx.makeImage() else { return nil }
+    let output = NSMutableData()
+    guard let dest = CGImageDestinationCreateWithData(output, UTType.png.identifier as CFString, 1, nil) else { return nil }
+    CGImageDestinationAddImage(dest, image, nil)
+    return CGImageDestinationFinalize(dest) ? output as Data : nil
+  }
+
+  private static func rgb(_ hex: String) -> (CGFloat, CGFloat, CGFloat)? {
+    let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
+    guard digits.count == 6, let value = UInt32(digits, radix: 16) else { return nil }
+    return (CGFloat((value >> 16) & 0xff) / 255, CGFloat((value >> 8) & 0xff) / 255, CGFloat(value & 0xff) / 255)
+  }
+}

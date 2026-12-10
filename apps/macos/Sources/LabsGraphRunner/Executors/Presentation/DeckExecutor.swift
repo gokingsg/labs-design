@@ -7,16 +7,16 @@ public struct DeckExecutor: NodeExecutor {
   public func run(node: GraphNode, inputs: [String: [PortInput]], context: RunContext) async throws -> NodeOutput {
     let start = Date()
     if context.cancellation.isCancelled { throw CancellationError() }
-    let brief = try PresentationIO.brief(node, inputs: inputs)
+    let extras = ExtraInputs(inputs)
+    let brief = JSONValue.string(extras.appending(to: try PresentationIO.brief(node, inputs: inputs).stringValue ?? ""))
     let logos = PresentationIO.inputValues(inputs, "logo")
     if logos.count > 1 { throw PresentationPure.ValidationError("Logo 端口只接受一张图片，请将其放在独立图像输入节点。") }
-    let attachments = PresentationIO.inputValues(inputs, "attachments")
+    let attachments = PresentationIO.inputValues(inputs, "attachments") + extras.images
     let requestBody: [String: JSONValue] = [
       "brief": brief,
       "pageCount": node.data.params["pageCount"] ?? 10,
       "style": inputs["style"]?.first?.value ?? .null,
-      "logo": logos.first ?? .null, "attachments": .array(attachments),
-      "palette": inputs["palette"]?.first?.value ?? .null
+      "logo": logos.first ?? .null, "attachments": .array(attachments)
     ]
     try PresentationIO.checkBody(requestBody)
     let payload = try PresentationPure.validateDeck(requestBody)

@@ -71,7 +71,8 @@ final class PresentationExecutorTests: XCTestCase {
     let golden = try JSONValue.parse(Data(contentsOf: root.appendingPathComponent("tests/fixtures/alpha/presentation/golden/pure.json")))
     var expected = try XCTUnwrap(golden["skeletons"]?.objectValue)
     expected["brief"] = "品牌"; expected["refs"] = ["uploaded-ref"]
-    expected["palette_json"] = "{\"colors\":[{\"hex\":\"#123456\",\"role\":\"primary\"}]}"
+    // 2026-12-10 起 PPT 样式不再有色板输入：工作流的 palette_json 留空。
+    expected["palette_json"] = ""
     for (index, id) in ["1win", "airbnb", "airtable"].enumerated() {
       expected["style_\(index + 1)"] = .string(try String(contentsOf: RunnerResources.url("design-md/\(id).md"), encoding: .utf8))
     }

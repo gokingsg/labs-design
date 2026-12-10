@@ -24,7 +24,7 @@ public struct FusionExecutor: GraphNodeExecutor {
         }
         let backgroundValue = try image("background", "背景图")
         let foregroundValue = try image("foreground", "前景图")
-        let instruction = params["instruction"]?.stringValue ?? ""
+        let instruction = ExtraInputs(inputs).appending(to: params["instruction"]?.stringValue ?? "")
         // server/fusion.js
         if instruction.utf16.count > 2000 { throw RunnerError("融合要求最多 2000 字。") }
         let credential = try ImageSupport.requireCredential(

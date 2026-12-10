@@ -151,7 +151,7 @@ public struct GraphEditor {
     private func validate(_ edge: GraphEdge, in content: Content) throws {
         guard let source = content.nodes.first(where: { $0.id == edge.source }),
               let target = content.nodes.first(where: { $0.id == edge.target }) else { throw GraphRuleError("连线节点不存在。") }
-        let inputs = registry.definition(target.data.defId)?.inputs ?? []
+        let inputs = registry.definition(for: target, edges: content.edges + [edge])?.inputs ?? []
         guard registry.definition(source.data.defId)?.outputs.contains(where: { $0.name == edge.sourceHandle }) == true,
               let input = inputs.first(where: { $0.name == edge.targetHandle }) else {
             throw GraphRuleError("连线端口不存在。")

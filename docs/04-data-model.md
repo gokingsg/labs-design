@@ -350,3 +350,22 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 - 从素材选择器添加的参考图在 `node.data.params.images` 中仅存 `asset:<当前项目ID>/<素材ID>`；其他项目和公共库的图先复制到当前项目，再引用副本。未归属画布从公共库选图时存 `asset:library/<素材ID>`。手动上传仍存 data URL，旧画布不迁移。
 - 预览在后台把引用解析为本地文件并加载缩略图。运行时，宿主在后台展开节点参数（含任意嵌套对象与数组）的引用，把含 data URL 的副本交给运行器。引用无法解析时中止执行并提示重新选择。项目自动保存与运行记录的 `draft` 快照保留原参数。
 - 导出的工作流 JSON 在后台展开引用，便于在另一台电脑打开。无法读取的素材保留原引用并提示数量，不影响导出其余内容。
+
+## 12. 原生节点目录分叉与附加端口（2026-12-10，负责人决定）
+
+节点目录 `apps/macos/Sources/LabsGraphCore/NodeCatalog.generated.swift` 原由 `tests/fixtures/graph/export-graph-fixtures.mjs` 从源项目 node-canvas 生成。自本日起原生端在本仓库手工维护，源项目不动；`GoldenGraphTests` 只对照未改动的节点，改动部分另行断言。
+
+### 12.1 色板输出
+
+- `design.palette` 的输出由 `palette:palette` 改为 `image:image`（五色纵向等分堆叠的纯色 PNG，data URL，1000×1000）与 `text:text`（每行一色：`#124176 主色 45%`）。节点结果（`result`、`resultType: palette`）不变，仍用于节点内展示与编辑。
+- `design.slideStyle` / `design.slideStyleAuto` 去掉 `palette:palette?` 输入；工作流的 `palette_json` 传空串。
+- `PortType.palette` 只作结果类型保留（旧运行记录可读），任何端口不再使用。
+- 读草稿时去掉指向已不存在端口的连线（`NodeRegistry.droppingDanglingEdges`），提示条数，下次保存写回。
+- 发布导出对照数据 `tests/fixtures/publish/alpha.json` 的 `scopes` 按原生行为更新，不再由 `export.mjs` 重新生成。
+
+### 12.2 附加端口
+
+- 端口名 `extra1`…`extra5`，类型 `PortType.extra`，只接 `text` / `brief` / `image`。不写进节点目录：按当前连线算出，显示数 = 已接最高序号 + 1，最多 5（`ExtraPorts`、`NodeRegistry.definition(for:edges:)`）。草稿只存连线的 `targetHandle`，无新增字段。
+- 适用节点：`M1`、`M2`、`M2.finish`、`image.separate`、`image.fusion`、`image.vectorize`、`design.rationale`、`design.presentation`、`design.slideStyle`、`design.slideStyleAuto`。输入节点、测试节点、色板与输出节点不加。
+- 运行（`ExtraInputs`）：文字按端口序号拼接，以「附加要求：」接在节点自己的提示后面（M1 的 brief、M2 的修改指令、融合要求、分离主体、设计说明补充背景、PPT 的 brief）；图片并入参考图（M1 参考图共用 6 张上限、PPT 样式 refs、整套演示 attachments）。节点用不上的内容写进结果说明，不静默丢弃。
+- 发布版暂不支持附加端口：编译时遇到接到 `extra*` 的连线报「发布版暂不支持附加端口」。

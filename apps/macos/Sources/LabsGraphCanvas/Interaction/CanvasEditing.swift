@@ -53,7 +53,7 @@ extension GraphCanvasView {
         if let node = resizeNode(at: point) {
             let size = node.frame.size
             editGesture = .resize(id: node.id, start: position, initial: size,
-                                  minimum: theme.minimumSize(of: node.node, definition: registry.definition(node.node.data.defId)), preview: size)
+                                  minimum: theme.minimumSize(of: node.node, definition: registry.definition(for: node.node, edges: document.edges)), preview: size)
             return
         }
         switch hoveredItem {

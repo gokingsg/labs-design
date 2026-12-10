@@ -58,7 +58,7 @@ enum CanvasBodyPresentation {
                 body.hint("标志 · \(body.upstreamPictures("logo").count)　图片 · \(body.upstreamPictures("attachments").count)/6")
                 body.hint("输出为 HTML，不是可编辑 PPTX。")
             } else {
-                body.hint("参考图 · \(body.upstreamPictures("refs").count)/4　色板 · \(body.incoming("palette").isEmpty ? "可选" : "已连接")")
+                body.hint("参考图 · \(body.upstreamPictures("refs").count)/4")
             }
         }
     }

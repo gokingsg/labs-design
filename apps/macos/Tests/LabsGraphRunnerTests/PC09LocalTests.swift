@@ -198,7 +198,30 @@ final class PC09LocalTests: XCTestCase {
     let formatter = ISO8601DateFormatter()
     formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
     XCTAssertNotNil(formatter.date(from: timestamp))
-    XCTAssertEqual(out.ports["palette"], out.result)
+    // 参考 Weavy：色板以纯色堆叠图和色号文字两个端口输出（2026-12-10）。
+    let colors = try XCTUnwrap(out.result?["colors"]?.arrayValue)
+    let text = try XCTUnwrap(out.ports["text"]?.stringValue)
+    XCTAssertEqual(text.components(separatedBy: "\n").count, 5)
+    for (line, color) in zip(text.components(separatedBy: "\n"), colors) {
+      let hex = try XCTUnwrap(color["hex"]?.stringValue), role = try XCTUnwrap(color["role"]?.stringValue)
+      XCTAssertTrue(line.hasPrefix("\(hex) \(role) ") && line.hasSuffix("%"), line)
+    }
+    let image = try XCTUnwrap(out.ports["image"]?.stringValue)
+    XCTAssertTrue(image.hasPrefix("data:image/png;base64,"))
+    let png = try XCTUnwrap(Data(base64Encoded: String(image.dropFirst("data:image/png;base64,".count))))
+    // 直接读 PNG 的首行像素（LocalImages.decode 为取色翻转了行序，不能用来判断上下）。
+    let source = try XCTUnwrap(CGImageSourceCreateWithData(png as CFData, nil))
+    let cg = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+    XCTAssertEqual(cg.width, 1000)
+    XCTAssertEqual(cg.height, 1000)
+    var top = [UInt8](repeating: 0, count: 4)
+    let ctx = try XCTUnwrap(CGContext(
+      data: &top, width: 1, height: 1, bitsPerComponent: 8, bytesPerRow: 4,
+      space: CGColorSpace(name: CGColorSpace.sRGB)!, bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+    // 1×1 上下文画整图的最上 1 像素行：图向下平移到只露出首行。
+    ctx.draw(cg, in: CGRect(x: 0, y: -999, width: 1000, height: 1000))
+    let first = try XCTUnwrap(colors.first?["hex"]?.stringValue)
+    XCTAssertEqual(String(format: "#%02X%02X%02X", top[0], top[1], top[2]), first.uppercased(), "第一种颜色在最上面")
     XCTAssertEqual(out.notes, "本地五色提取；角色为建议，可手动调整。")
     let pixels = try LocalImages.decode(
       Data(contentsOf: URL(fileURLWithPath: path)), maxDimension: 256)

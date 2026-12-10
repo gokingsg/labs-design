@@ -69,12 +69,6 @@
         "toPort": "image"
       },
       {
-        "from": "palette",
-        "fromPort": "palette",
-        "to": "style",
-        "toPort": "palette"
-      },
-      {
         "from": "style",
         "fromPort": "style",
         "to": "deck",
@@ -100,55 +94,6 @@
   "scopes": {
     "all": {
       "scoped": {
-        "nodes": [
-          {
-            "id": "brief",
-            "defId": "io.brief",
-            "params": {
-              "value": "不应导出的需求正文"
-            }
-          },
-          {
-            "id": "image",
-            "defId": "io.image",
-            "params": {
-              "value": "data:image/png;base64,aGVsbG8="
-            }
-          },
-          {
-            "id": "style",
-            "defId": "design.slideStyle",
-            "params": {
-              "styleResult": "不应导出的结果"
-            }
-          },
-          {
-            "id": "palette",
-            "defId": "design.palette",
-            "params": {}
-          },
-          {
-            "id": "deck",
-            "defId": "design.presentation",
-            "params": {
-              "pageCount": "12",
-              "deckResult": "不应导出的结果"
-            }
-          },
-          {
-            "id": "out",
-            "defId": "io.output",
-            "params": {}
-          },
-          {
-            "id": "creative",
-            "defId": "prompt.creative",
-            "params": {
-              "designMode": "logo",
-              "creativeResult": "不应导出的结果"
-            }
-          }
-        ],
         "edges": [
           {
             "from": "brief",
@@ -169,12 +114,6 @@
             "toPort": "image"
           },
           {
-            "from": "palette",
-            "fromPort": "palette",
-            "to": "style",
-            "toPort": "palette"
-          },
-          {
             "from": "style",
             "fromPort": "style",
             "to": "deck",
@@ -186,31 +125,102 @@
             "to": "out",
             "toPort": "result"
           }
+        ],
+        "nodes": [
+          {
+            "defId": "io.brief",
+            "id": "brief",
+            "params": {
+              "value": "不应导出的需求正文"
+            }
+          },
+          {
+            "defId": "io.image",
+            "id": "image",
+            "params": {
+              "value": "data:image/png;base64,aGVsbG8="
+            }
+          },
+          {
+            "defId": "design.slideStyle",
+            "id": "style",
+            "params": {
+              "styleResult": "不应导出的结果"
+            }
+          },
+          {
+            "defId": "design.palette",
+            "id": "palette",
+            "params": {}
+          },
+          {
+            "defId": "design.presentation",
+            "id": "deck",
+            "params": {
+              "deckResult": "不应导出的结果",
+              "pageCount": "12"
+            }
+          },
+          {
+            "defId": "io.output",
+            "id": "out",
+            "params": {}
+          },
+          {
+            "defId": "prompt.creative",
+            "id": "creative",
+            "params": {
+              "creativeResult": "不应导出的结果",
+              "designMode": "logo"
+            }
+          }
         ]
       },
       "kit": {
-        "format": "sea-alpha-frontend-framework/1",
-        "delivery": "upload-json-file",
         "createdAt": "2026-12-08T00:00:00.000Z",
-        "task": "请在 Alpha 项目 Sea AI Design（4076）搭建并上线“离线设计”的前端。\n项目：https://ai.insea.io/projects/4076\n\n先读取以下 Alpha 链接，核对各工作流最新已发布版本的开始输入、结束输出和文件接口；链接是接口定义的一手来源：\n- 提示词优化：https://ai.insea.io/workflows/28174\n- PPT · 样式探索：https://ai.insea.io/workflows/29723\n- 生成 · PPT 整套演示：https://ai.insea.io/workflows/29769\n\n请通过文件工具读取用户上传的 alpha-frontend-framework.json。该文件只包含功能框架：manifest 定义节点、端口、连线及运行设置，recipes 说明编排规则，resourceDependencies 声明静态依赖，不包含文件正文。只实现列出的节点和连线，不要求用户重新描述节点。不要把整份文件展开到聊天窗口。\n\n节点与执行归属：\n- N1「输入 · 需求文字」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N2「输入 · 参考图片」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N3「提示词优化」：https://ai.insea.io/workflows/28174\n- N4「品牌 · 五色色板」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N5「PPT · 样式探索」：https://ai.insea.io/workflows/29723\n- N6「生成 · PPT 整套演示」：https://ai.insea.io/workflows/29769\n- N7「输出 · 结果」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n\n按以下端口传递数据（分支都必须保留）：\n- N1「输入 · 需求文字」.text → N5「PPT · 样式探索」.brief\n- N1「输入 · 需求文字」.text → N6「生成 · PPT 整套演示」.brief\n- N2「输入 · 参考图片」.image → N4「品牌 · 五色色板」.image\n- N4「品牌 · 五色色板」.palette → N5「PPT · 样式探索」.palette\n- N5「PPT · 样式探索」.style → N6「生成 · PPT 整套演示」.style\n- N6「生成 · PPT 整套演示」.presentation → N7「输出 · 结果」.result\n\n共享结果：\n- N1「输入 · 需求文字」的同一次输出供 N5「PPT · 样式探索」、N6「生成 · PPT 整套演示」 使用，不要在每个分支重复运行上游。\n\n画布配置：\n- N3「提示词优化」：设计模式 logo。其余配置见本 JSON 的 manifest.nodes[].params。\n- N6「生成 · PPT 整套演示」：默认 12 页。其余配置见本 JSON 的 manifest.nodes[].params。\n\n人工选择步骤：\n- N5「PPT · 样式探索」返回方向后先展示候选与关键页预览，让用户明确选用。选用后由用户主动点击运行N6「生成 · PPT 整套演示」；不要自动挑第一项继续付费生成。\n\n实现要求（涉及某种节点的规则仅在本图含该节点时适用）：\n- 按连线取值，连线输入优先于节点内默认值；没有连线的输入转成页面表单。需求文字、图片等输入节点本身不调用模型。\n- 提示词优化的 prompt 对应 Alpha 输出 m1_prompt；将同一输出原样传给所有相连的 brief，不再额外改写、漏传或重复优化。\n- 引用图只能沿实际 refs/image 连线传递，不能因为节点共享文字就自动共享图像。每个目标工作流分别上传文件，不假定跨工作流文件引用通用。\n- 本框架没有导出原始需求、参考图、已生成内容、候选、历史或缓存。把这些值设计成网站运行时输入或输出，初始表单不填入画布旧数据。\n- 使用 Alpha 用户登录态与 Web App 接口（webapp=true），不嵌入 token，不连接用户电脑上的 localhost 服务。每次新运行读取最新已发布版本，不能运行 dev 或固定旧版本。\n- 使用流式事件显示真实状态，保留任务/运行记录并支持恢复；断流先查询原任务，不能自动重复提交付费生成。普通用户只需页面和工作流运行权限，不应被要求具备管理工作流的权限。\n- 工作流内部管理或加载的资源沿用线上来源。本框架只声明静态依赖，未携带骨架、风格库、图片或文件正文；如接口要求前端传入资源，从项目已有实现或配置取得，缺少来源时明确报告，不用虚构内容代替。\n- 把选中风格的 DESIGN.md、theme_css、page_notes、示范页和封面图片继续传到整套节点。整套 Alpha 入参的映射、data-page/data-kind 转换、素材顺序与离线HTML组装见 recipes。\n- 预览和下载必须绑定真实封面、Logo和内容图片；不要返回缺少图片变量的空白模板。提供最终页、审查意见及初稿对比，下载自包含 HTML。\n- 将生成的页面放进隔离预览，不授予页面脚本或同源权限。生成内容保留人工复核提示，不增加内容过滤或自动删改用户文字。\n- 使用现有工作流，不改动其提示词、模型、结构或已发布版本。不要自动运行付费工作流做测试；构建与夹具检查可以自行完成，真实联调由用户发起。\n- 网站沿用项目已有的访问范围和 Alpha 登录；检查网站、各工作流 Web App 是否启用，报告实际发布状态与访问链接，不能把构建上传当成已经上线。\n\n页面要求：\n桌面优先\n\n请直接完成前端搭建与构建检查，并说明可预览地址、正式访问地址及仍需处理的事项。",
+        "delivery": "upload-json-file",
+        "format": "sea-alpha-frontend-framework/1",
         "manifest": {
-          "schemaVersion": "sea-alpha-frontend/2",
-          "name": "离线设计",
-          "requirements": "桌面优先",
-          "project": {
-            "id": "4076",
-            "name": "Sea AI Design",
-            "url": "https://ai.insea.io/projects/4076",
-            "assistantUrl": "https://ai.insea.io/projects/4076/workflows?buff=true"
-          },
           "dataPolicy": "framework-only",
+          "edges": [
+            {
+              "from": "brief",
+              "fromPort": "text",
+              "to": "style",
+              "toPort": "brief"
+            },
+            {
+              "from": "brief",
+              "fromPort": "text",
+              "to": "deck",
+              "toPort": "brief"
+            },
+            {
+              "from": "image",
+              "fromPort": "image",
+              "to": "palette",
+              "toPort": "image"
+            },
+            {
+              "from": "style",
+              "fromPort": "style",
+              "to": "deck",
+              "toPort": "style"
+            },
+            {
+              "from": "deck",
+              "fromPort": "presentation",
+              "to": "out",
+              "toPort": "result"
+            }
+          ],
+          "generatedResultsIncluded": false,
+          "name": "离线设计",
           "nodes": [
             {
-              "id": "brief",
-              "ref": "N1",
               "defId": "io.brief",
-              "title": "输入 · 需求文字",
               "execution": "browser",
+              "id": "brief",
               "inputs": [],
               "outputs": [
                 {
@@ -218,19 +228,19 @@
                   "type": "text"
                 }
               ],
-              "params": {}
+              "params": {},
+              "ref": "N1",
+              "title": "输入 · 需求文字"
             },
             {
-              "id": "image",
-              "ref": "N2",
               "defId": "io.image",
-              "title": "输入 · 参考图片",
               "execution": "browser",
+              "id": "image",
               "inputs": [
                 {
+                  "multiple": true,
                   "name": "image",
-                  "type": "image",
-                  "multiple": true
+                  "type": "image"
                 }
               ],
               "outputs": [
@@ -239,28 +249,24 @@
                   "type": "image"
                 }
               ],
-              "params": {}
+              "params": {},
+              "ref": "N2",
+              "title": "输入 · 参考图片"
             },
             {
-              "id": "creative",
-              "ref": "N3",
               "defId": "prompt.creative",
-              "title": "提示词优化",
               "execution": "alpha-workflow",
-              "workflow": {
-                "id": "28174",
-                "url": "https://ai.insea.io/workflows/28174"
-              },
+              "id": "creative",
               "inputs": [
                 {
+                  "multiple": false,
                   "name": "brief",
-                  "type": "text",
-                  "multiple": false
+                  "type": "text"
                 },
                 {
+                  "multiple": false,
                   "name": "refs",
-                  "type": "image",
-                  "multiple": false
+                  "type": "image"
                 }
               ],
               "outputs": [
@@ -271,54 +277,28 @@
               ],
               "params": {
                 "designMode": "logo"
+              },
+              "ref": "N3",
+              "title": "提示词优化",
+              "workflow": {
+                "id": "28174",
+                "url": "https://ai.insea.io/workflows/28174"
               }
             },
             {
-              "id": "palette",
-              "ref": "N4",
-              "defId": "design.palette",
-              "title": "品牌 · 五色色板",
-              "execution": "browser",
-              "inputs": [
-                {
-                  "name": "image",
-                  "type": "image",
-                  "multiple": false
-                }
-              ],
-              "outputs": [
-                {
-                  "name": "palette",
-                  "type": "palette"
-                }
-              ],
-              "params": {}
-            },
-            {
-              "id": "style",
-              "ref": "N5",
               "defId": "design.slideStyle",
-              "title": "PPT · 样式探索",
               "execution": "alpha-workflow",
-              "workflow": {
-                "id": "29723",
-                "url": "https://ai.insea.io/workflows/29723"
-              },
+              "id": "style",
               "inputs": [
                 {
+                  "multiple": false,
                   "name": "brief",
-                  "type": "text",
-                  "multiple": false
+                  "type": "text"
                 },
                 {
+                  "multiple": true,
                   "name": "refs",
-                  "type": "image",
-                  "multiple": true
-                },
-                {
-                  "name": "palette",
-                  "type": "palette",
-                  "multiple": false
+                  "type": "image"
                 }
               ],
               "outputs": [
@@ -327,38 +307,63 @@
                   "type": "slideStyle"
                 }
               ],
-              "params": {}
+              "params": {},
+              "ref": "N4",
+              "title": "PPT · 样式探索",
+              "workflow": {
+                "id": "29723",
+                "url": "https://ai.insea.io/workflows/29723"
+              }
             },
             {
-              "id": "deck",
-              "ref": "N6",
-              "defId": "design.presentation",
-              "title": "生成 · PPT 整套演示",
-              "execution": "alpha-workflow",
-              "workflow": {
-                "id": "29769",
-                "url": "https://ai.insea.io/workflows/29769"
-              },
+              "defId": "design.palette",
+              "execution": "browser",
+              "id": "palette",
               "inputs": [
                 {
+                  "multiple": false,
+                  "name": "image",
+                  "type": "image"
+                }
+              ],
+              "outputs": [
+                {
+                  "name": "image",
+                  "type": "image"
+                },
+                {
+                  "name": "text",
+                  "type": "text"
+                }
+              ],
+              "params": {},
+              "ref": "N5",
+              "title": "品牌 · 五色色板"
+            },
+            {
+              "defId": "design.presentation",
+              "execution": "alpha-workflow",
+              "id": "deck",
+              "inputs": [
+                {
+                  "multiple": false,
                   "name": "brief",
-                  "type": "text",
-                  "multiple": false
+                  "type": "text"
                 },
                 {
+                  "multiple": false,
                   "name": "style",
-                  "type": "slideStyle",
-                  "multiple": false
+                  "type": "slideStyle"
                 },
                 {
+                  "multiple": false,
                   "name": "logo",
-                  "type": "image",
-                  "multiple": false
+                  "type": "image"
                 },
                 {
+                  "multiple": true,
                   "name": "attachments",
-                  "type": "image",
-                  "multiple": true
+                  "type": "image"
                 }
               ],
               "outputs": [
@@ -369,100 +374,47 @@
               ],
               "params": {
                 "pageCount": 12
+              },
+              "ref": "N6",
+              "title": "生成 · PPT 整套演示",
+              "workflow": {
+                "id": "29769",
+                "url": "https://ai.insea.io/workflows/29769"
               }
             },
             {
-              "id": "out",
-              "ref": "N7",
               "defId": "io.output",
-              "title": "输出 · 结果",
               "execution": "browser",
+              "id": "out",
               "inputs": [
                 {
+                  "multiple": false,
                   "name": "result",
-                  "type": "any",
-                  "multiple": false
+                  "type": "any"
                 }
               ],
               "outputs": [],
-              "params": {}
-            }
-          ],
-          "edges": [
-            {
-              "from": "brief",
-              "fromPort": "text",
-              "to": "style",
-              "toPort": "brief"
-            },
-            {
-              "from": "brief",
-              "fromPort": "text",
-              "to": "deck",
-              "toPort": "brief"
-            },
-            {
-              "from": "image",
-              "fromPort": "image",
-              "to": "palette",
-              "toPort": "image"
-            },
-            {
-              "from": "palette",
-              "fromPort": "palette",
-              "to": "style",
-              "toPort": "palette"
-            },
-            {
-              "from": "style",
-              "fromPort": "style",
-              "to": "deck",
-              "toPort": "style"
-            },
-            {
-              "from": "deck",
-              "fromPort": "presentation",
-              "to": "out",
-              "toPort": "result"
+              "params": {},
+              "ref": "N7",
+              "title": "输出 · 结果"
             }
           ],
           "order": [
             "brief",
             "image",
             "creative",
-            "palette",
             "style",
+            "palette",
             "deck",
             "out"
           ],
-          "workflows": [
-            {
-              "role": "creative",
-              "title": "提示词优化",
-              "id": "28174",
-              "url": "https://ai.insea.io/workflows/28174"
-            },
-            {
-              "role": "slideStyle",
-              "title": "PPT · 样式探索",
-              "id": "29723",
-              "url": "https://ai.insea.io/workflows/29723"
-            },
-            {
-              "role": "deck",
-              "title": "生成 · PPT 整套演示",
-              "id": "29769",
-              "url": "https://ai.insea.io/workflows/29769"
-            }
-          ],
-          "selections": [
-            {
-              "afterNode": "style",
-              "beforeNode": "deck",
-              "type": "select-style",
-              "policy": "user-selects-then-explicitly-starts-next-step"
-            }
-          ],
+          "project": {
+            "assistantUrl": "https://ai.insea.io/projects/4076/workflows?buff=true",
+            "id": "4076",
+            "name": "Sea AI Design",
+            "url": "https://ai.insea.io/projects/4076"
+          },
+          "requirements": "桌面优先",
           "resourceKeys": [
             "slideSkeletons",
             "slideDocument",
@@ -470,102 +422,90 @@
             "keyLayouts",
             "palette"
           ],
-          "versionPolicy": "latest-published-on-each-new-run",
           "runtimeContentIncluded": false,
-          "generatedResultsIncluded": false
+          "schemaVersion": "sea-alpha-frontend/2",
+          "selections": [
+            {
+              "afterNode": "style",
+              "beforeNode": "deck",
+              "policy": "user-selects-then-explicitly-starts-next-step",
+              "type": "select-style"
+            }
+          ],
+          "versionPolicy": "latest-published-on-each-new-run",
+          "workflows": [
+            {
+              "id": "28174",
+              "role": "creative",
+              "title": "提示词优化",
+              "url": "https://ai.insea.io/workflows/28174"
+            },
+            {
+              "id": "29723",
+              "role": "slideStyle",
+              "title": "PPT · 样式探索",
+              "url": "https://ai.insea.io/workflows/29723"
+            },
+            {
+              "id": "29769",
+              "role": "deck",
+              "title": "生成 · PPT 整套演示",
+              "url": "https://ai.insea.io/workflows/29769"
+            }
+          ]
         },
         "recipes": {
-          "graph": "manifest.edges 的 from/fromPort/to/toPort 是真实连线。相同输出供多个下游共享，不能重复运行共享上游。",
-          "inputs": "文字、参考图、Logo、附件等由网站用户在运行时填写或上传，不使用画布里已有的内容作为默认值。文件分别上传到实际调用的目标 workflow，不假定跨 workflow 文件权限通用。",
           "auth": "通过 Alpha 链接读取最新发布信息。使用用户 Web App 接口及登录态（webapp=true、credentials:include）；检查运行权限用 /webapi/app/workflows/<id>，不用管理接口。403 WORKFLOW_APP_DISABLED 与无权限分别处理。",
           "creative": {
             "inputs": "brief 取实际 brief 连线的运行时输入，refs 取实际图片连线；design_mode 取 params.designMode。网站自行管理本用户创意历史，不继承画布旧历史。",
             "outputs": "prompt 端口对应 Alpha 的 m1_prompt。同一次优化的相同结果原样传给所有相连的 brief。用户主动选择换个切入点时才重新运行。"
           },
+          "deck": {
+            "html": "960×540；预览用隔离 iframe，下载为包含本次页面、样式及用到图片的自包含 HTML。不得用画布旧结果作网站展示数据。",
+            "inputs": "brief 取实际连线；page_count 默认取 params.pageCount；style 取用户本轮选用的上游方向。把 DESIGN.md、theme_css、page_notes、示范页、素材声明按最新线上接口传入。只在整套阶段同步转换示范页与 CSS 的 data-page/data-kind。",
+            "outputs": "按线上输出展示最终页、审查意见及初稿对比。plan/review 兼容对象或 JSON 字符串；预览、下载时绑定本次真实素材。"
+          },
+          "graph": "manifest.edges 的 from/fromPort/to/toPort 是真实连线。相同输出供多个下游共享，不能重复运行共享上游。",
+          "inputs": "文字、参考图、Logo、附件等由网站用户在运行时填写或上传，不使用画布里已有的内容作为默认值。文件分别上传到实际调用的目标 workflow，不假定跨 workflow 文件权限通用。",
+          "palette": "浏览器本地提取五色，支持编辑主辅色；图片及色板值均在网站使用时产生，不包含在框架中。",
           "slideStyle": {
             "inputs": "brief、refs、palette_json 来自对应端口。skel_*、style_* 等实际接口以线上最新发布定义为准；资源正文不在本框架中，按 resourceDependencies 从已有来源接入。",
             "outputs": "展示工作流返回的方向、关键页预览和配色，等待用户明确选用；选用本身不自动触发整套生成。"
-          },
-          "deck": {
-            "inputs": "brief 取实际连线；page_count 默认取 params.pageCount；style 取用户本轮选用的上游方向。把 DESIGN.md、theme_css、page_notes、示范页、素材声明按最新线上接口传入。只在整套阶段同步转换示范页与 CSS 的 data-page/data-kind。",
-            "outputs": "按线上输出展示最终页、审查意见及初稿对比。plan/review 兼容对象或 JSON 字符串；预览、下载时绑定本次真实素材。",
-            "html": "960×540；预览用隔离 iframe，下载为包含本次页面、样式及用到图片的自包含 HTML。不得用画布旧结果作网站展示数据。"
-          },
-          "palette": "浏览器本地提取五色，支持编辑主辅色；图片及色板值均在网站使用时产生，不包含在框架中。"
+          }
         },
         "resourceDependencies": [
           {
-            "key": "slideSkeletons",
+            "description": "六个 PPT 关键页的结构骨架；若接口要求由前端传入，从项目已有实现取得。",
             "included": false,
-            "description": "六个 PPT 关键页的结构骨架；若接口要求由前端传入，从项目已有实现取得。"
+            "key": "slideSkeletons"
           },
           {
-            "key": "slideDocument",
+            "description": "预览及离线 HTML 的组装规则；按工作流实际返回结构实现。",
             "included": false,
-            "description": "预览及离线 HTML 的组装规则；按工作流实际返回结构实现。"
+            "key": "slideDocument"
           },
           {
-            "key": "styleLibrary",
+            "description": "PPT 风格库及其许可；沿用线上或项目已有资源，不导出文档正文。",
             "included": false,
-            "description": "PPT 风格库及其许可；沿用线上或项目已有资源，不导出文档正文。"
+            "key": "styleLibrary"
           },
           {
-            "key": "keyLayouts",
+            "description": "关键页与整套版式的对应关系；从目标工作流或项目已有实现读取。",
             "included": false,
-            "description": "关键页与整套版式的对应关系；从目标工作流或项目已有实现读取。"
+            "key": "keyLayouts"
           },
           {
-            "key": "palette",
+            "description": "浏览器本地五色取色逻辑；只交接能力定义，不携带当前图片或色板结果。",
             "included": false,
-            "description": "浏览器本地五色取色逻辑；只交接能力定义，不携带当前图片或色板结果。"
+            "key": "palette"
           }
-        ]
+        ],
+        "task": "请在 Alpha 项目 Sea AI Design（4076）搭建并上线“离线设计”的前端。\n项目：https://ai.insea.io/projects/4076\n\n先读取以下 Alpha 链接，核对各工作流最新已发布版本的开始输入、结束输出和文件接口；链接是接口定义的一手来源：\n- 提示词优化：https://ai.insea.io/workflows/28174\n- PPT · 样式探索：https://ai.insea.io/workflows/29723\n- 生成 · PPT 整套演示：https://ai.insea.io/workflows/29769\n\n请通过文件工具读取用户上传的 alpha-frontend-framework.json。该文件只包含功能框架：manifest 定义节点、端口、连线及运行设置，recipes 说明编排规则，resourceDependencies 声明静态依赖，不包含文件正文。只实现列出的节点和连线，不要求用户重新描述节点。不要把整份文件展开到聊天窗口。\n\n节点与执行归属：\n- N1「输入 · 需求文字」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N2「输入 · 参考图片」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N3「提示词优化」：https://ai.insea.io/workflows/28174\n- N4「PPT · 样式探索」：https://ai.insea.io/workflows/29723\n- N5「品牌 · 五色色板」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N6「生成 · PPT 整套演示」：https://ai.insea.io/workflows/29769\n- N7「输出 · 结果」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n\n按以下端口传递数据（分支都必须保留）：\n- N1「输入 · 需求文字」.text → N4「PPT · 样式探索」.brief\n- N1「输入 · 需求文字」.text → N6「生成 · PPT 整套演示」.brief\n- N2「输入 · 参考图片」.image → N5「品牌 · 五色色板」.image\n- N4「PPT · 样式探索」.style → N6「生成 · PPT 整套演示」.style\n- N6「生成 · PPT 整套演示」.presentation → N7「输出 · 结果」.result\n\n共享结果：\n- N1「输入 · 需求文字」的同一次输出供 N4「PPT · 样式探索」、N6「生成 · PPT 整套演示」 使用，不要在每个分支重复运行上游。\n\n画布配置：\n- N3「提示词优化」：设计模式 logo。其余配置见本 JSON 的 manifest.nodes[].params。\n- N6「生成 · PPT 整套演示」：默认 12 页。其余配置见本 JSON 的 manifest.nodes[].params。\n\n人工选择步骤：\n- N4「PPT · 样式探索」返回方向后先展示候选与关键页预览，让用户明确选用。选用后由用户主动点击运行N6「生成 · PPT 整套演示」；不要自动挑第一项继续付费生成。\n\n实现要求（涉及某种节点的规则仅在本图含该节点时适用）：\n- 按连线取值，连线输入优先于节点内默认值；没有连线的输入转成页面表单。需求文字、图片等输入节点本身不调用模型。\n- 提示词优化的 prompt 对应 Alpha 输出 m1_prompt；将同一输出原样传给所有相连的 brief，不再额外改写、漏传或重复优化。\n- 引用图只能沿实际 refs/image 连线传递，不能因为节点共享文字就自动共享图像。每个目标工作流分别上传文件，不假定跨工作流文件引用通用。\n- 本框架没有导出原始需求、参考图、已生成内容、候选、历史或缓存。把这些值设计成网站运行时输入或输出，初始表单不填入画布旧数据。\n- 使用 Alpha 用户登录态与 Web App 接口（webapp=true），不嵌入 token，不连接用户电脑上的 localhost 服务。每次新运行读取最新已发布版本，不能运行 dev 或固定旧版本。\n- 使用流式事件显示真实状态，保留任务/运行记录并支持恢复；断流先查询原任务，不能自动重复提交付费生成。普通用户只需页面和工作流运行权限，不应被要求具备管理工作流的权限。\n- 工作流内部管理或加载的资源沿用线上来源。本框架只声明静态依赖，未携带骨架、风格库、图片或文件正文；如接口要求前端传入资源，从项目已有实现或配置取得，缺少来源时明确报告，不用虚构内容代替。\n- 把选中风格的 DESIGN.md、theme_css、page_notes、示范页和封面图片继续传到整套节点。整套 Alpha 入参的映射、data-page/data-kind 转换、素材顺序与离线HTML组装见 recipes。\n- 预览和下载必须绑定真实封面、Logo和内容图片；不要返回缺少图片变量的空白模板。提供最终页、审查意见及初稿对比，下载自包含 HTML。\n- 将生成的页面放进隔离预览，不授予页面脚本或同源权限。生成内容保留人工复核提示，不增加内容过滤或自动删改用户文字。\n- 使用现有工作流，不改动其提示词、模型、结构或已发布版本。不要自动运行付费工作流做测试；构建与夹具检查可以自行完成，真实联调由用户发起。\n- 网站沿用项目已有的访问范围和 Alpha 登录；检查网站、各工作流 Web App 是否启用，报告实际发布状态与访问链接，不能把构建上传当成已经上线。\n\n页面要求：\n桌面优先\n\n请直接完成前端搭建与构建检查，并说明可预览地址、正式访问地址及仍需处理的事项。"
       },
       "filename": "alpha-frontend-framework.json"
     },
     "connected": {
       "scoped": {
-        "nodes": [
-          {
-            "id": "brief",
-            "defId": "io.brief",
-            "params": {
-              "value": "不应导出的需求正文"
-            }
-          },
-          {
-            "id": "image",
-            "defId": "io.image",
-            "params": {
-              "value": "data:image/png;base64,aGVsbG8="
-            }
-          },
-          {
-            "id": "style",
-            "defId": "design.slideStyle",
-            "params": {
-              "styleResult": "不应导出的结果"
-            }
-          },
-          {
-            "id": "palette",
-            "defId": "design.palette",
-            "params": {}
-          },
-          {
-            "id": "deck",
-            "defId": "design.presentation",
-            "params": {
-              "pageCount": "12",
-              "deckResult": "不应导出的结果"
-            }
-          },
-          {
-            "id": "out",
-            "defId": "io.output",
-            "params": {}
-          }
-        ],
         "edges": [
           {
             "from": "brief",
@@ -580,18 +520,6 @@
             "toPort": "brief"
           },
           {
-            "from": "image",
-            "fromPort": "image",
-            "to": "palette",
-            "toPort": "image"
-          },
-          {
-            "from": "palette",
-            "fromPort": "palette",
-            "to": "style",
-            "toPort": "palette"
-          },
-          {
             "from": "style",
             "fromPort": "style",
             "to": "deck",
@@ -603,176 +531,43 @@
             "to": "out",
             "toPort": "result"
           }
+        ],
+        "nodes": [
+          {
+            "defId": "io.brief",
+            "id": "brief",
+            "params": {
+              "value": "不应导出的需求正文"
+            }
+          },
+          {
+            "defId": "design.slideStyle",
+            "id": "style",
+            "params": {
+              "styleResult": "不应导出的结果"
+            }
+          },
+          {
+            "defId": "design.presentation",
+            "id": "deck",
+            "params": {
+              "deckResult": "不应导出的结果",
+              "pageCount": "12"
+            }
+          },
+          {
+            "defId": "io.output",
+            "id": "out",
+            "params": {}
+          }
         ]
       },
       "kit": {
-        "format": "sea-alpha-frontend-framework/1",
-        "delivery": "upload-json-file",
         "createdAt": "2026-12-08T00:00:00.000Z",
-        "task": "请在 Alpha 项目 Sea AI Design（4076）搭建并上线“离线设计”的前端。\n项目：https://ai.insea.io/projects/4076\n\n先读取以下 Alpha 链接，核对各工作流最新已发布版本的开始输入、结束输出和文件接口；链接是接口定义的一手来源：\n- PPT · 样式探索：https://ai.insea.io/workflows/29723\n- 生成 · PPT 整套演示：https://ai.insea.io/workflows/29769\n\n请通过文件工具读取用户上传的 alpha-frontend-framework.json。该文件只包含功能框架：manifest 定义节点、端口、连线及运行设置，recipes 说明编排规则，resourceDependencies 声明静态依赖，不包含文件正文。只实现列出的节点和连线，不要求用户重新描述节点。不要把整份文件展开到聊天窗口。\n\n节点与执行归属：\n- N1「输入 · 需求文字」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N2「输入 · 参考图片」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N3「品牌 · 五色色板」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N4「PPT · 样式探索」：https://ai.insea.io/workflows/29723\n- N5「生成 · PPT 整套演示」：https://ai.insea.io/workflows/29769\n- N6「输出 · 结果」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n\n按以下端口传递数据（分支都必须保留）：\n- N1「输入 · 需求文字」.text → N4「PPT · 样式探索」.brief\n- N1「输入 · 需求文字」.text → N5「生成 · PPT 整套演示」.brief\n- N2「输入 · 参考图片」.image → N3「品牌 · 五色色板」.image\n- N3「品牌 · 五色色板」.palette → N4「PPT · 样式探索」.palette\n- N4「PPT · 样式探索」.style → N5「生成 · PPT 整套演示」.style\n- N5「生成 · PPT 整套演示」.presentation → N6「输出 · 结果」.result\n\n共享结果：\n- N1「输入 · 需求文字」的同一次输出供 N4「PPT · 样式探索」、N5「生成 · PPT 整套演示」 使用，不要在每个分支重复运行上游。\n\n画布配置：\n- N5「生成 · PPT 整套演示」：默认 12 页。其余配置见本 JSON 的 manifest.nodes[].params。\n\n人工选择步骤：\n- N4「PPT · 样式探索」返回方向后先展示候选与关键页预览，让用户明确选用。选用后由用户主动点击运行N5「生成 · PPT 整套演示」；不要自动挑第一项继续付费生成。\n\n实现要求（涉及某种节点的规则仅在本图含该节点时适用）：\n- 按连线取值，连线输入优先于节点内默认值；没有连线的输入转成页面表单。需求文字、图片等输入节点本身不调用模型。\n- 提示词优化的 prompt 对应 Alpha 输出 m1_prompt；将同一输出原样传给所有相连的 brief，不再额外改写、漏传或重复优化。\n- 引用图只能沿实际 refs/image 连线传递，不能因为节点共享文字就自动共享图像。每个目标工作流分别上传文件，不假定跨工作流文件引用通用。\n- 本框架没有导出原始需求、参考图、已生成内容、候选、历史或缓存。把这些值设计成网站运行时输入或输出，初始表单不填入画布旧数据。\n- 使用 Alpha 用户登录态与 Web App 接口（webapp=true），不嵌入 token，不连接用户电脑上的 localhost 服务。每次新运行读取最新已发布版本，不能运行 dev 或固定旧版本。\n- 使用流式事件显示真实状态，保留任务/运行记录并支持恢复；断流先查询原任务，不能自动重复提交付费生成。普通用户只需页面和工作流运行权限，不应被要求具备管理工作流的权限。\n- 工作流内部管理或加载的资源沿用线上来源。本框架只声明静态依赖，未携带骨架、风格库、图片或文件正文；如接口要求前端传入资源，从项目已有实现或配置取得，缺少来源时明确报告，不用虚构内容代替。\n- 把选中风格的 DESIGN.md、theme_css、page_notes、示范页和封面图片继续传到整套节点。整套 Alpha 入参的映射、data-page/data-kind 转换、素材顺序与离线HTML组装见 recipes。\n- 预览和下载必须绑定真实封面、Logo和内容图片；不要返回缺少图片变量的空白模板。提供最终页、审查意见及初稿对比，下载自包含 HTML。\n- 将生成的页面放进隔离预览，不授予页面脚本或同源权限。生成内容保留人工复核提示，不增加内容过滤或自动删改用户文字。\n- 使用现有工作流，不改动其提示词、模型、结构或已发布版本。不要自动运行付费工作流做测试；构建与夹具检查可以自行完成，真实联调由用户发起。\n- 网站沿用项目已有的访问范围和 Alpha 登录；检查网站、各工作流 Web App 是否启用，报告实际发布状态与访问链接，不能把构建上传当成已经上线。\n\n页面要求：\n桌面优先\n\n请直接完成前端搭建与构建检查，并说明可预览地址、正式访问地址及仍需处理的事项。",
+        "delivery": "upload-json-file",
+        "format": "sea-alpha-frontend-framework/1",
         "manifest": {
-          "schemaVersion": "sea-alpha-frontend/2",
-          "name": "离线设计",
-          "requirements": "桌面优先",
-          "project": {
-            "id": "4076",
-            "name": "Sea AI Design",
-            "url": "https://ai.insea.io/projects/4076",
-            "assistantUrl": "https://ai.insea.io/projects/4076/workflows?buff=true"
-          },
           "dataPolicy": "framework-only",
-          "nodes": [
-            {
-              "id": "brief",
-              "ref": "N1",
-              "defId": "io.brief",
-              "title": "输入 · 需求文字",
-              "execution": "browser",
-              "inputs": [],
-              "outputs": [
-                {
-                  "name": "text",
-                  "type": "text"
-                }
-              ],
-              "params": {}
-            },
-            {
-              "id": "image",
-              "ref": "N2",
-              "defId": "io.image",
-              "title": "输入 · 参考图片",
-              "execution": "browser",
-              "inputs": [
-                {
-                  "name": "image",
-                  "type": "image",
-                  "multiple": true
-                }
-              ],
-              "outputs": [
-                {
-                  "name": "image",
-                  "type": "image"
-                }
-              ],
-              "params": {}
-            },
-            {
-              "id": "palette",
-              "ref": "N3",
-              "defId": "design.palette",
-              "title": "品牌 · 五色色板",
-              "execution": "browser",
-              "inputs": [
-                {
-                  "name": "image",
-                  "type": "image",
-                  "multiple": false
-                }
-              ],
-              "outputs": [
-                {
-                  "name": "palette",
-                  "type": "palette"
-                }
-              ],
-              "params": {}
-            },
-            {
-              "id": "style",
-              "ref": "N4",
-              "defId": "design.slideStyle",
-              "title": "PPT · 样式探索",
-              "execution": "alpha-workflow",
-              "workflow": {
-                "id": "29723",
-                "url": "https://ai.insea.io/workflows/29723"
-              },
-              "inputs": [
-                {
-                  "name": "brief",
-                  "type": "text",
-                  "multiple": false
-                },
-                {
-                  "name": "refs",
-                  "type": "image",
-                  "multiple": true
-                },
-                {
-                  "name": "palette",
-                  "type": "palette",
-                  "multiple": false
-                }
-              ],
-              "outputs": [
-                {
-                  "name": "style",
-                  "type": "slideStyle"
-                }
-              ],
-              "params": {}
-            },
-            {
-              "id": "deck",
-              "ref": "N5",
-              "defId": "design.presentation",
-              "title": "生成 · PPT 整套演示",
-              "execution": "alpha-workflow",
-              "workflow": {
-                "id": "29769",
-                "url": "https://ai.insea.io/workflows/29769"
-              },
-              "inputs": [
-                {
-                  "name": "brief",
-                  "type": "text",
-                  "multiple": false
-                },
-                {
-                  "name": "style",
-                  "type": "slideStyle",
-                  "multiple": false
-                },
-                {
-                  "name": "logo",
-                  "type": "image",
-                  "multiple": false
-                },
-                {
-                  "name": "attachments",
-                  "type": "image",
-                  "multiple": true
-                }
-              ],
-              "outputs": [
-                {
-                  "name": "presentation",
-                  "type": "presentation"
-                }
-              ],
-              "params": {
-                "pageCount": 12
-              }
-            },
-            {
-              "id": "out",
-              "ref": "N6",
-              "defId": "io.output",
-              "title": "输出 · 结果",
-              "execution": "browser",
-              "inputs": [
-                {
-                  "name": "result",
-                  "type": "any",
-                  "multiple": false
-                }
-              ],
-              "outputs": [],
-              "params": {}
-            }
-          ],
           "edges": [
             {
               "from": "brief",
@@ -787,18 +582,6 @@
               "toPort": "brief"
             },
             {
-              "from": "image",
-              "fromPort": "image",
-              "to": "palette",
-              "toPort": "image"
-            },
-            {
-              "from": "palette",
-              "fromPort": "palette",
-              "to": "style",
-              "toPort": "palette"
-            },
-            {
               "from": "style",
               "fromPort": "style",
               "to": "deck",
@@ -811,153 +594,78 @@
               "toPort": "result"
             }
           ],
-          "order": [
-            "brief",
-            "image",
-            "palette",
-            "style",
-            "deck",
-            "out"
-          ],
-          "workflows": [
-            {
-              "role": "slideStyle",
-              "title": "PPT · 样式探索",
-              "id": "29723",
-              "url": "https://ai.insea.io/workflows/29723"
-            },
-            {
-              "role": "deck",
-              "title": "生成 · PPT 整套演示",
-              "id": "29769",
-              "url": "https://ai.insea.io/workflows/29769"
-            }
-          ],
-          "selections": [
-            {
-              "afterNode": "style",
-              "beforeNode": "deck",
-              "type": "select-style",
-              "policy": "user-selects-then-explicitly-starts-next-step"
-            }
-          ],
-          "resourceKeys": [
-            "slideSkeletons",
-            "slideDocument",
-            "styleLibrary",
-            "keyLayouts",
-            "palette"
-          ],
-          "versionPolicy": "latest-published-on-each-new-run",
-          "runtimeContentIncluded": false,
-          "generatedResultsIncluded": false
-        },
-        "recipes": {
-          "graph": "manifest.edges 的 from/fromPort/to/toPort 是真实连线。相同输出供多个下游共享，不能重复运行共享上游。",
-          "inputs": "文字、参考图、Logo、附件等由网站用户在运行时填写或上传，不使用画布里已有的内容作为默认值。文件分别上传到实际调用的目标 workflow，不假定跨 workflow 文件权限通用。",
-          "auth": "通过 Alpha 链接读取最新发布信息。使用用户 Web App 接口及登录态（webapp=true、credentials:include）；检查运行权限用 /webapi/app/workflows/<id>，不用管理接口。403 WORKFLOW_APP_DISABLED 与无权限分别处理。",
-          "slideStyle": {
-            "inputs": "brief、refs、palette_json 来自对应端口。skel_*、style_* 等实际接口以线上最新发布定义为准；资源正文不在本框架中，按 resourceDependencies 从已有来源接入。",
-            "outputs": "展示工作流返回的方向、关键页预览和配色，等待用户明确选用；选用本身不自动触发整套生成。"
-          },
-          "deck": {
-            "inputs": "brief 取实际连线；page_count 默认取 params.pageCount；style 取用户本轮选用的上游方向。把 DESIGN.md、theme_css、page_notes、示范页、素材声明按最新线上接口传入。只在整套阶段同步转换示范页与 CSS 的 data-page/data-kind。",
-            "outputs": "按线上输出展示最终页、审查意见及初稿对比。plan/review 兼容对象或 JSON 字符串；预览、下载时绑定本次真实素材。",
-            "html": "960×540；预览用隔离 iframe，下载为包含本次页面、样式及用到图片的自包含 HTML。不得用画布旧结果作网站展示数据。"
-          },
-          "palette": "浏览器本地提取五色，支持编辑主辅色；图片及色板值均在网站使用时产生，不包含在框架中。"
-        },
-        "resourceDependencies": [
-          {
-            "key": "slideSkeletons",
-            "included": false,
-            "description": "六个 PPT 关键页的结构骨架；若接口要求由前端传入，从项目已有实现取得。"
-          },
-          {
-            "key": "slideDocument",
-            "included": false,
-            "description": "预览及离线 HTML 的组装规则；按工作流实际返回结构实现。"
-          },
-          {
-            "key": "styleLibrary",
-            "included": false,
-            "description": "PPT 风格库及其许可；沿用线上或项目已有资源，不导出文档正文。"
-          },
-          {
-            "key": "keyLayouts",
-            "included": false,
-            "description": "关键页与整套版式的对应关系；从目标工作流或项目已有实现读取。"
-          },
-          {
-            "key": "palette",
-            "included": false,
-            "description": "浏览器本地五色取色逻辑；只交接能力定义，不携带当前图片或色板结果。"
-          }
-        ]
-      },
-      "filename": "alpha-frontend-framework.json"
-    },
-    "selected": {
-      "scoped": {
-        "nodes": [
-          {
-            "id": "deck",
-            "defId": "design.presentation",
-            "params": {
-              "pageCount": "12",
-              "deckResult": "不应导出的结果"
-            }
-          }
-        ],
-        "edges": []
-      },
-      "kit": {
-        "format": "sea-alpha-frontend-framework/1",
-        "delivery": "upload-json-file",
-        "createdAt": "2026-12-08T00:00:00.000Z",
-        "task": "请在 Alpha 项目 Sea AI Design（4076）搭建并上线“离线设计”的前端。\n项目：https://ai.insea.io/projects/4076\n\n先读取以下 Alpha 链接，核对各工作流最新已发布版本的开始输入、结束输出和文件接口；链接是接口定义的一手来源：\n- 生成 · PPT 整套演示：https://ai.insea.io/workflows/29769\n\n请通过文件工具读取用户上传的 alpha-frontend-framework.json。该文件只包含功能框架：manifest 定义节点、端口、连线及运行设置，recipes 说明编排规则，resourceDependencies 声明静态依赖，不包含文件正文。只实现列出的节点和连线，不要求用户重新描述节点。不要把整份文件展开到聊天窗口。\n\n节点与执行归属：\n- N1「生成 · PPT 整套演示」：https://ai.insea.io/workflows/29769\n\n按以下端口传递数据（分支都必须保留）：\n\n画布配置：\n- N1「生成 · PPT 整套演示」：默认 12 页。其余配置见本 JSON 的 manifest.nodes[].params。\n\n实现要求（涉及某种节点的规则仅在本图含该节点时适用）：\n- 按连线取值，连线输入优先于节点内默认值；没有连线的输入转成页面表单。需求文字、图片等输入节点本身不调用模型。\n- 提示词优化的 prompt 对应 Alpha 输出 m1_prompt；将同一输出原样传给所有相连的 brief，不再额外改写、漏传或重复优化。\n- 引用图只能沿实际 refs/image 连线传递，不能因为节点共享文字就自动共享图像。每个目标工作流分别上传文件，不假定跨工作流文件引用通用。\n- 本框架没有导出原始需求、参考图、已生成内容、候选、历史或缓存。把这些值设计成网站运行时输入或输出，初始表单不填入画布旧数据。\n- 使用 Alpha 用户登录态与 Web App 接口（webapp=true），不嵌入 token，不连接用户电脑上的 localhost 服务。每次新运行读取最新已发布版本，不能运行 dev 或固定旧版本。\n- 使用流式事件显示真实状态，保留任务/运行记录并支持恢复；断流先查询原任务，不能自动重复提交付费生成。普通用户只需页面和工作流运行权限，不应被要求具备管理工作流的权限。\n- 工作流内部管理或加载的资源沿用线上来源。本框架只声明静态依赖，未携带骨架、风格库、图片或文件正文；如接口要求前端传入资源，从项目已有实现或配置取得，缺少来源时明确报告，不用虚构内容代替。\n- 把选中风格的 DESIGN.md、theme_css、page_notes、示范页和封面图片继续传到整套节点。整套 Alpha 入参的映射、data-page/data-kind 转换、素材顺序与离线HTML组装见 recipes。\n- 预览和下载必须绑定真实封面、Logo和内容图片；不要返回缺少图片变量的空白模板。提供最终页、审查意见及初稿对比，下载自包含 HTML。\n- 将生成的页面放进隔离预览，不授予页面脚本或同源权限。生成内容保留人工复核提示，不增加内容过滤或自动删改用户文字。\n- 使用现有工作流，不改动其提示词、模型、结构或已发布版本。不要自动运行付费工作流做测试；构建与夹具检查可以自行完成，真实联调由用户发起。\n- 网站沿用项目已有的访问范围和 Alpha 登录；检查网站、各工作流 Web App 是否启用，报告实际发布状态与访问链接，不能把构建上传当成已经上线。\n\n页面要求：\n桌面优先\n\n请直接完成前端搭建与构建检查，并说明可预览地址、正式访问地址及仍需处理的事项。",
-        "manifest": {
-          "schemaVersion": "sea-alpha-frontend/2",
+          "generatedResultsIncluded": false,
           "name": "离线设计",
-          "requirements": "桌面优先",
-          "project": {
-            "id": "4076",
-            "name": "Sea AI Design",
-            "url": "https://ai.insea.io/projects/4076",
-            "assistantUrl": "https://ai.insea.io/projects/4076/workflows?buff=true"
-          },
-          "dataPolicy": "framework-only",
           "nodes": [
             {
-              "id": "deck",
+              "defId": "io.brief",
+              "execution": "browser",
+              "id": "brief",
+              "inputs": [],
+              "outputs": [
+                {
+                  "name": "text",
+                  "type": "text"
+                }
+              ],
+              "params": {},
               "ref": "N1",
-              "defId": "design.presentation",
-              "title": "生成 · PPT 整套演示",
+              "title": "输入 · 需求文字"
+            },
+            {
+              "defId": "design.slideStyle",
               "execution": "alpha-workflow",
-              "workflow": {
-                "id": "29769",
-                "url": "https://ai.insea.io/workflows/29769"
-              },
+              "id": "style",
               "inputs": [
                 {
+                  "multiple": false,
                   "name": "brief",
-                  "type": "text",
-                  "multiple": false
+                  "type": "text"
                 },
+                {
+                  "multiple": true,
+                  "name": "refs",
+                  "type": "image"
+                }
+              ],
+              "outputs": [
                 {
                   "name": "style",
-                  "type": "slideStyle",
-                  "multiple": false
+                  "type": "slideStyle"
+                }
+              ],
+              "params": {},
+              "ref": "N2",
+              "title": "PPT · 样式探索",
+              "workflow": {
+                "id": "29723",
+                "url": "https://ai.insea.io/workflows/29723"
+              }
+            },
+            {
+              "defId": "design.presentation",
+              "execution": "alpha-workflow",
+              "id": "deck",
+              "inputs": [
+                {
+                  "multiple": false,
+                  "name": "brief",
+                  "type": "text"
                 },
                 {
+                  "multiple": false,
+                  "name": "style",
+                  "type": "slideStyle"
+                },
+                {
+                  "multiple": false,
                   "name": "logo",
-                  "type": "image",
-                  "multiple": false
+                  "type": "image"
                 },
                 {
+                  "multiple": true,
                   "name": "attachments",
-                  "type": "image",
-                  "multiple": true
+                  "type": "image"
                 }
               ],
               "outputs": [
@@ -968,54 +676,236 @@
               ],
               "params": {
                 "pageCount": 12
-              }
-            }
-          ],
-          "edges": [],
-          "order": [
-            "deck"
-          ],
-          "workflows": [
-            {
-              "role": "deck",
+              },
+              "ref": "N3",
               "title": "生成 · PPT 整套演示",
-              "id": "29769",
-              "url": "https://ai.insea.io/workflows/29769"
+              "workflow": {
+                "id": "29769",
+                "url": "https://ai.insea.io/workflows/29769"
+              }
+            },
+            {
+              "defId": "io.output",
+              "execution": "browser",
+              "id": "out",
+              "inputs": [
+                {
+                  "multiple": false,
+                  "name": "result",
+                  "type": "any"
+                }
+              ],
+              "outputs": [],
+              "params": {},
+              "ref": "N4",
+              "title": "输出 · 结果"
             }
           ],
-          "selections": [],
+          "order": [
+            "brief",
+            "style",
+            "deck",
+            "out"
+          ],
+          "project": {
+            "assistantUrl": "https://ai.insea.io/projects/4076/workflows?buff=true",
+            "id": "4076",
+            "name": "Sea AI Design",
+            "url": "https://ai.insea.io/projects/4076"
+          },
+          "requirements": "桌面优先",
           "resourceKeys": [
-            "keyLayouts",
-            "slideDocument"
+            "slideSkeletons",
+            "slideDocument",
+            "styleLibrary",
+            "keyLayouts"
+          ],
+          "runtimeContentIncluded": false,
+          "schemaVersion": "sea-alpha-frontend/2",
+          "selections": [
+            {
+              "afterNode": "style",
+              "beforeNode": "deck",
+              "policy": "user-selects-then-explicitly-starts-next-step",
+              "type": "select-style"
+            }
           ],
           "versionPolicy": "latest-published-on-each-new-run",
-          "runtimeContentIncluded": false,
-          "generatedResultsIncluded": false
+          "workflows": [
+            {
+              "id": "29723",
+              "role": "slideStyle",
+              "title": "PPT · 样式探索",
+              "url": "https://ai.insea.io/workflows/29723"
+            },
+            {
+              "id": "29769",
+              "role": "deck",
+              "title": "生成 · PPT 整套演示",
+              "url": "https://ai.insea.io/workflows/29769"
+            }
+          ]
         },
         "recipes": {
-          "graph": "manifest.edges 的 from/fromPort/to/toPort 是真实连线。相同输出供多个下游共享，不能重复运行共享上游。",
-          "inputs": "文字、参考图、Logo、附件等由网站用户在运行时填写或上传，不使用画布里已有的内容作为默认值。文件分别上传到实际调用的目标 workflow，不假定跨 workflow 文件权限通用。",
           "auth": "通过 Alpha 链接读取最新发布信息。使用用户 Web App 接口及登录态（webapp=true、credentials:include）；检查运行权限用 /webapi/app/workflows/<id>，不用管理接口。403 WORKFLOW_APP_DISABLED 与无权限分别处理。",
           "deck": {
+            "html": "960×540；预览用隔离 iframe，下载为包含本次页面、样式及用到图片的自包含 HTML。不得用画布旧结果作网站展示数据。",
             "inputs": "brief 取实际连线；page_count 默认取 params.pageCount；style 取用户本轮选用的上游方向。把 DESIGN.md、theme_css、page_notes、示范页、素材声明按最新线上接口传入。只在整套阶段同步转换示范页与 CSS 的 data-page/data-kind。",
-            "outputs": "按线上输出展示最终页、审查意见及初稿对比。plan/review 兼容对象或 JSON 字符串；预览、下载时绑定本次真实素材。",
-            "html": "960×540；预览用隔离 iframe，下载为包含本次页面、样式及用到图片的自包含 HTML。不得用画布旧结果作网站展示数据。"
+            "outputs": "按线上输出展示最终页、审查意见及初稿对比。plan/review 兼容对象或 JSON 字符串；预览、下载时绑定本次真实素材。"
+          },
+          "graph": "manifest.edges 的 from/fromPort/to/toPort 是真实连线。相同输出供多个下游共享，不能重复运行共享上游。",
+          "inputs": "文字、参考图、Logo、附件等由网站用户在运行时填写或上传，不使用画布里已有的内容作为默认值。文件分别上传到实际调用的目标 workflow，不假定跨 workflow 文件权限通用。",
+          "slideStyle": {
+            "inputs": "brief、refs、palette_json 来自对应端口。skel_*、style_* 等实际接口以线上最新发布定义为准；资源正文不在本框架中，按 resourceDependencies 从已有来源接入。",
+            "outputs": "展示工作流返回的方向、关键页预览和配色，等待用户明确选用；选用本身不自动触发整套生成。"
           }
         },
         "resourceDependencies": [
           {
-            "key": "keyLayouts",
+            "description": "六个 PPT 关键页的结构骨架；若接口要求由前端传入，从项目已有实现取得。",
             "included": false,
-            "description": "关键页与整套版式的对应关系；从目标工作流或项目已有实现读取。"
+            "key": "slideSkeletons"
           },
           {
-            "key": "slideDocument",
+            "description": "预览及离线 HTML 的组装规则；按工作流实际返回结构实现。",
             "included": false,
-            "description": "预览及离线 HTML 的组装规则；按工作流实际返回结构实现。"
+            "key": "slideDocument"
+          },
+          {
+            "description": "PPT 风格库及其许可；沿用线上或项目已有资源，不导出文档正文。",
+            "included": false,
+            "key": "styleLibrary"
+          },
+          {
+            "description": "关键页与整套版式的对应关系；从目标工作流或项目已有实现读取。",
+            "included": false,
+            "key": "keyLayouts"
+          }
+        ],
+        "task": "请在 Alpha 项目 Sea AI Design（4076）搭建并上线“离线设计”的前端。\n项目：https://ai.insea.io/projects/4076\n\n先读取以下 Alpha 链接，核对各工作流最新已发布版本的开始输入、结束输出和文件接口；链接是接口定义的一手来源：\n- PPT · 样式探索：https://ai.insea.io/workflows/29723\n- 生成 · PPT 整套演示：https://ai.insea.io/workflows/29769\n\n请通过文件工具读取用户上传的 alpha-frontend-framework.json。该文件只包含功能框架：manifest 定义节点、端口、连线及运行设置，recipes 说明编排规则，resourceDependencies 声明静态依赖，不包含文件正文。只实现列出的节点和连线，不要求用户重新描述节点。不要把整份文件展开到聊天窗口。\n\n节点与执行归属：\n- N1「输入 · 需求文字」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n- N2「PPT · 样式探索」：https://ai.insea.io/workflows/29723\n- N3「生成 · PPT 整套演示」：https://ai.insea.io/workflows/29769\n- N4「输出 · 结果」：浏览器本地输入、计算或展示，无独立 Alpha 工作流。\n\n按以下端口传递数据（分支都必须保留）：\n- N1「输入 · 需求文字」.text → N2「PPT · 样式探索」.brief\n- N1「输入 · 需求文字」.text → N3「生成 · PPT 整套演示」.brief\n- N2「PPT · 样式探索」.style → N3「生成 · PPT 整套演示」.style\n- N3「生成 · PPT 整套演示」.presentation → N4「输出 · 结果」.result\n\n共享结果：\n- N1「输入 · 需求文字」的同一次输出供 N2「PPT · 样式探索」、N3「生成 · PPT 整套演示」 使用，不要在每个分支重复运行上游。\n\n画布配置：\n- N3「生成 · PPT 整套演示」：默认 12 页。其余配置见本 JSON 的 manifest.nodes[].params。\n\n人工选择步骤：\n- N2「PPT · 样式探索」返回方向后先展示候选与关键页预览，让用户明确选用。选用后由用户主动点击运行N3「生成 · PPT 整套演示」；不要自动挑第一项继续付费生成。\n\n实现要求（涉及某种节点的规则仅在本图含该节点时适用）：\n- 按连线取值，连线输入优先于节点内默认值；没有连线的输入转成页面表单。需求文字、图片等输入节点本身不调用模型。\n- 提示词优化的 prompt 对应 Alpha 输出 m1_prompt；将同一输出原样传给所有相连的 brief，不再额外改写、漏传或重复优化。\n- 引用图只能沿实际 refs/image 连线传递，不能因为节点共享文字就自动共享图像。每个目标工作流分别上传文件，不假定跨工作流文件引用通用。\n- 本框架没有导出原始需求、参考图、已生成内容、候选、历史或缓存。把这些值设计成网站运行时输入或输出，初始表单不填入画布旧数据。\n- 使用 Alpha 用户登录态与 Web App 接口（webapp=true），不嵌入 token，不连接用户电脑上的 localhost 服务。每次新运行读取最新已发布版本，不能运行 dev 或固定旧版本。\n- 使用流式事件显示真实状态，保留任务/运行记录并支持恢复；断流先查询原任务，不能自动重复提交付费生成。普通用户只需页面和工作流运行权限，不应被要求具备管理工作流的权限。\n- 工作流内部管理或加载的资源沿用线上来源。本框架只声明静态依赖，未携带骨架、风格库、图片或文件正文；如接口要求前端传入资源，从项目已有实现或配置取得，缺少来源时明确报告，不用虚构内容代替。\n- 把选中风格的 DESIGN.md、theme_css、page_notes、示范页和封面图片继续传到整套节点。整套 Alpha 入参的映射、data-page/data-kind 转换、素材顺序与离线HTML组装见 recipes。\n- 预览和下载必须绑定真实封面、Logo和内容图片；不要返回缺少图片变量的空白模板。提供最终页、审查意见及初稿对比，下载自包含 HTML。\n- 将生成的页面放进隔离预览，不授予页面脚本或同源权限。生成内容保留人工复核提示，不增加内容过滤或自动删改用户文字。\n- 使用现有工作流，不改动其提示词、模型、结构或已发布版本。不要自动运行付费工作流做测试；构建与夹具检查可以自行完成，真实联调由用户发起。\n- 网站沿用项目已有的访问范围和 Alpha 登录；检查网站、各工作流 Web App 是否启用，报告实际发布状态与访问链接，不能把构建上传当成已经上线。\n\n页面要求：\n桌面优先\n\n请直接完成前端搭建与构建检查，并说明可预览地址、正式访问地址及仍需处理的事项。"
+      },
+      "filename": "alpha-frontend-framework.json"
+    },
+    "selected": {
+      "scoped": {
+        "edges": [],
+        "nodes": [
+          {
+            "defId": "design.presentation",
+            "id": "deck",
+            "params": {
+              "deckResult": "不应导出的结果",
+              "pageCount": "12"
+            }
           }
         ]
       },
+      "kit": {
+        "createdAt": "2026-12-08T00:00:00.000Z",
+        "delivery": "upload-json-file",
+        "format": "sea-alpha-frontend-framework/1",
+        "manifest": {
+          "dataPolicy": "framework-only",
+          "edges": [],
+          "generatedResultsIncluded": false,
+          "name": "离线设计",
+          "nodes": [
+            {
+              "defId": "design.presentation",
+              "execution": "alpha-workflow",
+              "id": "deck",
+              "inputs": [
+                {
+                  "multiple": false,
+                  "name": "brief",
+                  "type": "text"
+                },
+                {
+                  "multiple": false,
+                  "name": "style",
+                  "type": "slideStyle"
+                },
+                {
+                  "multiple": false,
+                  "name": "logo",
+                  "type": "image"
+                },
+                {
+                  "multiple": true,
+                  "name": "attachments",
+                  "type": "image"
+                }
+              ],
+              "outputs": [
+                {
+                  "name": "presentation",
+                  "type": "presentation"
+                }
+              ],
+              "params": {
+                "pageCount": 12
+              },
+              "ref": "N1",
+              "title": "生成 · PPT 整套演示",
+              "workflow": {
+                "id": "29769",
+                "url": "https://ai.insea.io/workflows/29769"
+              }
+            }
+          ],
+          "order": [
+            "deck"
+          ],
+          "project": {
+            "assistantUrl": "https://ai.insea.io/projects/4076/workflows?buff=true",
+            "id": "4076",
+            "name": "Sea AI Design",
+            "url": "https://ai.insea.io/projects/4076"
+          },
+          "requirements": "桌面优先",
+          "resourceKeys": [
+            "keyLayouts",
+            "slideDocument"
+          ],
+          "runtimeContentIncluded": false,
+          "schemaVersion": "sea-alpha-frontend/2",
+          "selections": [],
+          "versionPolicy": "latest-published-on-each-new-run",
+          "workflows": [
+            {
+              "id": "29769",
+              "role": "deck",
+              "title": "生成 · PPT 整套演示",
+              "url": "https://ai.insea.io/workflows/29769"
+            }
+          ]
+        },
+        "recipes": {
+          "auth": "通过 Alpha 链接读取最新发布信息。使用用户 Web App 接口及登录态（webapp=true、credentials:include）；检查运行权限用 /webapi/app/workflows/<id>，不用管理接口。403 WORKFLOW_APP_DISABLED 与无权限分别处理。",
+          "deck": {
+            "html": "960×540；预览用隔离 iframe，下载为包含本次页面、样式及用到图片的自包含 HTML。不得用画布旧结果作网站展示数据。",
+            "inputs": "brief 取实际连线；page_count 默认取 params.pageCount；style 取用户本轮选用的上游方向。把 DESIGN.md、theme_css、page_notes、示范页、素材声明按最新线上接口传入。只在整套阶段同步转换示范页与 CSS 的 data-page/data-kind。",
+            "outputs": "按线上输出展示最终页、审查意见及初稿对比。plan/review 兼容对象或 JSON 字符串；预览、下载时绑定本次真实素材。"
+          },
+          "graph": "manifest.edges 的 from/fromPort/to/toPort 是真实连线。相同输出供多个下游共享，不能重复运行共享上游。",
+          "inputs": "文字、参考图、Logo、附件等由网站用户在运行时填写或上传，不使用画布里已有的内容作为默认值。文件分别上传到实际调用的目标 workflow，不假定跨 workflow 文件权限通用。"
+        },
+        "resourceDependencies": [
+          {
+            "description": "关键页与整套版式的对应关系；从目标工作流或项目已有实现读取。",
+            "included": false,
+            "key": "keyLayouts"
+          },
+          {
+            "description": "预览及离线 HTML 的组装规则；按工作流实际返回结构实现。",
+            "included": false,
+            "key": "slideDocument"
+          }
+        ],
+        "task": "请在 Alpha 项目 Sea AI Design（4076）搭建并上线“离线设计”的前端。\n项目：https://ai.insea.io/projects/4076\n\n先读取以下 Alpha 链接，核对各工作流最新已发布版本的开始输入、结束输出和文件接口；链接是接口定义的一手来源：\n- 生成 · PPT 整套演示：https://ai.insea.io/workflows/29769\n\n请通过文件工具读取用户上传的 alpha-frontend-framework.json。该文件只包含功能框架：manifest 定义节点、端口、连线及运行设置，recipes 说明编排规则，resourceDependencies 声明静态依赖，不包含文件正文。只实现列出的节点和连线，不要求用户重新描述节点。不要把整份文件展开到聊天窗口。\n\n节点与执行归属：\n- N1「生成 · PPT 整套演示」：https://ai.insea.io/workflows/29769\n\n按以下端口传递数据（分支都必须保留）：\n\n画布配置：\n- N1「生成 · PPT 整套演示」：默认 12 页。其余配置见本 JSON 的 manifest.nodes[].params。\n\n实现要求（涉及某种节点的规则仅在本图含该节点时适用）：\n- 按连线取值，连线输入优先于节点内默认值；没有连线的输入转成页面表单。需求文字、图片等输入节点本身不调用模型。\n- 提示词优化的 prompt 对应 Alpha 输出 m1_prompt；将同一输出原样传给所有相连的 brief，不再额外改写、漏传或重复优化。\n- 引用图只能沿实际 refs/image 连线传递，不能因为节点共享文字就自动共享图像。每个目标工作流分别上传文件，不假定跨工作流文件引用通用。\n- 本框架没有导出原始需求、参考图、已生成内容、候选、历史或缓存。把这些值设计成网站运行时输入或输出，初始表单不填入画布旧数据。\n- 使用 Alpha 用户登录态与 Web App 接口（webapp=true），不嵌入 token，不连接用户电脑上的 localhost 服务。每次新运行读取最新已发布版本，不能运行 dev 或固定旧版本。\n- 使用流式事件显示真实状态，保留任务/运行记录并支持恢复；断流先查询原任务，不能自动重复提交付费生成。普通用户只需页面和工作流运行权限，不应被要求具备管理工作流的权限。\n- 工作流内部管理或加载的资源沿用线上来源。本框架只声明静态依赖，未携带骨架、风格库、图片或文件正文；如接口要求前端传入资源，从项目已有实现或配置取得，缺少来源时明确报告，不用虚构内容代替。\n- 把选中风格的 DESIGN.md、theme_css、page_notes、示范页和封面图片继续传到整套节点。整套 Alpha 入参的映射、data-page/data-kind 转换、素材顺序与离线HTML组装见 recipes。\n- 预览和下载必须绑定真实封面、Logo和内容图片；不要返回缺少图片变量的空白模板。提供最终页、审查意见及初稿对比，下载自包含 HTML。\n- 将生成的页面放进隔离预览，不授予页面脚本或同源权限。生成内容保留人工复核提示，不增加内容过滤或自动删改用户文字。\n- 使用现有工作流，不改动其提示词、模型、结构或已发布版本。不要自动运行付费工作流做测试；构建与夹具检查可以自行完成，真实联调由用户发起。\n- 网站沿用项目已有的访问范围和 Alpha 登录；检查网站、各工作流 Web App 是否启用，报告实际发布状态与访问链接，不能把构建上传当成已经上线。\n\n页面要求：\n桌面优先\n\n请直接完成前端搭建与构建检查，并说明可预览地址、正式访问地址及仍需处理的事项。"
+      },
       "filename": "alpha-frontend-framework.json"
     }
-  }
+  },
+  "_note": "2026-12-10 起原生节点目录与源项目分叉（色板改为图片与文字输出、PPT 样式去掉色板输入），scopes 按原生行为更新，不再由 export.mjs 重新生成。"
 }

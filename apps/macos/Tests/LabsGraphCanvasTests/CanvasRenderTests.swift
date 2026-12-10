@@ -83,7 +83,7 @@ final class CanvasRenderTests: XCTestCase {
 
     func testOffscreenSnapshotsCoverAllPortColorsAndStates() throws {
         let view = fixtureCanvas()
-        XCTAssertEqual(Set(view.scene.nodes.flatMap { $0.ports.map(\.id.type) }), Set(PortType.allCases))
+        XCTAssertEqual(Set(view.scene.nodes.flatMap { $0.ports.map(\.id.type) }), Set(PortType.allCases).subtracting([.extra]), "附加端口另有测试")
         view.setSelection(nodes: ["alpha"])
         let draws = try capture(view)
         // 取外侧圆环的中线，避开圆心的星号或内孔以及圆周抗锯齿。

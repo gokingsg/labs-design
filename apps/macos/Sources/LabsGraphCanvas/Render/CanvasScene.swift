@@ -134,7 +134,7 @@ struct CanvasNodeLayout {
                 let state = portStates[direction]?[spec.name] ?? CanvasPortState()
                 let center = CGPoint(x: x, y: frame.minY + first + CGFloat(row) * pitch)
                 let isRequired = direction == .input && !spec.optional
-                let name = (Self.portLabels[spec.name] ?? spec.name) + (isRequired ? "*" : "") + (spec.multi ? " · \(state.count)" : "")
+                let name = (Self.portLabels[spec.name] ?? ExtraPorts.index(spec.name).map { "附加 \($0)" } ?? spec.name) + (isRequired ? "*" : "") + (spec.multi ? " · \(state.count)" : "")
                 let label = CanvasText(name, size: theme.portLabelSize, limit: theme.portLabelLimit)
                 let offset = theme.portHitRadius + theme.portLabelGap
                 let labelFrame = CGRect(x: direction == .input ? x - offset - label.width : x + offset,
@@ -230,7 +230,7 @@ struct CanvasScene {
          moving: [String: CGPoint] = [:], resizing: (id: String, size: CGSize)? = nil, contentHeights: [String: CGFloat] = [:],
          selected: Set<String> = []) {
         let definitions = Dictionary(document.nodes.compactMap { node in
-            registry.definition(node.data.defId).map { (node.id, $0) }
+            registry.definition(for: node, edges: document.edges).map { (node.id, $0) }
         }, uniquingKeysWith: { _, last in last })
         var states: [String: [GraphCanvasPortDirection: [String: CanvasPortState]]] = [:]
         var typeErrors: [String: String] = [:]

@@ -151,6 +151,9 @@ final class CanvasProjectSession: ObservableObject {
             }
             if let block, loaded.notice == nil { loaded.notice = block }
         }
+        // 节点目录改过端口（如去掉 PPT 的色板输入）：失效的连线读入时去掉，下次保存写回。
+        let dropped = NodeCatalog.standard.droppingDanglingEdges(&loaded.document)
+        if dropped > 0, loaded.notice == nil { loaded.notice = "已移除 \(dropped) 条指向已删除端口的连线（色板现以图片和文字输出）。" }
         loadNotice = loaded.notice
         writeBlock = block
         if let block { saveStatus = .failure(block) }

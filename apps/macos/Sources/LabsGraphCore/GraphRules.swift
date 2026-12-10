@@ -83,9 +83,9 @@ public enum GraphRules {
                                       unavailableNodeIDs: Set<String> = []) -> [ExecutionEdge] {
         let bypassed = Set(nodes.lazy.filter { $0.data.bypass }.map(\.id))
         guard !bypassed.isEmpty || !unavailableNodeIDs.isEmpty else { return edges.map(ExecutionEdge.init) }
-        let byID = Dictionary(nodes.map { ($0.id, $0.data.defId) }, uniquingKeysWith: { _, last in last })
+        let byID = Dictionary(nodes.map { ($0.id, $0) }, uniquingKeysWith: { _, last in last })
         let byTarget = Dictionary(grouping: edges, by: \.target)
-        func definition(_ id: String) -> NodeDefinition? { byID[id].flatMap(registry.definition) }
+        func definition(_ id: String) -> NodeDefinition? { byID[id].flatMap { registry.definition(for: $0, edges: edges) } }
         func sources(_ id: String, _ handle: String?, seen: Set<String>) -> [(String, String?)] {
             if unavailableNodeIDs.contains(id) { return [] }
             if !bypassed.contains(id) { return [(id, handle)] }

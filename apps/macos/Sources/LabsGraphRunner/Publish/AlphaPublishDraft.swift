@@ -36,13 +36,13 @@ public enum AlphaPublishDraft {
         "io.brief": .init("输入 · 需求文字", nil, [], [("text", "text")]),
         "io.image": .init("输入 · 参考图片", nil, [("image", "image")], [("image", "image")], ["image"]),
         "prompt.creative": .init("提示词优化", "creative", [("brief", "text"), ("refs", "image")], [("prompt", "text")]),
-        "design.slideStyle": .init("PPT · 样式探索", "slideStyle", [("brief", "text"), ("refs", "image"), ("palette", "palette")],
+        "design.slideStyle": .init("PPT · 样式探索", "slideStyle", [("brief", "text"), ("refs", "image")],
                                   [("style", "slideStyle")], ["refs"]),
-        "design.slideStyleAuto": .init("PPT · 风格自拟", "slideStyleAuto", [("brief", "text"), ("refs", "image"), ("palette", "palette")],
+        "design.slideStyleAuto": .init("PPT · 风格自拟", "slideStyleAuto", [("brief", "text"), ("refs", "image")],
                                       [("style", "slideStyle")], ["refs"]),
         "design.presentation": .init("生成 · PPT 整套演示", "deck", [("brief", "text"), ("style", "slideStyle"), ("logo", "image"),
                                                                    ("attachments", "image")], [("presentation", "presentation")], ["attachments"]),
-        "design.palette": .init("品牌 · 五色色板", nil, [("image", "image")], [("palette", "palette")]),
+        "design.palette": .init("品牌 · 五色色板", nil, [("image", "image")], [("image", "image"), ("text", "text")]),
         "io.output": .init("输出 · 结果", nil, [("result", "any")], []),
     ]
 

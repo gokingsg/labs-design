@@ -56,7 +56,7 @@ struct CanvasInspector: View {
                 if node.data.bypass { LabsHint(text: "执行时跳过此节点；参数保留，恢复后可继续编辑。") }
             }
             CanvasRunSection(model: model, node: node, definition: definition)
-            ports("输入端口", definition.inputs)
+            ports("输入端口", NodeCatalog.standard.definition(for: node, edges: model.document.edges)?.inputs ?? definition.inputs)
             ports("输出端口", definition.outputs)
             Divider()
             deleteButton("删除")
@@ -79,7 +79,7 @@ struct CanvasInspector: View {
             Text(title).font(Labs.bodyMedium).accessibilityAddTraits(.isHeader)
             if specs.isEmpty { Text("无").font(Labs.caption).foregroundStyle(Labs.muted) }
             ForEach(specs, id: \.name) { port in
-                let name = Self.portNames[port.name] ?? port.name
+                let name = Self.portNames[port.name] ?? ExtraPorts.index(port.name).map { "附加 \($0)" } ?? port.name
                 ViewThatFits(in: .horizontal) {
                     HStack { Text(name); Spacer(); portDetail(port) }
                     VStack(alignment: .leading) { Text(name); portDetail(port) }
@@ -103,7 +103,7 @@ struct CanvasInspector: View {
     private static let portTypes: [PortType: String] = [
         .brief: "需求", .text: "文本", .image: "图像", .layers: "图层", .mask: "遮罩", .regions: "区域",
         .report: "报告", .assets: "素材", .config: "配置", .file: "文件", .any: "任意", .palette: "色板",
-        .presentation: "演示文稿", .slideStyle: "演示风格"
+        .presentation: "演示文稿", .slideStyle: "演示风格", .extra: "文字或图片"
     ]
     private static let portNames: [String: String] = [
         "brief": "需求", "refs": "参考图", "text": "文本", "prompt": "提示词", "candidates": "候选图", "style": "风格",

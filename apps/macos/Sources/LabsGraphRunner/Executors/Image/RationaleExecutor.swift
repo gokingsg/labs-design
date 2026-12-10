@@ -27,7 +27,7 @@ public struct RationaleExecutor: GraphNodeExecutor {
         guard let imageValue, imageValue != .null else {
             throw RunnerError("请选择图片，或先运行上游节点。")
         }
-        let contextText = params["context"]?.stringValue ?? ""
+        let contextText = ExtraInputs(inputs).appending(to: params["context"]?.stringValue ?? "")
         // server/rationale.js
         if contextText.utf16.count > 2000 { throw RunnerError("补充背景最多 2000 字。") }
         let credential = try ImageSupport.requireCredential(

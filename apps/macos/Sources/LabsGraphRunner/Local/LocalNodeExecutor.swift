@@ -137,7 +137,14 @@ public struct LocalNodeExecutor: NodeExecutor {
         "module": "design.palette",
         "at": .string(formatter.string(from: Date())),
       ])
-      return success(value, port: "palette", type: .palette, notes: "本地五色提取；角色为建议，可手动调整。")
+      // 参考 Weavy：色板以纯色堆叠图和色号文字输出，可接到任何图片或文字输入（负责人决定 2026-12-10）。
+      var ports: [String: JSONValue] = ["text": .string(LocalPalette.text(colors))]
+      if let png = LocalImages.palettePNG(colors.map(\.hex)) {
+        ports["image"] = .string("data:image/png;base64," + png.base64EncodedString())
+      }
+      return NodeOutput(
+        status: .done, ports: ports, notes: "本地五色提取；角色为建议，可手动调整。", mock: false,
+        result: value, resultType: .palette)
     } catch let failure as PaletteError {
       return error(failure.errorDescription ?? "色板提取失败。")
     } catch {

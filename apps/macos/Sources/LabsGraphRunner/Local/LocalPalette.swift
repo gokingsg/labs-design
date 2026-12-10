@@ -168,3 +168,10 @@ public enum LocalPalette {
     return try normalize(colors)
   }
 }
+
+extension LocalPalette {
+  /// 色板的文字输出：每行一色，带角色与占比，接到生图节点时模型能看懂主次。
+  public static func text(_ colors: [PaletteColor]) -> String {
+    colors.map { "\($0.hex) \($0.role) \(Int(($0.weight * 100).rounded()))%" }.joined(separator: "\n")
+  }
+}

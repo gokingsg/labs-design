@@ -17,7 +17,7 @@ public struct GenerateExecutor: GraphNodeExecutor {
         guard briefEdges.count == 1, let upstreamId = briefEdges[0].source,
               let upstream = graph.node(upstreamId) else { throw RunnerError("请为 M1 接入一份需求。") }
         let originalBrief: String
-        let brief: String
+        var brief: String
         if upstream.data.defId == "prompt.creative" {
             originalBrief = (try? FlowGathering.creativeBrief(upstream, graph: graph)) ?? ""
             brief = try await creativePrompt(for: upstream, graph: graph, context: context)
@@ -29,13 +29,15 @@ public struct GenerateExecutor: GraphNodeExecutor {
             }
             brief = value
         }
+        let extras = ExtraInputs(inputs)
+        brief = extras.appending(to: brief)
 
         // 参考收集（illustrations.js gatherReferenceInputs）。
         let references = try await FlowGathering.gatherReferences(target: node, graph: graph, brief: brief, context: context)
         // 风格（styles.js prepareStyleInput），预算 = 6 − 参考图 − 人物 − 底图（M1 无底图）。
         let stylePayload = try await FlowGathering.styleInput(
             target: node, graph: graph, brief: brief,
-            budget: 6 - references.images.count - references.illustrationIds.count, context: context)
+            budget: 6 - references.images.count - extras.images.count - references.illustrationIds.count, context: context)
 
         // ---- server/index.js executeGenerate ----
         let trimmed = JSStringify.trim(brief)
@@ -44,6 +46,11 @@ public struct GenerateExecutor: GraphNodeExecutor {
         let style = try AssetLibraries.resolveStyle(stylePayload)
         let count = 3
         var images = references.images
+        // 附加端口的图片并入参考图，与其它参考图共用 6 张上限。
+        for value in extras.images {
+            let bytes = try await ImageSupport.imageData(value, context: context)
+            images.append("data:\(bytes.mime);base64," + bytes.data.base64EncodedString())
+        }
         let illustrationIds = references.illustrationIds.removingDuplicates
         let styleElementIds = style?["elementIds"]?.arrayValue?.compactMap { $0.stringValue } ?? []
         if images.count + illustrationIds.count + styleElementIds.count > 6 {

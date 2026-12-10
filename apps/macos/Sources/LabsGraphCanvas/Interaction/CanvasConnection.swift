@@ -31,7 +31,7 @@ struct CanvasConnection {
         nodeIDs = Set(document.nodes.map(\.id))
         var definitions: [String: NodeDefinition] = [:], unavailable: Set<String> = []
         for node in document.nodes {
-            definitions[node.id] = registry.definition(node.data.defId)
+            definitions[node.id] = registry.definition(for: node, edges: document.edges)
             if definitions[node.id]?.executor == .unavailable || !isAvailable(node) { unavailable.insert(node.id) }
         }
         self.definitions = definitions

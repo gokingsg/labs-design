@@ -15,9 +15,10 @@ public struct SlideStyleExecutor: NodeExecutor {
   public func run(node: GraphNode, inputs: [String: [PortInput]], context: RunContext) async throws -> NodeOutput {
     let start = Date()
     if context.cancellation.isCancelled { throw CancellationError() }
-    let refs = PresentationIO.inputValues(inputs, "refs")
-    let brief = try PresentationIO.brief(node, inputs: inputs)
-    let requestBody: [String: JSONValue] = ["brief": brief, "refs": .array(refs), "palette": inputs["palette"]?.first?.value ?? .null]
+    let extras = ExtraInputs(inputs)
+    let refs = PresentationIO.inputValues(inputs, "refs") + extras.images
+    let brief = JSONValue.string(extras.appending(to: try PresentationIO.brief(node, inputs: inputs).stringValue ?? ""))
+    let requestBody: [String: JSONValue] = ["brief": brief, "refs": .array(refs), "palette": .null]
     try PresentationIO.checkBody(requestBody)
     let payload = try PresentationPure.validateSlideStyle(requestBody)
     let role = mode == .auto ? "slideStyleAuto" : "slideStyle"

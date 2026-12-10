@@ -39,6 +39,7 @@ public struct RefineExecutor: GraphNodeExecutor {
                 instruction = JSStringify.trim(params["instruction"]?.stringValue ?? "")
             }
         }
+        instruction = ExtraInputs(inputs).appending(to: instruction)
         // 继承场景：人物 brief + 风格场景（styleBrief 在风格节点上算）。
         var briefParts = characterSources.map { $0.brief }.filter { !$0.isEmpty }
         if hasStyleNode, let styleNode = styleEdge?.source.flatMap({ graph.node($0) }) {
