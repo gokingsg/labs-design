@@ -104,17 +104,28 @@ public enum CalendarItemKind: String, Codable, CaseIterable, Sendable {
     public var label: String { self == .design ? "项目" : "会议" }
 }
 
+/// 网页版的主排/次排。原生界面已不再提供选择（2026-12-10 负责人决定，改用 `CalendarItemLevel`），
+/// 字段保留以便与网页版数据互通；新建一律为 `primary`。
 public enum CalendarItemPriority: String, Codable, CaseIterable, Sendable {
     case primary, secondary
-    /// 界面文案（网页版 `priority`）。
     public var label: String { self == .primary ? "主排" : "次排" }
+}
+
+/// 优先级，P0 最高、P3 最低。原生新增（2026-12-10 负责人决定），取代界面上的主排/次排。
+public enum CalendarItemLevel: String, Codable, CaseIterable, Comparable, Sendable {
+    case p0 = "P0", p1 = "P1", p2 = "P2", p3 = "P3"
+    public var label: String { rawValue }
+    /// 新建排期的默认优先级。
+    public static let standard = CalendarItemLevel.p2
+    private var rank: Int { Self.allCases.firstIndex(of: self) ?? 0 }
+    public static func < (lhs: Self, rhs: Self) -> Bool { lhs.rank < rhs.rank }
 }
 
 /// 一条排期。起止日期都包含在内。会议另有 `fromTime`–`toTime`（`HH:mm`），设计类为空串。
 public struct CalendarItem: Codable, Identifiable, Hashable, Sendable {
     public var id: String
     public var title: String
-    /// 外部原稿链接（Figma 画板或网页），必填，仅 http/https。
+    /// 外部原稿链接（Figma 画板或网页），选填；填写时仅 http/https。
     public var url: String
     public var description: String
     public var start: String
@@ -132,16 +143,22 @@ public struct CalendarItem: Codable, Identifiable, Hashable, Sendable {
     public var updatedAt: String?
     /// 泳道排序权重，小者在上；新建取当前最大值 + 1。缺省时按原数组顺序。原生新增，可选。
     public var order: Double?
+    /// 优先级 P0–P3。原生新增，可选；缺省（网页版或旧数据）见 `effectiveLevel`。
+    public var level: CalendarItemLevel?
 
     public init(id: String = "", title: String, url: String, description: String = "",
                 start: String, end: String, type: CalendarItemKind = .design, priority: CalendarItemPriority = .primary,
                 color: String, fromTime: String = "", toTime: String = "", owner: String,
-                participants: [String] = [], updatedAt: String? = nil, order: Double? = nil) {
+                participants: [String] = [], updatedAt: String? = nil, order: Double? = nil,
+                level: CalendarItemLevel? = nil) {
         self.id = id; self.title = title; self.url = url; self.description = description
         self.start = start; self.end = end; self.type = type; self.priority = priority; self.color = color
         self.fromTime = fromTime; self.toTime = toTime; self.owner = owner; self.participants = participants
-        self.updatedAt = updatedAt; self.order = order
+        self.updatedAt = updatedAt; self.order = order; self.level = level
     }
+
+    /// 实际使用的优先级：没设过时，网页版次排视为 P3，其余为默认 P2。
+    public var effectiveLevel: CalendarItemLevel { level ?? (priority == .secondary ? .p3 : .standard) }
 
     public var startDay: CalendarDay? { CalendarDay(start) }
     public var endDay: CalendarDay? { CalendarDay(end) }

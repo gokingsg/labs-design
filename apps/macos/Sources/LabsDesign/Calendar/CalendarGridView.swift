@@ -272,52 +272,53 @@ private struct CalendarTimeBar: View {
     var body: some View {
         switch segment.entry {
         case .draft:
-            bar(title: "新排期", time: nil, tag: nil, color: Labs.link, filled: false)
+            bar(title: "新排期", start: nil, duration: nil, tag: nil, level: nil, color: Labs.link, filled: false)
                 .accessibilityHidden(true)
         case .item(let item):
             let time = item.type == .meeting ? "\(item.fromTime)–\(item.toTime)" : nil
             Button(action: action) {
-                bar(title: item.title, time: time, tag: item.priority == .secondary ? "次排" : nil,
+                bar(title: item.title, start: item.type == .meeting ? item.fromTime : nil,
+                    duration: item.type == .meeting ? CalendarVisuals.duration(item.fromTime, item.toTime) : nil,
+                    tag: nil, level: item.effectiveLevel,
                     color: CalendarVisuals.color(item.color), filled: item.type == .design)
             }.buttonStyle(LabsTabStyle())
-                .accessibilityLabel("\(item.title)，\(CalendarVisuals.span(item.start, item.end))，\(item.type.label)，\(item.priority.label)，\(item.owner == member ? "主责" : "参与")\(time.map { "，" + $0 } ?? "")")
-                .help("\(item.title) · \(item.owner == member ? "主责" : "参与") · \(item.type.label) · \(item.priority.label) · \(CalendarVisuals.span(item.start, item.end))\(time.map { " · " + $0 } ?? "")")
+                .accessibilityLabel("\(item.title)，\(CalendarVisuals.span(item.start, item.end))，\(item.type.label)，优先级 \(item.effectiveLevel.label)，\(item.owner == member ? "主责" : "参与")\(time.map { "，" + $0 } ?? "")")
+                .help("\(item.title) · \(item.owner == member ? "主责" : "参与") · \(item.type.label) · \(item.effectiveLevel.label) · \(CalendarVisuals.span(item.start, item.end))\(time.map { " · " + $0 } ?? "")")
         case .external(let event):
             let time = CalendarVisuals.time(event)
             Button(action: action) {
-                bar(title: event.summary, time: time, tag: "Google", color: Labs.violet, filled: false)
+                let sameDay = !event.isAllDay && event.startDate == event.endDate
+                bar(title: event.summary, start: event.isAllDay || event.fromTime.isEmpty ? nil : event.fromTime,
+                    duration: sameDay ? CalendarVisuals.duration(event.fromTime, event.toTime) : nil,
+                    tag: "Google", level: nil, color: Labs.violet, filled: false)
             }.buttonStyle(LabsTabStyle())
                 .accessibilityLabel("\(event.summary)，\(CalendarVisuals.span(event.startDate, event.endDate))，\(time)，Google 日程，只读")
                 .help("\(event.summary) · \(time) · Google 日程")
         }
     }
 
-    private func bar(title: String, time: String?, tag: String?, color: Color, filled: Bool) -> some View {
+    private func bar(title: String, start: String?, duration: String?, tag: String?, level: CalendarItemLevel?,
+                     color: Color, filled: Bool) -> some View {
         let shape = UnevenRoundedRectangle(topLeadingRadius: segment.continuesLeft ? 0 : Labs.radiusS,
             bottomLeadingRadius: segment.continuesLeft ? 0 : Labs.radiusS,
             bottomTrailingRadius: segment.continuesRight ? 0 : Labs.radiusS,
             topTrailingRadius: segment.continuesRight ? 0 : Labs.radiusS)
         let inset = CalendarGridMetrics.handle
         let foreground = filled ? CalendarVisuals.ink(on: color) : Labs.ink
-        return Group {
-            if let time {
-                // 泳道只有一行高。放得下：标签 + 标题 + 时间段；放不下：开始时间在前、标题截断、省去标签
-                //（Google 的紫色描边与无障碍文案仍可区分）；再窄只留标题。
-                // ViewThatFits 按理想宽度挑选，紧凑版把标题理想宽度压到很小，保证窄列也能选中它。
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 6) {
+        // 泳道只有一行高。右侧固定：会议时长 + 优先级椭圆标签；左侧占满剩余宽度：
+        // 放得下显示「开始时间 + 标题」，放不下只留标题并截断（开始时间在预览里看）。
+        return HStack(spacing: 4) {
+            Group {
+                if let start {
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 4) { barTime(start); barTitle(title, tag: tag) }
+                            .fixedSize(horizontal: true, vertical: false)
                         barTitle(title, tag: tag)
-                        Spacer(minLength: 0)
-                        barTime(time)
-                    }.fixedSize(horizontal: true, vertical: false)
-                    HStack(spacing: 4) {
-                        barTime(String(time.split(separator: "–").first ?? Substring(time)))
-                        Text(title).font(Labs.caption).lineLimit(1)
-                            .frame(minWidth: 0, idealWidth: 24, maxWidth: .infinity, alignment: .leading)
                     }
-                    barTitle(title, tag: tag, font: Labs.micro)
-                }
-            } else { barTitle(title, tag: tag) }
+                } else { barTitle(title, tag: tag) }
+            }.frame(maxWidth: .infinity, alignment: .leading)
+            if let duration { barTime(duration) }
+            if let level { CalendarVisuals.levelTag(level) }
         }
         .foregroundStyle(foreground)
         .padding(.horizontal, inset).frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
@@ -328,14 +329,20 @@ private struct CalendarTimeBar: View {
         .clipShape(shape).contentShape(shape)
     }
 
-    private func barTitle(_ title: String, tag: String?, font: Font = Labs.caption) -> some View {
-        HStack(spacing: 4) {
+    /// 标签（如 Google）只在和完整标题一起放得下时显示；放不下只留标题并截断。
+    private func barTitle(_ title: String, tag: String?) -> some View {
+        Group {
             if let tag {
-                Text(tag).font(Labs.micro).foregroundStyle(Labs.ink).lineLimit(1).fixedSize()
-                    .padding(.horizontal, 3).background(Labs.paper.opacity(0.88), in: RoundedRectangle(cornerRadius: Labs.radiusXS))
-            }
-            Text(title).lineLimit(1)
-        }.font(font)
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 4) {
+                        Text(tag).font(Labs.micro).foregroundStyle(Labs.ink).lineLimit(1)
+                            .padding(.horizontal, 3).background(Labs.paper.opacity(0.88), in: RoundedRectangle(cornerRadius: Labs.radiusXS))
+                        Text(title).lineLimit(1)
+                    }.fixedSize(horizontal: true, vertical: false)
+                    Text(title).lineLimit(1)
+                }
+            } else { Text(title).lineLimit(1) }
+        }.font(Labs.caption)
     }
 
     private func barTime(_ time: String) -> some View {
@@ -346,3 +353,4 @@ private struct CalendarTimeBar: View {
         Capsule().fill(Labs.muted).frame(width: 2, height: 12).accessibilityHidden(true)
     }
 }
+

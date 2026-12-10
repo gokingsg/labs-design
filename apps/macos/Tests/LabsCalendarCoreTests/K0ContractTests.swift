@@ -31,10 +31,18 @@ final class K0ContractTests: XCTestCase {
         XCTAssertEqual(item.type, .meeting)
         XCTAssertEqual(item.priority, .secondary)
         XCTAssertNil(item.order)
+        XCTAssertNil(item.level, "网页版没有优先级字段")
+        XCTAssertEqual(item.effectiveLevel, .p3, "网页版次排视为 P3")
         let back = try JSONSerialization.jsonObject(with: JSONEncoder().encode(item)) as! [String: Any]
         for key in ["id", "title", "url", "description", "start", "end", "type", "priority", "color", "fromTime", "toTime", "owner", "participants", "updatedAt"] {
             XCTAssertNotNil(back[key], key)
         }
+        XCTAssertNil(back["level"], "未设优先级时不写出 level，网页版数据原样保留")
+        var leveled = item; leveled.level = .p0
+        let encoded = try JSONSerialization.jsonObject(with: JSONEncoder().encode(leveled)) as! [String: Any]
+        XCTAssertEqual(encoded["level"] as? String, "P0")
+        XCTAssertEqual(try JSONDecoder().decode(CalendarItem.self, from: JSONEncoder().encode(leveled)).level, .p0)
+        XCTAssertEqual(CalendarItem(title: "x", url: "", start: "2026-12-07", end: "2026-12-07", color: "#cce3da", owner: "我").effectiveLevel, .p2)
     }
 
     func testValidationMirrorsEventPatch() throws {

@@ -89,13 +89,17 @@ private struct WeeklyMeetingCard: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
 
                 VStack(alignment: .leading, spacing: Labs.radiusXS) {
-                    Text("\(item.type.label) · \(item.priority.label)")
-                        .font(Labs.font(16, .semibold))
-                        .foregroundStyle(item.priority == .primary ? Labs.ink : Labs.muted)
+                    HStack(spacing: 8) {
+                        Text(item.type.label).font(Labs.font(16, .semibold)).foregroundStyle(Labs.ink)
+                        CalendarVisuals.levelTag(item.effectiveLevel)
+                    }
                     if let start = item.startDay, let end = item.endDay {
                         detail(WeeklyMeetingSchedule.dateRange(from: start, through: end))
                     }
-                    if item.type == .meeting { detail("\(item.fromTime)–\(item.toTime)").monospacedDigit() }
+                    if item.type == .meeting {
+                        detail("\(item.fromTime)–\(item.toTime)"
+                               + (CalendarVisuals.duration(item.fromTime, item.toTime).map { " · " + $0 } ?? "")).monospacedDigit()
+                    }
                 }
                 .frame(width: Labs.searchWidth, alignment: .leading)
 

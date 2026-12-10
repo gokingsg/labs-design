@@ -230,7 +230,7 @@ final class CalendarPageModel: ObservableObject {
     func newItem(_ range: CalendarDayRange, fromToolbar: Bool = false) {
         guard hasRepository, dialog == nil, fromToolbar || isMine else { return }
         dialog = .editor(CalendarItem(title: "", url: "", start: range.start.text, end: range.end.text,
-            color: CalendarPalette.defaults[0].hex, fromTime: "14:00", toTime: "15:00", owner: owner))
+            color: CalendarPalette.defaults[0].hex, fromTime: "14:00", toTime: "15:00", owner: owner, level: .standard))
     }
 
     func toggleRow(_ row: CalendarPageRow) {

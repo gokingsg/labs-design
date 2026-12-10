@@ -14,19 +14,19 @@ final class K2CalendarSnapshotTests: XCTestCase {
         let owner = "林岚（示例）"
         func item(_ title: String, from: String, to: String, order: Double, color: Int = 0,
                   kind: CalendarItemKind = .design, priority: CalendarItemPriority = .primary, lead: String? = nil,
-                  participants: [String]? = nil) -> CalendarItem {
+                  participants: [String]? = nil, level: CalendarItemLevel? = nil) -> CalendarItem {
             CalendarItem(id: title, title: title, url: "https://example.com/design?node-id=1-2",
                 description: "此为离屏验收示例。梳理版本边界与交付节奏，确认版式和内容方向后进入下一轮评审。",
                 start: "2026-07-" + from, end: "2026-07-" + to, type: kind, priority: priority,
                 color: CalendarPalette.defaults[color].hex, fromTime: kind == .meeting ? "14:00" : "",
                 toTime: kind == .meeting ? "15:00" : "", owner: lead ?? owner,
-                participants: participants ?? ["周宁"], order: order)
+                participants: participants ?? ["周宁"], order: order, level: level)
         }
         let records = [
-            item("品牌开放日 · 主视觉设计", from: "13", to: "17", order: 1),
+            item("品牌开放日 · 主视觉设计", from: "13", to: "17", order: 1, level: .p0),
             item("周内评审", from: "15", to: "15", order: 2, color: 1, kind: .meeting),
             item("素材归档", from: "14", to: "16", order: 3, color: 2, priority: .secondary),
-            item("落地页走查", from: "15", to: "18", order: 4, color: 2),
+            item("落地页走查", from: "15", to: "18", order: 4, color: 2, level: .p1),
             item("展示稿交接", from: "16", to: "21", order: 5, color: 1),
             item("专题页版式探索", from: "01", to: "03", order: 6, color: 2),
             item("项目启动会", from: "07", to: "08", order: 7, color: 1, kind: .meeting),

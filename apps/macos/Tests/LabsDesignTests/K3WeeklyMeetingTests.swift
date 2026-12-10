@@ -21,6 +21,18 @@ final class K3WeeklyMeetingTests: XCTestCase {
         ])
     }
 
+    func testSortsByLevelBeforeDate() {
+        let items = [
+            Self.item("p3", start: "2026-12-07", level: .p3),
+            Self.item("legacy-secondary", start: "2026-12-07", priority: .secondary),
+            Self.item("p2-default", start: "2026-12-07"),
+            Self.item("p1", start: "2026-12-10", level: .p1),
+            Self.item("p0", start: "2026-12-11", level: .p0)
+        ]
+        XCTAssertEqual(WeeklyMeetingSchedule.items(items, for: Self.monday).map(\.id),
+                       ["p0", "p1", "p2-default", "p3", "legacy-secondary"])
+    }
+
     func testFiltersInclusiveWeekAndDeduplicatesAcrossDays() {
         let spanning = Self.item("spanning", start: "2026-12-01", end: "2026-12-16")
         let items = [
@@ -117,9 +129,10 @@ final class K3WeeklyMeetingTests: XCTestCase {
     private static let monday = CalendarDay(year: 2026, month: 12, day: 7)
 
     private static func item(_ id: String, title: String? = nil, start: String = "2026-12-08", end: String? = nil,
-                             priority: CalendarItemPriority = .primary, order: Double? = nil) -> CalendarItem {
+                             priority: CalendarItemPriority = .primary, order: Double? = nil,
+                             level: CalendarItemLevel? = nil) -> CalendarItem {
         CalendarItem(id: id, title: title ?? id, url: "https://example.invalid/", start: start, end: end ?? start,
-                     priority: priority, color: CalendarPalette.defaults[0].hex, owner: "林岚", order: order)
+                     priority: priority, color: CalendarPalette.defaults[0].hex, owner: "林岚", order: order, level: level)
     }
 
     @MainActor

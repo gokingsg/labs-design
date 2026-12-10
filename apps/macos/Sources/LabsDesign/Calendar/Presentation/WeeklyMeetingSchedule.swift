@@ -14,7 +14,7 @@ enum WeeklyMeetingSchedule {
             return Entry(index: index, item: item, start: start)
         }
         return entries.sorted { lhs, rhs in
-            if lhs.item.priority != rhs.item.priority { return lhs.item.priority == .primary }
+            if lhs.item.effectiveLevel != rhs.item.effectiveLevel { return lhs.item.effectiveLevel < rhs.item.effectiveLevel }
             if lhs.start != rhs.start { return lhs.start < rhs.start }
             // 与 CalendarOrdering 一致：有权重的优先；没有权重的保留原相对顺序。
             switch (lhs.order, rhs.order) {

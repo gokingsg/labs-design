@@ -69,6 +69,7 @@ final class K2CalendarPageTests: XCTestCase {
         guard case .editor(var blank) = model.dialog else { return XCTFail("缺少草稿") }
         XCTAssertTrue(blank.id.isEmpty)
         XCTAssertEqual(blank.type, .design); XCTAssertEqual(blank.priority, .primary)
+        XCTAssertEqual(blank.level, .p2)
         XCTAssertEqual(blank.color, CalendarPalette.defaults[0].hex)
         XCTAssertEqual(blank.fromTime, "14:00"); XCTAssertEqual(blank.toTime, "15:00")
         XCTAssertTrue(model.items.isEmpty)
@@ -232,4 +233,15 @@ private final class K2RecordingRepository: CalendarRepository, @unchecked Sendab
     private func record(_ change: Write) {
         lock.withLock { recorded.append(change); mainThread = mainThread || Thread.isMainThread }
     }
+
+    @MainActor func testMeetingDurationText() {
+        XCTAssertEqual(CalendarVisuals.duration("14:00", "15:00"), "1小时")
+        XCTAssertEqual(CalendarVisuals.duration("14:00", "15:30"), "1.5小时")
+        XCTAssertEqual(CalendarVisuals.duration("09:15", "10:00"), "45分钟")
+        XCTAssertEqual(CalendarVisuals.duration("10:00", "12:20"), "2.33小时")
+        XCTAssertNil(CalendarVisuals.duration("15:00", "14:00"))
+        XCTAssertNil(CalendarVisuals.duration("", "14:00"))
+        XCTAssertEqual(CalendarVisuals.clock(CalendarVisuals.minutes("09:30")! + 90), "11:00")
+    }
+
 }
