@@ -51,7 +51,7 @@ struct CanvasInspector: View {
             if definition.executor == .unavailable {
                 LabsHint(text: CanvasLibrary.unavailableReason)
             } else {
-                Toggle("旁路（跳过节点）", isOn: Binding(get: { node.data.bypass }, set: { model.setBypass(node.id, enabled: $0) }))
+                Toggle("跳过此节点", isOn: Binding(get: { node.data.bypass }, set: { model.setBypass(node.id, enabled: $0) }))
                     .font(Labs.body).toggleStyle(.switch).controlSize(.small).tint(Labs.link)
                 if node.data.bypass { LabsHint(text: "执行时跳过此节点；参数保留，恢复后可继续编辑。") }
             }

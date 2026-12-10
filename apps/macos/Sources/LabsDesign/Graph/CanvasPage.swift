@@ -30,7 +30,8 @@ struct CanvasPage: View {
     private var content: some View {
         GeometryReader { geometry in
             let compact = geometry.size.width < Labs.narrowWidth + Labs.cardWidth
-            let showInspector = inspectorOverride ?? (!compact || model.replay != nil)
+            // 属性栏默认收起（用户决定 2026-12-10）；查看运行回放时仍展开。
+            let showInspector = inspectorOverride ?? (model.replay != nil)
             // 运行器接入后（集成，2026-12-08）：没运行过时不显示计数条，不展示假计数。
             let status: [String: RunStatus]? = model.runs.statuses.isEmpty ? nil : model.runs.statuses
             PageScaffold {

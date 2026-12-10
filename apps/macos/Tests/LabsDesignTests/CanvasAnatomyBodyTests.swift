@@ -92,7 +92,7 @@ final class CanvasAnatomyBodyTests: XCTestCase {
         model.select([other.id])
         let original = model.document
         let layout = try XCTUnwrap(canvas.scene.nodeByID[brief.id])
-        let item = try XCTUnwrap(canvas.nodeMenu(for: layout).items.first { $0.title == "在属性栏查看" })
+        let item = try XCTUnwrap(canvas.nodeMenu(for: layout).items.first { $0.title == "属性" })
         canvas.performNodeMenuItem(item)
         try await settle(page)
 

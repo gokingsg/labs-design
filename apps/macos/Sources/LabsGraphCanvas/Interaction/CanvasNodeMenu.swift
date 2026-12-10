@@ -7,10 +7,10 @@ extension GraphCanvasView {
 
         func title(bypassed: Bool) -> String {
             switch self {
-            case .bypass: return bypassed ? "恢复节点" : "旁路"
+            case .bypass: return bypassed ? "恢复节点" : "跳过"
             case .duplicate: return "复制"
             case .delete: return "删除"
-            case .inspect: return "在属性栏查看"
+            case .inspect: return "属性"
             }
         }
     }

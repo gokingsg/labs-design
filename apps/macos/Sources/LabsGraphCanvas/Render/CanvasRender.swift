@@ -11,7 +11,7 @@ struct CanvasBadges {
         func text(_ label: String) -> CanvasText { CanvasText(label, size: theme.labelSize) }
         statuses = [.queued: text("排队中"), .running: text("运行中"), .done: text("已完成"),
                     .error: text("失败"), .skipped: text("已跳过")]
-        bypass = text("已旁路")
+        bypass = text("已跳过")
         required = CanvasText("＊", size: theme.portRequiredSize, weight: .semibold)
         let names = ["text.alignleft", "photo", "arrow.up.right.square", "paintpalette", "square.stack", "sparkles", "ellipsis"]
         icons = Dictionary(uniqueKeysWithValues: names.compactMap { name in

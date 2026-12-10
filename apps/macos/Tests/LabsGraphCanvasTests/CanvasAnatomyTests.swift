@@ -72,7 +72,7 @@ final class CanvasAnatomyTests: XCTestCase {
         let point = CGPoint(x: node.menuFrame.midX, y: node.menuFrame.midY)
         XCTAssertEqual(view.menuNode(at: point)?.id, node.id)
         let items = view.nodeMenu(for: node).items
-        XCTAssertEqual(items.map(\.title), ["旁路", "复制", "删除", "在属性栏查看"])
+        XCTAssertEqual(items.map(\.title), ["跳过", "复制", "删除", "属性"])
         view.performNodeMenuItem(items[0])
         XCTAssertEqual(host.commands.last, .setBypass([node.id], true))
         XCTAssertTrue(host.editor.undo())
