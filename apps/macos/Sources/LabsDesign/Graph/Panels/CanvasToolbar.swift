@@ -77,9 +77,9 @@ struct CanvasToolbar: View {
             } label: { Label("重命名当前工作流…", systemImage: "pencil") }
             .disabled(model.runs.isRunning)
         } label: {
-            Label("工作流：\(model.workflowName)", systemImage: "point.3.connected.trianglepath.dotted")
-                .font(Labs.caption).lineLimit(1)
+            menuLabel("工作流：\(model.workflowName)", symbol: "point.3.connected.trianglepath.dotted")
         }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden)
         .fixedSize()
         .help("切换或新建本项目的工作流；每份工作流有独立的画布、撤销历史和运行记录。")
         .alert("重命名工作流", isPresented: $renaming) {
@@ -87,6 +87,20 @@ struct CanvasToolbar: View {
             Button("取消", role: .cancel) {}
             Button("确定") { model.renameWorkflow(to: renameText) }
         }
+    }
+
+    /// 项目、工作流切换器用 Labs 自己的样式（浅灰填充 + 小箭头），不用系统弹出按钮的蓝色箭头（用户反馈 2026-12-10）。
+    private func menuLabel(_ title: String, symbol: String) -> some View {
+        HStack(spacing: Labs.radiusS) {
+            Image(systemName: symbol).foregroundStyle(Labs.muted)
+            Text(title).foregroundStyle(Labs.ink).lineLimit(1)
+            Image(systemName: "chevron.down").font(Labs.micro).foregroundStyle(Labs.muted)
+        }
+        .font(Labs.caption)
+        .padding(.horizontal, Labs.radiusL)
+        .frame(height: Labs.controlHeight)
+        .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusM))
+        .contentShape(RoundedRectangle(cornerRadius: Labs.radiusM))
     }
 
     private var projectMenu: some View {
@@ -104,9 +118,9 @@ struct CanvasToolbar: View {
                 }
             }
         } label: {
-            Label("项目：\(model.projectLabel)", systemImage: "folder")
-                .font(Labs.caption).lineLimit(1)
+            menuLabel("项目：\(model.projectLabel)", symbol: "folder")
         }
+        .menuStyle(.borderlessButton).menuIndicator(.hidden)
         .fixedSize()
         .help("切换 Labs 项目；每个项目有独立的草稿和撤销历史。")
     }

@@ -40,7 +40,12 @@ final class A3AssetReferenceTests: XCTestCase {
         model?.sessions.releaseLocks()
         model = nil
         CanvasBodyImageLoader.setAssetResolver(nil)
-        try FileManager.default.removeItem(at: root)
+        // 运行结束后结果在后台归档进项目文件夹；归档可能还在写，删除失败时稍等重试。
+        for attempt in 0..<40 {
+            do { try FileManager.default.removeItem(at: root); return } catch where attempt < 39 {
+                try await Task.sleep(for: .milliseconds(50))
+            }
+        }
     }
 
     private func fixture(assigned: Bool = true, attach: Bool = true) throws -> (CanvasPageModel, ProjectLibrary, ProjectFolder, Capture) {
