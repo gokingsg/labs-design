@@ -7,10 +7,20 @@ extension GraphCanvasView {
 
         func title(bypassed: Bool) -> String {
             switch self {
-            case .bypass: return bypassed ? "恢复节点" : "跳过"
+            case .bypass: return bypassed ? "恢复" : "跳过"
             case .duplicate: return "复制"
             case .delete: return "删除"
             case .inspect: return "属性"
+            }
+        }
+
+        /// 菜单文字前的图标（用户要求 2026-12-10）。
+        func symbol(bypassed: Bool) -> String {
+            switch self {
+            case .bypass: return bypassed ? "arrow.uturn.backward" : "forward"
+            case .duplicate: return "plus.square.on.square"
+            case .delete: return "trash"
+            case .inspect: return "slider.horizontal.3"
             }
         }
     }
@@ -28,13 +38,16 @@ extension GraphCanvasView {
         for action in NodeAction.allCases {
             let item = NSMenuItem(title: action.title(bypassed: node.node.data.bypass),
                                   action: #selector(performNodeMenuItem(_:)), keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: action.symbol(bypassed: node.node.data.bypass), accessibilityDescription: nil)
             item.target = self
             item.tag = action.rawValue
             item.representedObject = node.id
             menu.addItem(item)
         }
         if selectedNodeIDs.count >= 2 {
-            let item = NSMenuItem(title: "整理所选节点", action: #selector(tidySelectedNodes), keyEquivalent: "")
+            let item = NSMenuItem(title: "整理", action: #selector(tidySelectedNodes), keyEquivalent: "")
+            item.image = NSImage(systemSymbolName: "rectangle.3.group", accessibilityDescription: nil)
+            item.toolTip = "从左到右排列所选节点"
             item.target = self
             item.isEnabled = !layoutIsRunning
             if layoutIsRunning { item.toolTip = "运行中不可整理布局" }

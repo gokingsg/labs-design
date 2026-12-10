@@ -11,13 +11,13 @@ struct CanvasInspector: View {
                 LabsSectionHeader("节点属性")
                 if model.selection.count > 1 {
                     Text("已选 \(model.selection.count) 个节点").font(Labs.title)
-                    deleteButton("删除所选节点")
+                    deleteButton("删除")
                 } else if let id = model.selection.first, let node = model.document.nodes.first(where: { $0.id == id }) {
                     if let definition = NodeCatalog.standard.definition(node.data.defId) {
                         details(node, definition: definition).id(node.id)
                     } else {
                         LabsHint(text: "未找到节点定义：\(node.data.defId)")
-                        deleteButton("删除节点")
+                        deleteButton("删除")
                     }
                 } else {
                     LabsEmpty(symbol: "cursorarrow", title: "未选中节点", detail: "在画布上选择节点，查看端口并编辑参数。")
@@ -51,7 +51,7 @@ struct CanvasInspector: View {
             if definition.executor == .unavailable {
                 LabsHint(text: CanvasLibrary.unavailableReason)
             } else {
-                Toggle("跳过此节点", isOn: Binding(get: { node.data.bypass }, set: { model.setBypass(node.id, enabled: $0) }))
+                Toggle("跳过", isOn: Binding(get: { node.data.bypass }, set: { model.setBypass(node.id, enabled: $0) }))
                     .font(Labs.body).toggleStyle(.switch).controlSize(.small).tint(Labs.link)
                 if node.data.bypass { LabsHint(text: "执行时跳过此节点；参数保留，恢复后可继续编辑。") }
             }
@@ -59,7 +59,7 @@ struct CanvasInspector: View {
             ports("输入端口", definition.inputs)
             ports("输出端口", definition.outputs)
             Divider()
-            deleteButton("删除节点")
+            deleteButton("删除")
         }
     }
 

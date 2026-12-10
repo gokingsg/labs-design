@@ -188,13 +188,13 @@ struct CanvasBodyHistoryDialog: View {
                     LabsButton(title: "恢复", symbol: "plus.rectangle.on.rectangle", kind: .quiet) { restore(entry, history: history) }
                         .disabled(!entry.canRestore || model.runs.isRunning || restoring)
                 } else if ["slideStyle", "deck"].contains(entry.kind), entry.item != nil {
-                    LabsButton(title: "在访达中显示", symbol: "folder", kind: .quiet) {
+                    LabsButton(title: "访达", symbol: "folder", kind: .quiet) {
                         if entry.kind == "deck", let file = CanvasBodyArchiveFile.file("deck.html", id: entry.id, history: history) {
                             NSWorkspace.shared.activateFileViewerSelecting([file])
                         } else if let dir = CanvasBodyArchiveFile.directory(entry.id, history: history) {
                             NSWorkspace.shared.activateFileViewerSelecting([dir])
                         } else { notice = "存档目录缺失。" }
-                    }
+                    }.help("在访达中显示")
                 }
             }
             Text(entry.summary).font(Labs.caption).foregroundStyle(Labs.muted).lineLimit(1).help(entry.summary)
@@ -279,9 +279,9 @@ struct CanvasBodyCandidateExport: View {
     let report: (String) -> Void
 
     var body: some View {
-        LabsButton(title: "导出原图", symbol: "square.and.arrow.down", kind: .secondary) {
+        LabsButton(title: "导出", symbol: "square.and.arrow.down", kind: .secondary) {
             do { try CanvasBodyExport(history: history, id: id, filename: filename, kind: .image).choose(report: report) }
             catch { report(error.localizedDescription) }
-        }
+        }.help("导出原图")
     }
 }

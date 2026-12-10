@@ -65,11 +65,11 @@ struct ProjectFolderActions: View {
         HStack(spacing: Labs.radiusM) {
             switch project.status {
             case .unbound where project.folderStatus != nil:
-                LabsButton(title: "绑定文件夹", symbol: "folder.badge.plus") { actions.bindingProject = project }
+                LabsButton(title: "绑定", symbol: "folder.badge.plus") { actions.bindingProject = project }.help("绑定文件夹")
                     .disabled(!library.isAvailable)
             case .missing:
-                LabsButton(title: "重新定位") { actions.chooseReplacement(for: project, library: library) }
-                LabsButton(title: "从列表移除") { actions.pendingRemoval = project }
+                LabsButton(title: "定位") { actions.chooseReplacement(for: project, library: library) }.help("重新定位项目文件夹")
+                LabsButton(title: "移除") { actions.pendingRemoval = project }.help("从列表移除，不删除文件夹")
             default: EmptyView()
             }
         }
@@ -86,7 +86,7 @@ struct ProjectActionDialogs: ViewModifier {
         }
         .alert("从列表移除项目？", isPresented: showingRemoval, presenting: actions.pendingRemoval) { project in
             Button("取消", role: .cancel) {}
-            Button("从列表移除", role: .destructive) { actions.remove(project, library: library) }
+            Button("移除", role: .destructive) { actions.remove(project, library: library) }
         } message: { project in
             Text("只从列表移除，不删除文件夹。「\(project.name)」的文件会保留。")
         }

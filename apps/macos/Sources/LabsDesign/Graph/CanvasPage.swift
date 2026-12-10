@@ -68,7 +68,7 @@ struct CanvasPage: View {
         }
         .alert("清空画布？", isPresented: $confirmClear) {
             Button("取消", role: .cancel) {}
-            Button("清空画布", role: .destructive) { model.clear() }
+            Button("清空", role: .destructive) { model.clear() }
         } message: {
             Text("将删除所有节点及连线。可通过「更多 → 撤销」恢复。")
         }

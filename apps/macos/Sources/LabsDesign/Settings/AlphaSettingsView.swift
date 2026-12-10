@@ -60,13 +60,13 @@ struct AlphaLoginStateView: View {
             }
             HStack(spacing: 8) {
                 if center.loginState.status == .waiting {
-                    LabsButton(title: "取消登录") { center.cancelSignIn() }
+                    LabsButton(title: "取消") { center.cancelSignIn() }.help("取消登录")
                 }
                 if center.loginState.status == .signedIn || center.loginState.issue == .clearFailed {
-                    LabsButton(title: "退出登录") { center.signOut() }
+                    LabsButton(title: "退出") { center.signOut() }.help("退出登录")
                 }
                 if center.loginState.status == .signedOut {
-                    LabsButton(title: "登录 Alpha", kind: .primary) { center.signIn() }
+                    LabsButton(title: "登录", kind: .primary) { center.signIn() }.help("登录 Alpha")
                 }
             }
         }
@@ -85,7 +85,7 @@ struct AlphaImportSection: View {
                 .font(Labs.caption).foregroundStyle(Labs.muted)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 8) {
-                LabsButton(title: "选择授权文件…", symbol: "doc") { pickAndImport() }
+                LabsButton(title: "导入", symbol: "doc") { pickAndImport() }.help("选择授权文件导入")
                 if let issue = center.importIssue {
                     Text(issue).font(Labs.micro).foregroundStyle(Labs.error)
                         .fixedSize(horizontal: false, vertical: true)

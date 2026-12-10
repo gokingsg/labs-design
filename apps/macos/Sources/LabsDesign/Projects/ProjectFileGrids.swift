@@ -26,7 +26,7 @@ struct ProjectOutputGroup: View {
                 LabsButton(title: output.name, symbol: expanded ? "chevron.down" : "chevron.right", kind: .quiet) { expanded.toggle() }
                     .accessibilityLabel("\(expanded ? "收起" : "展开") \(output.name)")
                 Spacer()
-                LabsButton(title: "在访达中显示", symbol: "folder") { ProjectActions.reveal(output.url) }
+                LabsButton(title: "访达", symbol: "folder") { ProjectActions.reveal(output.url) }.help("在访达中显示")
             }
             if expanded {
                 Group {

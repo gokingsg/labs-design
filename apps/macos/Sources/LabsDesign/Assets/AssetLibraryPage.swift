@@ -69,7 +69,7 @@ struct AssetsPage: View {
                 if library.isAvailable {
                     LabsTextField(placeholder: "搜索素材", text: $query).frame(width: Labs.searchWidth)
                     if scope == .trash, hasExpired {
-                        LabsButton(title: "清空 30 天前的", symbol: "trash", action: confirmPurge).disabled(busy)
+                        LabsButton(title: "清理", symbol: "trash", action: confirmPurge).disabled(busy).help("清空 30 天前移到废纸篓的素材")
                     }
                     if canImport { LabsButton(title: "导入", symbol: "plus", kind: .primary, action: openPanel).disabled(busy) }
                 }
@@ -242,12 +242,12 @@ struct AssetsPage: View {
         } else if scope == .all, snapshot.activeCount == 0, snapshot.errors.isEmpty {
             LabsEmpty(symbol: "photo.on.rectangle", title: "还没有素材",
                       detail: "在专业画布结果预览窗点「保存到素材库」，或在本页点「导入」添加本机图片。\n绑定项目文件夹后，项目中已登记的素材也会在这里出现。",
-                      actionTitle: "导入素材", action: openPanel)
+                      actionTitle: "导入", action: openPanel)
         } else if kind == .all, origin == .all, query.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             LabsEmpty(symbol: "photo", title: "此范围没有素材", detail: "切换范围查看其他素材。")
         } else {
             LabsEmpty(symbol: "magnifyingglass", title: "没有匹配的素材", detail: "试试其他筛选条件或关键词。",
-                      actionTitle: "清除筛选") { query = ""; kind = .all; origin = .all }
+                      actionTitle: "清除") { query = ""; kind = .all; origin = .all }
         }
     }
 
@@ -283,7 +283,7 @@ struct AssetsPage: View {
                         }
                     }
                 } else {
-                    LabsButton(title: "在访达中显示", symbol: "folder", fullWidth: true) { reveal(selected) }
+                    LabsButton(title: "访达", symbol: "folder", fullWidth: true) { reveal(selected) }.help("在访达中显示")
                     let copyTargets = destinations.filter { target in
                         if case .project = target.id { return writable.contains { $0.owner.destination != target.id } }
                         return false
@@ -294,10 +294,10 @@ struct AssetsPage: View {
                         }.font(Labs.bodyMedium)
                     }
                     if writable.contains(where: { $0.owner.destination != .library }) {
-                        LabsButton(title: "复制到公共素材库", symbol: "tray.and.arrow.down", fullWidth: true) { copy(writable, to: .library) }
+                        LabsButton(title: "复制", symbol: "tray.and.arrow.down", fullWidth: true) { copy(writable, to: .library) }.help("复制到公共素材库")
                     }
                     if !writable.isEmpty {
-                        LabsButton(title: "移到废纸篓", symbol: "trash", fullWidth: true) { confirmTrash(writable) }
+                        LabsButton(title: "删除", symbol: "trash", fullWidth: true) { confirmTrash(writable) }.help("移到废纸篓，清空前可以恢复")
                     }
                 }
             }.padding(16).disabled(busy)
@@ -397,7 +397,7 @@ struct AssetsPage: View {
                 }
             }.value
             let detail = references.isEmpty ? "" : "\n\n以下工作流正在引用这些素材，移除后引用会失效：\n" + references.joined(separator: "\n")
-            confirmation = .init(title: "移到废纸篓？", actionTitle: "移到废纸篓",
+            confirmation = .init(title: "移到废纸篓？", actionTitle: "删除",
                                  message: "将 \(entries.count) 项素材移到废纸篓。清空前可以恢复。" + detail) {
                 perform { await changeMany(entries, .trash, label: "已移到废纸篓") }
             }

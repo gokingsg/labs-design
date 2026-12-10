@@ -13,7 +13,7 @@ struct DocumentsPage: View {
     var body: some View {
         PageContainer {
             LabsToolbar(title: "文档", subtitle: "设计说明、需求与交付记录") {
-                LabsButton(title: "新建文档", symbol: "plus", kind: .primary) { model.show("演示模式：文档编辑尚未接入") }
+                LabsButton(title: "新建", symbol: "plus", kind: .primary) { model.show("演示模式：文档编辑尚未接入") }
             }
         } content: {
             ScrollView {
@@ -59,7 +59,7 @@ struct StylesPage: View {
     var body: some View {
         PageContainer {
             LabsToolbar(title: "风格", subtitle: "从视觉语言开始设计") {
-                LabsButton(title: "从素材提取", symbol: "wand.and.stars") { model.show("演示模式：风格提取尚未接入") }
+                LabsButton(title: "提取", symbol: "wand.and.stars") { model.show("演示模式：风格提取尚未接入") }
             }
         } content: {
             ScrollView {
@@ -100,7 +100,7 @@ struct StylesPage: View {
                         Text("已选择「\(styles.first { $0.id == selected }?.name ?? "编辑排版")」")
                             .font(Labs.body).foregroundStyle(Labs.ink)
                         Spacer()
-                        LabsButton(title: "应用到项目", kind: .primary) { model.show("演示模式：已选择风格，尚未写入项目") }
+                        LabsButton(title: "应用", kind: .primary) { model.show("演示模式：已选择风格，尚未写入项目") }
                     }.padding(16).background(Labs.sidebar, in: RoundedRectangle(cornerRadius: Labs.radiusM))
                 }.frame(maxWidth: Labs.contentMaxWidth, alignment: .leading)
                     .padding(Labs.pagePadding).frame(maxWidth: .infinity, alignment: .leading)
@@ -129,7 +129,7 @@ struct InspirationPage: View {
         PageContainer {
             LabsToolbar(title: "灵感", subtitle: "参考方向与视觉语言") {
                 LabsTextField(placeholder: "搜索名称或关键词", text: $search).frame(width: Labs.searchWidth)
-                LabsButton(title: "捕获网页", symbol: "globe") { model.show("演示模式：网页捕获尚未接入") }
+                LabsButton(title: "捕获", symbol: "globe") { model.show("演示模式：网页捕获尚未接入") }
             }
         } content: {
             ScrollView {
@@ -141,7 +141,7 @@ struct InspirationPage: View {
                     }
                     LabsHint(text: "示例参考目录 · 封面是排版示意，并非这些品牌的真实页面截图。")
                     if filtered.isEmpty {
-                        LabsEmpty(symbol: "magnifyingglass", title: "没有找到相关灵感", detail: "换个关键词，或回到全部分类。", actionTitle: "清除筛选") {
+                        LabsEmpty(symbol: "magnifyingglass", title: "没有找到相关灵感", detail: "换个关键词，或回到全部分类。", actionTitle: "清除") {
                             category = "全部"; search = ""
                         }
                     } else {
@@ -175,7 +175,7 @@ struct CalendarPage: View {
         PageContainer {
             LabsToolbar(title: "工作日历", subtitle: "2026 年 12 月 · 示例周历") {
                 LabsButton(title: "本周") { model.show("演示模式：日历切换尚未接入") }
-                LabsButton(title: "登记工作", symbol: "plus", kind: .primary) { model.show("演示模式：排期编辑尚未接入") }
+                LabsButton(title: "登记", symbol: "plus", kind: .primary) { model.show("演示模式：排期编辑尚未接入") }
             }
         } content: {
             ScrollView {

@@ -60,7 +60,7 @@ final class A6ProjectSnapshotTests: XCTestCase {
             (.overview, ["项目文件夹", "创建时间", "更新时间", "可用"], nil),
             (.workflows, ["项目工作流", "主视觉"], "03-项目详情-工作流"),
             (.outputs, ["运行产出", "路线图候选"], "04-项目详情-产出"),
-            (.assets, ["项目素材", "在资产中管理", "车辆造型参考", "模拟景观候选"], "05-项目详情-素材")
+            (.assets, ["项目素材", "管理", "车辆造型参考", "模拟景观候选"], "05-项目详情-素材")
         ] {
             let result = Result { try ProjectDetailData.load(section, folder: folder) }
             let tree = treeStrings(detail.sectionContent(available, section: section, result: result, actions: actions))
@@ -78,7 +78,7 @@ final class A6ProjectSnapshotTests: XCTestCase {
             let result = Result { try ProjectDetailData.load(section, folder: newerFolder) }
             let tree = treeStrings(detail.sectionContent(newer, section: section, result: result, actions: actions))
             assertContains([text], in: tree)
-            XCTAssertFalse(tree.contains { $0.contains("在资产中管理") })
+            XCTAssertFalse(tree.contains { $0 == "管理" })
         }
     }
 

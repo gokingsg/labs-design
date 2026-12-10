@@ -52,8 +52,8 @@ struct AppsRunResult: View {
                         }
                     } else if texts.isEmpty { LabsHint(text: "本次运行未返回可预览的结果。") }
                     HStack {
-                        LabsButton(title: "采用结果") {}.disabled(true).help("待接入：X04")
-                        LabsButton(title: "存入素材") {}.disabled(true).help("待接入：X04")
+                        LabsButton(title: "采用") {}.disabled(true).help("待接入：X04")
+                        LabsButton(title: "入库") {}.disabled(true).help("待接入：X04")
                         Text("待接入").font(Labs.micro).foregroundStyle(Labs.muted)
                     }
                 }

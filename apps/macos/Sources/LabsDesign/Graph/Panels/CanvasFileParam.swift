@@ -19,7 +19,7 @@ struct CanvasFileParam: View {
             LabsButton(title: loading ? "正在读取文件" : "本机文件", symbol: "folder") { picking = true }
                 .disabled(loading || (spec.multi && images.count >= Self.maxImages))
             if spec.accept == "image/*" {
-                LabsButton(title: "从项目素材选择", kind: .quiet) {}.disabled(true)
+                LabsButton(title: "选择", kind: .quiet) {}.disabled(true)
                     .help("项目素材待接入：工作台暂未绑定 Labs 项目")
             }
             if spec.multi && !images.isEmpty {
@@ -31,7 +31,7 @@ struct CanvasFileParam: View {
                 }
             } else if hasFile && !spec.multi {
                 Text(node.data.params["fileName"]?.stringValue ?? "已添加文件").font(Labs.caption)
-                LabsButton(title: "移除文件", symbol: "xmark", kind: .quiet) {
+                LabsButton(title: "移除", symbol: "xmark", kind: .quiet) {
                     model.updateParams(node.id, patch: ["value": .null, "fileName": .null])
                 }.disabled(loading)
             }

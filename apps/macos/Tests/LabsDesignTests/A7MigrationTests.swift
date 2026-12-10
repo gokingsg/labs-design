@@ -25,7 +25,7 @@ final class A7MigrationTests: XCTestCase {
         let host = mount(NewProjectSheet(binding: project), using: fixture,
                          size: CGSize(width: Labs.sheetWidth, height: Labs.projectBindingSheetHeight))
         defer { host.orderOut(nil) }
-        try await press("绑定文件夹", in: host)
+        try await press("绑定", in: host)
         try await find("已迁入：画布 1 份、运行 1 次、产出 1 个文件、素材 1 个", in: host)
         try await find("查看迁入详情", in: host)
         try capture(host, as: "02-绑定后迁入完成")
@@ -34,7 +34,7 @@ final class A7MigrationTests: XCTestCase {
         XCTAssertEqual(try folder.readRuns().count, 1)
         XCTAssertEqual(try folder.assets.records().map(\.mock), [true])
         XCTAssertEqual(fixture.store.projects.map(\.id), [project.id])
-        try await press("查看项目", in: host)
+        try await press("查看", in: host)
         XCTAssertEqual(fixture.model.route, .project(project.id))
     }
 
@@ -45,12 +45,12 @@ final class A7MigrationTests: XCTestCase {
         let host = mount(ProjectDetailPage(projectID: id), using: fixture)
         defer { host.orderOut(nil) }
         try await find("旧版数据：可迁入 画布 1 份", in: host)
-        try await find("迁入旧版数据", in: host)
+        try await find("迁入", in: host)
         try capture(host, as: "01-详情可迁入")
-        try await press("迁入旧版数据", in: host)
+        try await press("迁入", in: host)
         try await find("已迁入：画布 1 份", in: host)
         try await find("上次迁入：", in: host)
-        try await press("迁入旧版数据", in: host)
+        try await press("迁入", in: host)
         try await find("没有新增旧版数据。", in: host)
         XCTAssertEqual(try folder.workflows().count, 1)
         XCTAssertEqual(try folder.readRuns().count, 1)
@@ -65,7 +65,7 @@ final class A7MigrationTests: XCTestCase {
             return parent
         }), using: fixture)
         defer { host.orderOut(nil) }
-        try await press("全部迁入…", in: host)
+        try await press("迁入", in: host)
         try await find("全部迁入完成：成功 2 个，失败 0 个。", in: host)
         try capture(host, as: "03-全部迁入汇总")
         XCTAssertEqual(Set(fixture.store.projects.map(\.id)), Set(ids))
@@ -169,14 +169,19 @@ final class A7MigrationTests: XCTestCase {
                 }
             }.value
             // 绑定表单的标题与提交按钮同名；取下方的提交按钮。
-            if let match = visible.filter({ normalize($0.value).contains(expected) }).min(by: { $0.bounds.midY < $1.bounds.midY }) {
+            // 按钮名只有两个字，容易被说明文字包含（OCR 还会把按钮图标读成前缀字符）：取文字最短的匹配，同长取下方的。
+            let candidates = visible.filter { normalize($0.value).contains(expected) }
+            if let match = candidates.min(by: { (normalize($0.value).count, $0.bounds.midY) < (normalize($1.value).count, $1.bounds.midY) }) {
                 return match
             }
         }
         return try XCTUnwrap(nil, "离屏视图中未找到「\(text)」；实际：\(visible.map(\.value))")
     }
 
-    private func normalize(_ value: String) -> String { String(value.filter { $0.isLetter || $0.isNumber }) }
+    /// 文字识别常把孤立的「迁」读成「迂」（两个字的按钮没有上下文），比较前统一。
+    private func normalize(_ value: String) -> String {
+        String(value.filter { $0.isLetter || $0.isNumber }).replacingOccurrences(of: "迂", with: "迁")
+    }
 
     private func press(_ title: String, in window: NSWindow) async throws {
         let button = try await find(title, in: window)

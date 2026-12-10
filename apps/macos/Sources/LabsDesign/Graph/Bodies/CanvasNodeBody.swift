@@ -143,14 +143,14 @@ struct CanvasNodeBody: View {
         if canGenerate || key == "io.character" {
             HStack(spacing: Labs.radiusXS) {
                 if key == "io.character" {
-                    LabsButton(title: "接入参考图节点", symbol: "arrow.right", kind: .quiet) { model.deriveBodyNode(from: id) }
+                    LabsButton(title: "接入", symbol: "arrow.right", kind: .quiet) { model.deriveBodyNode(from: id) }.help("接入参考图节点")
                 } else if let result = visibleOutput {
                     let candidates = CanvasBodyResult(result.result).candidates
                     if !candidates.isEmpty, ["M1", "io.m1lab"].contains(key) {
                         let index = candidates.indices.first { params["selectedCand"] == .number(Double($0)) } ?? 0
-                        LabsButton(title: "派生 M2", kind: .quiet) { model.deriveBodyNode(from: id, candidate: index) }.disabled(running)
+                        LabsButton(title: "派生", kind: .quiet) { model.deriveBodyNode(from: id, candidate: index) }.disabled(running).help("派生一个 M2 精修节点")
                     } else if !candidates.isEmpty, ["M2", "io.m2lab", "image.fusion"].contains(key) {
-                        LabsButton(title: "继续精修", kind: .quiet) { model.deriveBodyNode(from: id) }.disabled(running)
+                        LabsButton(title: "精修", kind: .quiet) { model.deriveBodyNode(from: id) }.help("接一个精修节点继续精修").disabled(running)
                     }
                 }
                 Spacer(minLength: 0)
@@ -294,7 +294,7 @@ struct CanvasNodeBody: View {
                 ForEach(choices) { Text($0.title).tag($0.id) }
             }.font(Labs.caption).controlSize(.small)
             if current != nil {
-                LabsButton(title: "清除连线", kind: .quiet) { model.setBodyImageSource(id, port: port, value: .null) }
+                LabsButton(title: "断开", kind: .quiet) { model.setBodyImageSource(id, port: port, value: .null) }.help("清除连线")
             }
         }
     }
@@ -429,9 +429,9 @@ struct CanvasNodeBody: View {
         if let text = result.text, CanvasBodyResult.textBelongsInNode(result) {
             Text(text).font(Labs.body).textSelection(.enabled).fixedSize(horizontal: false, vertical: true)
             if key == "design.rationale" {
-                LabsButton(title: "复制英文说明", symbol: "doc.on.doc", kind: .quiet) {
+                LabsButton(title: "复制", symbol: "doc.on.doc", kind: .quiet) {
                     NSPasteboard.general.clearContents(); NSPasteboard.general.setString(text, forType: .string)
-                }
+                }.help("复制英文说明")
             }
         }
         if !result.colors.isEmpty { CanvasBodySwatches(colors: result.colors) }

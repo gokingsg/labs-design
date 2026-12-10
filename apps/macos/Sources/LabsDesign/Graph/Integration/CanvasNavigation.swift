@@ -230,11 +230,11 @@ struct CanvasReplayBanner: View {
                 LabsBadge(text: job.status.label, tone: job.status.tone)
                 Spacer(minLength: 0)
                 if replay.state == .graphChanged {
-                    LabsButton(title: "恢复运行时的图") { model.restoreRunDraft() }
+                    LabsButton(title: "恢复") { model.restoreRunDraft() }
                         .disabled(model.runs.isRunning)
-                        .help("整体替换当前草稿，可撤销。")
+                        .help("恢复运行时的图：整体替换当前草稿，可撤销。")
                 } else if replay.state == .waitForRun {
-                    LabsButton(title: "查看该次结果") { model.navigate(.record(job.id)) }
+                    LabsButton(title: "查看") { model.navigate(.record(job.id)) }.help("查看该次结果")
                         .disabled(model.runs.isRunning)
                 }
                 LabsButton(title: "", symbol: "xmark", kind: .icon) { model.replay = nil }

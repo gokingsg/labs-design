@@ -87,7 +87,7 @@ final class PC14TidyLayoutTests: XCTestCase {
             modifierFlags: [], timestamp: 0, windowNumber: window.windowNumber, context: nil,
             eventNumber: 0, clickCount: 1, pressure: 1))
         let menu = try XCTUnwrap(canvas.menu(for: event))
-        let item = try XCTUnwrap(menu.item(withTitle: "整理所选节点"))
+        let item = try XCTUnwrap(menu.item(withTitle: "整理"))
         XCTAssertTrue(item.isEnabled)
         XCTAssertTrue(NSApplication.shared.sendAction(try XCTUnwrap(item.action), to: item.target, from: item))
         XCTAssertEqual(model.document.nodes[1], before[1])
@@ -112,7 +112,7 @@ final class PC14TidyLayoutTests: XCTestCase {
         model.tidyLayout(selectionOnly: true)
         XCTAssertTrue(recorder.commands.isEmpty)
         canvas.runState = ["a": .running]
-        let item = try XCTUnwrap(canvas.nodeMenu(for: XCTUnwrap(canvas.scene.nodeByID["a"])).item(withTitle: "整理所选节点"))
+        let item = try XCTUnwrap(canvas.nodeMenu(for: XCTUnwrap(canvas.scene.nodeByID["a"])).item(withTitle: "整理"))
         XCTAssertFalse(item.isEnabled)
         XCTAssertEqual(item.toolTip, "运行中不可整理布局")
         canvas.tidyLayout(selectionOnly: true)

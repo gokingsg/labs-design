@@ -33,7 +33,7 @@ struct AlphaRoleAccessHint: View {
                     Text(message)
                         .font(Labs.micro).foregroundStyle(Labs.warning)
                         .fixedSize(horizontal: false, vertical: true)
-                    Button("前往账号设置") { AlphaSettingsLink.openAccount { openSettings() } }
+                    Button("设置") { AlphaSettingsLink.openAccount { openSettings() } }
                         .buttonStyle(.plain)
                         .font(Labs.micro).foregroundStyle(Labs.link)
                 }

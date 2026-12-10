@@ -207,18 +207,18 @@ struct CanvasBodyDeckActions: View {
     }
 
     @ViewBuilder private var actions: some View {
-        LabsButton(title: "在访达中显示", symbol: "folder", kind: .quiet) {
+        LabsButton(title: "访达", symbol: "folder", kind: .quiet) {
             guard let file = CanvasBodyArchiveFile.reference(reference, history: history), file.lastPathComponent == "deck.html" else {
                 report("整套文稿存档缺失。"); return
             }
             NSWorkspace.shared.activateFileViewerSelecting([file])
-        }.disabled(measuring)
-        LabsButton(title: "导出 HTML", symbol: "square.and.arrow.up", kind: .quiet) {
+        }.disabled(measuring).help("在访达中显示")
+        LabsButton(title: "导出", symbol: "square.and.arrow.up", kind: .quiet) {
             do {
                 guard let parts = CanvasBodyArchiveFile.parts(reference) else { throw CanvasFileError("整套文稿存档缺失。") }
                 try CanvasBodyExport(history: history, id: parts.id, filename: parts.name, kind: .deck).choose(report: report)
             } catch { report(error.localizedDescription) }
-        }.disabled(measuring)
+        }.disabled(measuring).help("导出 HTML")
     }
 }
 

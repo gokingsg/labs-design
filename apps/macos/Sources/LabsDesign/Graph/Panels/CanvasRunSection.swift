@@ -37,7 +37,7 @@ struct CanvasRunSection: View {
                 LabsButton(title: "取消", kind: .quiet) { model.runs.cancel() }
             }
         } else {
-            LabsButton(title: "运行本节点", symbol: "sparkles", kind: .primary) { model.runNode(node.id) }
+            LabsButton(title: "运行", symbol: "sparkles", kind: .primary) { model.runNode(node.id) }.help("运行本节点")
                 .disabled(model.runs.isRunning)
                 .help("调用 Alpha 真实生成，等同网页版节点上的「生成本节点」")
             Text("调用 Alpha 工作流（项目 \(model.runs.projectId)），结果存入本机运行历史。需要先在设置「账号」页登录或导入授权配置。")
@@ -102,9 +102,9 @@ struct CanvasRunResult: View {
                 }
             }
             if let folder = Self.archiveFolder(urls, history: history) {
-                LabsButton(title: "在访达中显示存档", symbol: "folder", kind: .quiet) {
+                LabsButton(title: "访达", symbol: "folder", kind: .quiet) {
                     NSWorkspace.shared.activateFileViewerSelecting([folder])
-                }
+                }.help("在访达中显示存档")
             }
         }
         .task(id: urls) {

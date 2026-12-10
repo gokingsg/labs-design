@@ -194,7 +194,7 @@ struct LegacyProjectMigrationRow: View {
                 }
                 Spacer(minLength: 0)
                 if project.status == .available, inventory.hasData || !inventory.skipped.isEmpty {
-                    LabsButton(title: "迁入旧版数据", symbol: "square.and.arrow.down") { Task { await retry() } }
+                    LabsButton(title: "迁入", symbol: "square.and.arrow.down") { Task { await retry() } }.help("迁入旧版数据")
                         .disabled(migration.busy)
                 }
             }

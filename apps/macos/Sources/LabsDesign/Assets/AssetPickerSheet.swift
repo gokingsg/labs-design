@@ -91,7 +91,7 @@ struct AssetPickerSheet: View {
                     .font(Labs.caption).foregroundStyle(Labs.muted)
                 Spacer()
                 if applying { ProgressView().controlSize(.small).accessibilityLabel("正在添加") }
-                LabsButton(title: "添加所选（\(selection.count)）", kind: .primary) { add() }
+                LabsButton(title: "添加（\(selection.count)）", kind: .primary) { add() }
                     .disabled(selection.isEmpty || selection.count > room || !canAdd(key))
             }
         }

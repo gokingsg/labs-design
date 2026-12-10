@@ -137,7 +137,7 @@ struct AssetLibraryInspector: View {
             if editable {
                 field("名称", binding: $name, symbol: "pencil")
                 field("标签（用逗号分隔）", binding: $tags, symbol: "tag")
-                LabsButton(title: "保存修改", symbol: "checkmark") { save(name, parsedTags) }
+                LabsButton(title: "保存", symbol: "checkmark") { save(name, parsedTags) }
                     .disabled(name.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty ||
                               (name == fields.name && parsedTags == fields.tags))
             } else {

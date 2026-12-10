@@ -81,7 +81,7 @@ struct NewProjectSheet: View {
                 }
                 Spacer()
                 if bound != nil {
-                    LabsButton(title: "查看项目", kind: .primary) { finish() }
+                    LabsButton(title: "查看", kind: .primary) { finish() }
                 } else {
                     LabsButton(title: "取消") { dismiss() }.disabled(submitting)
                     LabsButton(title: binding == nil ? "创建项目" : "绑定文件夹", kind: .primary) { createProject() }
@@ -113,14 +113,14 @@ struct NewProjectSheet: View {
                     .font(Labs.caption).foregroundStyle(Labs.ink).textSelection(.enabled)
                     .lineLimit(2).truncationMode(.middle)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                LabsButton(title: "更改…") {
+                LabsButton(title: "更改") {
                     if let parent = ProjectDirectoryPanel.choose(title: "选择项目的上级目录",
                                                                  parent: form.parent ?? library.locations?.defaultParent, canCreate: true) {
                         form.parent = parent
                     }
                 }.disabled(!library.isAvailable)
                 if form.parent != nil {
-                    LabsButton(title: "恢复默认") { form.parent = nil }
+                    LabsButton(title: "默认") { form.parent = nil }.help("恢复默认位置")
                 }
             }
         }

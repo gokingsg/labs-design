@@ -27,7 +27,7 @@ struct ProjectsPage: View {
             LabsToolbar(title: "我的项目", subtitle: "\(store.projects.count) 个项目 · \(store.sourceLabel)") {
                 LabsTextField(placeholder: "搜索项目", text: $model.search).frame(width: Labs.searchWidth)
                 if unbound.count > 1, let source = legacySource {
-                    LabsButton(title: "全部迁入…", symbol: "folder.badge.plus") {
+                    LabsButton(title: "迁入", symbol: "folder.badge.plus") {
                         let projects = unbound
                         let suggested = library.locations?.defaultParent
                         let parent = if let chooseMigrationParent { chooseMigrationParent(suggested) }
@@ -36,9 +36,9 @@ struct ProjectsPage: View {
                         Task { await migration.migrateAll(projects, under: parent, library: library, source: source) }
                     }.disabled(migration.busy || !library.isAvailable)
                 }
-                LabsButton(title: "打开项目文件夹", symbol: "folder") { actions.chooseProject(library: library, model: model) }
+                LabsButton(title: "打开", symbol: "folder") { actions.chooseProject(library: library, model: model) }.help("打开已有的项目文件夹")
                     .disabled(!library.isAvailable)
-                LabsButton(title: "新建项目", symbol: "plus", kind: .primary) { model.showNewProject = true }
+                LabsButton(title: "新建", symbol: "plus", kind: .primary) { model.showNewProject = true }.help("新建项目")
             }
         } content: {
             ScrollView {
@@ -51,7 +51,7 @@ struct ProjectsPage: View {
                         LabsHint(text: "当前为示例项目，仅用于界面演示。", symbol: "info.circle")
                     }
                     if filtered.isEmpty {
-                        LabsEmpty(symbol: "folder", title: "没有匹配的项目", detail: "换个关键词，或新建一个项目。", actionTitle: "新建项目") { model.showNewProject = true }
+                        LabsEmpty(symbol: "folder", title: "没有匹配的项目", detail: "换个关键词，或新建一个项目。", actionTitle: "新建") { model.showNewProject = true }
                     } else {
                         LazyVGrid(columns: projectColumns, alignment: .leading, spacing: Labs.gridGap) {
                             ForEach(Array(filtered.enumerated()), id: \.element.id) { index, project in
@@ -126,11 +126,11 @@ struct ProjectCard: View {
         .labsCardInteraction()
         .contextMenu {
             if project.status == .available, let folder = project.folder {
-                Button("在访达中显示") { ProjectActions.reveal(folder) }
+                Button("访达") { ProjectActions.reveal(folder) }
             }
-            Button("打开专业画布") { model.openCanvas(.project(project.id)) }
+            Button("画布") { model.openCanvas(.project(project.id)) }
             if project.status != .unbound {
-                Button("从列表移除", role: .destructive) { actions.pendingRemoval = project }
+                Button("移除", role: .destructive) { actions.pendingRemoval = project }
             }
         }
     }

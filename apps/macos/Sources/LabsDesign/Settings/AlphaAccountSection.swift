@@ -21,7 +21,7 @@ struct AlphaAccountSection: View {
                     .font(Labs.caption).foregroundStyle(Labs.muted)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.top, 12)
-                LabsButton(title: "打开账号设置", symbol: "gearshape") {
+                LabsButton(title: "设置", symbol: "gearshape") {
                     AlphaSettingsLink.openAccount { openSettings() }
                 }.padding(.top, 12)
             }

@@ -64,10 +64,10 @@ struct CanvasToolbar: View {
                     }
                 }
                 Divider()
-                LabsButton(title: "新建工作流", symbol: "plus", kind: .quiet) {
+                LabsButton(title: "新建", symbol: "plus", kind: .quiet) {
                     showWorkflows = false; model.newWorkflow()
                 }
-                LabsButton(title: "重命名当前工作流…", symbol: "pencil", kind: .quiet) {
+                LabsButton(title: "改名", symbol: "pencil", kind: .quiet) {
                     showWorkflows = false
                     renameText = model.workflowName
                     renaming = true
@@ -135,30 +135,31 @@ struct CanvasToolbar: View {
     private var more: some View {
         VStack(alignment: .leading, spacing: Labs.radiusXS) {
             if compact {
-                LabsButton(title: "运行历史", symbol: "clock", kind: .quiet) {
+                LabsButton(title: "历史", symbol: "clock", kind: .quiet) {
                     showMore = false; showHistory = true
                 }
                 Divider()
             }
-            LabsButton(title: "发布为应用", symbol: "square.and.arrow.up", kind: .quiet) { openPublish(export: false) }
+            LabsButton(title: "发布", symbol: "square.and.arrow.up", kind: .quiet) { openPublish(export: false) }
                 .help("封装为应用并发布到应用库")
             let selectionOnly = model.selection.count >= 2
             let running = model.runs.isRunning
-            LabsButton(title: selectionOnly ? "整理所选节点" : "整理布局", kind: .quiet) {
+            LabsButton(title: "整理", symbol: "rectangle.3.group", kind: .quiet) {
                 showMore = false
                 model.tidyLayout(selectionOnly: selectionOnly)
             }.disabled(running || model.document.nodes.isEmpty)
-                .help(running ? "运行中不可整理布局" : "从左到右排列节点，可撤销。")
-            LabsButton(title: "导入工作流", kind: .quiet) {
+                .help(running ? "运行中不可整理布局" : selectionOnly ? "从左到右排列所选节点，可撤销。" : "从左到右排列节点，可撤销。")
+            LabsButton(title: "导入", symbol: "square.and.arrow.down", kind: .quiet) {
                 showMore = false; model.chooseWorkflowImport()
             }.disabled(model.runs.isRunning)
                 .help("从 JSON 导入并替换当前草稿，可撤销；运行中不可导入。")
-            LabsButton(title: "导出工作流 JSON", kind: .quiet) {
+            LabsButton(title: "导出", symbol: "square.and.arrow.up.on.square", kind: .quiet) {
                 showMore = false; model.chooseWorkflowExport()
-            }
-            moreItem("存入素材", reason: UnavailableCanvasProjectAssetWriter.reason)
-            LabsButton(title: "导出 alphamate 草案", kind: .quiet) { openPublish(export: true) }
-            moreItem("Alpha 项目与凭证", reason: "账号与项目设置待接入")
+            }.help("导出工作流 JSON")
+            moreItem("入库", reason: UnavailableCanvasProjectAssetWriter.reason)
+            LabsButton(title: "草案", symbol: "doc.badge.arrow.up", kind: .quiet) { openPublish(export: true) }
+                .help("导出 alphamate 草案")
+            moreItem("凭证", reason: "账号与项目设置待接入")
             Divider()
             HStack {
                 LabsButton(title: "撤销", symbol: "arrow.uturn.backward", kind: .quiet) {
@@ -168,7 +169,7 @@ struct CanvasToolbar: View {
                     showMore = false; model.redo()
                 }.disabled(!model.canRedo)
             }
-            LabsButton(title: "清空画布", symbol: "trash", kind: .quiet) {
+            LabsButton(title: "清空", symbol: "trash", kind: .quiet) {
                 showMore = false; confirmClear()
             }.disabled(model.document.nodes.isEmpty && model.document.edges.isEmpty)
         }.padding(Labs.gridGap)

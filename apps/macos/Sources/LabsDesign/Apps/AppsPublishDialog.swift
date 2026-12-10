@@ -33,7 +33,7 @@ struct AppsPublishDialog: View {
                     LabsBadge(text: "版本 \(published.version) 已发布", tone: .success)
                     LabsHint(text: "已出现在 Labs「应用库」的可用功能中。")
                     fields(published.definition)
-                    LabsButton(title: "在应用库中打开", symbol: "arrow.right", kind: .primary) { dismiss(); openLibrary() }
+                    LabsButton(title: "打开", symbol: "arrow.right", kind: .primary) { dismiss(); openLibrary() }.help("在应用库中打开")
                 } else {
                     LabsHint(text: "支持主视觉生成、精修、融合、分离、PNG 转 SVG 等图像功能。")
                     VStack(alignment: .leading, spacing: Labs.radiusS) {
@@ -130,7 +130,7 @@ struct AppsAlphaDraftDialog: View {
                 case .success(let value):
                     let manifest = value["manifest"]
                     LabsBadge(text: "\(manifest?["nodes"]?.arrayValue?.count ?? 0) 个节点 · \(manifest?["edges"]?.arrayValue?.count ?? 0) 条连线 · \(manifest?["workflows"]?.arrayValue?.count ?? 0) 个工作流", tone: .accent)
-                    LabsButton(title: "保存框架 JSON", symbol: "arrow.down.doc", kind: .primary) { save(value) }
+                    LabsButton(title: "保存", symbol: "arrow.down.doc", kind: .primary) { save(value) }.help("保存框架 JSON")
                 case .failure(let error): AppsError(text: error.localizedDescription)
                 }
                 if let issue { AppsError(text: issue) }

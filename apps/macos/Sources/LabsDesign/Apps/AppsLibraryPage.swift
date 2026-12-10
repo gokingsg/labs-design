@@ -153,7 +153,7 @@ private struct AppsInputField: View {
                 HStack {
                     LabsButton(title: reading ? "正在读取…" : "上传图片", symbol: "photo") { choose() }.disabled(reading)
                     if filename != nil || ((value ?? field.defaultValue).map { $0 != "" } ?? false) {
-                        LabsButton(title: "清除图片", kind: .quiet) { value = ""; filename = nil }
+                        LabsButton(title: "清除", kind: .quiet) { value = ""; filename = nil }
                     }
                 }
             } else {

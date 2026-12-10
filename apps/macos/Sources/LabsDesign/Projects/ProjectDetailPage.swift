@@ -51,9 +51,9 @@ struct ProjectDetailPage: View {
                 LabsButton(title: "返回", symbol: "chevron.left") { model.route = .projects }
                 LabsButton(title: "文档", symbol: "doc.text") { model.route = .documents }
                 if let project, let url = project.folder, project.status != .missing {
-                    LabsButton(title: "在访达中显示", symbol: "folder") { ProjectActions.reveal(url) }
+                    LabsButton(title: "访达", symbol: "folder") { ProjectActions.reveal(url) }.help("在访达中显示")
                 }
-                LabsButton(title: "打开专业画布", symbol: "point.3.connected.trianglepath.dotted", kind: .primary) {
+                LabsButton(title: "画布", symbol: "point.3.connected.trianglepath.dotted", kind: .primary) {
                     model.openCanvas(.project(projectID))
                 }.disabled(project == nil)
             }
@@ -73,7 +73,7 @@ struct ProjectDetailPage: View {
                 }
                 .task(id: key) { await load(key) }
             } else {
-                LabsEmpty(symbol: "questionmark.folder", title: "项目不存在", detail: "它可能已从列表移除。", actionTitle: "返回项目列表") { model.route = .projects }
+                LabsEmpty(symbol: "questionmark.folder", title: "项目不存在", detail: "它可能已从列表移除。", actionTitle: "返回") { model.route = .projects }
             }
         }.modifier(ProjectActionDialogs(actions: actions))
     }
@@ -172,13 +172,13 @@ struct ProjectDetailPage: View {
                     LabsSectionHeader("网站交付", subtitle: project.websiteVersion > 0 ? "历史版本 v\(project.websiteVersion)" : "尚未生成")
                     Text("1440 / 375 双宽检查通过后才允许导出。当前原生版本暂未接入。")
                         .font(Labs.caption).foregroundStyle(Labs.muted).padding(.top, 18)
-                    LabsButton(title: "打开网站画布", symbol: "arrow.up.right") { model.route = .website }.padding(.top, 16)
+                    LabsButton(title: "打开", symbol: "arrow.up.right") { model.route = .website }.help("打开网站画布").padding(.top, 16)
                 }
             }
             HStack(spacing: Labs.radiusM) {
-                LabsButton(title: "项目素材", symbol: "photo") { section = .assets }
-                LabsButton(title: "风格参考", symbol: "paintpalette") { model.route = .styles }
-                LabsButton(title: "任务记录", symbol: "clock") { model.route = .tasks }
+                LabsButton(title: "素材", symbol: "photo") { section = .assets }
+                LabsButton(title: "风格", symbol: "paintpalette") { model.route = .styles }
+                LabsButton(title: "记录", symbol: "clock") { model.route = .tasks }
             }
         }
     }
@@ -186,7 +186,7 @@ struct ProjectDetailPage: View {
     private func workflows(_ entries: [WorkflowEntry], projectID: String) -> some View {
         LabsPanel {
             LabsSectionHeader("项目工作流", subtitle: "\(entries.count) 张画布") {
-                LabsButton(title: "新建工作流", symbol: "plus") { model.openCanvas(.newWorkflow(projectID)) }
+                LabsButton(title: "新建", symbol: "plus") { model.openCanvas(.newWorkflow(projectID)) }.help("新建工作流")
             }
             if entries.isEmpty {
                 LabsHint(text: "还没有工作流。新建后，画布保存在项目的「工作流」文件夹中。").padding(.top, Labs.radiusL)
@@ -225,7 +225,7 @@ struct ProjectDetailPage: View {
                 LabsSectionHeader("项目素材", subtitle: "\(assets.records.count) 项素材 · 只读预览")
                 Spacer()
                 if project.status == .available {
-                    LabsButton(title: "在资产中管理", symbol: "photo.on.rectangle") {
+                    LabsButton(title: "管理", symbol: "photo.on.rectangle") {
                         model.assetScope = .project(project.id)
                         model.route = .assets
                     }
