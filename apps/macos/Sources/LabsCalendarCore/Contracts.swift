@@ -206,7 +206,9 @@ public enum CalendarValidation {
         }
         var out = item
         out.title = try text(item.title, limit: titleLimit, required: true)
-        out.url = try external(try text(item.url, limit: urlLimit))
+        // 原稿链接选填（2026-12-10 负责人决定）；填了就必须是有效的 HTTP(S) 链接。
+        let url = try text(item.url, limit: urlLimit)
+        out.url = url.isEmpty ? "" : try external(url)
         out.description = try text(item.description, limit: descriptionLimit)
         var seen = Set<String>()
         out.participants = try item.participants

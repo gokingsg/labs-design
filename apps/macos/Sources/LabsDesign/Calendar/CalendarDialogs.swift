@@ -69,7 +69,7 @@ struct CalendarEditor: View {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 12) {
                         field("项目名称", hint: "必填", text: $value.title, symbol: nil)
-                        field("原稿链接", hint: "https://", text: $value.url, symbol: "link")
+                        field("原稿链接", hint: "选填", text: $value.url, symbol: "link")
                     }
                     labeled("项目介绍") {
                         TextEditor(text: $value.description).font(Labs.body).foregroundStyle(Labs.ink)
@@ -270,7 +270,8 @@ struct CalendarDetails: View {
                 Spacer()
                 LabsButton(title: "关闭详情", action: close).keyboardShortcut(.cancelAction)
                 switch entry {
-                case .item(let item): open("打开原稿", link: item.url, primary: true)
+                case .item(let item):
+                    if CalendarVisuals.url(item.url) != nil { open("打开原稿", link: item.url, primary: true) }
                 case .external(let event):
                     if !event.meetingLink.isEmpty { open("加入会议", link: event.meetingLink) }
                     open("打开 Google 日历", link: event.htmlLink, primary: true)

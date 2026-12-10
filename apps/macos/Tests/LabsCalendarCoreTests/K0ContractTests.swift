@@ -57,7 +57,8 @@ final class K0ContractTests: XCTestCase {
         fails({ $0.color = "red" }, "请选择有效颜色。")
         fails({ $0.type = .meeting; $0.fromTime = "15:00"; $0.toTime = "14:00" }, "会议结束时间需要晚于开始时间。")
         fails({ $0.title = "   " }, "请检查必填字段或内容长度。")
-        fails({ $0.url = "" }, "请输入有效的 HTTP 或 HTTPS 链接。")
+        var noLink = base; noLink.url = "  "
+        XCTAssertEqual(try CalendarValidation.normalized(noLink, owner: "我").url, "", "原稿链接选填")
         fails({ $0.url = "file:///etc/hosts" }, "请输入有效的 HTTP 或 HTTPS 链接。")
         fails({ $0.url = "https://u:p@figma.com" }, "请输入有效的 HTTP 或 HTTPS 链接。")
     }

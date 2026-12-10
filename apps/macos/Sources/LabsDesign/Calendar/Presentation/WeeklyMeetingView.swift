@@ -105,12 +105,11 @@ private struct WeeklyMeetingCard: View {
                 }
                 .frame(width: Labs.searchWidth, alignment: .leading)
 
-                LabsButton(title: "打开原稿", symbol: "arrow.up.right") {
-                    if let url = originalURL { NSWorkspace.shared.open(url) }
+                if let url = originalURL {
+                    LabsButton(title: "打开原稿", symbol: "arrow.up.right") { NSWorkspace.shared.open(url) }
+                        .fixedSize()
+                        .accessibilityLabel("打开原稿：\(item.title)")
                 }
-                .fixedSize()
-                .disabled(originalURL == nil)
-                .accessibilityLabel("打开原稿：\(item.title)")
             }
             .padding(.leading, Labs.radiusM)
         }

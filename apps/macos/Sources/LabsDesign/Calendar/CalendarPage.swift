@@ -145,7 +145,7 @@ struct CalendarPageContent: View {
 
     private var memberLinks: some View {
         let items = calendar.rows.first?.layout.segments.compactMap { segment -> CalendarItem? in
-            if case .item(let item) = segment.entry { return item }
+            if case .item(let item) = segment.entry, CalendarVisuals.url(item.url) != nil { return item }
             return nil
         } ?? []
         return VStack(alignment: .leading, spacing: 4) {
