@@ -1,4 +1,5 @@
 import AppKit
+import os
 import LabsGraphCore
 
 public final class GraphCanvasView: NSView {
@@ -410,6 +411,7 @@ public final class GraphCanvasView: NSView {
     }
 
     public override func mouseDown(with event: NSEvent) {
+        logBodyClickMiss(event)
         commitNudge()
         window?.makeFirstResponder(self)
         let point = point(for: event)
@@ -471,5 +473,20 @@ public final class GraphCanvasView: NSView {
     func invalidateInteraction() {
         if let chromeOverlay { chromeOverlay.needsDisplay = true }
         else { needsDisplay = true }
+    }
+}
+
+extension GraphCanvasView {
+    private static let clickLog = Logger(subsystem: "io.insea.labs-design", category: "canvas-click")
+
+    /// 点击本该落在已挂载的节点体上、却到了画布：记录原因，供排查偶发的点击无反应。
+    func logBodyClickMiss(_ event: NSEvent) {
+        let location = point(for: event)
+        guard let (id, host) = bodies.first(where: { $0.value.frame.contains(location) }) else { return }
+        let inSuper = convert(location, to: superview)
+        let port: String
+        if case .port(let portID) = hitTest(at: location) { port = "\(portID)" } else { port = "-" }
+        let message = "节点体点击落到画布 node=\(id) zoom=\(viewport.zoom) space=\(spaceHeld) resize=\(resizeNode(at: location)?.id ?? "-") menu=\(menuNode(at: location)?.id ?? "-") port=\(port) chrome=\(editChromeContains(location)) selected=\(selectedNodeIDs.sorted()) \(host.diagnose(inSuper))"
+        Self.clickLog.notice("\(message, privacy: .public)")
     }
 }

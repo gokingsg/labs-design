@@ -78,6 +78,14 @@ final class CanvasBodyHost: NSView {
         return rep.cgImage
     }
 
+    /// 诊断：点击落在节点体范围却由画布接住时，记下宿主当时的状态（用户反馈 2026-12-10，点击偶发无反应）。
+    func diagnose(_ point: NSPoint) -> String {
+        let local = convert(point, from: superview)
+        let occluded = displayedOcclusion.map { !$0.contains(local) } ?? false
+        let inner = super.hitTest(point).map { "\(type(of: $0))" } ?? "nil"
+        return "acceptsInput=\(acceptsInput) occluded=\(occluded) inner=\(inner) frame=\(frame) bounds=\(bounds.size) body=\(body.frame.size)"
+    }
+
     override func hitTest(_ point: NSPoint) -> NSView? {
         guard acceptsInput, displayedOcclusion?.contains(convert(point, from: superview)) != false else { return nil }
         // 节点体的空白区域仍应选中节点，不吞掉画布的鼠标事件。
