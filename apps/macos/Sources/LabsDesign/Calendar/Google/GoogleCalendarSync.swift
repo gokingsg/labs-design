@@ -36,6 +36,7 @@ final class GoogleCalendarSync: ObservableObject {
                                       openBrowser: { NSWorkspace.shared.open($0) })
         sync.bindExternalEvents()
         sync.accountObserver = center.$loginState.sink { [weak sync] _ in sync?.accountChanged() }
+        sync.warmUp()
         return sync
     }()
 
@@ -86,6 +87,25 @@ final class GoogleCalendarSync: ObservableObject {
 
     func bindExternalEvents() {
         CalendarServices.externalEvents = { [weak self] in self?.visibleEvents ?? [] }
+    }
+
+    /// 启动预热：只取日历列表（以主日历 ID 确认是同一个 Google 账号）并显示该账号的缓存，不运行工作流。
+    /// 这样重启后进入日历立即有上次的会议，随后的自动同步再刷新。失败不提示，进入日历时按正常流程同步并报告。
+    func warmUp() {
+        guard status == .unchecked, operation == nil, client.accountSession.current.session != nil else { return }
+        start(.checking) { account in
+            do {
+                let calendars = try await self.client.calendars(account: account)
+                let cached = try await self.worker.load(calendars: calendars, account: account)
+                try self.validate(account)
+                self.calendars = calendars
+                self.publish(cached)
+                self.status = self.workflowId() == nil ? .unconfigured : .ready
+            } catch {
+                if error is CancellationError || Task.isCancelled { throw CancellationError() }
+                self.status = .unchecked
+            }
+        }
     }
 
     func calendarAppeared() {
@@ -190,7 +210,8 @@ final class GoogleCalendarSync: ObservableObject {
                 if !Task.isCancelled {
                     operation = nil
                     // 设置的连接检查和日历首次出现可能重叠，检查结束后补上首次同步。
-                    if status == .ready, calendarVisited, lastAttempt == nil { automaticSync(after: 0) }
+                    // 预热失败（回到 unchecked）时也补上，让错误经正常同步流程报告。
+                    if status == .ready || status == .unchecked, calendarVisited, lastAttempt == nil { automaticSync(after: 0) }
                 }
             }
             do { try await work(account) }
@@ -260,6 +281,7 @@ final class GoogleCalendarSync: ObservableObject {
         if revision != nil {
             if calendarVisited { automaticSync(after: 0) }
             else if settingsVisited { checkConnection() }
+            else { warmUp() }
         }
     }
 

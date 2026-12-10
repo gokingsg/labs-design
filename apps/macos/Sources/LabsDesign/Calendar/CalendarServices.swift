@@ -44,5 +44,7 @@ enum CalendarServices {
         ]
         // 导入成功会写 events.json，页面经 observe 自动刷新；失败不影响使用，下次启动再试。
         Task.detached(priority: .utility) { _ = try? files.importLegacy(from: legacy) }
+        // 启动即预热 Google 日程缓存（只取日历列表，不运行工作流），进入日历时不再空白一两秒。
+        _ = GoogleCalendarSync.shared
     }
 }

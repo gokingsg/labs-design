@@ -280,4 +280,29 @@ extension K4GoogleSyncTests {
         XCTAssertTrue(CalendarVisuals.isResource("C_1885@Resource.Calendar.Google.com"))
         XCTAssertFalse(CalendarVisuals.isResource("guojing@sea.com"))
     }
+
+    /// 重启后进入日历不空白：预热只取日历列表，按主日历 ID 认出同一账号后立即显示缓存，不运行工作流。
+    func testWarmUpShowsOwnCacheWithoutRunningWorkflowAndHidesForeignCache() async throws {
+        let own = try make()
+        try GoogleCalendarCache(root: own.root).update {
+            $0 = .init(calendars: [.init(id: "owner@example.test", summary: "我的日历", primary: true, selected: true)], events: [
+                .init(id: "owner@example.test/cached", calendarId: "owner@example.test", eventId: "cached", summary: "上次同步的会议",
+                      isAllDay: true, startDate: "2026-12-10", endDate: "2026-12-10")
+            ])
+        }
+        own.sync.warmUp(); await own.sync.waitForOperation()
+        XCTAssertEqual(own.sync.status, .ready)
+        XCTAssertEqual(own.sync.visibleEvents.map(\.id), ["owner@example.test/cached"])
+        XCTAssertEqual(own.server.runCount, 0, "预热不运行工作流")
+
+        let foreign = try make()
+        try GoogleCalendarCache(root: foreign.root).update {
+            $0 = .init(calendars: [.init(id: "someone-else@example.test", summary: "旧账号", primary: true, selected: true)], events: [
+                .init(id: "someone-else@example.test/old", calendarId: "someone-else@example.test", eventId: "old", summary: "旧会议",
+                      isAllDay: true, startDate: "2026-12-10", endDate: "2026-12-10")
+            ])
+        }
+        foreign.sync.warmUp(); await foreign.sync.waitForOperation()
+        XCTAssertTrue(foreign.sync.visibleEvents.isEmpty, "别的 Google 账号留下的缓存不能显示")
+    }
 }
