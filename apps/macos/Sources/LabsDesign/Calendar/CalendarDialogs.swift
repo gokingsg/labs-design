@@ -269,16 +269,11 @@ struct CalendarDetails: View {
             Divider().overlay(Labs.hairline)
             HStack(spacing: 8) {
                 Spacer()
+                // 底部按钮固定：本人排期「关闭 + 编辑」，只读排期只有「关闭」，Google 日程「关闭 + 打开 Google 日历」。
+                // 原稿链接、会议链接放在内容区点击跳转，不随有无链接增减按钮。
                 LabsButton(title: "关闭", action: close).keyboardShortcut(.cancelAction)
-                if let edit { LabsButton(title: "编辑", symbol: "pencil", action: edit) }
-                switch entry {
-                case .item(let item):
-                    if CalendarVisuals.url(item.url) != nil { open("打开原稿", link: item.url, primary: true) }
-                case .external(let event):
-                    if !event.meetingLink.isEmpty { open("加入会议", link: event.meetingLink) }
-                    open("打开 Google 日历", link: event.htmlLink, primary: true)
-                case .draft: EmptyView()
-                }
+                if let edit { LabsButton(title: "编辑", symbol: "pencil", kind: .primary, action: edit) }
+                if case .external(let event) = entry { open("打开 Google 日历", link: event.htmlLink, primary: true) }
             }.padding(.horizontal, Labs.pagePadding).padding(.vertical, 12)
         }
         .frame(width: Labs.narrowWidth, height: Labs.settingsHeight)
@@ -309,6 +304,7 @@ struct CalendarDetails: View {
             let people = event.attendees.filter { !CalendarVisuals.isResource($0) }
             if !people.isEmpty { line("参与成员", people.joined(separator: "、")) }
             if !event.location.isEmpty { line("地点", event.location) }
+            if let url = CalendarVisuals.url(event.meetingLink) { linkLine("会议链接", url) }
             line("日程介绍", event.description.isEmpty ? "暂无介绍" : event.description)
         }
     }

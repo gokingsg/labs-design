@@ -37,10 +37,11 @@ struct CalendarPageRow: Identifiable, Sendable {
 
 enum CalendarPageDialog: Identifiable {
     case editor(CalendarItem), details(CalendarEntry)
-    var id: CalendarEntry.ID {
+    /// 预览与编辑用不同的 id：从预览进编辑时系统会先关再开，弹窗按各自尺寸显示。
+    var id: String {
         switch self {
-        case .editor(let item): return item.id.isEmpty ? .draft : .item(item.id)
-        case .details(let entry): return entry.id
+        case .editor(let item): return "editor:" + (item.id.isEmpty ? "draft" : item.id)
+        case .details(let entry): return "details:\(entry.id)"
         }
     }
 }
