@@ -40,9 +40,7 @@ struct CanvasPage: View {
                 CanvasReplayBanner(model: model)
             } content: {
                 HStack(spacing: 0) {
-                    CanvasPalette(query: $search, addNode: { model.addAtCenter($0) },
-                                  addTemplate: { model.insertTemplate($0) })
-                        .frame(width: Labs.searchWidth + Labs.gridGap)
+                    CanvasSidebar(initialQuery: search, addNode: { model.addAtCenter($0) }, addTemplate: { model.insertTemplate($0) })
                     separator
                     CanvasSurface(model: model, status: status ?? [:], onInspectNode: { inspectorOverride = true })
                         .id("\(model.projectID ?? "")|\(model.workflowName)")

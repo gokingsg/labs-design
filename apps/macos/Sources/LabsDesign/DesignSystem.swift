@@ -75,6 +75,12 @@ enum Labs {
     /// 节点内多行输入框（AppKit 文本视图）的字号与行高，与 body 一致。
     static let bodySize: CGFloat = 13
     static let editorLineHeight: CGFloat = 20
+    /// 专业画布左侧栏（参考 Weavy，2026-12-10）：窄图标栏 + 可收起的节点卡片面板。
+    static let canvasRailWidth: CGFloat = 64
+    static let canvasRailItemWidth: CGFloat = 52
+    static let canvasPanelWidth: CGFloat = 272
+    static let canvasTileHeight: CGFloat = 84
+    static let canvasRailIcon = font(18)
     /// 候选图右上角的选用勾。
     static let nodeCandidateCheck = font(17, .medium)
 }
