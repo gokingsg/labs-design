@@ -172,6 +172,18 @@ final class CalendarPageModel: ObservableObject {
         }
     }
 
+    /// Google 缓存更新不需要重新读取本机排期。
+    func reloadExternalEvents() {
+        let events = externalProvider()
+        guard external != events else { return }
+        external = events
+        layoutEpoch += 1
+        // 账号退出或取消选择时，不在等待后台重排期间继续展示旧会议。
+        rows = []
+        if case .details(.external) = dialog { dialog = nil }
+        scheduleLayout()
+    }
+
     func setMode(_ value: CalendarGridMode) {
         guard mode != value else { return }
         mode = value; resetGrid()
