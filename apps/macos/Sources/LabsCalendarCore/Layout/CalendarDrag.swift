@@ -1,4 +1,5 @@
 // 移植自 work-flow js/calendar.js：attachDrag 的 cacheGeo、dayAtPoint、orderAtLane 与实时日期覆盖。
+import CoreGraphics
 import Foundation
 
 public struct CalendarDayRange: Equatable, Sendable {
