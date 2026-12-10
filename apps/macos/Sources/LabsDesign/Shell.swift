@@ -121,11 +121,7 @@ struct SidebarView: View {
                 LabsSidebarRow(title: "界面与动效", symbol: "slider.horizontal.3", selected: model.route == .styleguide, badge: nil) { model.route = .styleguide }
                 LabsSidebarRow(title: "我的账号", symbol: "person.crop.circle", selected: model.route == .account) { model.route = .account }
                 LabsSidebarRow(title: "设置", symbol: "gearshape", selected: false, badge: nil) { openSettings() }
-            }.padding(.horizontal, 10).padding(.bottom, 12)
-            HStack(spacing: 6) {
-                Circle().fill(Labs.quiet).frame(width: 5, height: 5)
-                Text("原生界面预览 · 未连接服务").font(Labs.font(10)).foregroundStyle(Labs.quiet)
-            }.padding(.horizontal, 20).padding(.bottom, 14)
+            }.padding(.horizontal, 10).padding(.bottom, 14)
         }.frame(width: Labs.sidebarWidth).background(Labs.sidebar)
     }
     private func isSelected(_ route: Route) -> Bool {
