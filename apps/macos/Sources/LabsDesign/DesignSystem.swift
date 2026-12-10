@@ -82,6 +82,8 @@ enum Labs {
     static let canvasTileHeight: CGFloat = 84
     static let canvasRailIcon = font(18)
     static let canvasPanelSlide: Double = 0.2
+    /// 顶栏项目、工作流切换器的最大宽度，名字过长时中间省略。
+    static let canvasSwitcherMaxWidth: CGFloat = 150
     /// 候选图右上角的选用勾。
     static let nodeCandidateCheck = font(17, .medium)
 }

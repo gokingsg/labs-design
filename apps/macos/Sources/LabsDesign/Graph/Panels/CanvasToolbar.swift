@@ -10,6 +10,8 @@ struct CanvasToolbar: View {
     var toggleInspector: () -> Void
     var confirmClear: () -> Void
     @State private var showMore = false
+    @State private var showProjects = false
+    @State private var showWorkflows = false
     @State private var publishing: PublishSheet?
     @State private var showHistory = false
     @State private var renaming = false
@@ -24,30 +26,17 @@ struct CanvasToolbar: View {
     }
 
     var body: some View {
-        VStack(spacing: 0) {
-            LabsToolbar(title: "专业工作台", subtitle: "\(model.document.nodes.count) 个节点 / \(model.document.edges.count) 条连线 · \(model.saveStatus.label)") {
-                runButton
-                if !compact { history }
-                LabsButton(title: "更多", symbol: "chevron.down") { showMore.toggle() }
-                    .popover(isPresented: $showMore, arrowEdge: .bottom) { more }
-                if !compact { publish }
-                LabsButton(title: "", symbol: "sidebar.right", kind: .icon, action: toggleInspector)
-                    .accessibilityLabel(inspectorAction).help(inspectorAction)
-            }
-            HStack(spacing: Labs.gridGap) {
-                projectMenu
-                workflowMenu
-                if let status {
-                    let counts = CanvasRunCounts(status: status, nodeIDs: Set(model.document.nodes.map(\.id)))
-                    LabsBadge(text: "运行中 \(counts.running)", tone: .accent)
-                    LabsBadge(text: "完成 \(counts.completed)", tone: .success)
-                    LabsBadge(text: "失败 \(counts.failed)", tone: .danger)
-                }
-                Spacer(minLength: 0)
-            }
-            .padding(.horizontal, Labs.pagePadding).padding(.vertical, Labs.radiusS)
-            .background(Labs.paper)
-            .overlay(alignment: .bottom) { Rectangle().fill(Labs.hairline).frame(height: Labs.hairlineWidth) }
+        // 顶栏一行（用户决定 2026-12-10）：项目、工作流切换器并入顶栏，去掉第二栏和运行计数；按钮文案两个字以控制宽度。
+        LabsToolbar(title: "专业工作台", subtitle: "\(model.document.nodes.count) 个节点 / \(model.document.edges.count) 条连线 · \(model.saveStatus.label)") {
+            projectMenu
+            workflowMenu
+            runButton
+            if !compact { history }
+            LabsButton(title: "更多", symbol: "chevron.down") { showMore.toggle() }
+                .popover(isPresented: $showMore, arrowEdge: .bottom) { more }
+            if !compact { publish }
+            LabsButton(title: "", symbol: "sidebar.right", kind: .icon, action: toggleInspector)
+                .accessibilityLabel(inspectorAction).help(inspectorAction)
         }
         .sheet(item: $publishing) { sheet in
             if let project = sheet.alphaProject {
@@ -63,25 +52,28 @@ struct CanvasToolbar: View {
 
     /// 一个项目可有多份工作流（用户决定 2026-12-09）：切换、新建空白工作流、改名。
     private var workflowMenu: some View {
-        Menu {
-            ForEach(model.workflowNames, id: \.self) { name in
-                Button { model.switchWorkflow(name) } label: {
-                    if model.workflowName == name { Label(name, systemImage: "checkmark") } else { Text(name) }
-                }
-            }
-            Divider()
-            Button { model.newWorkflow() } label: { Label("新建工作流", systemImage: "plus") }
-            Button {
-                renameText = model.workflowName
-                renaming = true
-            } label: { Label("重命名当前工作流…", systemImage: "pencil") }
-            .disabled(model.runs.isRunning)
-        } label: {
-            menuLabel("工作流：\(model.workflowName)", symbol: "point.3.connected.trianglepath.dotted")
+        CanvasSwitcherButton(title: model.workflowName, symbol: "point.3.connected.trianglepath.dotted",
+                             help: "工作流：\(model.workflowName)。切换或新建本项目的工作流；每份工作流有独立的画布、撤销历史和运行记录。") {
+            showWorkflows.toggle()
         }
-        .menuStyle(.borderlessButton).menuIndicator(.hidden)
-        .fixedSize()
-        .help("切换或新建本项目的工作流；每份工作流有独立的画布、撤销历史和运行记录。")
+        .popover(isPresented: $showWorkflows, arrowEdge: .bottom) {
+            CanvasSwitcherList(heading: "工作流") {
+                ForEach(model.workflowNames, id: \.self) { name in
+                    CanvasSwitcherRow(title: name, selected: model.workflowName == name) {
+                        showWorkflows = false; model.switchWorkflow(name)
+                    }
+                }
+                Divider()
+                LabsButton(title: "新建工作流", symbol: "plus", kind: .quiet) {
+                    showWorkflows = false; model.newWorkflow()
+                }
+                LabsButton(title: "重命名当前工作流…", symbol: "pencil", kind: .quiet) {
+                    showWorkflows = false
+                    renameText = model.workflowName
+                    renaming = true
+                }.disabled(model.runs.isRunning)
+            }
+        }
         .alert("重命名工作流", isPresented: $renaming) {
             TextField("工作流名称", text: $renameText)
             Button("取消", role: .cancel) {}
@@ -89,40 +81,25 @@ struct CanvasToolbar: View {
         }
     }
 
-    /// 项目、工作流切换器用 Labs 自己的样式（浅灰填充 + 小箭头），不用系统弹出按钮的蓝色箭头（用户反馈 2026-12-10）。
-    private func menuLabel(_ title: String, symbol: String) -> some View {
-        HStack(spacing: Labs.radiusS) {
-            Image(systemName: symbol).foregroundStyle(Labs.muted)
-            Text(title).foregroundStyle(Labs.ink).lineLimit(1)
-            Image(systemName: "chevron.down").font(Labs.micro).foregroundStyle(Labs.muted)
-        }
-        .font(Labs.caption)
-        .padding(.horizontal, Labs.radiusL)
-        .frame(height: Labs.controlHeight)
-        .background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusM))
-        .contentShape(RoundedRectangle(cornerRadius: Labs.radiusM))
-    }
-
     private var projectMenu: some View {
-        Menu {
-            Button { model.switchProject(nil) } label: {
-                if model.projectID == nil { Label("未归属项目", systemImage: "checkmark") }
-                else { Text("未归属项目") }
-            }
-            if !model.projects.isEmpty { Divider() }
-            ForEach(model.projects) { project in
-                let title = project.isSample ? project.name + "（示例）" : project.name
-                Button { model.switchProject(project.id) } label: {
-                    if model.projectID == project.id { Label(title, systemImage: "checkmark") }
-                    else { Text(title) }
+        CanvasSwitcherButton(title: model.projectLabel, symbol: "folder",
+                             help: "项目：\(model.projectLabel)。切换 Labs 项目；每个项目有独立的草稿和撤销历史。") {
+            showProjects.toggle()
+        }
+        .popover(isPresented: $showProjects, arrowEdge: .bottom) {
+            CanvasSwitcherList(heading: "项目") {
+                CanvasSwitcherRow(title: "未归属项目", selected: model.projectID == nil) {
+                    showProjects = false; model.switchProject(nil)
+                }
+                if !model.projects.isEmpty { Divider() }
+                ForEach(model.projects) { project in
+                    CanvasSwitcherRow(title: project.isSample ? project.name + "（示例）" : project.name,
+                                      selected: model.projectID == project.id) {
+                        showProjects = false; model.switchProject(project.id)
+                    }
                 }
             }
-        } label: {
-            menuLabel("项目：\(model.projectLabel)", symbol: "folder")
         }
-        .menuStyle(.borderlessButton).menuIndicator(.hidden)
-        .fixedSize()
-        .help("切换 Labs 项目；每个项目有独立的草稿和撤销历史。")
     }
 
     // 源 App.jsx 顶栏「模拟试跑」原生改为真实「运行整图」（用户决定 2026-12-09）；整图运行时改为「停止」。
@@ -131,7 +108,7 @@ struct CanvasToolbar: View {
             LabsButton(title: "停止", symbol: "stop") { model.runs.cancel() }
                 .help("取消本次整图运行；正在运行的节点结束后停止")
         } else {
-            LabsButton(title: "运行整图", symbol: "play") { model.runGraph() }
+            LabsButton(title: "运行", symbol: "play") { model.runGraph() }
                 .disabled(model.runs.isRunning || model.document.nodes.isEmpty)
                 .help("按连线顺序依次执行全部节点，会调用 Alpha 并消耗平台额度。")
         }
@@ -139,10 +116,10 @@ struct CanvasToolbar: View {
 
     private var inspectorAction: String { showInspector ? "收起节点属性" : "展开节点属性" }
     private var history: some View {
-        LabsButton(title: "运行历史", symbol: "clock") { showHistory = true }
+        LabsButton(title: "历史", symbol: "clock") { showHistory = true }.help("运行历史")
     }
     private var publish: some View {
-        LabsButton(title: "封装为应用", kind: .primary) { openPublish(export: false) }
+        LabsButton(title: "发布", kind: .primary) { openPublish(export: false) }.help("封装为应用并发布到应用库")
     }
 
     private func openPublish(export: Bool) {
@@ -164,7 +141,7 @@ struct CanvasToolbar: View {
                 LabsButton(title: "运行历史", symbol: "clock", kind: .quiet) {
                     showMore = false; showHistory = true
                 }
-                LabsButton(title: "封装为应用", kind: .quiet) { openPublish(export: false) }
+                LabsButton(title: "发布", kind: .quiet) { openPublish(export: false) }
                 Divider()
             }
             let selectionOnly = model.selection.count >= 2
@@ -221,5 +198,59 @@ struct CanvasRunCounts {
             case .idle, .queued, .skipped: break
             }
         }
+    }
+}
+
+/// 顶栏的项目、工作流切换器：与其它顶栏按钮同一描边样式，右侧带向下箭头，一看就是下拉（用户反馈 2026-12-10）。
+private struct CanvasSwitcherButton: View {
+    var title: String
+    var symbol: String
+    var help: String
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Labs.radiusS) {
+                Image(systemName: symbol).foregroundStyle(Labs.muted)
+                Text(title).lineLimit(1).truncationMode(.middle)
+                Image(systemName: "chevron.down").font(Labs.micro).foregroundStyle(Labs.muted)
+            }
+            .frame(maxWidth: Labs.canvasSwitcherMaxWidth)
+        }
+        .buttonStyle(LabsButtonStyle(kind: .secondary))
+        .fixedSize()
+        .help(help)
+        .accessibilityLabel(help)
+    }
+}
+
+private struct CanvasSwitcherList<Content: View>: View {
+    var heading: String
+    @ViewBuilder var content: Content
+    var body: some View {
+        VStack(alignment: .leading, spacing: Labs.radiusXS) {
+            Text(heading).font(Labs.groupLabel).foregroundStyle(Labs.muted).padding(.horizontal, Labs.radiusM)
+                .accessibilityAddTraits(.isHeader)
+            content
+        }
+        .padding(Labs.radiusL)
+        .frame(minWidth: Labs.searchWidth, alignment: .leading)
+    }
+}
+
+private struct CanvasSwitcherRow: View {
+    var title: String
+    var selected: Bool
+    var action: () -> Void
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: Labs.radiusS) {
+                Image(systemName: "checkmark").font(Labs.micro).opacity(selected ? 1 : 0)
+                Text(title).lineLimit(1)
+                Spacer(minLength: 0)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .buttonStyle(LabsButtonStyle(kind: .quiet, fullWidth: true))
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }
