@@ -24,7 +24,8 @@ public struct SeparationExecutor: GraphNodeExecutor {
         } else {
             throw RunnerError("请上传图片，或连接并运行上游图像节点。")
         }
-        let subjects = ExtraInputs(inputs).appending(to: params["subjects"]?.stringValue ?? Self.defaultForeground)
+        // 「要保留的主体」被线上工作流 28344 直接填进「提取 / 移除这些元素」的提示，附加文字不能并进来（2026-12-10 核对）。
+        let subjects = params["subjects"]?.stringValue ?? Self.defaultForeground
         // server/separation.js
         if subjects.utf16.count > 1000 { throw RunnerError("前景描述最多 1000 字。") }
         let credential = try ImageSupport.requireCredential(

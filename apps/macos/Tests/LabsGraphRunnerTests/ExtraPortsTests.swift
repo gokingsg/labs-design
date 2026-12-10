@@ -78,4 +78,12 @@ final class ExtraPortsTests: XCTestCase {
         XCTAssertEqual(recorder.inputs["extra1"]?.first?.value, "保留线条")
         XCTAssertEqual(outcome.outputs["v"]?.notes, "完成。\n附加端口的文字未使用：此节点不接收这类输入。")
     }
+
+    /// 线上分离工作流把主体描述直接当成要提取 / 移除的元素：附加文字不并入，只在说明里提示。
+    func testSeparationIgnoresExtraText() {
+        XCTAssertEqual(ExtraInputs.usage["image.separate"]?.text, false)
+        XCTAssertEqual(ExtraInputs.usage["image.separate"]?.images, false)
+        let extras = ExtraInputs(["extra1": [PortInput(value: "#124176 主色 45%", sourceNode: "p", sourcePort: "text", mock: false)]])
+        XCTAssertEqual(extras.ignoredNote(usesText: false, usesImages: false), "附加端口的文字未使用：此节点不接收这类输入。")
+    }
 }

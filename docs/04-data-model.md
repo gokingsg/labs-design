@@ -367,5 +367,5 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 
 - 端口名 `extra1`…`extra5`，类型 `PortType.extra`，只接 `text` / `brief` / `image`。不写进节点目录：按当前连线算出，显示数 = 已接最高序号 + 1，最多 5（`ExtraPorts`、`NodeRegistry.definition(for:edges:)`）。草稿只存连线的 `targetHandle`，无新增字段。
 - 适用节点：`M1`、`M2`、`M2.finish`、`image.separate`、`image.fusion`、`image.vectorize`、`design.rationale`、`design.presentation`、`design.slideStyle`、`design.slideStyleAuto`。输入节点、测试节点、色板与输出节点不加。
-- 运行（`ExtraInputs`）：文字按端口序号拼接，以「附加要求：」接在节点自己的提示后面（M1 的 brief、M2 的修改指令、融合要求、分离主体、设计说明补充背景、PPT 的 brief）；图片并入参考图（M1 参考图共用 6 张上限、PPT 样式 refs、整套演示 attachments）。节点用不上的内容写进结果说明，不静默丢弃。
+- 运行（`ExtraInputs`）：文字按端口序号拼接，以「附加要求：」接在节点自己的提示后面（M1 的 brief、M2 的修改指令、融合要求、设计说明补充背景、PPT 的 brief）；图片并入参考图（M1 参考图共用 6 张上限、PPT 样式 refs、整套演示 attachments）。节点用不上的内容写进结果说明，不静默丢弃。前景背景分离不并入附加文字：线上工作流把「要保留的主体」直接填进「提取 / 移除这些元素」的提示，混入要求会被当成元素。
 - 发布版暂不支持附加端口：编译时遇到接到 `extra*` 的连线报「发布版暂不支持附加端口」。

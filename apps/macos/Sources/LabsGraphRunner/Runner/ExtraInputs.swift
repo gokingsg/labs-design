@@ -31,7 +31,7 @@ public struct ExtraInputs: Equatable {
     /// 各节点用得上哪类附加内容：文字并入提示，图片并入参考图；工作流没有对应输入的写进说明。
     public static let usage: [String: (text: Bool, images: Bool)] = [
         "M1": (true, true), "M2": (true, false), "M2.finish": (true, false),
-        "image.separate": (true, false), "image.fusion": (true, false), "image.vectorize": (false, false),
+        "image.separate": (false, false), "image.fusion": (true, false), "image.vectorize": (false, false),
         "design.rationale": (true, false), "design.presentation": (true, true),
         "design.slideStyle": (true, true), "design.slideStyleAuto": (true, true),
     ]
