@@ -156,7 +156,12 @@ extension GraphCanvasView {
                         ctx.fill(CGRect(x: rect.minX, y: rect.minY, width: t.widgetLineWidth, height: rect.height))
                     }
                     let enabled = control == .fit || (control == .zoomIn ? viewport.zoom < Self.zoomRange.upperBound : viewport.zoom > Self.zoomRange.lowerBound)
-                    text.draw(in: ctx, x: rect.midX - text.width / 2, centerY: rect.midY, color: enabled ? t.ink : t.mutedInk)
+                    // 「+」「−」按字形实际轮廓居中（行高居中会偏，用户反馈 2026-12-10）；「适应」是文字，照常按行居中。
+                    if control == .fit {
+                        text.draw(in: ctx, x: rect.midX - text.width / 2, centerY: rect.midY, color: enabled ? t.ink : t.mutedInk)
+                    } else {
+                        text.drawCentered(in: ctx, at: CGPoint(x: rect.midX, y: rect.midY), color: enabled ? t.ink : t.mutedInk)
+                    }
                 }
             }
         }

@@ -128,17 +128,21 @@ final class CanvasSidebarMemory: ObservableObject {
     }
 }
 
+/// 面板浮在画布上方展开，不挤压画布（与 Weavy 一致，用户反馈 2026-12-10）：图标栏固定占宽，画布在它右边。
 @MainActor
-struct CanvasSidebar: View {
+struct CanvasSidebar<Canvas: View>: View {
     var addNode: (String) -> Void
     var addTemplate: (GraphTemplate) -> Void
+    let canvas: Canvas
     @ObservedObject var memory: CanvasSidebarMemory
     @State private var open: CanvasSidebarCategory?
     @State private var query: String
 
     /// 默认只留图标栏；带初始搜索词时直接打开「搜索」。
     init(initialQuery: String = "", memory: CanvasSidebarMemory? = nil,
-         addNode: @escaping (String) -> Void, addTemplate: @escaping (GraphTemplate) -> Void) {
+         addNode: @escaping (String) -> Void, addTemplate: @escaping (GraphTemplate) -> Void,
+         @ViewBuilder canvas: () -> Canvas) {
+        self.canvas = canvas()
         self.addNode = addNode
         self.addTemplate = addTemplate
         self.memory = memory ?? .shared
@@ -149,10 +153,16 @@ struct CanvasSidebar: View {
     var body: some View {
         HStack(spacing: 0) {
             rail
-            if let open {
-                Rectangle().fill(Labs.hairline).frame(width: Labs.hairlineWidth)
-                panel(open).frame(width: Labs.canvasPanelWidth)
-            }
+            Rectangle().fill(Labs.hairline).frame(width: Labs.hairlineWidth)
+            canvas
+                .overlay(alignment: .topLeading) {
+                    if let open {
+                        panel(open)
+                            .frame(width: Labs.canvasPanelWidth)
+                            .overlay(alignment: .trailing) { Rectangle().fill(Labs.hairline).frame(width: Labs.hairlineWidth) }
+                            .onExitCommand { self.open = nil }
+                    }
+                }
         }
     }
 

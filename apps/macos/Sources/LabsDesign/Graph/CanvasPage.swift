@@ -40,12 +40,12 @@ struct CanvasPage: View {
                 CanvasReplayBanner(model: model)
             } content: {
                 HStack(spacing: 0) {
-                    CanvasSidebar(initialQuery: search, addNode: { model.addAtCenter($0) }, addTemplate: { model.insertTemplate($0) })
-                    separator
-                    CanvasSurface(model: model, status: status ?? [:], onInspectNode: { inspectorOverride = true })
-                        .id("\(model.projectID ?? "")|\(model.workflowName)")
-                        .onDrop(of: [CanvasNodeDrag.type], delegate: CanvasNodeDrop(model: model))
-                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    CanvasSidebar(initialQuery: search, addNode: { model.addAtCenter($0) }, addTemplate: { model.insertTemplate($0) }) {
+                        CanvasSurface(model: model, status: status ?? [:], onInspectNode: { inspectorOverride = true })
+                            .id("\(model.projectID ?? "")|\(model.workflowName)")
+                            .onDrop(of: [CanvasNodeDrag.type], delegate: CanvasNodeDrop(model: model))
+                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    }
                     if showInspector && !compact { separator; inspector }
                 }
                 .overlay(alignment: .trailing) {
