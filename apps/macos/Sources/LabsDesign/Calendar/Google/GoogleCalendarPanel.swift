@@ -76,6 +76,9 @@ struct GoogleCalendarControls: View {
                 Text("Labs 工作日历将以你的 Google 授权只读读取日程。")
                     .font(Labs.body).foregroundStyle(Labs.ink)
                     .fixedSize(horizontal: false, vertical: true)
+                LabsButton(title: "以后自动允许（可在 Alpha 网站撤销）", symbol: sync.rememberConsent ? "checkmark.square" : "square",
+                           kind: .quiet) { sync.rememberConsent.toggle() }
+                    .accessibilityValue(sync.rememberConsent ? "已勾选" : "未勾选")
                 HStack {
                     LabsButton(title: "允许", kind: .primary) { sync.allowConsent() }
                     LabsButton(title: "取消") { sync.cancelConsent() }

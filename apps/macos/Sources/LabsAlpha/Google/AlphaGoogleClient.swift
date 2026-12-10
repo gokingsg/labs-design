@@ -74,14 +74,18 @@ public struct AlphaGoogleClient: Sendable {
         try check(status)
         struct Reply: Decodable { let calendars: [AlphaGoogleCalendar] }
         var ids = Set<String>()
-        return try decode(Reply.self, data).calendars.filter { !$0.id.isEmpty && ids.insert($0.id).inserted }
+        let unique = try decode(Reply.self, data).calendars.filter { !$0.id.isEmpty && ids.insert($0.id).inserted }
+        // 主日历在前，其次可读日程的日历，最后仅忙闲；同组保持 Alpha 返回的顺序。
+        func rank(_ calendar: AlphaGoogleCalendar) -> Int { calendar.primary ? 0 : (calendar.canReadEvents ? 1 : 2) }
+        return unique.enumerated().sorted { (rank($0.element), $0.offset) < (rank($1.element), $1.offset) }.map(\.element)
     }
 
-    /// 仅由用户明确确认后调用。
-    public func approveConsent(_ id: Int, account: AlphaSession.Snapshot) async throws {
+    /// 仅由用户明确确认后调用。Alpha 的同意按次放行正在等待的那次运行；`remember` 对应 Alpha 网站同意框里
+    /// 默认勾选的「以后自动允许」（`autoApprove`）。不记住时，此后每次运行都会再次要求同意。
+    public func approveConsent(_ id: Int, remember: Bool, account: AlphaSession.Snapshot) async throws {
         guard id > 0 else { throw AlphaGoogleError.invalidResponse }
-        struct Approval: Encodable { let action = "approve"; let consentID: Int }
-        let body = try JSONEncoder().encode(Approval(consentID: id))
+        struct Approval: Encodable { let action = "approve"; let consentID: Int; let autoApprove: Bool }
+        let body = try JSONEncoder().encode(Approval(consentID: id, autoApprove: remember))
         let (_, status) = try await request("/webapi/auth/consent", account: account, body: body)
         try check(status)
     }
@@ -110,6 +114,7 @@ public struct AlphaGoogleClient: Sendable {
                 guard frame.name == "workflow.completed" || frame.name.hasPrefix("auth.") else { continue }
                 try validate(account)
                 switch frame.name {
+                case "auth.consent": continue // 已按用户先前的「以后自动允许」放行，运行继续。
                 case "auth.init": throw AlphaGoogleError.authorizationRequired
                 case "auth.consent.required":
                     guard let raw = frame.data["consent_id"]?.doubleValue, let id = Int(exactly: raw), id > 0 else {

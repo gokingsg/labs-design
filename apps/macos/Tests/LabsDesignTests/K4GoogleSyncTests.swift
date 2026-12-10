@@ -34,6 +34,7 @@ final class K4GoogleSyncTests: XCTestCase {
         sync.allowConsent(); await sync.waitForOperation()
         XCTAssertEqual(sync.status, .synced("12:30"))
         XCTAssertEqual(fixture.server.postedConsents, [42])
+        XCTAssertEqual(fixture.server.postedAutoApprove, [true], "默认按 Alpha 网站的「以后自动允许」提交")
         XCTAssertEqual(fixture.server.runCount, 2)
         XCTAssertEqual(CalendarServices.externalEvents().map(\.id), ["owner@example.test/review"])
         page.reloadExternalEvents(); await page.waitForLayout()
@@ -243,4 +244,32 @@ private final class K4Clock: @unchecked Sendable {
     init(_ value: Date) { self.value = value }
     var date: Date { lock.withLock { value } }
     func advance(_ seconds: TimeInterval) { lock.withLock { value.addTimeInterval(seconds) } }
+}
+
+@MainActor
+extension K4GoogleSyncTests {
+
+    /// 生产实测（2026-12-10）：同意只放行等待中的那次运行；不带 autoApprove 时，下一次运行仍会要求同意。
+    func testConsentNotRememberedAsksAgainAndRememberedRunsContinueThroughNotice() async throws {
+        let fixture = try make()
+        let sync = fixture.sync
+        fixture.server.nextRun = .consent
+        sync.syncNow(); await sync.waitForOperation()
+        XCTAssertEqual(sync.status, .consentRequired)
+
+        sync.rememberConsent = false
+        sync.allowConsent(); await sync.waitForOperation()
+        XCTAssertEqual(fixture.server.postedAutoApprove, [false])
+        XCTAssertEqual(sync.status, .consentRequired, "不记住时重跑会再次要求同意")
+
+        sync.rememberConsent = true
+        sync.allowConsent(); await sync.waitForOperation()
+        XCTAssertEqual(fixture.server.postedAutoApprove, [false, true])
+        XCTAssertEqual(sync.status, .synced("12:30"), "auth.consent 通知不能中断运行")
+
+        sync.syncNow(); await sync.waitForOperation()
+        XCTAssertEqual(sync.status, .synced("12:30"))
+        XCTAssertEqual(fixture.server.postedConsents.count, 2, "记住后不再提交同意")
+        XCTAssertEqual(sync.calendars.map(\.id), ["owner@example.test", "shared", "busy"])
+    }
 }

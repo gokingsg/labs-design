@@ -59,6 +59,8 @@ final class GoogleCalendarSync: ObservableObject {
     private let pollTimeout: Duration
     private var observedRevision: Int?
     private var consentID: Int?
+    /// 同意时是否「以后自动允许」。默认开启，与 Alpha 网站同意框一致；由用户在面板里改。
+    @Published var rememberConsent = true
     private var suppressAutomatic = false
     private var lastAttempt: Date?
     private var snapshot = GoogleCalendarCache.Snapshot()
@@ -140,7 +142,7 @@ final class GoogleCalendarSync: ObservableObject {
               client.accountSession.current.revision == observedRevision else { return }
         consentID = nil
         start(.syncing) { account in
-            try await self.client.approveConsent(id, account: account)
+            try await self.client.approveConsent(id, remember: self.rememberConsent, account: account)
             try await self.runSync(account: account)
         }
     }

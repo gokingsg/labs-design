@@ -60,8 +60,9 @@ public struct AlphaStreamEvent: Equatable, Sendable {
                                   elapsedMs: (data["elapsed_time_ms"] ?? data["duration_ms"])?.doubleValue.map(Int.init),
                                   requestId: requestId ?? data["request_id"]?.stringValue, mock: mock)
         }
+        // `auth.consent` 只是「已按用户先前选择自动放行」的通知，运行会继续，不是终止帧（Alpha 前端 handleAuthConsent 只弹提示）。
         let aborted = ["workflow.aborted", "workflow.failed", "workflow.error", "workflow.cancelled"]
-        if name == "node.aborted" || name == "workflow.completed" || aborted.contains(name) || name.hasPrefix("auth.") || name == "input.required" {
+        if name == "node.aborted" || name == "workflow.completed" || aborted.contains(name) || (name.hasPrefix("auth.") && name != "auth.consent") || name == "input.required" {
             let message = data["error"]?["message"]?.stringValue ?? data["message"]?.stringValue ?? name
             return AlphaRunResult(status: .aborted, requestId: requestId ?? data["request_id"]?.stringValue, errorMessage: message, mock: mock)
         }

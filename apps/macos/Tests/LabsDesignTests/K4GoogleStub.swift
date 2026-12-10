@@ -4,7 +4,7 @@ import LabsAlpha
 /// K4 应用级回放：所有网络都由 URLProtocol 拦截，使用真实的账号路径与 SSE 解析器。
 final class K4GoogleStub: URLProtocol, @unchecked Sendable {
     final class Server: @unchecked Sendable {
-        enum Run { case consent, authInit, completed }
+        enum Run { case consent, authInit, completed, autoConsented }
         enum Connection { case disconnected, partial, connected, expired }
 
         private let lock = NSLock()
@@ -12,6 +12,7 @@ final class K4GoogleStub: URLProtocol, @unchecked Sendable {
         private var state: Connection = .connected
         private var runs = 0
         private var approvals: [Int] = []
+        private var remembered: [Bool] = []
         private var inputs: [String] = []
         var nextRun: Run {
             get { lock.withLock { run } }
@@ -23,6 +24,7 @@ final class K4GoogleStub: URLProtocol, @unchecked Sendable {
         }
         var runCount: Int { lock.withLock { runs } }
         var postedConsents: [Int] { lock.withLock { approvals } }
+        var postedAutoApprove: [Bool] { lock.withLock { remembered } }
         var calendarInputs: [String] { lock.withLock { inputs } }
 
         func respond(_ request: URLRequest) -> (status: Int, body: String, sse: Bool) {
@@ -47,7 +49,10 @@ final class K4GoogleStub: URLProtocol, @unchecked Sendable {
                         return (400, "{}", false)
                     }
                     approvals.append(id)
-                    run = .completed
+                    // 与生产一致：同意只放行正在等待的那次运行；只有 autoApprove 才让此后的运行不再询问。
+                    let auto = json["autoApprove"] as? Bool ?? false
+                    remembered.append(auto)
+                    run = auto ? .autoConsented : .consent
                     return (200, "{}", false)
                 case "/webapi/app/workflows/31291": return (200, #"{"versions":[{"id":1,"version":"1.0"}]}"#, false)
                 case "/webapi/app/workflows/31291/run/1.0":
@@ -60,10 +65,11 @@ final class K4GoogleStub: URLProtocol, @unchecked Sendable {
                         return (200, stray + "event: auth.consent.required\ndata: {\"data\":{\"consent_id\":42}}\n\n"
                             + "event: workflow.progress\ndata: {}\n\n", true)
                     case .authInit: return (200, stray + "event: auth.init\ndata: {}\n\n", true)
-                    case .completed:
+                    case .completed, .autoConsented:
+                        let notice = run == .autoConsented ? "event: auth.consent\ndata: {\"data\":{\"consent_id\":42}}\n\n" : ""
                         let event = Self.event(id: "review", summary: "品牌设计周会", response: "accepted")
                         let declined = Self.event(id: "declined", summary: "不展示的会议", response: "declined")
-                        return (200, stray + "event: workflow.completed\ndata: "
+                        return (200, stray + notice + "event: workflow.completed\ndata: "
                             + #"{"data":{"outputs":{"events":[\#(event),\#(declined)],"error":"","count":2}}}"# + "\n\n", true)
                     }
                 default: return (404, "{}", false)
