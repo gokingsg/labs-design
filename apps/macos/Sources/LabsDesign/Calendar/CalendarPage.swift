@@ -14,7 +14,7 @@ private struct LiveCalendarPage: View {
         let owner = CalendarServices.owner
         let repository = CalendarServices.repository
         CalendarPageContent(calendar: CalendarPageModel(repository: repository, owner: owner,
-            externalEvents: { CalendarServices.externalEvents() }), present: CalendarServices.presentWeeklyMeeting)
+            externalEvents: { CalendarServices.externalEvents() }), present: CalendarServices.presentWeeklyMeeting, google: .shared)
             .id(Identity(owner: owner, repository: repository.map(ObjectIdentifier.init)))
     }
 
@@ -29,16 +29,19 @@ struct CalendarPageContent: View {
     @EnvironmentObject private var app: AppModel
     @StateObject private var calendar: CalendarPageModel
     private let present: (([CalendarItem], CalendarDay) -> Void)?
+    private let google: GoogleCalendarSync?
 
     init(calendar: @autoclosure @escaping () -> CalendarPageModel,
-         present: (([CalendarItem], CalendarDay) -> Void)? = nil) {
+         present: (([CalendarItem], CalendarDay) -> Void)? = nil, google: GoogleCalendarSync? = nil) {
         _calendar = StateObject(wrappedValue: calendar())
         self.present = present
+        self.google = google
     }
 
     var body: some View {
         PageContainer {
             LabsToolbar(title: "工作日历", subtitle: "本机排期 · \(calendar.owner)") {
+                if let google { GoogleCalendarToolbar(sync: google, refresh: calendar.reloadExternalEvents) }
                 LabsButton(title: "周会演示", symbol: "play.rectangle") {
                     present?(calendar.items, calendar.cursor.weekStart)
                 }

@@ -11,6 +11,7 @@ struct AlphaSettingsView: View {
         ScrollView {
             VStack(alignment: .leading, spacing: Labs.gridGap) {
                 AlphaLoginStateView(center: center)
+                GoogleCalendarSection()
                 Divider().overlay(Labs.hairline)
                 AlphaImportSection(center: center)
                 Divider().overlay(Labs.hairline)
