@@ -71,7 +71,10 @@ struct CalendarPageContent: View {
                     save: { try await calendar.save($0, notify: app.show) },
                     delete: { try await calendar.delete($0, notify: app.show) },
                     close: { calendar.dialog = nil })
-            case .details(let entry): CalendarDetails(entry: entry) { calendar.dialog = nil }
+            case .details(let entry):
+                let editable: CalendarItem? = if case .item(let item) = entry, calendar.canEdit(item) { item } else { nil }
+                CalendarDetails(entry: entry, close: { calendar.dialog = nil },
+                    edit: editable.map { item in { calendar.edit(item) } })
             }
         }
     }

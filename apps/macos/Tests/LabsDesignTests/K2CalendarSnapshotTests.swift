@@ -65,7 +65,7 @@ final class K2CalendarSnapshotTests: XCTestCase {
             CalendarEditor(item: records[1], people: model.members, save: { _ in }, delete: { _ in }, close: {})
         })
         try await render("05-排期详情", modal(above: page()) {
-            CalendarDetails(entry: .item(records[9]), close: {})
+            CalendarDetails(entry: .item(records[9]), close: {}, edit: {})
         })
         try await render("06-Google日程详情", modal(above: page()) {
             CalendarDetails(entry: .external(external), close: {})

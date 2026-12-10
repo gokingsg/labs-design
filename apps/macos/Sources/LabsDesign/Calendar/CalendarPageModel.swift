@@ -204,10 +204,17 @@ final class CalendarPageModel: ObservableObject {
 
     func canEdit(_ item: CalendarItem) -> Bool { hasRepository && isMine && item.owner == owner }
 
+    /// 点时间条先看预览；本人的排期在预览里点「编辑」再进编辑页。
     func open(_ entry: CalendarEntry) {
-        guard dialog == nil else { return }
-        if case .item(let item) = entry, canEdit(item) { dialog = .editor(item) }
-        else if entry.id != .draft { dialog = .details(entry) }
+        guard dialog == nil, entry.id != .draft else { return }
+        dialog = .details(entry)
+    }
+
+    /// 从预览进入编辑；取仓库里的最新版本，避免拿旧快照保存触发冲突。
+    func edit(_ item: CalendarItem) {
+        let latest = items.first { $0.id == item.id } ?? item
+        guard canEdit(latest) else { return }
+        dialog = .editor(latest)
     }
 
     func newItem(_ range: CalendarDayRange, fromToolbar: Bool = false) {

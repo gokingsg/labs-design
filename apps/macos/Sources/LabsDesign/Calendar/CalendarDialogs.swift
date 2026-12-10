@@ -252,10 +252,11 @@ private struct CalendarDateEntry: View {
 struct CalendarDetails: View {
     let entry: CalendarEntry
     let close: () -> Void
+    var edit: (() -> Void)? = nil
 
     var body: some View {
         VStack(spacing: 0) {
-            LabsToolbar(title: "排期详情", subtitle: "只读") { EmptyView() }
+            LabsToolbar(title: "排期详情", subtitle: edit == nil ? "只读" : nil) { EmptyView() }
             ScrollView {
                 LabsPanel {
                     switch entry {
@@ -268,7 +269,8 @@ struct CalendarDetails: View {
             Divider().overlay(Labs.hairline)
             HStack(spacing: 8) {
                 Spacer()
-                LabsButton(title: "关闭详情", action: close).keyboardShortcut(.cancelAction)
+                LabsButton(title: "关闭", action: close).keyboardShortcut(.cancelAction)
+                if let edit { LabsButton(title: "编辑", symbol: "pencil", action: edit) }
                 switch entry {
                 case .item(let item):
                     if CalendarVisuals.url(item.url) != nil { open("打开原稿", link: item.url, primary: true) }
@@ -289,6 +291,7 @@ struct CalendarDetails: View {
             HStack(spacing: 6) { LabsBadge(text: item.type.label); LabsBadge(text: item.priority.label, tone: .accent) }
             line("日期", CalendarVisuals.span(item.start, item.end))
             line("时间", item.type == .meeting ? "\(item.fromTime)–\(item.toTime)" : "全天")
+            if let url = CalendarVisuals.url(item.url) { linkLine("原稿链接", url) }
             line("主责", item.owner)
             line("参与成员", item.participants.isEmpty ? "无" : item.participants.joined(separator: "、"))
             line("项目介绍", item.description.isEmpty ? "暂无介绍" : item.description)
@@ -322,6 +325,16 @@ struct CalendarDetails: View {
             Text(label).font(Labs.caption).foregroundStyle(Labs.muted).frame(width: 72, alignment: .leading)
             Text(value).font(Labs.body).foregroundStyle(Labs.ink).textSelection(.enabled)
         }.accessibilityElement(children: .combine)
+    }
+
+    private func linkLine(_ label: String, _ url: URL) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 12) {
+            Text(label).font(Labs.caption).foregroundStyle(Labs.muted).frame(width: 72, alignment: .leading)
+            Link(destination: url) {
+                Text(url.absoluteString).font(Labs.body).foregroundStyle(Labs.link)
+                    .lineLimit(1).truncationMode(.middle)
+            }.help(url.absoluteString)
+        }
     }
 
     private func open(_ title: String, link: String, primary: Bool = false) -> some View {

@@ -21,6 +21,15 @@ final class K2CalendarPageTests: XCTestCase {
         XCTAssertEqual(model.rows.map(\.id), [today.weekStart])
         XCTAssertEqual(model.rows[0].layout.segments.count, 2)
         XCTAssertTrue(model.canEdit(own)); XCTAssertFalse(model.canEdit(shared))
+        model.open(.item(own))
+        if case .details(.item(let value)) = model.dialog { XCTAssertEqual(value.id, own.id) }
+        else { XCTFail("点时间条先显示预览") }
+        model.dialog = nil
+        model.edit(own)
+        if case .editor(let value) = model.dialog { XCTAssertEqual(value.id, own.id) } else { XCTFail("预览里可进编辑") }
+        model.dialog = nil
+        model.edit(shared)
+        XCTAssertNil(model.dialog, "他人主责的排期不能编辑")
         model.open(.item(shared))
         if case .details(.item(let value)) = model.dialog { XCTAssertEqual(value.id, shared.id) }
         else { XCTFail("参与者只能看详情") }
