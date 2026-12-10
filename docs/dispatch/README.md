@@ -170,3 +170,19 @@ K0 契约由集成负责人完成：`LabsCalendarCore` target（`Contracts.swift
 | K3 周会全屏演示 | gpt-6.2-sol | `LabsDesign/Calendar/Presentation/**` | 并行 |
 
 合并后集成负责人接线：`CalendarServices.repository` = `FileCalendarRepository(root: CanvasDataDirectory.live)` 并首次导入旧排期；`presentWeeklyMeeting` = `WeeklyMeetingPresenter.present`。
+
+## 第 6 批审查记录（2026-12-10 下午）
+
+**K3（`gpt-6.2-sol`，14:50–14:56，一次通过）**：排序（主排优先、日期、order、标题，跨周只出现一次）、`WeeklyMeetingView`（投屏字号、打开原稿、← / → 切周、Esc 退出）、`WeeklyMeetingPresenter`（单窗口复用、全屏进入/退出状态机、退出动画后再关窗并把焦点还给原窗口）；6 项测试、2 张快照。合入 `7696a87`。
+
+**K1（`gpt-6.2-sol`，14:50–14:58，一次通过）**：`FileCalendarRepository`（`openat` + `O_NOFOLLOW` + `renameat` 原子替换、`.lock` 上 `flock`、损坏文件只读保护、毫秒时间戳单调递增保证冲突检测）、目录监视（只在 `events.json` inode/大小/时间变化时回调，100 ms 合并）、旧网页版排期幂等导入；10 项测试，2000 条单次保存约 25 ms。合入 `122be34`。
+
+**K2（`gpt-6.2-sol`，14:50–15:03，一次通过）**：布局引擎（周一开周网格、按 order 贪心泳道、跨周截断、临时值布局、溢出计数、拖拽换算）、页面（周/月、成员、空态、后台 actor 读写、observe 刷新）、四种拖拽、行展开、编辑 sheet 与只读详情、Google 只读条；8 + 7 项测试、6 张快照。合入 `96ca3ff`。集成修正：单日会议条放不下时原退回两行竖排、压住下一泳道，改为单行截断（`c864570`）。
+
+**集成接线（`c864570`）**：`CalendarServices.bootstrap()` 在 `applicationWillFinishLaunching` 调用：文件存储、后台旧排期导入、周会演示、Google 工作流 31291。
+
+**Google 工作流发布**：测试版 31290（个人空间）复制为项目 4076 的 31291「工作日历 · Google 日程读取」，试跑本周 7 条，发布 1.0（版本 id 68510），Web 应用开启、仅限项目成员（与 M1 一致）。账号路径实测：运行到 Google 授权节点推 `auth.consent.required` 后保持连接等待同意；集成负责人代为提交同意被安全策略拦下（同意须由用户本人操作），完整链路留到 K4 实机验收由用户在 app 内点「允许」。
+
+**K4（`gpt-6.2-sol`）**：基于 `9550b92` 派发。
+
+合入 K1–K3 与接线后全量：475 项通过、0 失败，依赖方向检查通过（2 条既有 SwiftUI 运行时提示与日历无关）。
