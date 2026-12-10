@@ -30,5 +30,8 @@ if grep -rnE '^import WebKit' Sources/LabsGraphRunner --exclude-dir=WebRender; t
 # LabsProjectStore（docs/20）只用 Foundation：不得引用界面、画布、执行与网络。
 if grep -rnE '^import (AppKit|SwiftUI|LabsGraphCanvas|LabsGraphRunner|LabsAlpha|WebKit)' Sources/LabsProjectStore; then fail=1; fi
 if grep -rnE 'URLSession' Sources/LabsProjectStore; then fail=1; fi
+# LabsCalendarCore（docs/21）只用 Foundation：不得引用界面、其它 Labs 模块与网络。
+if grep -rnE '^import (AppKit|SwiftUI|WebKit|Labs[A-Za-z]+)' Sources/LabsCalendarCore; then fail=1; fi
+if grep -rnE 'URLSession' Sources/LabsCalendarCore; then fail=1; fi
 (( fail == 0 )) || { echo '依赖方向违规（见上）' >&2; exit 1; }
 echo '全部通过'

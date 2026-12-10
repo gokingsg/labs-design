@@ -369,3 +369,14 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 - 适用节点：`M1`、`M2`、`M2.finish`、`image.separate`、`image.fusion`、`image.vectorize`、`design.rationale`、`design.presentation`、`design.slideStyle`、`design.slideStyleAuto`。输入节点、测试节点、色板与输出节点不加。
 - 运行（`ExtraInputs`）：文字按端口序号拼接，以「附加要求：」接在节点自己的提示后面（M1 的 brief、M2 的修改指令、融合要求、设计说明补充背景、PPT 的 brief）；图片并入参考图（M1 参考图共用 6 张上限、PPT 样式 refs、整套演示 attachments）。节点用不上的内容写进结果说明，不静默丢弃。前景背景分离不并入附加文字：线上工作流把「要保留的主体」直接填进「提取 / 移除这些元素」的提示，混入要求会被当成元素。
 - 发布版暂不支持附加端口：编译时遇到接到 `extra*` 的连线报「发布版暂不支持附加端口」。
+
+## 13. 原生工作日历（K0，2026-12-10，docs/21）
+
+契约：`apps/macos/Sources/LabsCalendarCore/Contracts.swift`（只用 Foundation）。
+
+| 文件 | 内容 | 说明 |
+|---|---|---|
+| `<数据目录>/calendar/events.json` | `{version:1, events: CalendarItem[], importedLegacy?: string[]}` | 原生排期的权威存储。`CalendarItem` 键名与网页版一致（见 §8 与 `apps/renderer/src/types.ts`），原生新增可选 `order`（泳道排序权重，小者在上）。原子写入；更新须带原 `updatedAt`，不一致即冲突；只有 `owner` 能改和删。`importedLegacy` 记录已导入过的旧文件路径，保证只导入一次。 |
+| `<数据目录>/calendar/google-cache.json` | `{version:1, syncedAt, calendars:[{id,summary,primary,selected}], events: ExternalCalendarEvent[]}` | K4：Google 日程只读缓存。不进 `events.json`、不进团队共享。不存任何令牌。 |
+
+`<数据目录>` 为 `~/Library/Application Support/Labs Design`（与 `CanvasDataDirectory.live` 相同）。旧网页版 `workspace.json` 的 `events` 只读导入，原文件不改。

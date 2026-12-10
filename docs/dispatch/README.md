@@ -158,3 +158,15 @@ A0 契约由集成负责人完成（`426bd38`：`LabsProjectStore` target、数�
 **PC15（`gpt-6.2-sol`，一次通过）**：连线吸附（20 点）与松在节点上自动接口；拖到边缘自动平移；选中节点置顶（绘制、节点体层级、遮挡与命中一致，不改文档）；节点内滚轮归属（实测短内容吞滚轮，经窗口内事件监听转交画布）；方向键微移（合并撤销）。快进合入 `07bd835`。
 
 合入后全量 410 项通过、0 警告；PC02 绘制预算单独复跑通过：系统负载约 70 时平均 15.8 ms（门限 16.7 ms）；负载高时偶发超时，属测试环境波动，后续若要加绘制功能需留意余量。
+
+## 第 6 批：工作日历（2026-12-10，docs/21）
+
+K0 契约由集成负责人完成：`LabsCalendarCore` target（`Contracts.swift`）、`LabsDesign/Calendar/CalendarServices.swift`、docs/04 §13、依赖方向检查。Google 接口已实测（docs/21 §2）：Alpha 会话有效、接口在，但账号尚未连接 Google，日程读取待用户授权后验证，K4 随后派。
+
+| 任务 | 模型 | 写作用域要点 | 顺序 |
+|---|---|---|---|
+| K1 文件存储与旧数据导入 | gpt-6.2-sol | `LabsCalendarCore/Store/**` | 并行 |
+| K2 周历与月历页面 | gpt-6.2-sol | `LabsCalendarCore/Layout/**`、`LabsDesign/Calendar/`（除 `Presentation/`、`CalendarServices.swift`）、`Pages.swift` 删旧页 | 并行 |
+| K3 周会全屏演示 | gpt-6.2-sol | `LabsDesign/Calendar/Presentation/**` | 并行 |
+
+合并后集成负责人接线：`CalendarServices.repository` = `FileCalendarRepository(root: CanvasDataDirectory.live)` 并首次导入旧排期；`presentWeeklyMeeting` = `WeeklyMeetingPresenter.present`。
