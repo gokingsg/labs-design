@@ -38,6 +38,8 @@ Labs 登录拿到的是 `ai.insea.io` 的 `session` cookie（SeaAuth），里面
 - **令牌注意**：试跑的 SSE 里，授权节点的 `node.completed` 带出了 Google 访问令牌。现有账号运行路径（`/webapi/app/workflows/<id>/run/<version>?webapp=true&sse=true`）同样推送 `node.completed`（`PresentationStream` 依赖它），因此 K4 客户端必须：只读取 `workflow.completed` 与 `auth.*`，丢弃其它帧；不打印、不落盘原始 SSE；不写入画布运行记录。
 - 应用内目前没有处理 `auth.consent.required` 的代码，K4 需要补：向用户说明后由用户确认，再 `POST /webapi/auth/consent`。
 - 正式使用前须把工作流发布到 Labs 用户都能运行的团队项目（发布前另行征得负责人同意）。
+- **规格修正（2026-12-10 实机）**：Alpha 的同意按次放行——`auth.consent.required` 后服务端保持连接、最多等 `timeout`（300 s）；`POST /webapi/auth/consent` 只放行正在等待的那次运行。要让以后的运行不再询问，须带 `autoApprove: true`（Alpha 网站同意框默认勾选的「以后自动允许」）；此后运行推 `auth.consent` 通知并继续，不是终止帧。客户端已按此修正（`e3d4eaf`）：面板提供「以后自动允许」勾选（默认开），`auth.consent` 不再中断运行。
+- 生产工作流：项目 4076 的 31291「工作日历 · Google 日程读取」，已发布 1.0，Web 应用仅限项目成员。
 
 ## 3. 契约（K0，集成负责人，已完成）
 
