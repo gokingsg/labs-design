@@ -26,15 +26,15 @@ struct CanvasToolbar: View {
     }
 
     var body: some View {
-        // 顶栏一行（用户决定 2026-12-10）：项目、工作流切换器并入顶栏，去掉第二栏和运行计数；按钮文案两个字以控制宽度。
-        LabsToolbar(title: "专业工作台", subtitle: "\(model.document.nodes.count) 个节点 / \(model.document.edges.count) 条连线 · \(model.saveStatus.label)") {
+        // 顶栏一行（用户决定 2026-12-10）：按钮一律两个字；当前项目与工作流名写在副标题里。
+        // 「运行」占主按钮位，「发布」用得少，收进「更多」。
+        LabsToolbar(title: "专业工作台", subtitle: "\(model.projectLabel) / \(model.workflowName) · \(model.document.nodes.count) 个节点 / \(model.document.edges.count) 条连线 · \(model.saveStatus.label)") {
             projectMenu
             workflowMenu
-            runButton
             if !compact { history }
             LabsButton(title: "更多", symbol: "chevron.down") { showMore.toggle() }
                 .popover(isPresented: $showMore, arrowEdge: .bottom) { more }
-            if !compact { publish }
+            runButton
             LabsButton(title: "", symbol: "sidebar.right", kind: .icon, action: toggleInspector)
                 .accessibilityLabel(inspectorAction).help(inspectorAction)
         }
@@ -52,7 +52,7 @@ struct CanvasToolbar: View {
 
     /// 一个项目可有多份工作流（用户决定 2026-12-09）：切换、新建空白工作流、改名。
     private var workflowMenu: some View {
-        CanvasSwitcherButton(title: model.workflowName, symbol: "point.3.connected.trianglepath.dotted",
+        CanvasSwitcherButton(title: "编辑", symbol: "square.and.pencil",
                              help: "工作流：\(model.workflowName)。切换或新建本项目的工作流；每份工作流有独立的画布、撤销历史和运行记录。") {
             showWorkflows.toggle()
         }
@@ -82,7 +82,7 @@ struct CanvasToolbar: View {
     }
 
     private var projectMenu: some View {
-        CanvasSwitcherButton(title: model.projectLabel, symbol: "folder",
+        CanvasSwitcherButton(title: "项目", symbol: "folder",
                              help: "项目：\(model.projectLabel)。切换 Labs 项目；每个项目有独立的草稿和撤销历史。") {
             showProjects.toggle()
         }
@@ -105,10 +105,10 @@ struct CanvasToolbar: View {
     // 源 App.jsx 顶栏「模拟试跑」原生改为真实「运行整图」（用户决定 2026-12-09）；整图运行时改为「停止」。
     @ViewBuilder private var runButton: some View {
         if model.runs.activity == .live {
-            LabsButton(title: "停止", symbol: "stop") { model.runs.cancel() }
+            LabsButton(title: "停止", symbol: "stop", kind: .primary) { model.runs.cancel() }
                 .help("取消本次整图运行；正在运行的节点结束后停止")
         } else {
-            LabsButton(title: "运行", symbol: "play") { model.runGraph() }
+            LabsButton(title: "运行", symbol: "play", kind: .primary) { model.runGraph() }
                 .disabled(model.runs.isRunning || model.document.nodes.isEmpty)
                 .help("按连线顺序依次执行全部节点，会调用 Alpha 并消耗平台额度。")
         }
@@ -117,9 +117,6 @@ struct CanvasToolbar: View {
     private var inspectorAction: String { showInspector ? "收起节点属性" : "展开节点属性" }
     private var history: some View {
         LabsButton(title: "历史", symbol: "clock") { showHistory = true }.help("运行历史")
-    }
-    private var publish: some View {
-        LabsButton(title: "发布", kind: .primary) { openPublish(export: false) }.help("封装为应用并发布到应用库")
     }
 
     private func openPublish(export: Bool) {
@@ -141,9 +138,10 @@ struct CanvasToolbar: View {
                 LabsButton(title: "运行历史", symbol: "clock", kind: .quiet) {
                     showMore = false; showHistory = true
                 }
-                LabsButton(title: "发布", kind: .quiet) { openPublish(export: false) }
                 Divider()
             }
+            LabsButton(title: "发布为应用", symbol: "square.and.arrow.up", kind: .quiet) { openPublish(export: false) }
+                .help("封装为应用并发布到应用库")
             let selectionOnly = model.selection.count >= 2
             let running = model.runs.isRunning
             LabsButton(title: selectionOnly ? "整理所选节点" : "整理布局", kind: .quiet) {
@@ -211,10 +209,9 @@ private struct CanvasSwitcherButton: View {
         Button(action: action) {
             HStack(spacing: Labs.radiusS) {
                 Image(systemName: symbol).foregroundStyle(Labs.muted)
-                Text(title).lineLimit(1).truncationMode(.middle)
+                Text(title).lineLimit(1)
                 Image(systemName: "chevron.down").font(Labs.micro).foregroundStyle(Labs.muted)
             }
-            .frame(maxWidth: Labs.canvasSwitcherMaxWidth)
         }
         .buttonStyle(LabsButtonStyle(kind: .secondary))
         .fixedSize()
