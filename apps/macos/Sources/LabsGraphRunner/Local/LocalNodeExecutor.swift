@@ -5,7 +5,10 @@ public struct LocalNodeExecutor: NodeExecutor {
   private static let pixelError =
     "无法读取图片像素（跨域限制或图片格式不支持），请下载 PNG/JPEG/WebP 后上传。"
   private static let svgError = "请使用 PNG、JPEG 或 WebP 原图取色，不支持 SVG。"
-  private static let remoteError = "远程图片或 Alpha 文件引用需由调度器先下载到本地。"
+  /// 网页地址的图片不在本机下载（不经授权访问外部网络）。
+  public static let webError = "只能读取本机图片或 Alpha 生成的图片；网页上的图片请先下载，再在参考图节点上传。"
+  public static let loginError = "需要登录 Alpha 才能读取上游生成的图片，请到「设置 › 账号」登录后重试。"
+  public static let downloadError = "上游生成的图片已无法下载，请重新运行上游节点后再取色。"
 
   public init() {}
 
@@ -37,7 +40,7 @@ public struct LocalNodeExecutor: NodeExecutor {
     case invalid, svg, remote
   }
 
-  /// 仅接受本地文件或历史 data URL，不在执行器中下载远程图片。
+  /// 本地文件或 data URL 直接读；Alpha 文件引用由 alphaImageData 下载，网页地址不下载。
   private func imageData(_ image: JSONValue) throws -> (data: Data, identifier: String) {
     if image["kind"]?.stringValue == "local", let path = image["path"]?.stringValue, !path.isEmpty {
       if path.lowercased().hasSuffix(".svg") {
@@ -72,14 +75,38 @@ public struct LocalNodeExecutor: NodeExecutor {
     throw ImageSourceError.remote
   }
 
-  private func runPalette(image: JSONValue, context: RunContext) -> NodeOutput {
+  /// Alpha 生成的图（平台文件 / 历史存档引用）：先读本地存档，没有再用已登录账号下载（用户决定 2026-12-10）。
+  private func alphaImageData(_ image: JSONValue, context: RunContext) async throws -> (data: Data, identifier: String) {
+    guard let object = image.objectValue,
+          object["fileId"] != nil || object["historyId"] != nil || object["assetId"] != nil else {
+      throw RunnerError(Self.webError)
+    }
+    let identifier = [object["fileId"], object["historyId"], object["file"], object["assetId"]]
+      .compactMap { $0?.stringValue }.filter { !$0.isEmpty }.joined(separator: "/")
+    do {
+      return (try await ImageSupport.imageData(image, context: context).data, "alpha:" + identifier)
+    } catch let failure as RunnerError {
+      if failure.message.contains("尚未配置")
+        || RoleCredentials.resolve(role: "generate", project: context.projectId, store: context.credentials) == nil
+          && RoleCredentials.resolve(role: "refine", project: context.projectId, store: context.credentials) == nil {
+        throw RunnerError(Self.loginError)
+      }
+      throw RunnerError(Self.downloadError)
+    }
+  }
+
+  private func runPalette(image: JSONValue, context: RunContext) async throws -> NodeOutput {
     let source: (data: Data, identifier: String)
     do {
       source = try imageData(image)
     } catch ImageSourceError.svg {
       return error(Self.svgError)
     } catch ImageSourceError.remote {
-      return error(Self.remoteError)
+      do {
+        source = try await alphaImageData(image, context: context)
+      } catch let failure as RunnerError {
+        return error(failure.message)
+      }
     } catch {
       return self.error(Self.pixelError)
     }
@@ -155,7 +182,7 @@ public struct LocalNodeExecutor: NodeExecutor {
       guard let input = inputs["image"]?.first else {
         return error("请选择图片，或先运行上游节点。")
       }
-      return runPalette(image: input.value.arrayValue?.first ?? input.value, context: context)
+      return try await runPalette(image: input.value.arrayValue?.first ?? input.value, context: context)
     default:
       return error("未知本地节点类型：\(node.data.defId)。")
     }

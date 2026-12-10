@@ -202,7 +202,6 @@ struct CanvasNodeBody: View {
             imageSource("image", "PNG 原图", allowed: [.png])
         case "design.palette":
             hint("本地提取，不消耗模型额度。固定五色，默认建议两种主色、三种辅助色。")
-            hint("本机取色目前需要连接上游图片；请在参考图节点选图后连入。")
             let pictures = upstreamPictures("image")
             if !pictures.isEmpty { pictureGrid(pictures, label: "取色来源", mockLabel: nil) }
         case "design.rationale":

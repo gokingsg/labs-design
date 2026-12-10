@@ -252,10 +252,33 @@ final class PC09LocalTests: XCTestCase {
     let disguisedSVG = "data:image/png;base64," + Data("<svg/>".utf8).base64EncodedString()
     let disguised = try await run(.string(disguisedSVG))
     XCTAssertEqual(disguised.notes, svg.notes)
-    let remote = try await run(["kind": "file", "fileId": "abc"])
-    XCTAssertEqual(remote.notes, "远程图片或 Alpha 文件引用需由调度器先下载到本地。")
+    let remote = try await run(["kind": "file", "fileId": "abc", "workflowId": "", "historyId": "", "file": ""])
+    XCTAssertEqual(remote.notes, LocalNodeExecutor.loginError, "没登录时提示去登录，不再说「调度器」")
     let web = try await run("https://example.invalid/image.png")
-    XCTAssertEqual(web.notes, remote.notes)
+    XCTAssertEqual(web.notes, LocalNodeExecutor.webError)
+  }
+
+  /// 用户反馈（2026-12-10）：色板连 M1 候选图时报「需由调度器先下载到本地」。
+  /// 现在 Alpha 生成的图先用已登录账号下载，再在本机取色；下载不到时说清楚原因。
+  func testPaletteDownloadsAlphaGeneratedImage() async throws {
+    let png = try makePNG()
+    let transport = MockAlphaTransport(fixtures: [
+      "wf-gen": ["files": .object(["file-1": .object(["base64": .string(png.base64EncodedString()), "mime": "image/png"])])]
+    ])
+    let credentials = InMemoryCredentialStore([InMemoryCredentialStore.key(role: "generate", project: "项目甲"): ("wf-gen", .token("fixture"))])
+    let context = RunContext(projectId: "项目甲", historyDirectory: root, alpha: transport, credentials: credentials)
+    let palette = GraphNode(id: "palette", position: .zero, data: NodeData(defId: "design.palette"))
+    func run(_ fileId: String) async throws -> NodeOutput {
+      let ref: JSONValue = ["kind": "file", "fileId": .string(fileId), "workflowId": "wf-gen", "historyId": "", "file": ""]
+      let input = PortInput(value: .array([ref]), sourceNode: "m1", sourcePort: "candidates", mock: false)
+      return try await LocalNodeExecutor().run(node: palette, inputs: ["image": [input]], context: context)
+    }
+    let output = try await run("file-1")
+    XCTAssertEqual(output.status, .done, output.notes ?? "")
+    XCTAssertEqual(output.result?["colors"]?.arrayValue?.count, 5)
+    let gone = try await run("file-gone")
+    XCTAssertEqual(gone.status, .error)
+    XCTAssertEqual(gone.notes, LocalNodeExecutor.downloadError)
   }
 
   func testLocalNodes() async throws {
