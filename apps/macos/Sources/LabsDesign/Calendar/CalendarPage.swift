@@ -40,15 +40,13 @@ struct CalendarPageContent: View {
 
     var body: some View {
         PageContainer {
-            LabsToolbar(title: "工作日历", subtitle: "本机排期 · \(calendar.owner)") {
+            LabsToolbar(title: "工作日历", subtitle: calendar.owner) {
                 if let google { GoogleCalendarToolbar(sync: google, refresh: calendar.reloadExternalEvents) }
                 LabsButton(title: "周会演示", symbol: "play.rectangle") {
                     present?(calendar.items, calendar.cursor.weekStart)
                 }
                 .disabled(present == nil || !calendar.loaded)
-                .help(present == nil ? "周会演示尚未接入" : "演示所在周的团队排期")
-                .accessibilityHint(present == nil ? "周会演示尚未接入" : "演示所在周的团队排期")
-                LabsButton(title: "登记外部项目", symbol: "plus", kind: .primary) {
+                LabsButton(title: "添加", symbol: "plus", kind: .primary) {
                     calendar.newToday()
                 }.disabled(!calendar.hasRepository || calendar.writing)
             }
@@ -93,9 +91,6 @@ struct CalendarPageContent: View {
                 VStack(alignment: .leading, spacing: 8) {
                     CalendarTimeGrid(calendar: calendar, notify: app.show)
                     if calendar.mode == .week, !calendar.isMine { memberLinks }
-                    LabsHint(text: calendar.isMine
-                        ? "点日期或拖动空白登记排期；拖动时间条改期、排序，拖动两端调整起止日期。"
-                        : "成员日历只读。点排期查看详情或打开原稿。")
                 }.padding(.horizontal, Labs.pagePadding).padding(.bottom, Labs.pageBottom)
             }
             .defaultScrollAnchor(.top)
@@ -108,7 +103,7 @@ struct CalendarPageContent: View {
         return VStack(alignment: .leading, spacing: 4) {
             Text("\(String(calendar.cursor.year)) 年 \(String(calendar.cursor.month)) 月")
                 .font(Labs.pageTitle).foregroundStyle(Labs.ink).accessibilityAddTraits(.isHeader)
-            Text(calendar.mode == .week ? "\(CalendarVisuals.short(week)) – \(CalendarVisuals.short(week.adding(days: 6)))" : "月历 · 周一开始")
+            Text(calendar.mode == .week ? "\(CalendarVisuals.short(week)) – \(CalendarVisuals.short(week.adding(days: 6)))" : " ")
                 .font(Labs.caption).foregroundStyle(Labs.muted)
         }.fixedSize(horizontal: true, vertical: false)
     }

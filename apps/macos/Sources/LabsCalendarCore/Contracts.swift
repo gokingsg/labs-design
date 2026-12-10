@@ -101,7 +101,7 @@ public struct CalendarDay: Hashable, Comparable, Codable, Sendable, CustomString
 public enum CalendarItemKind: String, Codable, CaseIterable, Sendable {
     case design, meeting
     /// 界面文案（网页版 `category`）。
-    public var label: String { self == .design ? "实际设计" : "参与的会议" }
+    public var label: String { self == .design ? "项目" : "会议" }
 }
 
 public enum CalendarItemPriority: String, Codable, CaseIterable, Sendable {

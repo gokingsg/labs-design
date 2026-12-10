@@ -409,11 +409,11 @@ struct LabsToolbar<Actions: View>: View {
 struct LabsTextField: View {
     var placeholder: String
     @Binding var text: String
-    var symbol = "magnifyingglass"
+    var symbol: String? = "magnifyingglass"
     @FocusState private var focused: Bool
     var body: some View {
         HStack(spacing: 7) {
-            Image(systemName: symbol).font(Labs.caption).foregroundStyle(Labs.quiet)
+            if let symbol { Image(systemName: symbol).font(Labs.caption).foregroundStyle(Labs.quiet) }
             TextField(placeholder, text: $text).textFieldStyle(.plain).font(Labs.caption)
                 .foregroundStyle(Labs.ink).focused($focused)
             if !text.isEmpty {

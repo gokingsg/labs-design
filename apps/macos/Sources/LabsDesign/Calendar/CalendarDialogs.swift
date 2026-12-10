@@ -68,7 +68,7 @@ struct CalendarEditor: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 14) {
                     HStack(spacing: 12) {
-                        field("项目名称", hint: "必填", text: $value.title, symbol: "textformat")
+                        field("项目名称", hint: "必填", text: $value.title, symbol: nil)
                         field("原稿链接", hint: "https://", text: $value.url, symbol: "link")
                     }
                     labeled("项目介绍") {
@@ -82,7 +82,7 @@ struct CalendarEditor: View {
                         CalendarDateEntry(title: "结束日期", text: $value.end)
                     }
                     HStack(spacing: Labs.gridGap) {
-                        labeled("日历类型") {
+                        labeled("类型") {
                             LabsSegmented(items: CalendarItemKind.allCases, label: \.label, selection: $value.type)
                         }
                         labeled("主次") {
@@ -98,8 +98,8 @@ struct CalendarEditor: View {
                     }
                     if value.type == .meeting {
                         HStack(spacing: 12) {
-                            field("开始时间", hint: "时:分（24 小时制）", text: $value.fromTime, symbol: "clock")
-                            field("结束时间", hint: "时:分（24 小时制）", text: $value.toTime, symbol: "clock")
+                            field("开始时间", hint: "14:00", text: $value.fromTime, symbol: "clock")
+                            field("结束时间", hint: "15:00", text: $value.toTime, symbol: "clock")
                         }
                     }
                     labeled("项目颜色") { palette }
@@ -113,11 +113,11 @@ struct CalendarEditor: View {
                 }
                 HStack(spacing: 8) {
                     if !isNew {
-                        LabsButton(title: "移除排期", symbol: "trash", kind: .quiet) { confirmingDelete = true }.disabled(busy)
+                        LabsButton(title: "删除", symbol: "trash", kind: .quiet) { confirmingDelete = true }.disabled(busy)
                     }
                     Spacer()
                     LabsButton(title: "取消", action: close).keyboardShortcut(.cancelAction).disabled(busy)
-                    LabsButton(title: busy ? "正在处理" : "保存排期", kind: .primary) { perform(save) }.disabled(busy)
+                    LabsButton(title: "保存", kind: .primary) { perform(save) }.disabled(busy)
                 }
             }.padding(.horizontal, Labs.pagePadding).padding(.vertical, 12)
         }
@@ -125,10 +125,10 @@ struct CalendarEditor: View {
         .background(Labs.paper)
         .interactiveDismissDisabled(busy)
         .onExitCommand { if !busy { close() } }
-        .alert("移除这条排期？", isPresented: $confirmingDelete) {
+        .alert("删除这条排期？", isPresented: $confirmingDelete) {
             Button("取消", role: .cancel) {}
-            Button("确认删除", role: .destructive) { perform(delete) }
-        } message: { Text("主责人和参与成员的日历都将不再显示这条排期。") }
+            Button("删除", role: .destructive) { perform(delete) }
+        } message: { Text("参与成员的日历也会一并移除。") }
     }
 
     private var palette: some View {
@@ -162,7 +162,7 @@ struct CalendarEditor: View {
         }
         return labeled("参与成员") {
             HStack(spacing: 8) {
-                LabsTextField(placeholder: "输入 @ 或成员姓名", text: $person, symbol: "person.badge.plus")
+                LabsTextField(placeholder: "成员姓名", text: $person, symbol: "person.badge.plus")
                     .accessibilityLabel("检索或录入参与成员").onSubmit { add(name) }
                 LabsButton(title: "添加", symbol: "plus") { add(name) }
                     .disabled(!canAdd(name))
@@ -196,7 +196,7 @@ struct CalendarEditor: View {
         value.participants.append(candidate); person = ""
     }
 
-    private func field(_ title: String, hint: String, text: Binding<String>, symbol: String) -> some View {
+    private func field(_ title: String, hint: String, text: Binding<String>, symbol: String?) -> some View {
         labeled(title) { LabsTextField(placeholder: hint, text: text, symbol: symbol).accessibilityLabel(title) }
     }
 

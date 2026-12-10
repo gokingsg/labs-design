@@ -11,19 +11,27 @@ final class GoogleCalendarSync: ObservableObject {
 
         var title: String {
             switch self {
-            case .signedOut: return "请先登录 Alpha"
-            case .unchecked: return "尚未检查"
-            case .checking: return "正在检查连接"
-            case .ready: return "已连接"
-            case .unconfigured: return "尚未配置同步工作流"
-            case .disconnected: return "未连接"
-            case .missingScopes: return "需要补授权"
-            case .authorizing: return "请在浏览器中完成授权"
-            case .consentRequired: return "等待你允许读取日程"
-            case .consentCancelled: return "已取消读取日程，未提交同意"
-            case .syncing: return "同步中"
             case .synced(let time): return "\(time) 已同步"
-            case .failed: return "同步遇到问题"
+            default: return short
+            }
+        }
+
+        /// 顶栏用的短状态；面板里的 `title` 另带同步时间。
+        var short: String {
+            switch self {
+            case .signedOut: return "未登录"
+            case .unchecked: return "未检查"
+            case .checking: return "检查中"
+            case .ready: return "已连接"
+            case .unconfigured: return "未配置"
+            case .disconnected: return "未连接"
+            case .missingScopes: return "需要授权"
+            case .authorizing: return "授权中"
+            case .consentRequired: return "待允许"
+            case .consentCancelled: return "已取消"
+            case .syncing: return "同步中"
+            case .synced: return "已同步"
+            case .failed: return "同步失败"
             }
         }
     }
