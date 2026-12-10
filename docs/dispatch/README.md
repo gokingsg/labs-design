@@ -186,3 +186,5 @@ K0 契约由集成负责人完成：`LabsCalendarCore` target（`Contracts.swift
 **K4（`gpt-6.2-sol`）**：基于 `9550b92` 派发。
 
 合入 K1–K3 与接线后全量：475 项通过、0 失败，依赖方向检查通过（2 条既有 SwiftUI 运行时提示与日历无关）。
+
+**K4（`gpt-6.2-sol`，15:07–15:17，一次通过）**：`AlphaGoogleClient`（连接状态、补授权轮询带单调时钟上限、日历列表、同意提交仅由用户确认后调用；运行流按事件名先过滤，只读 `workflow.completed` 与 `auth.*`，不触碰 `node.completed` 数据，工作流错误原文不外传）、`GoogleCalendarCache`、同步控制器（默认只同步主日历、自动与手动同步、账号切换失效）、工具栏入口与设置页「Google 日历」；15 项测试含假令牌回放不泄漏。合入 `6c07cd0`。集成修正：Release 构建在跨模块优化反序列化 `CalendarDrag.passedThreshold(CGPoint)` 时编译器崩溃，显式 `import CoreGraphics` 修复（`4e9de9f`）。合入后全量 490 项通过，打包签名通过。
