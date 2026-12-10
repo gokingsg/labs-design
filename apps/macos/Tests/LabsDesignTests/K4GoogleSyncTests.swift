@@ -272,4 +272,12 @@ extension K4GoogleSyncTests {
         XCTAssertEqual(fixture.server.postedConsents.count, 2, "记住后不再提交同意")
         XCTAssertEqual(sync.calendars.map(\.id), ["owner@example.test", "shared", "busy"])
     }
+
+    func testMeetingRoomResourcesAreNotImportedAsAttendees() async throws {
+        let fixture = try make()
+        fixture.sync.syncNow(); await fixture.sync.waitForOperation()
+        XCTAssertEqual(fixture.sync.visibleEvents.first?.attendees, ["a@example.test"])
+        XCTAssertTrue(CalendarVisuals.isResource("C_1885@Resource.Calendar.Google.com"))
+        XCTAssertFalse(CalendarVisuals.isResource("guojing@sea.com"))
+    }
 }

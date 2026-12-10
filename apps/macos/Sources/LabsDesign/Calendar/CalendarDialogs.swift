@@ -26,6 +26,11 @@ enum CalendarVisuals {
 
     static func short(_ day: CalendarDay) -> String { "\(day.month) 月 \(day.day) 日" }
     static func span(_ start: String, _ end: String) -> String { start == end ? start : "\(start) – \(end)" }
+    /// Google 会议室等资源日历的地址（如 `…@resource.calendar.google.com`），不是参与的人。
+    nonisolated static func isResource(_ address: String) -> Bool {
+        address.lowercased().hasSuffix("resource.calendar.google.com")
+    }
+
     static func time(_ event: ExternalCalendarEvent) -> String {
         if event.isAllDay { return "全天" }
         if event.fromTime.isEmpty { return event.toTime.isEmpty ? "未提供时间" : event.toTime }
@@ -297,7 +302,8 @@ struct CalendarDetails: View {
             line("时间", CalendarVisuals.time(event))
             let organizer = event.organizerName.isEmpty ? event.organizer : event.organizerName
             if !organizer.isEmpty { line("组织者", organizer) }
-            if !event.attendees.isEmpty { line("参与成员", event.attendees.joined(separator: "、")) }
+            let people = event.attendees.filter { !CalendarVisuals.isResource($0) }
+            if !people.isEmpty { line("参与成员", people.joined(separator: "、")) }
             if !event.location.isEmpty { line("地点", event.location) }
             line("日程介绍", event.description.isEmpty ? "暂无介绍" : event.description)
         }

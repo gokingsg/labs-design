@@ -301,7 +301,9 @@ private struct CalendarTimeBar: View {
         let foreground = filled ? CalendarVisuals.ink(on: color) : Labs.ink
         return Group {
             if let time {
-                // 泳道只有一行高：放不下时先截断标题保留时间，再窄只留标题（集成修正：原两行退路会压住下一泳道）。
+                // 泳道只有一行高。放得下：标签 + 标题 + 时间段；放不下：开始时间在前、标题截断、省去标签
+                //（Google 的紫色描边与无障碍文案仍可区分）；再窄只留标题。
+                // ViewThatFits 按理想宽度挑选，紧凑版把标题理想宽度压到很小，保证窄列也能选中它。
                 ViewThatFits(in: .horizontal) {
                     HStack(spacing: 6) {
                         barTitle(title, tag: tag)
@@ -309,10 +311,10 @@ private struct CalendarTimeBar: View {
                         barTime(time)
                     }.fixedSize(horizontal: true, vertical: false)
                     HStack(spacing: 4) {
-                        barTitle(title, tag: tag, font: Labs.micro).layoutPriority(0)
-                        Spacer(minLength: 0)
-                        barTime(time).layoutPriority(1)
-                    }.frame(minWidth: 96)
+                        barTime(String(time.split(separator: "–").first ?? Substring(time)))
+                        Text(title).font(Labs.caption).lineLimit(1)
+                            .frame(minWidth: 0, idealWidth: 24, maxWidth: .infinity, alignment: .leading)
+                    }
                     barTitle(title, tag: tag, font: Labs.micro)
                 }
             } else { barTitle(title, tag: tag) }

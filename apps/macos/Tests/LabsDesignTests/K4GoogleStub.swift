@@ -87,7 +87,7 @@ final class K4GoogleStub: URLProtocol, @unchecked Sendable {
         }
 
         private static func event(id: String, summary: String, response: String) -> String {
-            #"{"eventId":"\#(id)","eventType":"default","summary":"\#(summary)","description":"示例日程","location":"线上","isAllDay":false,"startDate":"2026-12-10","endDate":"2026-12-10","fromTime":"14:00","toTime":"15:00","organizer":"","organizerName":"","attendees":[],"status":"confirmed","responseStatus":"\#(response)","htmlLink":"https://example.test/calendar","meetingLink":"","updatedAt":""}"#
+            #"{"eventId":"\#(id)","eventType":"default","summary":"\#(summary)","description":"示例日程","location":"线上","isAllDay":false,"startDate":"2026-12-10","endDate":"2026-12-10","fromTime":"14:00","toTime":"15:00","organizer":"","organizerName":"","attendees":["a@example.test","c_1885@resource.calendar.google.com"],"status":"confirmed","responseStatus":"\#(response)","htmlLink":"https://example.test/calendar","meetingLink":"","updatedAt":""}"#
         }
     }
 

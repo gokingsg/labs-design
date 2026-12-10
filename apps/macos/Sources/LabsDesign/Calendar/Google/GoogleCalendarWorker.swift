@@ -103,7 +103,7 @@ actor GoogleCalendarWorker {
         return .init(id: event.id, calendarId: event.calendarId, eventId: event.eventId, summary: event.summary,
                      description: event.description, location: event.location, isAllDay: event.isAllDay,
                      startDate: event.startDate, endDate: event.endDate, fromTime: event.fromTime, toTime: event.toTime,
-                     organizer: event.organizer, organizerName: event.organizerName, attendees: event.attendees,
+                     organizer: event.organizer, organizerName: event.organizerName, attendees: event.attendees.filter { !CalendarVisuals.isResource($0) },
                      status: event.status, responseStatus: event.responseStatus, htmlLink: event.htmlLink,
                      meetingLink: event.meetingLink, updatedAt: event.updatedAt)
     }

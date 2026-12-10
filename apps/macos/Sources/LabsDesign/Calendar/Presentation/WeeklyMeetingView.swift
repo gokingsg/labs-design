@@ -7,9 +7,24 @@ struct WeeklyMeetingView: View {
     let model: WeeklyMeetingModel
     let onExit: () -> Void
 
+    /// 版式按 1440 宽设计。更宽的投屏把整页等比放大（最多 2 倍），字号、间距仍全部来自 Labs 令牌。
+    static let designWidth: CGFloat = 1440
+
+    static func scale(for width: CGFloat) -> CGFloat { min(max(width / designWidth, 1), 2) }
+
     var body: some View {
+        GeometryReader { proxy in
+            let scale = Self.scale(for: proxy.size.width)
+            content
+                .frame(width: proxy.size.width / scale, height: proxy.size.height / scale)
+                .scaleEffect(scale, anchor: .topLeading)
+        }
+        .background(Labs.sidebar.ignoresSafeArea())
+    }
+
+    private var content: some View {
         let items = model.items
-        VStack(spacing: 0) {
+        return VStack(spacing: 0) {
             header(count: items.count)
             if items.isEmpty {
                 VStack(spacing: Labs.radiusL) {

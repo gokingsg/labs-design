@@ -35,6 +35,13 @@ final class K3WeeklyMeetingTests: XCTestCase {
         XCTAssertTrue(WeeklyMeetingSchedule.items([], for: Self.monday).isEmpty)
     }
 
+    func testProjectionScalesWithScreenWidth() {
+        XCTAssertEqual(WeeklyMeetingView.scale(for: 1280), 1)
+        XCTAssertEqual(WeeklyMeetingView.scale(for: 1440), 1)
+        XCTAssertEqual(WeeklyMeetingView.scale(for: 2560), 2560 / 1440, accuracy: 0.0001)
+        XCTAssertEqual(WeeklyMeetingView.scale(for: 3840), 2)
+    }
+
     func testDateLabels() throws {
         XCTAssertEqual(WeeklyMeetingSchedule.dateRange(from: Self.monday, through: Self.monday), "12 月 7 日")
         XCTAssertEqual(WeeklyMeetingSchedule.dateRange(from: Self.monday, through: Self.monday.adding(days: 6)), "12 月 7 日 — 12 月 13 日")
