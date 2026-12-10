@@ -376,7 +376,7 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 
 | 文件 | 内容 | 说明 |
 |---|---|---|
-| `<数据目录>/calendar/events.json` | `{version:1, events: CalendarItem[], importedLegacy?: string[]}` | 原生排期的权威存储。`CalendarItem` 键名与网页版一致（见 §8 与 `apps/renderer/src/types.ts`），原生新增可选 `order`（泳道排序权重，小者在上）。原子写入；更新须带原 `updatedAt`，不一致即冲突；只有 `owner` 能改和删。`importedLegacy` 记录已导入过的旧文件路径，保证只导入一次。 |
+| `<数据目录>/calendar/events.json` | `{version:1, events: CalendarItem[], importedLegacy?: string[]}` | 原生排期的权威存储。`CalendarItem` 键名与网页版一致（见 §8 与 `apps/renderer/src/types.ts`），原生新增可选 `order`（泳道排序权重，小者在上）；`url`（原稿链接）在原生端选填，可为空串，填写时须为 HTTP(S)（网页版仍为必填，导入时空链接照样接受）。原子写入；更新须带原 `updatedAt`，不一致即冲突；只有 `owner` 能改和删。`importedLegacy` 记录已导入过的旧文件路径，保证只导入一次。 |
 | `<数据目录>/calendar/google-cache.json` | `{version:1, syncedAt, calendars:[{id,summary,primary,selected}], events: ExternalCalendarEvent[]}` | K4：Google 日程只读缓存。不进 `events.json`、不进团队共享。不存任何令牌。 |
 
 `<数据目录>` 为 `~/Library/Application Support/Labs Design`（与 `CanvasDataDirectory.live` 相同）。旧网页版 `workspace.json` 的 `events` 只读导入，原文件不改。
