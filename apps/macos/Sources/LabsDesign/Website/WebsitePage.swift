@@ -35,7 +35,42 @@ private struct WebsitePageHost: View {
 
     var body: some View {
         WebsiteCanvasPage(model: model, library: library, projectID: projectID,
-                          drawer: { AnyView(WebsiteDrawer(model: $0)) })
+                          drawer: { AnyView(WebsiteDrawer(model: $0)) },
+                          inspector: { model in
+                              model.stage == .design ? AnyView(WebsiteDesignInspector(model: model))
+                                                     : AnyView(WebsiteContentInspector(model: model))
+                          },
+                          designBoard: { AnyView(WebsiteDesignStage(model: $0)) },
+                          deliveryPage: { AnyView(WebsiteDeliveryView(model: $0)) },
+                          stageAction: { AnyView(WebsiteStageAction(model: $0)) })
             .onDisappear { model.flushSave() }
+    }
+}
+
+/// 页头主按钮：内容阶段「生成」（弹生成确认，成功后进入设计）；设计阶段「去交付」。
+@MainActor
+private struct WebsiteStageAction: View {
+    @ObservedObject var model: WebsiteCanvasModel
+    @State private var confirming = false
+
+    var body: some View {
+        Group {
+            switch model.stage {
+            case .content:
+                LabsButton(title: "生成", symbol: "sparkles", kind: .primary) { confirming = true }
+                    .disabled(!model.canEdit || model.draft.blocks.isEmpty || model.renderState.isRunning)
+            case .design:
+                HStack(spacing: Labs.radiusM) {
+                    LabsButton(title: "重新生成", symbol: "arrow.clockwise") { confirming = true }
+                        .disabled(!model.canEdit || model.draft.blocks.isEmpty || model.renderState.isRunning)
+                    LabsButton(title: "去交付", symbol: "arrow.right", kind: .primary) { model.stage = .delivery }
+                        .disabled(model.versions.isEmpty || model.renderState.isRunning)
+                }
+            default: EmptyView()
+            }
+        }
+        .sheet(isPresented: $confirming, onDismiss: {
+            if case .finished = model.renderState, model.stage == .content { model.stage = .design }
+        }) { WebsiteGenerateSheet(model: model) }
     }
 }

@@ -60,6 +60,7 @@ struct WebsiteDeliveryView: View {
         let gate = WebsiteDeliveryGate(version: current ?? model.versions.first, matchesDraft: current != nil, writable: model.project != nil && !model.readOnly)
         PageScaffold {
             LabsToolbar(title: "交付与导出", subtitle: "导出已通过桌面与移动端检查的静态网站") {
+                LabsButton(title: "返回设计", symbol: "chevron.left") { model.stage = .design }
                 LabsButton(title: "导出 ZIP", symbol: "arrow.down.doc", kind: .primary) { export() }
                     .disabled(!gate.canExport || !model.canEdit)
             }
