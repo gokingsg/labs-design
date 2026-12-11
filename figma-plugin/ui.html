@@ -63,7 +63,8 @@ function createLabsBridge({fetch, isEnabled, importLayers, setStatus}) {
 
   async function discover() {
     for (let port = 9537; port <= 9546 && isEnabled(); port++) {
-      const base = `http://127.0.0.1:${port}`;
+      // Figma 清单的 devAllowedDomains 只接受域名，不接受 IP；Chromium 解析 localhost 时 ::1 不通会回落到 127.0.0.1。
+      const base = `http://localhost:${port}`;
       try {
         const info = await request(base, '/api/server-info', {timeout:750});
         if (info?.appId === 'labs-design' && info.protocol === protocol && typeof info.serverId === 'string' && info.serverId) {

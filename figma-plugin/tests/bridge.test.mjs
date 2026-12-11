@@ -24,7 +24,7 @@ function harness(handler, rebuild = async () => frames) {
   const bridge = createBridge({
     fetch: async (url, options) => {
       const {hostname, port, pathname, search} = new URL(url);
-      assert.equal(hostname, '127.0.0.1');
+      assert.equal(hostname, 'localhost');
       assert.equal(options.redirect, 'error');
       const path = pathname + search;
       const body = options.body && JSON.parse(options.body);
@@ -44,7 +44,9 @@ test('清单仅开放开发版回环端口，页面不加载外部脚本或字�
   assert.equal(manifest.id, 'labs-design-web-layer-importer');
   assert.deepEqual(manifest.networkAccess.allowedDomains, ['none']);
   assert.deepEqual(manifest.networkAccess.devAllowedDomains, Array.from({length:10}, (_, i) =>
-    [`http://localhost:${9537+i}`, `http://127.0.0.1:${9537+i}`]).flat());
+    `http://localhost:${9537+i}`));
+  assert.ok(manifest.networkAccess.devAllowedDomains.every(url => !/\d+\.\d+\.\d+\.\d+/.test(new URL(url).hostname)),
+    'Figma 清单不接受 IP 地址');
   assert.equal(scripts.length, 2);
   assert.doesNotMatch(html, /<script[^>]+src=|<link\b|@font-face|@import/i);
 });

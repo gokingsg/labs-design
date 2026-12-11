@@ -15,7 +15,7 @@ const bridge = createBridge({
   async fetch(raw, options) {
     const url = new URL(raw);
     assert.equal(url.protocol, 'http:');
-    assert.equal(url.hostname, '127.0.0.1');
+    assert.equal(url.hostname, 'localhost');
     assert.ok(Number(url.port) >= 9537 && Number(url.port) <= port);
     const response = await fetch(raw, options);
     if (Number(url.port) === port) calls.push([options.method ?? 'GET', url.pathname, response.status]);
