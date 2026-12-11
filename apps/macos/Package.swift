@@ -23,9 +23,13 @@ let package = Package(
         .target(name: "LabsCalendarCore", path: "Sources/LabsCalendarCore"),
         // 资源：序列化与页面稳定脚本、Figma 导入插件（docs/23 §3），整目录拷贝；读取同样优先 Bundle.main.resourceURL。
         .target(name: "LabsWebCapture", path: "Sources/LabsWebCapture", resources: [.copy("Resources")]),
+        // 网站画布（docs/22）：Core 为模型、模板、编辑与校验（资源为 53 套风格 styles.json），Render 生成站点 HTML/CSS；均只用 Foundation。
+        .target(name: "LabsWebsiteCore", path: "Sources/LabsWebsiteCore", resources: [.copy("Resources")]),
+        .target(name: "LabsWebsiteRender", dependencies: ["LabsWebsiteCore"], path: "Sources/LabsWebsiteRender"),
         .executableTarget(
             name: "LabsDesign",
-            dependencies: ["LabsGraphCanvas", "LabsGraphRunner", "LabsProjectStore", "LabsCalendarCore", "LabsWebCapture"],
+            dependencies: ["LabsGraphCanvas", "LabsGraphRunner", "LabsProjectStore", "LabsCalendarCore", "LabsWebCapture",
+                           "LabsWebsiteCore", "LabsWebsiteRender"],
             path: "Sources/LabsDesign"
         ),
         .testTarget(name: "LabsGraphCoreTests", dependencies: ["LabsGraphCore"], path: "Tests/LabsGraphCoreTests"),
@@ -35,6 +39,8 @@ let package = Package(
         .testTarget(name: "LabsProjectStoreTests", dependencies: ["LabsProjectStore"], path: "Tests/LabsProjectStoreTests"),
         .testTarget(name: "LabsCalendarCoreTests", dependencies: ["LabsCalendarCore"], path: "Tests/LabsCalendarCoreTests"),
         .testTarget(name: "LabsWebCaptureTests", dependencies: ["LabsWebCapture"], path: "Tests/LabsWebCaptureTests"),
+        .testTarget(name: "LabsWebsiteCoreTests", dependencies: ["LabsWebsiteCore"], path: "Tests/LabsWebsiteCoreTests"),
+        .testTarget(name: "LabsWebsiteRenderTests", dependencies: ["LabsWebsiteRender"], path: "Tests/LabsWebsiteRenderTests"),
         .testTarget(name: "LabsDesignTests", dependencies: ["LabsDesign"], path: "Tests/LabsDesignTests")
     ]
 )

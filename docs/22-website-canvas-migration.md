@@ -1,309 +1,316 @@
-# 22 · 网站画布原生迁移计划（多 agent 并行）
+# 22 · 网站画布（原生）· 通用区块方案 v2
 
-> 2026-12-11 起草。负责人已确认：模块用 Swift 重写（W0）、网站数据存放在项目文件夹内（W3 位置）、先出方案与任务卡再开工。§2 其余决策待确认后派发第 0 批。
-> 取代 docs/15 中 X16 的粗粒度任务卡。X16 原写作用域 `apps/macos/Sources/Website/**` 按本文 §3 改为两个新 target 加 `LabsDesign/Website/`（规格修正）。
-> 目标读者：领取任务的 agent 与集成负责人。开工前按 AGENTS.md 读完必读文档，再读本文 §0–§3 和自己的任务卡。
+> 2026-12-11 第二版，取代同日第一版「34 个模块逐字移植」方案（v1 只留在 git 历史里）。
+> 负责人决定（2026-12-11）：
+> - 保留「白模 → 内容 → 设计 → 交付」的框架和流程。
+> - 白模区块改为通用结构：区块 = 布局 + 可增删的元素。在白模里可以添加按钮等元素、修改对齐方式。
+> - 左侧加一个和专业画布侧栏一样的「抽屉」（图标栏 + 浮动卡片面板），用来归档本网站相关的素材。
+> - 由集成负责人总体规划和收尾，功能派给 pi 多 agent 并行完成。
+>
+> 本文取代 docs/15 X16 任务卡。目标读者：领取任务的 agent 和集成负责人。开工前按 AGENTS.md 读完必读文档，再读本文 §0–§4 和自己的任务卡。
 
 ## 0. 目标与边界
 
-**完整迁移**指：网页版「网站工作台 → 交付与导出」（`apps/renderer/src/Website*.tsx`、`packages/modules/`、`packages/render/site.mjs`、`apps/server/src/website/`）的全部能力，在原生应用中以纯 Swift 实现，产物与网页版同构：
+在原生应用中用纯 Swift 做一个网站画布：用通用区块搭单页网站，填写内容，选择风格，在 1440 / 375 两个宽度离屏渲染并检查，通过后导出静态站点 ZIP。
 
-| 范围 | 内容 |
+| 阶段 | 用户能做的事 |
 |---|---|
-| 结构 | 34 个模块的模块库（6 个分类）、插入位、拖拽与上下移排序、复制、移除、变体选择、白模视图、单页最多 32 个区块、40 步撤销重做、「使用基础白模」起步 |
-| 内容 | 按槽位类型（text / richText / link / media / list）生成表单；列表条目增删与上下限；素材从当前项目已登记素材中选；必填、长度、链接与素材校验，逐项显示问题 |
-| 设计 | 确认生成计划；1440 / 375 双宽离屏渲染、整页截图、6 项检查（区块文案完整、所有区块已渲染、无运行错误、无横向溢出、图片与页面资源可加载、无白模样式残留）；互动预览；检查报告 |
-| 版本 | 每次渲染生成一个版本，保留草稿快照；版本列表与恢复；草稿改动后当前版本失效 |
-| 交付 | 双宽与全部检查通过才可导出；ZIP 内容与网页版一致；导出记录与再次打开；可将渲染截图与导出包保存到素材库（`AssetOrigin.website`） |
+| 白模 | 从抽屉「区块」插入区块模板，拖拽或上移下移排序，复制、移除。选中区块后可以：改对齐（左 / 中 / 右）、排列（上下 / 左右 / 横条）、媒体位置、列数、宽度、间距、背景；添加、移除、排序元素（眉题、标题、正文、按钮、图片、条目组、链接组、分隔线）；改按钮样式（主要 / 次要 / 文字链接）和标题级别。40 步撤销重做，单页最多 32 个区块。提供「使用基础白模」。 |
+| 内容 | 按选中区块的元素逐项填写文案、链接、图片和替代文字；条目组可以增删、排序。图片从抽屉拖到元素上，或在字段里选择。问题列表逐项定位到元素。 |
+| 设计 | 在抽屉「风格」里选站点风格（沿用网页版 53 套）。「生成」：确认后离屏渲染 1440 / 375，整页截图，跑 6 项检查，形成一个版本。查看版本、恢复版本。 |
+| 交付 | 双宽渲染且检查全部通过才能导出 ZIP；导出记录；截图和导出包可以保存到素材库。 |
 
-**不做**：新增或修改模块；改变槽位语义；在应用内运行 Node 或 React；用 WKWebView 承载编辑界面。WKWebView 只用于：渲染生成的网站 HTML（画板缩略、互动预览、双宽检查与截图），且只加载本地生成的文件，拦截其他一切导航（AGENTS.md SwiftUI 附加规则 3）。
+**抽屉**（左侧，外观和行为与专业画布侧栏一致：固定图标栏，点击展开浮动面板，再点收起，面板浮在画板上不挤压画板）：
 
-**网页版是回归基准**：HTML 结构、CSS、检查规则与 ZIP 内容以源码和运行中的网页版为准。网页版的生成 HTML 来自 React `renderToString`；Swift 版必须输出与之等价的 HTML（§3.4 的比较规则）。
+| 图标 | 面板 | 内容 |
+|---|---|---|
+| 大纲 | 页面区块列表 | 默认打开；点选定位，拖拽排序，显示每块的待补问题数 |
+| 区块 | 区块模板 | 按分类列出 15 个模板，点击插到选中区块之后，或拖到画板插入位 |
+| 素材 | 本网站素材归档 | 分组（默认：主视觉、图标与标识、人物、产品、其它，可新增、改名）、「本页已用」、「未归档」。拖入文件即存进项目素材并归入当前分组；素材可在分组间拖动；从这里拖到图片元素或条目上即引用 |
+| 参考 | 本项目的网页抓取 | 列出抓取记录的整页截图；可「存入素材」（走 CP 已有路径，`origin = capture`），存入后即可拖用 |
+| 风格 | 站点风格 | 53 套风格的色块、字体与说明，搜索；选中即改草稿的风格 |
 
-## 1. 现状盘点（迁移依据）
+**不做**：
+- 网页版 34 个模块的移植，包括签名模块、3D 画廊和带脚本的交互模块（轮播、页签）。问答用原生 `<details>`，不需要脚本。
+- 导出站点里的任何 JavaScript。
+- 「用 Pi 建议内容」「从参考导入」和网页版旧网站数据导入。
+- 表单提交。报名类需求用按钮链接到外部报名地址。
+- 用 WKWebView 承载编辑界面：白模和内容阶段的画板一律用 SwiftUI 原生绘制。WKWebView 只用于设计阶段渲染生成的 HTML、截图和检查，且只加载本地生成的文件，拦截其他一切导航（AGENTS.md SwiftUI 附加规则 3）。
 
-| 源（只读参考） | 规模 | 职责 | 迁到 |
-|---|---|---|---|
-| `packages/modules/catalog.mjs`、`data/modules.json`、`data/v6.json`、`data/wireframe.json` | 86 行 + 140 KB JSON | 34 个模块定义、中文名、别名、分类、槽位（text 141 / richText 58 / link 47 / list 39 / media 35）、变体、令牌、`rootOptions`、`moduleProperties` | WC01 |
-| `packages/render/catalog.mjs`、`figma-styles.mjs` | 1,687 行 | 53 套站点风格（3 套内置 + 50 套 Figma 风格）的配色、调色板与字体 | WC01 |
-| `apps/server/src/website/sections.mjs`、`packages/modules/src/values.mjs` | 114 行 | 草稿规范化、校验问题、链接与素材值规则 | WC01 |
-| `packages/modules/src/site-document.mjs`、`registry.mjs`、`slot-preview.mjs`、`wireframe.mjs`、`content.mjs` | 268 行 | 文档骨架、模块分发、旧区块兜底、内容字段兜底、白模占位值与白模视图 | WC02 |
-| 22 个基础模块 `packages/modules/<id>/index.mjs` + `styles.css` | 约 1,900 行 | React 组件；其中 accordion、card-grid、carousel、comparison、pricing、tab-switcher、video-section 7 个带交互状态 | WC03a / WC03b |
-| `signature/sections.mjs`、`signature/styles.css`、`compute-selector/` | 约 3,350 行 | 9 个签名模块、符号表、部署方案选择 | WC03c |
-| `signature/runtime/*.js`（不含 inside/） | 约 1,400 行 | 签名模块交互（原生 JS，不依赖 React） | WC04（原样拷贝） |
-| `signature/runtime/inside/*` → `apps/renderer/dist/site-inside.js` | 预构建 540 KB | 产品展示 3D 画廊（含 three） | WC04（见 W5） |
-| `src/site-runtime.mjs` → `apps/renderer/dist/site-runtime.js` | 预构建 383 KB | React 水合 + 挂载签名交互 | WC04（Swift 版改为原生 JS 运行时，见 W4） |
-| `packages/render/site.mjs` | 169 行 | `siteFiles`（HTML + CSS 组装）、资源收集、双宽渲染与检查、`websiteZip` | WC02 / WC05 / WC06 |
-| `apps/renderer/src/Website.tsx`、`WebsiteCanvas.tsx`、`WebsiteOptions.tsx`、`WebsiteHistory.tsx` | 556 行 | 三阶段工作台、画板、模块库、内容表单、版本、交付页 | WC07 / WC08 / WC09 |
-| `apps/server/src/server.mjs` 网站相关路由、`store.mjs` | 约 90 行 | 草稿保存、渲染互斥、版本与恢复、导出记录 | WC05 / WC09 |
-| `apps/server/src/website/pi.mjs` | 116 行 | 调用本机 Pi 命令行生成内容建议 | 见 W6 |
+## 1. 与 v1 的差异（规格修正）
 
-**原生依赖替换**：Chromium（Playwright）→ 离屏 WKWebView + `WKURLSchemeHandler`；React SSR → Swift HTML 构建器；`/usr/bin/zip` → 见 W7。均不新增第三方依赖。
+| v1 | v2 |
+|---|---|
+| 34 个模块，各有固定槽位，HTML 与网页版逐字一致 | 15 个区块模板只是起点；区块本身是通用的「布局 + 元素」。HTML 与 CSS 由一个通用渲染器生成，不再和网页版比对 |
+| 导出带 `site-runtime.js`、`site-inside.js` | 导出只有 HTML、CSS 和图片 |
+| 左栏大纲 + 模块库 | 抽屉：大纲 · 区块 · 素材 · 参考 · 风格 |
+| 黄金样例脚本 `tests/fixtures/website/` | 不需要。只有风格数据从 `packages/render/catalog.mjs` 离线导出一次成 `styles.json` |
+| 预估 32–38 agent·天 | 预估约 18–22 agent·天 |
 
 ## 2. 决策
 
-| 编号 | 决策 | 建议 | 状态 / 影响 |
-|---|---|---|---|
-| W0 | 模块 HTML 生成方式 | Swift 重写 34 个模块的 HTML 生成；模块 CSS 作为静态资源原样拷贝（它是站点产物的一部分，不是应用界面） | **已确认 2026-12-11** |
-| W1 | 新 target 划分 | `LabsWebsiteCore`（模型、目录、校验，只用 Foundation）、`LabsWebsiteRender`（HTML/CSS 构建与站点静态资源，只用 Foundation）；WebKit 相关的渲染检查、ZIP 与页面放 `LabsDesign/Website/` | 待确认；WC00 |
-| W2 | 存储格式 | 见 §3.2。位置在项目文件夹内已确认；字段在 WC00 写入 docs/04 §15 后由负责人审 | **位置已确认**；字段待审 |
-| W3 | 网页版旧网站项目 | 设置或项目详情提供「导入网页版网站」：读取 `Labs Design Browser` / `Labs Design` 的 `workspace.json` 中所选项目的 `sections`、`style` 与最近一次渲染目录，写入目标项目文件夹；旧数据只读不改。素材引用 `asset:<旧 id>` 按 A7 迁移记录映射，映射不到的留空并列入导入报告 | 待确认；WC09 |
-| W4 | 导出站点里的交互脚本 | 网页版 `site-runtime.js` 是 React 水合包。Swift 版输出静态 HTML，另写一个不依赖 React 的原生 JS 运行时（实现 7 个交互模块 + 挂载签名交互 + 设置 `data-labs-site-ready`），文件名仍为 `site-runtime.js`，ZIP 结构不变。签名交互脚本按 `SOURCE.md` 原样拷贝 | 待确认；WC04。**规格修正**：ZIP 内 `site-runtime.js` 内容与网页版不同，行为须一致 |
-| W5 | 产品展示 3D 画廊（`inside-sea`） | 首期把预构建的 `site-inside.js`（540 KB，含 three）作为站点静态资源随包，仅在页面使用该模块时写入导出目录；不在应用内执行，只在双宽检查与访客浏览器中运行 | 待确认；WC04。备选：首期标注「未启用」，模块库中收起该模块 |
-| W6 | 「用 Pi 建议内容」 | 首期不做，界面不出现入口（不放假按钮）。后续二选一：走 Alpha 工作流，或调用用户本机已安装的 Pi 命令行 | 待确认 |
-| W7 | ZIP 生成 | Swift 自写 ZIP 写入器（Compression 框架 raw deflate + CRC32），条目与顺序同网页版，结果可重复、可单测；不调用外部命令 | 待确认；WC06。备选：`Process` 调 `/usr/bin/zip`，与网页版完全同法 |
-| W8 | 黄金样例 | 新增离线脚本 `tests/fixtures/website/export-website-fixtures.mjs`，只读调用源 JS 生成样例（每个模块 × 每个变体 × 示例内容 / 白模占位、53 套风格的 CSS 变量、规范化与校验用例、3 个完整页面的 `siteFiles`）。只在开发机离线运行，不进入应用 | 待确认；WC00 起骨架，WC01–WC03 各自补齐 |
-| W9 | 「从参考导入」 | 依赖 X15 抓取，首期不出现入口 | 待确认 |
+| 编号 | 决策 | 状态 |
+|---|---|---|
+| W0 | 通用区块：区块 = `BlockLayout` + `[BlockElement]`；模板只决定初始布局与元素 | 负责人决定 2026-12-11 |
+| W1 | 新 target：`LabsWebsiteCore`（模型、模板、编辑命令、校验、风格；只用 Foundation），`LabsWebsiteRender`（HTML / CSS 生成；只用 Foundation）。WebKit 渲染检查、ZIP、存储与页面放 `LabsDesign/Website/` | 集成负责人定 |
+| W2 | 数据存项目文件夹内（§3.6，docs/04 §15）。位置已确认，字段待负责人审 | 位置已确认 |
+| W3 | 白模与内容阶段的画板用 SwiftUI 原生绘制，元素可点选、可接收拖放；设计阶段显示 WKWebView 的渲染截图与只读互动预览 | 集成负责人定 |
+| W4 | 素材归档用 `AssetRecord.tags`：标签 `网站分组:<分组名>`；分组顺序存在草稿的 `assetGroups`。不新增素材字段 | 集成负责人定 |
+| W5 | ZIP 复用 `LabsWebCapture.ZipWriter`（CP4 已实现、已测），不调用外部命令 | 集成负责人定 |
+| W6 | 字体不下载、不内嵌：风格字体写进 `font-family`，后接系统字体回退 | 集成负责人定 |
 
-## 3. 目标结构与接口契约（WC00 落地，其余任务以此为准）
+## 3. 契约（WC00 落地，代码为准）
 
 ```
 apps/macos/
-  Package.swift                         WC00 独占
+  Package.swift                               WC00
   Sources/
-    LabsWebsiteCore/                    WC01   模型、模块目录、风格、规范化与校验（Foundation）
-      Resources/  modules.json  v6.json  wireframe.json  styles.json
-    LabsWebsiteRender/                  WC02/WC03/WC04   HTML 与 CSS 构建（Foundation）
-      Document/  Modules/Core/  Modules/Signature/  Structure/
-      Resources/  css/  runtime/  SOURCE.md
-    LabsDesign/Website/                 WC05–WC10
-      Render/   WC05（WKWebView 离屏渲染、截图、检查）
-      Export/   WC06（ZIP、交付）
-      Canvas/   WC07（画布页、模块库、画板）
-      Options/  WC08（内容表单）
-      Store/    WC09（持久化、版本、旧数据导入）
+    LabsWebsiteCore/
+      Contracts.swift                         WC00：模型、编辑命令、协议、上限
+      SiteStyles.swift + Resources/styles.json  WC00：53 套风格
+      BlockPresets.swift                      WC01（WC00 放空壳）
+      WebsiteEditor.swift                     WC01（WC00 放空壳）
+      WebsiteValidation.swift                 WC01（WC00 放空壳）
+    LabsWebsiteRender/
+      Contracts.swift                         WC00
+      SiteBuilder.swift                       WC02（WC00 放空壳）
+    LabsDesign/Website/
+      WebsiteContracts.swift                  WC00：渲染、导出、存储、素材的协议
+      WebsiteCanvasModel.swift                WC00b（集成负责人，第 2 批开工前）
+      Render/  Export/                        WC03
+      Store/                                  WC04
+      Canvas/  Artboard/  Inspector/Structure/  WC05
+      Drawer/                                 WC06
+      Inspector/Content/  Design/  Delivery/  WC07
+      Preview/                                现有界面预览，WC10 删除
   Tests/
-    LabsWebsiteCoreTests/  LabsWebsiteRenderTests/  LabsDesignTests/Website/
-tests/fixtures/website/                 WC00 脚本骨架；样例由 WC01–WC03 生成
+    LabsWebsiteCoreTests/  LabsWebsiteRenderTests/  LabsDesignTests/Website/<卡号>/
 ```
 
-依赖方向：`LabsDesign → LabsWebsiteRender → LabsWebsiteCore`；`LabsDesign → LabsProjectStore`。`LabsWebsiteCore` 与 `LabsWebsiteRender` 不依赖 AppKit、WebKit 与网络。资源读取沿用 PC09 的做法：打包后优先 `Bundle.main.resourceURL`，找不到再用 `Bundle.module`。
+依赖方向：`LabsDesign → LabsWebsiteRender → LabsWebsiteCore`；`LabsDesign → LabsProjectStore / LabsWebCapture`。两个网站 target 不依赖 AppKit、SwiftUI、WebKit 与网络。资源读取沿用 CP7 的做法：打包后先找 `Bundle.main.resourceURL` 下的 `LabsDesign_<Target>.bundle`，找不到再用 `Bundle.module`。
 
-### 3.1 草稿模型（与网页版 `ModuleSection` 同构）
+### 3.1 草稿模型
 
 ```swift
-public struct WebsiteSection: Codable, Equatable, Sendable {
-    public var id: String            // ^[a-z0-9-]{1,60}$，页内唯一
-    public var kind: String          // 模块 id 或旧别名（introduction/agenda/gallery/team/quotes/faq/signup）
-    public var title: String         // 1–160 字
-    public var body: String          // ≤ 6500 字
-    public var action: String        // ≤ 80 字
-    public var href: String          // ≤ 2048，空或有效链接
-    public var variant: String
-    public var options: JSONValue    // 按槽位规范化后的对象；未知字段丢弃（与 normalizeSections 一致）
-}
-public struct WebsiteDraft: Codable, Equatable, Sendable {
-    public var schemaVersion: Int    // 1
-    public var sections: [WebsiteSection]   // ≤ 32
-    public var updatedAt: Date
-}
+WebsiteDraft   { schemaVersion = 1, style: String?, blocks: [WebsiteBlock] (≤ 32), assetGroups: [String], updatedAt }
+WebsiteBlock   { id "blk_xxxxxxxx", preset, name, layout: BlockLayout, elements: [BlockElement] (≤ 24) }
+BlockLayout    { arrangement: stack | split | bar, align: leading | center | trailing,
+                 mediaSide: start | end, columns: 1…6, width: narrow | regular | wide | full,
+                 spacing: compact | regular | spacious, surface: plain | muted | inverse | accent }
+BlockElement   { id "el_xxxxxxxx", kind, variant, text, href, asset?, alt, display?, items: [ElementItem] (≤ 12) }
+ElementKind    eyebrow | heading | text | button | image | items | links | divider
+ElementItem    { id "itm_xxxxxxxx", title, text, meta, href, asset?, alt }
+ItemsDisplay   cards | list | metrics | steps | logos | faq | gallery
 ```
 
-风格不放草稿：沿用 `ProjectManifest.style`（已存在，值为风格 id，如 `editorial`）。`JSONValue` 复用 `LabsGraphCore` 的同名类型，或在 WC00 中于 `LabsWebsiteCore` 内定义等价类型（不让网站 target 依赖画布 target，由 WC00 定）。
+- `variant`：标题 `h1/h2/h3`；按钮 `primary/secondary/link`；正文 `body/lead/quote/small`；其余为空。
+- `asset` 一律写 `asset:<项目ID>/<素材ID>`（docs/04 §11.5），只引用当前项目素材。
+- `style` 为空时跟随项目风格；项目风格不在 53 套里时用 `editorial`。
+- 上限与长度：区块 32、元素 24、条目 12、链接 8；标题 120 字、正文 2000 字、按钮与链接文字 24 字、条目各字段 400 字、`href` ≤ 2048，只能是 `http(s):`、`mailto:`、`tel:` 或 `#锚点`。
 
-### 3.2 项目文件夹内的文件（拟写入 docs/04 §15，待审）
+### 3.2 区块模板（WC01）
+
+15 个，分 6 类，每个给出默认布局与元素（文案为空，白模显示占位）：
+
+| 分类 | 模板 id · 名称 | 默认 |
+|---|---|---|
+| 导航与页脚 | `nav` 导航栏 · `footer` 页脚 | bar；标题(品牌) + 链接组 + 按钮 / 链接组 + 小字正文 |
+| 首屏 | `hero-center` 居中首屏 · `hero-split` 图文首屏 | stack 居中 / split 媒体在后；眉题、h1、导语、主按钮、次按钮、(图片) |
+| 内容 | `split` 图文并列 · `text` 纯文本 · `cards` 卡片组 · `list` 图文列表 · `gallery` 图片墙 | split / stack narrow / 3 列 cards / list / 3 列 gallery |
+| 数据与流程 | `metrics` 关键数据 · `steps` 步骤流程 | 4 列 metrics / 4 列 steps |
+| 信任 | `logos` 标识墙 · `quote` 引言 | 居中 logos / 居中 quote 正文 + 眉题署名 |
+| 转化 | `faq` 常见问题 · `cta` 行动引导 | narrow faq / 居中 inverse 背景，h2 + 正文 + 主按钮 |
+
+「使用基础白模」= nav、hero-split、metrics、steps、faq、cta、footer。
+
+### 3.3 编辑命令（WC01）
+
+`WebsiteEdit` 枚举涵盖：插入（模板，位置）、复制、移除、移动、改名区块；设置布局；添加（种类，位置）、移除、移动、更新元素；添加、移除、移动、更新条目；设置风格；设置素材分组；整体替换区块（基础白模、恢复版本）。
+
+`WebsiteEditor.apply(_:to:)` 是纯函数：越界和超上限抛 `WebsiteEditError`，带中文文案，草稿不变。它返回编辑后建议的选中项，ID 由注入的生成器产生，测试可以复现。撤销重做由界面模型按整份草稿快照实现（40 步），不在 Core 里。
+
+### 3.4 校验（WC01）
+
+`WebsiteValidation.issues(_:availableAssets:)` 返回 `[WebsiteIssue]`，每条带区块、元素、条目定位，以及 `error` 或 `warning` 级别与中文文案。
+
+- **error**（存在时不能生成）：
+  - 区块没有任何有内容的元素；
+  - 标题为空；
+  - 按钮有文字没链接，或有链接没文字；
+  - 链接格式不对；
+  - 图片引用不在当前项目；
+  - 条目组里条目全空；
+  - 长度超限。
+- **warning**：
+  - 图片缺替代文字；
+  - `split` 排列没有图片；
+  - 导航没有链接。
+
+### 3.5 渲染（WC02 生成 HTML，WC03 检查）
+
+- `SiteBuilder.files(draft:style:projectName:resolveAsset:)` → `SiteFiles { html, css, assets: [SiteAssetFile] }`。
+  - 用 `HTMLNode` 树统一转义和序列化，渲染代码不得拼接未转义的字符串。
+  - 空元素不输出，所以导出物里不会有白模残留。
+  - 每个区块输出 `<section data-block="<id>" data-preset="<preset>">`。
+  - 风格变成 CSS 变量，布局和元素由一套通用 CSS 实现，375 宽时 `split` 改为上下排列、多列改为 1–2 列。
+  - 图片按 `assets/<素材ID>.<ext>` 写入。
+- WC03 `WebsiteRendering`：
+  - 离屏 WKWebView，`.nonPersistent()` 数据存储，自定义 scheme 只回应渲染目录内的文件。
+  - 每个宽度：加载 → 等图片解码 → 整页截图（超过单张上限时分段拼接，高度上限 16384 px）→ 执行检查脚本。
+  - 6 项检查：
+    1. 内容完整（无 error 级问题）；
+    2. 所有区块已渲染（每个 `data-block` 高度大于 0）；
+    3. 无运行错误（`window.onerror` 与 `console.error` 钩子）；
+    4. 无横向溢出；
+    5. 图片与资源可加载；
+    6. 无占位残留（页面里不出现 `data-placeholder`）。
+
+### 3.6 项目文件夹内的文件（docs/04 §15，待审）
 
 | 路径 | 内容 | 写入 |
 |---|---|---|
 | `.labs/website.json` | `WebsiteDraft` | 原子写入，保留上一版 `.bak` |
-| `.labs/website-versions.json` | 版本记录数组：网页版 `manifest.json` 全部字段（`id`、`version`、`runId`、`widths`、`createdAt`、`checks`、`generatedBy`）+ `sectionCount`、`style`、`snapshot`（当时的 `sections`）、`restorable`、`current`（是否与当前草稿一致） | 每次渲染成功后追加 |
-| `产出/网站/<id>/` | `id = <projectId>-v<N>-<runId>`；`index.html`、`css/site.css`、`preview-desktop.png`、`preview-mobile.png`、`manifest.json`，按需 `site-runtime.js`、`site-inside.js`、`assets/` | 先写 `.render-*` 临时目录，全部完成后整体改名 |
-| `导出/<项目名>-v<N>.zip` | 交付包 | 先写 `.` 开头临时文件再改名 |
-| `.labs/website-exports.json` | 导出记录：`id`、`version`、`at`、`name`、`status`（`ok`/`blocked`）、`error` | 每次导出追加 |
+| `.labs/website-versions.json` | `[WebsiteVersionRecord]`：`id`、`version`、`runID`、`createdAt`、`style`、`blockCount`、`widths`、`checks`、`folder`、`snapshot`（当时的草稿） | 渲染成功后追加；`current` 不落盘，由「快照与当前草稿的区块和风格是否相同」算出 |
+| `产出/网站/v<N>-<runID>/` | `index.html`、`css/site.css`、`assets/`、`preview-1440.png`、`preview-375.png`、`manifest.json`（版本记录，不含快照） | 先写 `.render-<runID>` 临时目录，完成后整体改名；失败则删除临时目录 |
+| `导出/<项目名>-网站-v<N>.zip` | `index.html`、`css/site.css`、`assets/…` | 先写 `.` 开头的临时文件再改名 |
+| `.labs/website-exports.json` | `[WebsiteExportRecord]`：`id`、`version`、`at`、`file`、`status`（`ok` / `blocked`）、`error` | 每次导出追加 |
 
-素材引用：媒体槽位值为 `{"asset": "<引用>", "alt": "..."}`，`<引用>` 用 `LabsProjectStore` 现有格式 `asset:<projectId>/<assetId>`；渲染时只收集当前项目已登记的图片（png/jpg/webp），拷入 `assets/<assetId>.<ext>`，HTML 中写 `./assets/<文件名>`。网页版旧值 `asset:<id>` 由 W3 导入时转换。
+素材归档：`AssetCollection.setTags` 写入或移除 `网站分组:<名>` 标签，其他标签保留。分组改名时批量改标签；删除分组时只去掉标签，不删素材。
 
-`ProjectManifest` 不新增字段；项目列表里的 `sectionCount`、`websiteVersion` 由 WC09 从上述文件读出。
+### 3.7 界面模型（WC00b，集成负责人在第 2 批前写好）
 
-### 3.3 目录与校验 API（WC01）
+`@MainActor final class WebsiteCanvasModel: ObservableObject`，WC05、WC06、WC07 都只通过它读写：
 
-```swift
-public enum ModuleCatalog {
-    static func module(_ kind: String) -> ModuleDefinition?          // 含别名
-    static var categories: [(id: String, name: String, modules: [ModuleDefinition])]
-    static func variant(_ module: ModuleDefinition, _ requested: String?) -> String
-    static func slots(_ module: ModuleDefinition, variant: String) -> OrderedSlots   // 保持 JSON 中的槽位顺序
-    static func rootOptions(_ section: WebsiteSection) -> JSONValue
-    static func titleSlot(_ slots: OrderedSlots) -> String?
-    static func copySlot(_ slots: OrderedSlots) -> String?
-    static func defaultSection(_ kind: String, id: String) -> WebsiteSection
-}
-public enum WebsiteValidation {
-    static func normalize(_ sections: [WebsiteSection]) throws -> [WebsiteSection]   // 错误文案与 sections.mjs 一致
-    static func issues(_ section: WebsiteSection, availableAssets: Set<String>) -> [SectionIssue]
-}
-public enum SiteStyles {
-    static var all: [SiteStyle]                       // 53 套，顺序同网页版
-    static func properties(_ style: SiteStyle?, wireframe: Bool) -> [(String, String)]   // CSS 变量，顺序同 moduleProperties
-}
-```
+- **项目**：根目录、ID、是否可写。
+- **草稿与编辑**：`draft`；`apply(_:)`，含 40 步撤销重做、自动保存（防抖 0.8 秒）和错误提示。
+- **阶段与选择**：`stage`；`selection`（区块、元素、条目）。
+- **视图**：`viewport`（1440 / 375）、`zoom`、`drawer`（当前展开的抽屉面板）。
+- **校验、渲染与版本**：`issues`、`versions`、`renderState`；`generate()`、`restore(_:)`、`export(_:)`。
 
-槽位顺序必须保持：表单字段顺序、`titleSlot`、`placeholderValues` 都依赖 JSON 键序。
+各卡不得修改这个文件。需要新状态或新方法时，停下来向集成负责人提出。
 
-### 3.4 HTML 构建与比较规则（WC02/WC03）
-
-```swift
-public struct SiteFiles { public let html: String; public let css: String }
-public enum SiteBuilder {
-    static func files(name: String, style: SiteStyle, sections: [WebsiteSection],
-                      resources: [String: String], runtime: RuntimeFiles) -> SiteFiles   // 对应 siteFiles
-    static func sectionHTML(_ section: WebsiteSection, mode: RenderMode, resources: [String: String]) -> String   // 画板缩略用
-}
-public enum RenderMode { case design, structure }
-```
-
-- 每个模块一个 `ModuleRenderer`（`func render(content:variant:resolveAsset:) -> HTMLNode`）。`HTMLNode` 是轻量树，统一负责转义与序列化，模块代码不得拼接未转义字符串。
-- **比较规则**：与源 `renderToString` 输出比较前，双方都做同一归一化：去掉 React 文本分隔注释 `<!-- -->`、属性按名称排序、`style` 属性按声明拆分后排序、连续空白折叠。归一化后逐字相等才算通过。归一化函数放在测试目标里，两边共用同一规则。
-- 带交互状态的模块，静态 HTML 取初始状态（与 SSR 一致）；运行时行为由 WC04 的脚本接管。
-- 站点 CSS = 页面基础样式（`site.mjs` 中的固定段）+ 风格变量 + 模块 CSS（`src/styles.css` 及其 `@import` 展开后的结果）。模块 CSS 在 WC00 中离线展开成一个资源文件，应用内不做 `@import` 解析。
-
-### 3.5 渲染与检查（WC05）
-
-```swift
-@MainActor public protocol WebsiteRendering {
-    func render(project: ProjectFolder, draft: WebsiteDraft, style: SiteStyle) async throws -> WebsiteVersionRecord
-}
-```
-
-- 离屏 `WKWebView`，`websiteDataStore = .nonPersistent()`；用自定义 scheme（如 `labs-site://render/`）配 `WKURLSchemeHandler`，只回应临时目录内的文件，其余请求一律失败并计入「图片与页面资源可加载」。
-- 每个宽度：加载 `index.html` → 有运行时则等待 `data-labs-site-ready`（5 秒超时计入运行错误）→ 懒加载图片改为立即加载并等待解码 → 整页截图 → 执行检查脚本取 `texts/sections/overflow/broken/wireframe`。运行错误通过注入的 `window.onerror` / `console.error` 钩子经 `WKScriptMessageHandler` 回传。
-- 整页截图：按内容高度调整离屏视图尺寸后 `takeSnapshot`；超过单张上限时分段截取再拼接（拼接在 Core Graphics 中完成）。
-- 检查文案与判定同 `site.mjs`；`generatedBy` 写「模块设计引擎」（有运行时）或「模块静态渲染」。
-- 同一项目同时只允许一次渲染；草稿或风格在渲染期间改动时，新版本仍写入但不标为当前版本（同网页版）。
+**拖放约定**：
+- 素材拖出时载荷是纯文本 `asset:<项目ID>/<素材ID>`；
+- 模板拖出时载荷是 `labs-website-preset:<模板id>`；
+- 画板与大纲接收这两种载荷。
 
 ## 4. 任务卡
 
-通用要求：遵守 AGENTS.md（中文文案、无 emoji、只用 LabsTokens/LabsUI、二级页面走 `PageScaffold`、不加依赖、不碰源项目与 SpaceDesign）；只写本卡 `write:` 范围；改 §3 契约须先在本文提修订并通知集成负责人；交付时写 `docs/evidence/<任务号>/验收.md`（做了什么、怎么验证、没验证什么，附与网页版逐项对照表），并更新 `docs/STATUS.md` 对应行。源实现只读，不得在应用中运行 Node 或 React。
+通用要求：
+- 遵守 AGENTS.md：中文文案、无 emoji、只用 LabsTokens / LabsUI、不加依赖、不碰源项目与 SpaceDesign。
+- 只写本卡 `write:` 列出的范围；需要改 §3 契约时停下来说明。
+- 交付时写 `docs/evidence/<卡号>/验收.md`：做了什么、怎么验证的、没验证什么，界面卡附截图。
+- 不改 `docs/STATUS.md`，由集成负责人统一登记。
 
-### WC00 · 工程骨架与契约（串行，先做）
-- write: `apps/macos/Package.swift`、`Sources/LabsWebsiteCore/Contracts.swift`、`Sources/LabsWebsiteRender/Contracts.swift`、两个 target 的 `Resources/`（离线拷入 `modules.json`、`v6.json`、`wireframe.json`，导出 `styles.json`，展开后的模块 CSS，附 `SOURCE.md`）、`Tests/LabsWebsiteCoreTests/`、`Tests/LabsWebsiteRenderTests/` 占位、`tests/fixtures/website/export-website-fixtures.mjs` 骨架、docs/04 §15、本文 §3 修订
-- 依赖: W1、W2、W8 确认
-- 验收: `swift build`、全量 `swift test` 不退化；应用照常启动；docs/04 §15 提交负责人审阅（单独提交）。
-- 估时: 1 天
+### WC00 · 工程骨架与契约（集成负责人，已做）
+- write: `Package.swift`；两个 target 的 `Contracts.swift`、空壳文件与 `Resources/styles.json`；`LabsDesign/Website/WebsiteContracts.swift`；测试 target 占位；docs/04 §15；本文。
+- 验收: `swift build`；新测试 target 可运行；应用照常启动。
 
-### WC01 · WebsiteCore：模块目录、风格、规范化与校验
-- write: `Sources/LabsWebsiteCore/**`、`Tests/LabsWebsiteCoreTests/**`、`tests/fixtures/website/core/**`
-- 依赖: WC00
-- 参考: `catalog.mjs`、`render/catalog.mjs`、`figma-styles.mjs`、`sections.mjs`、`values.mjs`、`WebsiteCanvas.tsx` 中 `defaultSection`
-- 内容: §3.3 全部 API；中文名、别名与旧名；6 个分类；53 套风格与 `moduleProperties`（含字体、字号、圆角覆盖与 family 合法性校验）；`normalize` 与 `issues`（错误文案逐字一致）；`placeholderValues`。
-- 验收: 黄金样例全部一致（模块数、每个模块变体与槽位顺序、`rootOptions`、53 套风格的变量表、规范化与校验用例 ≥ 40 条含异常路径）。
+### WC01 · Core：模板、编辑命令、校验
+- write: `Sources/LabsWebsiteCore/{BlockPresets,WebsiteEditor,WebsiteValidation}.swift` 及同目录新增文件（不改 `Contracts.swift`、`SiteStyles.swift`）、`Tests/LabsWebsiteCoreTests/**`。
+- 内容: §3.2 全部模板与基础白模；§3.3 全部命令与上限；§3.4 全部规则；按元素种类给默认 `variant` 与默认条目数。
+- 验收:
+  - 每个命令的正常与越界用例；
+  - 随机 500 步命令序列不破坏不变量（ID 唯一、上限、引用有效）；
+  - 校验用例不少于 30 条；
+  - 15 个模板生成的区块全部通过结构检查。
 - 估时: 2–3 天
 
-### WC02 · Render 基础：文档骨架、白模与兜底
-- write: `Sources/LabsWebsiteRender/Document/**`、`Sources/LabsWebsiteRender/Structure/**`、`Tests/LabsWebsiteRenderTests/Document/**`、`tests/fixtures/website/document/**`
-- 依赖: WC01
-- 参考: `site.mjs` 的 `siteFiles`、`site-document.mjs`、`registry.mjs`（`ContentFields`、`ComputeModules`、`PlainLegacy`）、`slot-preview.mjs`、`wireframe.mjs`
-- 内容: `HTMLNode` 与序列化、转义；`SiteBuilder.files`（HTML 外壳、内联数据块、CSS 组装）；区块外壳（标题兜底、额外正文与链接）；旧区块、内容字段兜底、部署方案选择；白模视图（`ProductionWireframe` / `SlotPreview`）；模块渲染注册表（未实现的模块走内容字段兜底并在测试中列出）。
-- 验收: 3 个完整页面的 `siteFiles` 与白模视图按 §3.4 规则逐字一致；转义用例覆盖 `<>&"'` 与 `</script>`。
+### WC02 · Render：HTML 与 CSS 生成
+- write: `Sources/LabsWebsiteRender/**`（不改 `Contracts.swift`）、`Tests/LabsWebsiteRenderTests/**`、`docs/22a-website-layout.md`（布局规则表：每种排列、对齐、条目展示在 1440 与 375 下的尺寸与间距，WC05 原生画板照此绘制）。
+- 内容: `HTMLNode` 与转义；`SiteBuilder`；通用 CSS，覆盖 3 种排列 × 3 种对齐 × 7 种条目展示 × 4 种背景，以及 375 宽的响应式规则；风格变量表，写明 53 套风格令牌到网站字号、间距、圆角的换算；`<details>` 问答；图片资源收集。
+- 验收:
+  - 转义用例，覆盖 `<>&"'` 与 `</script>`；
+  - 15 个模板 × 2 套风格生成的 HTML 结构断言；
+  - 空元素不输出；
+  - 输出可重复（同输入逐字相同）；
+  - 附一个离线生成的示例站点目录，用 Safari 打开截图放入证据。
+- 估时: 3 天
+
+### WC03 · 双宽渲染检查与 ZIP
+- write: `Sources/LabsDesign/Website/Render/**`、`Sources/LabsDesign/Website/Export/**`、`Tests/LabsDesignTests/Website/WC03/**`。
+- 参考: `LabsWebCapture` 的离屏 WKWebView、分段截图与 `ZipWriter`（只读、只调用公开接口；需要的私有逻辑复制进本卡目录并注明来源）。
+- 内容: §3.5 的 `WebsiteRendering` 实现；`WebsitePipeline`（校验 → `SiteBuilder` → 写临时目录 → 双宽渲染检查 → 交给 `WebsiteStoring` 提交版本，同一项目同时只允许一次）；`WebsiteExporting`（导出门禁：缺宽度、检查未全过、证据缺失时拒绝，并写 `blocked` 记录）。
+- 验收:
+  - 6 项检查各有一个故意失败的用例；
+  - 外部请求被拦截并判为失败；
+  - 截图高度与页面一致；
+  - 连续渲染 10 次后离屏视图全部释放；
+  - ZIP 用 `unzip -t` 和 `ditto -x -k` 都能解开。
+- 估时: 3 天
+
+### WC04 · 存储与版本
+- write: `Sources/LabsDesign/Website/Store/**`、`Tests/LabsDesignTests/Website/WC04/**`。
+- 内容: §3.6 全部文件的读写（原子写入、`.bak`、项目只读时拒写、未知字段忽略、`schemaVersion` 高于支持版本时只读）；版本追加与恢复（恢复时把快照写回草稿）；导出记录；素材分组标签的批量改名与删除（调用 `AssetCollection`）；项目列表需要的 `blockCount`、`websiteVersion` 读取。
+- 验收:
+  - 往返无损；
+  - 草稿损坏时从 `.bak` 恢复；
+  - 只读项目与加锁路径；
+  - 分组改名与删除只动 `网站分组:` 标签。
 - 估时: 2 天
 
-### WC03a · 基础模块（一）
-- write: `Sources/LabsWebsiteRender/Modules/Core/` 下 navigation、hero、cta、promo-banner、footer、card-grid、feature-list、carousel、content-stream、tab-switcher、feature-section 的文件；对应测试与样例
-- 依赖: WC02
-- 验收: 11 个模块 × 全部变体 × 示例内容 / 白模占位，黄金样例一致。
-- 估时: 3 天
-
-### WC03b · 基础模块（二）
-- write: `Sources/LabsWebsiteRender/Modules/Core/` 下 accordion、editorial、video-section、process-timeline（含 diagram）、logo-trust-wall、testimonials、data-metrics、benchmark-chart、comparison、pricing、form、proof-strip、contact-banner 的文件；对应测试与样例
-- 依赖: WC02
-- 验收: 同 WC03a（13 个模块）。
-- 估时: 3 天
-
-### WC03c · 签名模块
-- write: `Sources/LabsWebsiteRender/Modules/Signature/**`；对应测试与样例
-- 依赖: WC02
-- 参考: `signature/sections.mjs`、`compute-selector/`
-- 内容: masthead、compute-tour、group-proof、model-services、infra-topology、inside-sea、workflow、workload-contact、site-footer 与符号表、`sea-v6` 外壳（`data-inside-runtime`）。
-- 验收: 9 个模块黄金样例一致。
-- 估时: 3 天
-
-### WC04 · 导出站点运行时
-- write: `Sources/LabsWebsiteRender/Resources/runtime/**`、`Sources/LabsWebsiteRender/Runtime/**`、`Tests/LabsWebsiteRenderTests/Runtime/**`
-- 依赖: WC00（可与 WC02/WC03 并行，用黄金样例 HTML 测试）
-- 内容: 按 W4 手写不依赖 React 的 `site-runtime.js`：7 个交互模块的行为与网页版一致（展开收起、切换、轮播、筛选、对比方案、价格周期、视频播放），键盘可达性按模块 `contract.keyboard`；挂载签名交互；设置 `data-labs-site-ready`。签名运行时原样拷贝并记录来源；按 W5 处理 `site-inside.js`。`RuntimeFiles` 决定哪些文件写入导出目录。
-- 验收: 在离屏 WKWebView 中对每个交互模块跑脚本化操作并断言 DOM 状态；与网页版同页面的操作结果对照表；签名页 `data-sc-render-ready` 置位。
-- 估时: 2–3 天
-
-### WC05 · WebsiteRenderer：双宽渲染、截图与检查
-- write: `Sources/LabsDesign/Website/Render/**`、`Tests/LabsDesignTests/Website/Render/**`
-- 依赖: WC02（用 WC02 产物与黄金样例 HTML 即可开工）、WC09 的版本写入接口
-- 内容: §3.5 全部；画板缩略用的单区块快照（按区块内容哈希缓存，宽 1440 缩放显示）；互动预览视图（只读 WKWebView，拦截外部导航，外链交给系统浏览器前确认）。
-- 验收: 6 项检查各有一个故意失败的用例；整页截图高度与页面一致；外部请求被拦截并判为失败；连续渲染 10 次无泄漏（离屏视图释放）。
-- 估时: 3 天
-
-### WC06 · ZIP 与交付
-- write: `Sources/LabsDesign/Website/Export/**`、`Tests/LabsDesignTests/Website/Export/**`
-- 依赖: WC05、WC09
-- 内容: 按 W7 的 ZIP 写入器；导出门禁（缺 1440/375、检查未全过、渲染证据缺失，文案同 `websiteZip`）；导出记录；交付页（`PageScaffold`）；「保存到素材库」接 `AssetOrigin.website`。
-- 验收: 导出包用 `unzip -t` 与 `ditto -x -k` 均可解开；条目与网页版同项目导出包一致；解压后断网用 Safari 打开 `index.html` 可交互（截图）。
-- 估时: 1–2 天
-
-### WC07 · 网站画布页面：阶段、大纲、模块库与画板
-- write: `Sources/LabsDesign/Website/Canvas/**`、`Tests/LabsDesignTests/Website/Canvas/**`
-- 依赖: WC01；缩略图接 WC05（之前用占位框）
-- 参考: `Website.tsx`、`WebsiteCanvas.tsx`；Figma 白模「演示与网站」列；docs/16、docs/17
-- 内容: 结构 / 内容 / 设计三阶段切换；左侧大纲；模块库（分类、搜索、插入位）；变体选择；画板（原生列表 + 区块缩略，选中、拖拽排序用 SwiftUI 原生拖放、插入位高亮、缩放）；上移下移、复制、移除；40 步撤销重做；32 区块上限提示；「使用基础白模」；生成计划确认；有未保存草稿时的标记。
-- 验收: 结构编辑命令的随机序列撤销重做测试；与网页版逐项对照表；三阶段截图。
+### WC05 · 画布页、画板与白模编辑
+- write: `Sources/LabsDesign/Website/{Canvas,Artboard,Inspector/Structure}/**`、`Tests/LabsDesignTests/Website/WC05/**`。
+- 参考: `Website/Preview/`（现有界面预览的版式）；专业画布 `Graph/CanvasPage.swift`、`Panels/CanvasToolbar.swift`。
+- 内容:
+  - **页头**：项目选择沿用网页抓取页的做法；阶段切换；撤销重做；区块计数；有未保存时的标记。
+  - **画板**：SwiftUI 原生绘制区块，1440 / 375 两种宽度，缩放与适应窗口。区块和元素可点选，悬停显示边框，插入位高亮。接收 §3.7 的两种拖放载荷。白模时元素画成灰色占位，内容阶段显示真实文字与图片缩略。
+  - **白模检查器**：区块布局各项控件，其中对齐用左 / 中 / 右三段图标。元素列表可添加（菜单列出 8 种元素）、移除、拖动排序；选中元素后可改 `variant`。区块可上移、下移、复制、移除。
+  - 键盘：删除键移除选中项，⌘D 复制，⌘Z / ⇧⌘Z 撤销重做。
+- 验收:
+  - 白模的布局与元素操作都有单测，经 `WebsiteCanvasModel` 驱动；
+  - 离屏快照：白模桌面、白模移动、元素选中、插入位，四张图放入证据。
 - 估时: 4 天
 
-### WC08 · 内容表单与素材
-- write: `Sources/LabsDesign/Website/Options/**`、`Tests/LabsDesignTests/Website/Options/**`
-- 依赖: WC01
-- 参考: `WebsiteOptions.tsx`、`AssetPickerSheet.swift`（只调用，不改）
-- 内容: 按槽位顺序生成字段；text / richText 字数提示；link 文字与地址校验；media 从当前项目已登记图片中选（复用素材选择器）并填写替代文字；list 增删、上下移、上下限；问题列表定位到字段。
-- 验收: 每种槽位类型的编辑与校验测试；含列表嵌套的模块（如 hero.routes、footer.groups）完整编辑截图。
+### WC06 · 抽屉与素材归档
+- write: `Sources/LabsDesign/Website/Drawer/**`、`Tests/LabsDesignTests/Website/WC06/**`。
+- 参考: `Graph/Panels/CanvasSidebar.swift`。图标栏和面板宽度用同一组令牌（`canvasRailWidth`、`canvasPanelWidth`、`canvasPanelSlide`），外观一致；不改专业画布的文件。
+- 内容:
+  - §0 抽屉五个面板；
+  - 素材面板：分组新建、改名、删除，「本页已用」「未归档」；拖入文件存入项目素材（`origin = upload`）并打上当前分组标签；分组间拖动；缩略图后台解码。
+  - 参考面板：读 `CaptureStore.list(.project)`，截图缩略，「存入素材」。
+  - 风格面板：53 套风格，搜索、色块、字体名，选中后执行设置风格。
+  - 区块面板：分类、搜索，点击插入或拖出。
+- 验收:
+  - 分组标签读写、拖入文件存素材、引用载荷都有单测；
+  - 离屏快照：五个面板各一张。
 - 估时: 3 天
 
-### WC09 · 持久化、版本与旧数据导入
-- write: `Sources/LabsDesign/Website/Store/**`、`Sources/LabsProjectStore/Website*.swift`（只新增文件；`ProjectLayout` 常量的新增由 WC00 完成）、对应测试
-- 依赖: WC00、WC01
-- 内容: §3.2 文件读写（原子、`.bak`、项目只读时拒写）；版本记录、当前版本判定与恢复（恢复时把快照写回草稿，渲染中拒绝恢复）；W3 旧数据导入与导入报告；项目列表 `sectionCount`、`websiteVersion` 读取。
-- 验收: 往返无损；只读项目与锁占用路径；从一份真实的网页版 `workspace.json` 副本导入并比对。
-- 估时: 2–3 天
+### WC07 · 内容检查器、设计阶段与交付页
+- write: `Sources/LabsDesign/Website/{Inspector/Content,Design,Delivery}/**`、`Tests/LabsDesignTests/Website/WC07/**`。
+- 参考: `Website/Preview/` 中内容表单、检查报告、设计版本与交付页的版式；`AssetPickerSheet.swift`（只调用）。
+- 内容:
+  - **内容检查器**：按选中区块的元素顺序生成字段；字数提示；链接校验；图片选择与替代文字；条目增删排序；问题列表点击定位。
+  - **设计阶段**：「确认生成」弹层列出区块数、风格和两种宽度；渲染进度；渲染截图在画板区域显示，可切换宽度；只读互动预览，外链交给系统浏览器前先确认；检查报告；版本列表与恢复。
+  - **交付页**：用 `PageScaffold`；导出按钮受门禁控制；导出记录；「在访达中显示」；「保存截图到素材库」。
+- 验收:
+  - 字段生成与校验定位的单测；
+  - 离屏快照：内容表单、生成确认、检查报告、版本、交付页。
+- 估时: 3 天
 
 ### WC10 · 集成与总验收（集成负责人）
-- write: `Sources/LabsDesign/Shell.swift`、`App.swift`（路由与菜单接线）、`Projects/ProjectDetailPage.swift`（网站交付卡片）、`docs/evidence/WC10/**`
-- 依赖: 全部
-- 内容: 用网站画布替换 `.website` 占位页；项目详情入口；端到端：新建项目 → 基础白模 → 编排 → 填内容 → 双宽检查 → 导出 → 解压离线打开；同一草稿在网页版与原生版各导出一次，对照 ZIP 条目、`index.html`（§3.4 归一化后）、`site.css`、检查结果。
-- 验收: 全量测试通过、零警告、打包成功；对照报告；三阶段与交付页实机截图。
-- 估时: 2 天
+- write: `Shell.swift`、`App.swift`（路由接线）、删除 `Website/Preview/` 与它的快照测试、`Projects/ProjectDetailPage.swift`（网站入口）、`docs/evidence/WC10/**`、`docs/STATUS.md`。
+- 内容: 端到端走一遍：新建项目 → 基础白模 → 加按钮、改对齐 → 拖入素材并归档 → 填内容 → 选风格 → 生成 → 导出 → 解压后离线打开。
+- 验收: 全量测试通过、零警告；打包成功（不公证）；各阶段实机截图。
 
 ## 5. 并行编排
 
 ```
-第 0 批（串行）  WC00
-第 1 批（并行）  WC01 · WC04 · WC09            ← WC09 先做文件读写，版本恢复等 WC01 类型
-第 2 批（并行）  WC02 · WC07 · WC08            ← 都只依赖 WC01
-第 3 批（并行）  WC03a · WC03b · WC03c · WC05
-第 4 批          WC06 → WC10（集成负责人）
+第 0 批（集成负责人）  WC00
+第 1 批（并行）        WC01 · WC02 · WC03 · WC04   ← 都只依赖 WC00 的契约
+集成负责人             合入第 1 批，写 WC00b WebsiteCanvasModel
+第 2 批（并行）        WC05 · WC06 · WC07          ← 都通过 WebsiteCanvasModel 读写
+第 3 批（集成负责人）  WC10
 ```
 
-| 项 | 估算 |
-|---|---|
-| 总工作量 | 约 32–38 agent·天 |
-| 3–4 个 agent 并行 | 约 2–3 周日历时间 |
-
-建议分工：WC02 与 WC03a/b/c 共用 `HTMLNode` 和比较规则，WC02 完成后再派 WC03；WC03 三张卡可给三个 agent 并行。WC05 与 WC06 给同一个 agent 连续做。
+WC03 在 WC02 合入前用手写的 HTML 夹具测试，不等 WC02。WC05、WC06、WC07 的目录互不重叠；共享状态只在 `WebsiteCanvasModel` 里。
 
 ## 6. 风险
 
 | 风险 | 应对 |
 |---|---|
-| React SSR 细节（文本分隔注释、布尔属性、`style` 对象序列化、`key`）导致逐字不一致 | §3.4 归一化规则在 WC02 先定并配测试；模块卡只对归一化结果负责 |
-| WKWebView 与 Chromium 的排版差异使「无横向溢出」等检查结论不同 | 以原生检查为准；WC10 对照报告列出差异；截图不做像素比对 |
-| 长页整页截图 | 分段截取拼接；高度上限（如 30,000 px）以上给出提示而非静默截断 |
-| 交互运行时重写后行为偏差 | WC04 逐模块脚本化断言，并与网页版同页面对照 |
-| 50 套 Figma 风格数据量 | 离线导出成 `styles.json` 资源，应用内只解码一次 |
-| 旧网页版素材 id 映射不全 | 导入报告列出未映射的槽位，留空而非猜测 |
-| `LabsProjectStore` 写入并发 | 复用项目根目录协调锁；渲染目录先临时后改名 |
-
-## 7. 派发给 agent 的提示词模板
-
-```
-你在 /Users/guojing/Codex/Labs Design 工作，任务是 <任务号 名称>。
-1. 先读 AGENTS.md、docs/STATUS.md、docs/22-website-canvas-migration.md 的 §0–§3 与你的任务卡。
-2. 只修改任务卡 write: 列出的路径；需要改 §3 契约时停下来说明，不要自行修改。
-3. 源实现在 packages/modules/、packages/render/、apps/renderer/src/Website*.tsx、apps/server/src/website/（只读参考），行为以它为准；应用内不得运行 Node 或 React，不新增依赖。黄金样例只用离线脚本生成。
-4. UI 文案中文、不用 emoji；只用 LabsTokens / LabsUI，二级页面走 PageScaffold。
-5. 完成后：在 apps/macos 下 swift build && swift test 通过；在 docs/evidence/<任务号>/验收.md 写明做了什么、如何验证、未验证什么，附与网页版对照表；更新 docs/STATUS.md 对应行。
-```
+| 原生画板与 HTML 布局不一致，白模和设计结果看起来不同 | 白模定位为示意；两边按同一张布局规则表实现（WC02 写进 `docs/22a-website-layout.md`，WC05 照做）；WC10 对照截图 |
+| 通用区块自由度大，生成的页面质量参差 | 模板给出合理默认；校验给出 warning；风格令牌统一节奏 |
+| WKWebView 长页截图 | 分段截图拼接，16384 px 上限，超出给出提示 |
+| 三张界面卡同时改动共享状态 | 只通过 `WebsiteCanvasModel` 读写；该文件由集成负责人独占 |
+| 素材标签与其他功能冲突 | 只读写 `网站分组:` 前缀的标签 |

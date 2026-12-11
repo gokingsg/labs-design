@@ -1,0 +1,108 @@
+import Foundation
+import LabsWebsiteCore
+import LabsWebsiteRender
+
+// WC00 · 网站画布应用层契约（docs/22 §3.5–§3.7，存储格式见 docs/04 §15）。
+// 本文件由集成负责人维护。WC03–WC07 不得修改本文件；需要改契约时停下并在验收记录里说明。
+
+/// 网站画布当前打开的项目。
+struct WebsiteProject: Equatable, Sendable {
+    var id: String
+    var name: String
+    var root: URL
+    /// 项目风格（`ProjectManifest.style`），草稿风格为空时跟随它。
+    var style: String?
+    var writable: Bool
+}
+
+/// 用户可见的错误，文案为中文。
+struct WebsiteError: Error, LocalizedError, Equatable, Sendable {
+    var message: String
+    init(_ message: String) { self.message = message }
+    var errorDescription: String? { message }
+}
+
+// MARK: - 存储（WC04）
+
+/// 一次渲染预留的版本号与临时目录。
+struct WebsiteRenderSlot: Equatable, Sendable {
+    var version: Int
+    var runID: String              // 8 位小写十六进制
+    var temporaryURL: URL          // <项目>/产出/网站/.render-<runID>/
+    var finalURL: URL              // <项目>/产出/网站/v<N>-<runID>/
+    var folder: String { "产出/网站/" + finalURL.lastPathComponent }
+}
+
+/// 项目列表与项目详情用的摘要。
+struct WebsiteSummary: Equatable, Sendable {
+    var blockCount: Int
+    var latestVersion: Int?
+}
+
+protocol WebsiteStoring: Sendable {
+    /// 还没有草稿时返回 nil；主文件损坏时从 `.bak` 恢复，都损坏时抛错。
+    func loadDraft(_ project: WebsiteProject) throws -> WebsiteDraft?
+    /// 原子写入，写前把旧文件留作 `.bak`；项目只读时抛错。
+    func saveDraft(_ draft: WebsiteDraft, _ project: WebsiteProject) throws
+    /// 新的在前。
+    func versions(_ project: WebsiteProject) throws -> [WebsiteVersionRecord]
+    /// 分配下一个版本号并建临时目录。
+    func reserveRender(_ project: WebsiteProject) throws -> WebsiteRenderSlot
+    /// 写 manifest.json（不含快照）、临时目录整体改名为最终目录、追加版本记录。
+    func commitRender(_ slot: WebsiteRenderSlot, record: WebsiteVersionRecord, _ project: WebsiteProject) throws -> WebsiteVersionRecord
+    /// 删除临时目录，不抛错。
+    func discardRender(_ slot: WebsiteRenderSlot)
+    /// 把版本快照写回草稿并返回。
+    func restore(versionID: String, _ project: WebsiteProject) throws -> WebsiteDraft
+    func exports(_ project: WebsiteProject) throws -> [WebsiteExportRecord]
+    func appendExport(_ record: WebsiteExportRecord, _ project: WebsiteProject) throws
+    /// 批量把 `网站分组:<from>` 改为 `网站分组:<to>`，只动这个前缀的标签。
+    func renameAssetGroup(from: String, to: String, _ project: WebsiteProject) throws
+    /// 去掉 `网站分组:<name>` 标签，不删素材。
+    func removeAssetGroup(_ name: String, _ project: WebsiteProject) throws
+    func summary(_ project: WebsiteProject) -> WebsiteSummary?
+}
+
+// MARK: - 渲染检查（WC03）
+
+struct WebsiteRenderOutput: Equatable, Sendable {
+    /// 每个宽度的 5 项页面检查（sections、runtime、overflow、resources、placeholder）；content 由流水线补上。
+    var checks: [WebsiteCheck]
+    /// 宽度 → 写入站点目录的截图文件名（`WebsiteVersionRecord.screenshotName`）。
+    var screenshots: [Int: String]
+    var pageHeights: [Int: Int]
+    var warnings: [String]
+}
+
+@MainActor protocol WebsiteRendering {
+    /// 在离屏 WKWebView 中依次以各宽度打开 `siteFolder/index.html`，只允许读取该目录内的文件；
+    /// 截图写入 `siteFolder`。某个宽度失败时该宽度的检查判为不通过，不中断其他宽度。
+    func render(siteFolder: URL, widths: [Int]) async throws -> WebsiteRenderOutput
+}
+
+enum WebsiteRenderProgress: Equatable, Sendable {
+    case validating, building, writing, rendering(width: Int), committing
+    var title: String {
+        switch self {
+        case .validating: "检查内容"
+        case .building: "生成页面"
+        case .writing: "写入文件"
+        case .rendering(let width): "渲染 \(width) 宽度"
+        case .committing: "保存版本"
+        }
+    }
+}
+
+@MainActor protocol WebsitePipelining {
+    /// 校验 → SiteBuilder → 写临时目录 → 双宽渲染检查 → 提交版本。有 error 级问题时直接抛错、不渲染。
+    /// 同一项目同时只允许一次，重复调用抛错。
+    func generate(_ draft: WebsiteDraft, project: WebsiteProject,
+                  progress: @escaping @MainActor (WebsiteRenderProgress) -> Void) async throws -> WebsiteVersionRecord
+}
+
+// MARK: - 导出（WC03）
+
+protocol WebsiteExporting: Sendable {
+    /// 门禁不过时写一条 blocked 记录并抛错（文案说明缺什么）；通过时写 ZIP 到 `导出/` 并追加 ok 记录。
+    func export(_ version: WebsiteVersionRecord, _ project: WebsiteProject) throws -> WebsiteExportRecord
+}

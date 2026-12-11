@@ -395,3 +395,27 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 - 移入废纸篓：项目内移到 `.labs/trash/`，不归属时用系统废纸篓。
 - 存入素材：截图与页面图片经 `AssetCollection.add`，`origin = {"type":"capture","url":...}`，进 `素材/参考`（§11.3），不改抓取目录。
 - 抓取目录不进 `assets.json`，用户在访达里删除抓取文件夹后，列表在下次重建索引时去掉该条。
+
+## 15. 原生网站画布（WC00，2026-12-11，docs/22，待负责人审）
+
+契约：`apps/macos/Sources/LabsWebsiteCore/Contracts.swift`（模型与记录）、`apps/macos/Sources/LabsDesign/Website/WebsiteContracts.swift`（存储协议）。冲突时以代码为准。只影响原生应用；网页版 `workspace.json` 中的 `sections` 不读不写。
+
+| 位置 | 内容 | 写入 |
+|---|---|---|
+| `<项目>/.labs/website.json` | `WebsiteDraft`：`schemaVersion`(1)、`style`（站点风格 id，可空）、`blocks`、`assetGroups`、`updatedAt` | 原子写入；写前把旧文件留作 `website.json.bak`；主文件损坏时读 `.bak` |
+| `<项目>/.labs/website-versions.json` | `WebsiteVersionRecord[]`：`id`（`v<N>-<runID>`）、`version`、`runID`、`createdAt`、`style`、`blockCount`、`widths`、`checks`（`kind`、`width`、`passed`、`detail`）、`folder`、`snapshot`（当时的草稿） | 渲染成功后追加；「当前版本」不落盘，由快照与当前草稿的 `blocks`、`style` 是否相同算出 |
+| `<项目>/产出/网站/v<N>-<runID>/` | `index.html`、`css/site.css`、`assets/<素材ID>.<ext>`、`preview-1440.png`、`preview-375.png`、`manifest.json`（版本记录，不含 `snapshot`） | 先写 `.render-<runID>/`，完成后整体改名；失败删除临时目录 |
+| `<项目>/导出/<项目名>-网站-v<N>.zip` | `index.html`、`css/site.css`、`assets/…` | 先写 `.` 开头的临时文件再改名；重名追加「 2」「 3」 |
+| `<项目>/.labs/website-exports.json` | `WebsiteExportRecord[]`：`id`、`version`、`at`、`file`、`status`（`ok`/`blocked`）、`error` | 每次导出追加 |
+
+- **区块**：`WebsiteBlock` 的字段为 `id`（`blk_` + 8 位十六进制）、`preset`、`name`、`layout`、`elements`。
+  - `layout` 的字段为 `arrangement`、`align`、`mediaSide`、`columns`、`width`、`spacing`、`surface`。
+  - 元素 `BlockElement` 的字段为 `id`（`el_`）、`kind`、`variant`、`text`、`href`、`asset`、`alt`、`display`、`items`。
+  - 条目 `ElementItem` 的字段为 `id`（`itm_`）、`title`、`text`、`meta`、`href`、`asset`、`alt`。
+  - 取值与上限见 docs/22 §3.1。
+- **图片引用**：一律写 `asset:<项目ID>/<素材ID>`（§11.5），只引用当前项目的素材。生成站点时拷入 `assets/`，HTML 中写相对路径。
+- **素材分组**：不新增 `AssetRecord` 字段，用 `tags` 中的 `网站分组:<分组名>` 表示；分组顺序存在草稿的 `assetGroups` 里。
+  - 改名或删除分组只改动这个前缀的标签，不删除素材。
+  - 抽屉拖入的文件经 `AssetCollection.add` 存入，`origin = {"type":"upload","filename":…}`。
+- **保存到素材库**：渲染截图与导出包保存到素材库时，`origin = {"type":"website",projectId,version,artifact}`，进 `素材/选用/`（§11.3）。
+- **兼容**：读到未知字段忽略；`schemaVersion` 高于应用支持的版本时只读打开并提示。
