@@ -1,3 +1,4 @@
+import AppKit
 import ImageIO
 import XCTest
 @testable import LabsWebCapture
@@ -23,6 +24,21 @@ final class CP7OfflineCaptureTests: XCTestCase {
         let root = CP7Smoke.repository.appendingPathComponent("apps/macos/.build/cp7-tmp/cp7-frames-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: root) }
         try CP7Smoke.persistAndValidate(output, at: root)
+    }
+
+    /// 系统为深色外观时，网页仍按浅色配色方案抓取（集成负责人修正，2026-12-11）。
+    @MainActor func testCaptureUsesLightColorSchemeEvenWhenSystemIsDark() async throws {
+        let previous = NSApp?.appearance
+        NSApplication.shared.appearance = NSAppearance(named: .darkAqua)
+        defer { NSApplication.shared.appearance = previous }
+        let fixture = CP7Smoke.repository.appendingPathComponent("tests/fixtures/capture/engine/cp7-color-scheme.html")
+        let engine = WKWebCaptureEngine(serializer: WKPageSerializer(), resolver: { _ in ["93.184.216.34"] }, fixture: fixture)
+        let output = try await engine.capture(.init(url: try CaptureURLPolicy.normalize("example.com"), sizes: .pc),
+                                              dataStore: nil) { _ in }
+        let png = try XCTUnwrap(output.screenshots[.pc])
+        let source = try XCTUnwrap(CGImageSourceCreateWithData(png as CFData, nil))
+        let image = try XCTUnwrap(CGImageSourceCreateImageAtIndex(source, 0, nil))
+        XCTAssertEqual(try pixel(image, y: 400), [240, 200, 40], "深色系统外观不得透给网页的 prefers-color-scheme")
     }
 
     func testInlineNavigationExceptionIsOnlyForTwoSubframeURLs() throws {

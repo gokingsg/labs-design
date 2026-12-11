@@ -22,6 +22,9 @@ import WebKit
                 injectionTime: .atDocumentStart, forMainFrameOnly: false, in: .page))
         }
         web = WKWebView(frame: CGRect(origin: .zero, size: viewport.size), configuration: config)
+        // 固定浅色外观：否则系统深色模式会经 prefers-color-scheme 透给网页，同一网址在不同机器上抓出不同结果；
+        // 与网页版（Chromium 无头默认浅色）一致。
+        web.appearance = NSAppearance(named: .aqua)
         if viewport == .mobile {
             web.customUserAgent = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"
         }
