@@ -46,6 +46,13 @@ struct WebsiteStartView: View {
                 WebsiteSourceCaptureForm(model: model, mode: .start)
             }
             .modifier(WebsiteDrawerRow())
+            HStack(spacing: Labs.radiusM) {
+                Text(model.canUseAgent ? "用一句简述生成白模和网站文案。" : "AI 助手未接入")
+                    .font(Labs.caption).foregroundStyle(Labs.muted)
+                Spacer(minLength: 0)
+                WebsiteAgentEntryButton(model: model, entry: .start).fixedSize()
+            }
+            .modifier(WebsiteDrawerRow())
             VStack(alignment: .leading, spacing: Labs.radiusL) {
                 entry("使用基础白模", detail: "添加导航、首屏等常用区块。", symbol: "rectangle.stack") {
                     WebsiteSourceFlow.startBasic(model)
