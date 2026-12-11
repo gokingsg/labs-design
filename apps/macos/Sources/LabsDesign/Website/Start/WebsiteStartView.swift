@@ -1,0 +1,69 @@
+import SwiftUI
+
+/// 集成方挂在空草稿的画板区域；有区块时不覆盖画板。
+@MainActor
+struct WebsiteStartView: View {
+    @ObservedObject var model: WebsiteCanvasModel
+
+    var body: some View {
+        if model.draft.blocks.isEmpty {
+            ViewThatFits(in: .vertical) {
+                card
+                ScrollView { card }.defaultScrollAnchor(.top)
+            }
+            .padding(Labs.gridGap)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+        }
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: Labs.gridGap) {
+            VStack(alignment: .leading, spacing: Labs.radiusS) {
+                Label("开始搭建网站", systemImage: "rectangle.dashed")
+                    .font(Labs.pageTitle).foregroundStyle(Labs.ink).accessibilityAddTraits(.isHeader)
+                Text("选择一个起点。之后仍可在画板上调整区块与内容。")
+                    .font(Labs.caption).foregroundStyle(Labs.muted).fixedSize(horizontal: false, vertical: true)
+            }
+            VStack(alignment: .leading, spacing: Labs.radiusS) {
+                Label("从网页开始", systemImage: "globe").font(Labs.bodyMedium).foregroundStyle(Labs.ink)
+                Text(model.canInferWireframe ? "采集网页的结构和素材，生成并填好文案的白模初稿。" :
+                        "采集网页素材；白模推断不可用时，网页会先保存到「参考」。")
+                    .font(Labs.caption).foregroundStyle(Labs.muted).fixedSize(horizontal: false, vertical: true)
+                WebsiteSourceCaptureForm(model: model, mode: .start)
+            }
+            .modifier(WebsiteDrawerRow())
+            VStack(alignment: .leading, spacing: Labs.radiusL) {
+                entry("使用基础白模", detail: "添加导航、首屏等常用区块。", symbol: "rectangle.stack") {
+                    WebsiteSourceFlow.startBasic(model)
+                }
+                entry("从空白开始", detail: "在模块抽屉中挑选第一个区块。", symbol: "square.grid.2x2") {
+                    WebsiteSourceFlow.startBlank(model)
+                }
+            }
+            .disabled(!model.canEdit || model.sourceState.isRunning)
+        }
+        .padding(Labs.pagePadding)
+        .frame(maxWidth: Labs.canvasPanelWidth + Labs.canvasRailWidth * 2, alignment: .leading)
+        .background(Labs.paper, in: RoundedRectangle(cornerRadius: Labs.radiusL))
+        .overlay { RoundedRectangle(cornerRadius: Labs.radiusL).strokeBorder(Labs.hairline, lineWidth: Labs.hairlineWidth) }
+        .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func entry(_ title: String, detail: String, symbol: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            HStack(spacing: Labs.radiusM) {
+                Image(systemName: symbol).font(Labs.body).foregroundStyle(Labs.muted)
+                VStack(alignment: .leading, spacing: Labs.radiusXS) {
+                    Text(title).font(Labs.bodyMedium).foregroundStyle(Labs.ink)
+                    Text(detail).font(Labs.caption).foregroundStyle(Labs.muted).fixedSize(horizontal: false, vertical: true)
+                }
+                Spacer(minLength: 0)
+                Image(systemName: "arrow.right").font(Labs.caption).foregroundStyle(Labs.muted)
+            }
+            .modifier(WebsiteDrawerRow())
+        }
+        .buttonStyle(LabsPlainPressStyle())
+        .accessibilityLabel(title)
+        .accessibilityHint(detail)
+    }
+}

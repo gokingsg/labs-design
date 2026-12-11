@@ -47,11 +47,6 @@ struct WebsiteAssetArchive: Sendable {
                              origin: .upload(filename: file.lastPathComponent), mock: false), group: group, collection: collection)
     }
 
-    @discardableResult
-    func saveCapture(_ item: CaptureAssetItem, group: String) throws -> AssetRecord {
-        try add(item.draft(), group: group, collection: writableCollection())
-    }
-
     private func add(_ draft: AssetDraft, group: String?, collection: AssetCollection) throws -> AssetRecord {
         var result = try collection.add(draft).record
         if let group {

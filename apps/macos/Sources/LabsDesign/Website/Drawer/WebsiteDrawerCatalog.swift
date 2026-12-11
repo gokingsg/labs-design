@@ -6,16 +6,12 @@ import UniformTypeIdentifiers
 enum WebsiteDrawerDrag {
     static let preset = UTType(exportedAs: "design.labs.website-preset")
     static let asset = UTType(exportedAs: "design.labs.website-asset")
-    static let outline = UTType(exportedAs: "design.labs.website-outline-block")
 
     static func provider(_ payload: WebsiteDragPayload) -> NSItemProvider {
         let type: UTType
         switch payload { case .preset: type = preset; case .asset, .source: type = asset }
-        return provider(payload.string, type: type, plainText: true)
-    }
-
-    static func provider(_ text: String, type: UTType, plainText: Bool = false) -> NSItemProvider {
-        let provider = plainText ? NSItemProvider(object: text as NSString) : NSItemProvider()
+        let text = payload.string
+        let provider = NSItemProvider(object: text as NSString)
         provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .ownProcess) { complete in
             complete(Data(text.utf8), nil)
             return nil
