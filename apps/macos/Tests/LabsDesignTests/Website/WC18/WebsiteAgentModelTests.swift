@@ -77,6 +77,8 @@ final class WebsiteAgentModelTests: XCTestCase {
     }
 
     private func setUp(runner: FakeRunner, agent: Bool = true) throws -> (WebsiteCanvasModel, WebsiteProject) {
+        UserDefaults.standard.removeObject(forKey: WebsiteCanvasModel.agentModelKey)
+        addTeardownBlock { UserDefaults.standard.removeObject(forKey: WebsiteCanvasModel.agentModelKey) }
         let package = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let temp = package.appendingPathComponent(".build/wc18-tmp/\(UUID().uuidString)", isDirectory: true)
@@ -184,5 +186,16 @@ final class WebsiteAgentModelTests: XCTestCase {
         XCTAssertNil(result)
         XCTAssertEqual(model.agentState, .idle)
         XCTAssertNil(model.agentSuggestion)
+    }
+
+    func testPiModelTableParsing() {
+        let table = """
+        provider    model                             context  max-out  thinking  images
+        ais-switch  llm-gateway--gpt-6.2-sol          262.1K   32.8K    no        yes
+        anthropic   claude-fable-5                    1M       128K     yes       yes
+        ais-switch  llm-gateway--gpt-6.2-sol          262.1K   32.8K    no        yes
+        """
+        XCTAssertEqual(PiAgentRunner.parseModelTable(table), ["ais-switch/llm-gateway--gpt-6.2-sol", "anthropic/claude-fable-5"])
+        XCTAssertTrue(PiAgentRunner.parseModelTable("").isEmpty)
     }
 }

@@ -125,8 +125,13 @@ final class WebsiteCanvasModel: ObservableObject {
     @Published private(set) var agentState: AgentState = .idle
     /// 等待用户预览、采用或放弃的 AI 结果；采用或放弃后清空。
     @Published private(set) var agentSuggestion: WebsiteAgentResult?
-    /// 交给 pi 的模型名；空为 pi 默认模型。
-    @Published var agentModel = ""
+    /// 交给 pi 的模型名；空为 pi 默认模型。记在本机偏好里，下次打开沿用。
+    @Published var agentModel = UserDefaults.standard.string(forKey: WebsiteCanvasModel.agentModelKey) ?? "" {
+        didSet { UserDefaults.standard.set(agentModel, forKey: Self.agentModelKey) }
+    }
+    static let agentModelKey = "website.agentModel"
+    /// 本机 pi 可用的模型（`provider/model`）；`loadAgentModels()` 读取。
+    @Published private(set) var agentModels: [String] = []
     /// 最近一次操作的错误，界面显示后调用 `clearError()`。
     @Published private(set) var lastError: String?
 
@@ -573,6 +578,12 @@ final class WebsiteCanvasModel: ObservableObject {
         selection = WebsiteSelection()
         if case .generate = result.task { stage = .wireframe } else if stage == .wireframe { stage = .content }
         return true
+    }
+
+    /// 读取本机 pi 的模型列表（运行器支持时）。当前没选模型、而 pi 默认模型不可用时，界面可据此让用户选择。
+    func loadAgentModels() async {
+        guard let lister = agentRunner as? any WebsiteAgentModelListing else { return }
+        agentModels = await lister.listModels()
     }
 
     func discardAgentSuggestion() { agentSuggestion = nil }

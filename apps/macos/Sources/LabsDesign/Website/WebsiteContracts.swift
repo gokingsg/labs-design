@@ -164,3 +164,8 @@ protocol WebsiteAgentRunning: Sendable {
     /// `model` 为空时用 pi 的默认模型；`timeout` 由调用方按任务给（生成 180 秒，填写 120 秒）。
     func run(_ prompt: WebsiteAgentPrompt, model: String?, timeout: Duration) async throws -> WebsiteAgentReply
 }
+
+/// 列出本机 pi 可用的模型（`provider/model`），读不到时为空（WC22）。
+protocol WebsiteAgentModelListing: Sendable {
+    func listModels() async -> [String]
+}
