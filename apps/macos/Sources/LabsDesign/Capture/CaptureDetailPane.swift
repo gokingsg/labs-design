@@ -289,12 +289,14 @@ struct CaptureAssetPicker: View {
 
 struct CapturePluginInstallation: View {
     let folder: URL?
+    @State private var problem: String?
     var body: some View {
         if let folder {
-            LabsHint(text: "在 Figma 桌面端选择「插件 → 开发 → 从 manifest 导入插件」，打开 manifest.json。")
-            LabsButton(title: "在访达中显示插件文件夹", symbol: "folder", kind: .quiet) {
-                NSWorkspace.shared.activateFileViewerSelecting([folder])
+            LabsHint(text: "点下方按钮会把插件复制到「文稿/Labs Design/Figma 插件」并选中 manifest.json；在 Figma 桌面端选择「插件 → 开发 → 从 manifest 导入插件」，选这个文件。")
+            LabsButton(title: "在访达中显示插件", symbol: "folder", kind: .quiet) {
+                problem = CapturePluginInstaller.reveal(source: folder)
             }
+            if let problem { LabsHint(text: problem) }
         } else {
             LabsHint(text: "找不到内置插件文件夹，请从导出的图层包中导入 manifest.json。")
         }
