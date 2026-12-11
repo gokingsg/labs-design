@@ -100,6 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         case "canvas": return .canvas
         case "apps": return .apps
         case "website": return .website
+        case "capture": return .capture
         default:
             if name.hasPrefix("project:") { return .project(String(name.dropFirst("project:".count))) }
             return nil

@@ -206,7 +206,7 @@ final class WorkspaceStore: ObservableObject {
 
 enum Route: Hashable {
     case projects, project(String), documents, assets, styles, inspiration, elements, calendar, tasks, account, styleguide
-    case canvas, apps, website
+    case canvas, apps, website, capture
 }
 
 final class AppModel: ObservableObject {
