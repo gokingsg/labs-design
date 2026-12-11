@@ -70,11 +70,8 @@ struct RootView: View {
         case .canvas: EmptyView()  // 由常驻层显示
         case .apps: AppsLibraryPage(projectID: canvasModel.projectID)
         case .capture: CapturePage(projectID: canvasModel.projectID)
-        case .website:
-            PlaceholderPage(title: "网站画布", subtitle: "从结构到双宽交付", items: [
-                ("rectangle.split.2x1", "双宽检查", "1440 与 375 两个宽度通过检查后再导出。"),
-                ("square.grid.2x2", "模块编排", "模块、变体和内容，在同一处组织。"),
-                ("arrow.down.doc", "离线导出", "保留 HTML、资源和可追溯的渲染证据。")])
+        // 界面预览（docs/22），示意数据、不接功能；WC07–WC10 落地后替换为正式页面。
+        case .website: WebsitePreviewPage()
         }
     }
 }
