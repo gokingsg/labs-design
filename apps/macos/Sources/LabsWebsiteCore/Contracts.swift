@@ -405,9 +405,25 @@ public struct WebsiteVersionRecord: Codable, Equatable, Identifiable, Sendable {
         self.blockCount = blockCount; self.widths = widths; self.checks = checks; self.folder = folder; self.snapshot = snapshot
     }
 
-    /// 导出门禁：两个宽度都渲染成功，且全部检查通过。
+    /// 导出门禁：两个宽度都渲染成功，且每个宽度的 6 项检查齐全并全部通过（2026-12-11 修订，WC07 提出）。
     public var exportable: Bool {
-        Set(widths) == Set(WebsiteWidths.all) && !checks.isEmpty && checks.allSatisfy(\.passed)
+        guard Set(widths) == Set(WebsiteWidths.all), checks.allSatisfy(\.passed) else { return false }
+        let present = Set(checks.map(\.id))
+        let required = WebsiteWidths.all.flatMap { width in WebsiteCheck.Kind.allCases.map { "\($0.rawValue)-\(width)" } }
+        return required.allSatisfy(present.contains)
+    }
+    /// 不满足导出门禁的原因（中文，可直接显示）；满足时为空。
+    public var exportBlockers: [String] {
+        var reasons: [String] = []
+        for width in WebsiteWidths.all where !widths.contains(width) { reasons.append("缺少 \(width) 宽度的渲染") }
+        let present = Set(checks.map(\.id))
+        let missing = WebsiteWidths.all.flatMap { width in
+            WebsiteCheck.Kind.allCases.filter { !present.contains("\($0.rawValue)-\(width)") }.map { "\(width) · \($0.title)" }
+        }
+        if !missing.isEmpty { reasons.append("缺少检查：" + missing.joined(separator: "、")) }
+        let failed = checks.filter { !$0.passed }.count
+        if failed > 0 { reasons.append("有 \(failed) 项检查未通过") }
+        return reasons
     }
     public static func screenshotName(width: Int) -> String { "preview-\(width).png" }
 }

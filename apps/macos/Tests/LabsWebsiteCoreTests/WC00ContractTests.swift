@@ -52,15 +52,23 @@ final class WC00ContractTests: XCTestCase {
     }
 
     func testExportGate() {
-        func record(widths: [Int], passed: Bool) -> WebsiteVersionRecord {
+        func record(widths: [Int], passed: Bool, kinds: [WebsiteCheck.Kind] = WebsiteCheck.Kind.allCases) -> WebsiteVersionRecord {
             WebsiteVersionRecord(id: "v1-0000abcd", version: 1, runID: "0000abcd", createdAt: Date(), style: "editorial",
                                  blockCount: 1, widths: widths,
-                                 checks: WebsiteWidths.all.map { WebsiteCheck(kind: .overflow, width: $0, passed: passed, detail: "") },
+                                 checks: WebsiteWidths.all.flatMap { width in
+                                     kinds.map { WebsiteCheck(kind: $0, width: width, passed: passed, detail: "") }
+                                 },
                                  folder: "产出/网站/v1-0000abcd", snapshot: nil)
         }
         XCTAssertTrue(record(widths: [1440, 375], passed: true).exportable)
+        XCTAssertEqual(record(widths: [1440, 375], passed: true).exportBlockers, [])
         XCTAssertFalse(record(widths: [1440], passed: true).exportable)
+        XCTAssertEqual(record(widths: [1440], passed: true).exportBlockers, ["缺少 375 宽度的渲染"])
         XCTAssertFalse(record(widths: [1440, 375], passed: false).exportable)
+        XCTAssertEqual(record(widths: [1440, 375], passed: false).exportBlockers, ["有 12 项检查未通过"])
+        let partial = record(widths: [1440, 375], passed: true, kinds: [.overflow])
+        XCTAssertFalse(partial.exportable, "每个宽度只有一项检查时不得导出")
+        XCTAssertTrue(partial.exportBlockers.first?.hasPrefix("缺少检查：1440 · 内容完整") == true)
     }
 
     func testVariantsDefaultFirst() {

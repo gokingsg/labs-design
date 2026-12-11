@@ -282,11 +282,11 @@ ItemsDisplay   cards | list | metrics | steps | logos | faq | gallery
 
 ### WC07 · 内容检查器、设计阶段与交付页
 - write: `Sources/LabsDesign/Website/{Inspector/Content,Design,Delivery}/**`、`Tests/LabsDesignTests/Website/WC07/**`。
-- 参考: `Website/Preview/` 中内容表单、检查报告、设计版本与交付页的版式；`AssetPickerSheet.swift`（只调用）。
+- 参考: `Website/Preview/` 中内容表单、检查报告、设计版本与交付页的版式。图片选择器由本卡基于 `model.images` 自己实现，只列当前项目图片；不用共享的 `AssetPickerSheet`，它能浏览其他项目（2026-12-11 修订）。
 - 内容:
   - **内容检查器**：按选中区块的元素顺序生成字段；字数提示；链接校验；图片选择与替代文字；条目增删排序；问题列表点击定位。
   - **设计阶段**：「确认生成」弹层列出区块数、风格和两种宽度；渲染进度；渲染截图在画板区域显示，可切换宽度；只读互动预览，外链交给系统浏览器前先确认；检查报告；版本列表与恢复。
-  - **交付页**：用 `PageScaffold`；导出按钮受门禁控制；导出记录；「在访达中显示」；「保存截图到素材库」。
+  - **交付页**：用 `PageScaffold`；导出按钮受门禁控制（`exportable`：两个宽度各 6 项检查齐全且全部通过，2026-12-11 收紧；原因用 `exportBlockers` 显示）；导出记录；「在访达中显示」；「保存截图到素材库」。
 - 验收:
   - 字段生成与校验定位的单测；
   - 离屏快照：内容表单、生成确认、检查报告、版本、交付页。
