@@ -182,7 +182,17 @@ struct WebsiteCanvasPage: View {
                     } else { Color.clear.frame(width: Labs.canvasRailWidth) }
                     if model.stage == .design {
                         if let designBoard { designBoard(model) } else { pending("设计画板待接入") }
-                    } else { WebsiteArtboard(model: model, highlightedGap: highlightedGap) }
+                    } else {
+                        ZStack {
+                            WebsiteArtboard(model: model, highlightedGap: highlightedGap)
+                            // 空草稿的开始页（docs/22 §7.2）；抽屉展开时避开浮动面板。
+                            if model.stage == .wireframe, model.draft.blocks.isEmpty, model.project != nil {
+                                WebsiteStartView(model: model)
+                                    .padding(.leading, drawer != nil && model.drawer != nil ? Labs.canvasPanelWidth : 0)
+                                    .background(Labs.wash)
+                            }
+                        }
+                    }
                 }
                 if let drawer { drawer(model).frame(maxHeight: .infinity, alignment: .topLeading) }
             }

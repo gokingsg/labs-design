@@ -26,9 +26,11 @@ struct WebsiteSourceMaterials {
 
     func texts(_ query: String) -> [WebsiteDrawerCatalog.Section<Entry<SourceText>>] {
         let key = query.trimmingCharacters(in: .whitespacesAndNewlines)
+        // 多个来源有同角色同文字时只列一次（保留较新的来源）。
+        var seen = Set<String>()
         let matches = entries(\.texts).filter {
             key.isEmpty || $0.item.text.localizedStandardContains(key) || $0.item.href.localizedStandardContains(key)
-        }
+        }.filter { seen.insert($0.item.role.rawValue + "\u{1}" + $0.item.text).inserted }
         let groups = Dictionary(grouping: matches, by: \.item.role)
         return SourceText.Role.allCases.compactMap { role in
             groups[role].map { .init(title: role.title, entries: $0) }

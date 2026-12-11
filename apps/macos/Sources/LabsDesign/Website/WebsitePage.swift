@@ -30,7 +30,8 @@ struct WebsitePageHost: View {
         let store = FileWebsiteStore()
         return WebsiteCanvasModel(store: store,
                                   pipeline: { WebsitePipeline(store: store, renderer: WKWebsiteRenderer()) },
-                                  exporter: WebsiteExporter(store: store))
+                                  exporter: WebsiteExporter(store: store),
+                                  inferrer: WebsiteWireframeInferrer())
     }
 
     var body: some View {

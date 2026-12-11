@@ -169,6 +169,8 @@ final class WebsiteCanvasModel: ObservableObject {
     /// 打开项目：读草稿（没有时为空草稿）、版本、导出记录与图片素材。读失败时只读打开并提示。
     func open(_ project: WebsiteProject) {
         flushSave()
+        cancelSourceCapture()
+        sourceState = .idle
         self.project = project
         undoStack = []; redoStack = []; selection = WebsiteSelection(); renderState = .idle
         hasUnsavedChanges = false; lastError = nil

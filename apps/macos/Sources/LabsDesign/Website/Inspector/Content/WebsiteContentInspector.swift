@@ -26,7 +26,7 @@ struct WebsiteContentInspector: View {
                                 elementCard(element, block: block.id).id(element.id)
                             }
                         } else {
-                            LabsSectionHeader("内容检查器", subtitle: "请在画板或大纲中选择区块。")
+                            LabsSectionHeader("内容检查器", subtitle: "请在画板中选择区块。")
                         }
                     }.padding(12)
                 }

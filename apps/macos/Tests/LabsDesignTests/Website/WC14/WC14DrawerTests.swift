@@ -120,7 +120,8 @@ final class WC14DrawerTests: XCTestCase {
         let second = try XCTUnwrap(secondCapture)
         XCTAssertEqual(WebsiteAssetsPanel.Page.allCases.map(\.rawValue), ["文案", "图标", "图片", "配色"])
         let all = WebsiteSourceMaterials(model.sources, sourceID: nil)
-        XCTAssertEqual(all.texts("").flatMap(\.entries).count, 10)
+        // 两个来源有 4 条同角色同文字，全部来源时只列一次（集成修订）。
+        XCTAssertEqual(all.texts("").flatMap(\.entries).count, 6)
         XCTAssertEqual(all.texts(" 城市 ").map(\.title), ["标题"])
         XCTAssertEqual(all.texts("VISIT").map(\.title), ["按钮"])
         XCTAssertTrue(all.texts("不存在的搜索").isEmpty)
