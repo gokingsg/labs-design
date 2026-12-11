@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>图片占位回归</title>
+<style>img { width: 60px; height: 30px; object-fit: none; }</style>
+<picture id="repair">
+  <source data-empty media="(min-width:0px)" srcset="data:image/gif;base64,R0lGODlhAQABAHAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==">
+  <img alt="可恢复的图片" src="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2740%27%20height=%2720%27%3E%3Crect%20width=%2740%27%20height=%2720%27%20fill=%27blue%27/%3E%3C/svg%3E">
+</picture>
+<picture id="keep">
+  <source media="(min-width:0px)" srcset="data:image/gif;base64,R0lGODlhAQABAHAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==">
+  <img alt="正常的图片选择" src="data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27%20width=%2740%27%20height=%2720%27/%3E">
+</picture>
+<picture id="broken">
+  <source data-empty media="(min-width:0px)" srcset="data:image/gif;base64,R0lGODlhAQABAHAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==">
+  <img alt="不可用的回退" src="data:image/png,broken">
+</picture>
+</html>

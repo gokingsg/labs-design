@@ -59,6 +59,39 @@ function installCaptureState() {
     return roots.length;
   }
 
+  // 一些页面用 data-empty 的 1px GIF 抢先占住 <picture>。离屏 WebKit 中站点
+  // 的懒加载回调有时未替换它；仅此时启用已有的 img 回退，不猜测 URL 或改写 srcset。
+  async function restoreLazyPictures() {
+    const promoted = [];
+    for (const img of document.images) {
+      if (promoted.length >= 32) break;
+      const picture = img.parentElement;
+      if (picture?.tagName !== 'PICTURE' || img.naturalWidth !== 1 || img.naturalHeight !== 1
+        || !img.currentSrc.startsWith('data:image/gif;')) continue;
+      const sources = picture.querySelectorAll(':scope > source');
+      const source = sources[0];
+      if (sources.length !== 1 || !source.hasAttribute('data-empty')
+        || source.getAttribute('srcset')?.trim() !== img.currentSrc || !img.getAttribute('src')) continue;
+      let href;
+      try { href = new URL(img.src); } catch { continue; }
+      const sameOrigin = /^https?:$/.test(href.protocol) && href.origin === location.origin;
+      if (href.href === img.currentSrc || (!sameOrigin && !href.href.startsWith('data:image/'))) continue;
+      const rect = img.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0 || getComputedStyle(img).visibility !== 'visible') continue;
+      promoted.push({ img, source, media: source.getAttribute('media'), placeholder: img.currentSrc });
+      source.media = 'not all';
+    }
+    if (!promoted.length) return;
+    await frames();
+    await Promise.race([Promise.allSettled(promoted.map(({ img }) => img.decode())), sleep(2500)]);
+    for (const { img, source, media, placeholder } of promoted) {
+      if (img.currentSrc !== placeholder && img.naturalWidth > 1 && img.naturalHeight > 1) continue;
+      if (media === null) source.removeAttribute('media');
+      else source.media = media;
+    }
+    await frames();
+  }
+
   async function stabilize() {
     const end = performance.now() + 4500;
     while (document.readyState !== 'complete' && performance.now() < end) await sleep(100);
@@ -81,6 +114,7 @@ function installCaptureState() {
     await sleep(600);
     scroll(0);
     await sleep(1200);
+    await restoreLazyPictures();
     for (const element of document.querySelectorAll('*')) {
       const background = getComputedStyle(element).backgroundAttachment;
       if (/\bfixed\b/.test(background)) set(element.style, 'background-attachment', background.replace(/\bfixed\b/g, 'scroll'));

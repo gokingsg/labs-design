@@ -59,16 +59,17 @@ function parseWeight(w) {
   return isNaN(n) ? 400 : n;
 }
 
-// 系统字体/通用字体族映射（网页常见，Figma 中的对应物）
-const SYSTEM_FONTS = {
-  '-apple-system': 'SF Pro',
-  'blinkmacsystemfont': 'SF Pro',
-  'system-ui': 'SF Pro',
-  'sans-serif': 'Inter',
-  'serif': 'Georgia',
-  'monospace': 'SF Mono',
-  'ui-monospace': 'SF Mono',
-};
+// 系统字体按网页字号优先选对应光学尺寸，最后才用通用替代字体。
+function mappedFamilies(name, size) {
+  if (/^(system-ui|-apple-system|blinkmacsystemfont)$/.test(name)) {
+    const optical = Number(size) >= 20 ? ['SF Pro Display', 'SF Pro Text'] : ['SF Pro Text', 'SF Pro Display'];
+    return ['SF Pro', ...optical, 'Helvetica Neue', 'Inter'];
+  }
+  if (/^(ui-monospace|monospace)$/.test(name)) return ['SF Mono', 'Menlo', 'Roboto Mono'];
+  if (name === 'sans-serif') return ['Inter'];
+  if (name === 'serif') return ['Georgia'];
+  return [];
+}
 
 /**
  * 拆开 "家族:字重" 形式的家族名。
@@ -95,50 +96,52 @@ function findAvailableFamily(fontMap, wanted) {
   return base !== wanted ? [...fontMap.keys()].find(key=>key.toLowerCase() === base.toLowerCase()) : null;
 }
 
-function pickFamily(fontMap, wanted, fallbacks = []) {
-  if (fontMap.has(wanted)) return wanted;
-  // 大小写不敏感匹配
-  const lower = wanted.toLowerCase();
-  for (const key of fontMap.keys()) {
-    if (key.toLowerCase() === lower) return key;
-  }
-  const variableFamily = findAvailableFamily(fontMap,wanted);
-  if (variableFamily) return variableFamily;
-  // 系统字体映射
-  const mapped = SYSTEM_FONTS[lower];
-  if (mapped && fontMap.has(mapped)) {
-    if (!rebuildState.reportedFonts.has(wanted)) {
-      rebuildState.reportedFonts.add(wanted);
-      rebuildState.degradations.push(`字体映射: ${wanted} → ${mapped}`);
-    }
-    return mapped;
-  }
-  const fallback = fallbacks.map(name => {
-    const key = [...fontMap.keys()].find(key => key.toLowerCase() === name.toLowerCase());
-    return key || SYSTEM_FONTS[name.toLowerCase()];
-  }).find(name => name && fontMap.has(name)) || 'Inter';
-  if (!rebuildState.reportedFonts.has(wanted)) {
-    rebuildState.reportedFonts.add(wanted);
-    rebuildState.degradations.push(`字体回退: ${wanted} → ${fallback}`);
-  }
-  return fallback;
+function fontCandidates(fontMap, wanted, fallbacks, size) {
+  const names = [wanted, ...(Array.isArray(fallbacks) ? fallbacks : [])]
+    .filter(name => typeof name === 'string')
+    .flatMap(name => {
+      const { family } = splitFamilyStyle(name);
+      return [family, ...mappedFamilies(family.toLowerCase(), size)];
+    });
+  return [...new Set([...names, 'Inter'].map(name => findAvailableFamily(fontMap, name)).filter(Boolean))];
 }
 
-function pickStyle(fontMap, family, weight, italic) {
-  const styles = fontMap.get(family) || ['Regular'];
-  const italicStyles = styles.filter(s => /italic|oblique/i.test(s));
-  const normalStyles = styles.filter(s => !/italic|oblique/i.test(s));
-  let pool = italic && italicStyles.length ? italicStyles : normalStyles;
-  if (!pool.length) pool = styles;
-  let best = pool[0], bestDiff = Infinity;
+// 只有显式的 CSS 宽度才可选宽度变体；没找到对应宽度则回到标准宽度。
+const STRETCH_WIDTHS = new Map([
+  ['ultra-condensed', 50], ['extra-condensed', 62.5], ['condensed', 75], ['semi-condensed', 87.5],
+  ['semi-expanded', 112.5], ['expanded', 125], ['extra-expanded', 150], ['ultra-expanded', 200],
+]);
+
+function styleWidth(style) {
+  const width = /(?:(ultra|extra|semi)[\s-]*)?(compressed|condensed|narrow|expanded|wide|extended)/i.exec(style);
+  if (!width) return 100;
+  const [, modifier, word] = width.map(part => part?.toLowerCase());
+  if (word === 'compressed') return 50;
+  const base = word === 'narrow' || word === 'condensed' ? 'condensed' : 'expanded';
+  return STRETCH_WIDTHS.get(modifier ? `${modifier}-${base}` : base);
+}
+
+function requestedWidth(stretch) {
+  const css = String(stretch || '').toLowerCase().trim();
+  return STRETCH_WIDTHS.get(css) ?? (/^\d+(?:\.\d+)?%$/.test(css) ? parseFloat(css) : 100);
+}
+
+function pickStyle(fontMap, family, weight, italic, stretch, hint) {
+  const styles = fontMap.get(family) || [];
+  const width = requestedWidth(stretch);
+  let pool = styles.filter(s => styleWidth(s) === width);
+  if (!pool.length && width !== 100) pool = styles.filter(s => styleWidth(s) === 100);
+  const hinted = hint && pool.find(s => s.toLowerCase() === hint.toLowerCase());
+  if (hinted) return hinted;
+  const posture = pool.filter(s => /italic|oblique/i.test(s) === italic);
+  if (posture.length) pool = posture;
+  let best = null, bestDiff = Infinity;
   for (const st of pool) {
     const d = Math.abs(styleWeight(st) - weight);
     if (d < bestDiff) { bestDiff = d; best = st; }
   }
   return best;
 }
-
-const GENERIC_FAMILY_KEYS = new Set(Object.keys(SYSTEM_FONTS));
 
 /**
  * 重建前先报字体缺口。
@@ -151,7 +154,7 @@ function reportMissingFonts(dom) {
   const missing = [];
   for (const raw of wanted) {
     const { family } = splitFamilyStyle(raw);
-    if (!family || GENERIC_FAMILY_KEYS.has(family.toLowerCase())) continue;
+    if (!family || mappedFamilies(family.toLowerCase()).length) continue;
     if (!findAvailableFamily(rebuildState.fontMap,family)) {
       missing.push(family);
     }
@@ -175,31 +178,43 @@ function reportMissingFonts(dom) {
 
 async function resolveFont(s) {
   const st = rebuildState;
-  const req = splitFamilyStyle(s.fontFamily || 'Inter');
-  const family = pickFamily(st.fontMap, req.family, s.fontFallbacks);
+  const wanted = s.fontFamily || 'Inter';
+  const req = splitFamilyStyle(wanted);
   const weight = parseWeight(s.fontWeight);
   const italic = s.fontStyle === 'italic' || s.fontStyle === 'oblique';
-  // 家族名里自带的 style 就是 Figma 的写法，能对上就直接用（大小写不敏感：
-  // 同一个项目里 SemiBold / Semibold 混用很常见）
-  const available = st.fontMap.get(family) || [];
-  const hinted = req.style
-    ? available.find(x => x.toLowerCase() === req.style.toLowerCase())
-    : null;
-  const style = hinted || pickStyle(st.fontMap, family, weight, italic);
-  const key = `${family}|${style}`;
-  if (!st.loadedFonts.has(key)) {
-    try {
-      await figma.loadFontAsync({ family, style });
-      st.loadedFonts.add(key);
-    } catch (e) {
-      if (key !== 'Inter|Regular' && !st.reportedFonts.has(key)) {
-        st.reportedFonts.add(key);
-        st.degradations.push(`字体缺失: ${family} ${style} → Inter Regular`);
+  const requestedFamily = findAvailableFamily(st.fontMap, req.family);
+  const candidates = fontCandidates(st.fontMap, req.family, s.fontFallbacks, s.fontSize)
+    .map(family => ({ family, style: pickStyle(st.fontMap, family, weight, italic,
+      s.fontStretch, family === requestedFamily ? req.style : null) }))
+    .filter(font => font.style);
+  // 即使字体表没列出 Inter，也试一次 Figma 默认字体；只有加载成功才报告实际用了它。
+  candidates.push({ family: 'Inter', style: 'Regular' });
+  let rejected = false;
+  const seen = new Set();
+  for (const font of candidates) {
+    const key = JSON.stringify([font.family, font.style]);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (!st.loadedFonts.has(key)) {
+      try {
+        await figma.loadFontAsync(font);
+        st.loadedFonts.add(key);
+      } catch {
+        rejected = true;
+        continue;
       }
-      return { family: 'Inter', style: 'Regular' };
     }
+    if (rejected || font.family.toLowerCase() !== req.family.toLowerCase()
+      || (req.style && font.style.toLowerCase() !== req.style.toLowerCase())) {
+      const report = `${wanted} → ${font.family} ${font.style}`;
+      if (!st.reportedFonts.has(report)) {
+        st.reportedFonts.add(report);
+        rebuildLog(`字体回退：${report}`);
+      }
+    }
+    return font;
   }
-  return { family, style };
+  throw new Error(`无法加载文字字体：${wanted}`);
 }
 
 // ─── 图片获取 ───
@@ -732,10 +747,10 @@ function isMultilineText(rect, s) {
 }
 
 async function buildTextNode(node) {
-  const t = figma.createText();
-  t.name = node.name || 'text';
   const s = node.styles || {};
   const font = await resolveFont(s);
+  const t = figma.createText();
+  t.name = node.name || 'text';
   t.fontName = font;
   t.characters = node.text;
   t.fontSize = s.fontSize || 16;
@@ -918,7 +933,7 @@ async function rebuildFromDOM(dom, snapshotId, size = 'pc', route = '/') {
   rebuildState = {
     dom,
     fontMap: null,
-    loadedFonts: new Set(['Inter|Regular']),
+    loadedFonts: new Set(),
     reportedFonts: new Set(),
     degradations: [],
     imageCache: new Map(),
@@ -938,6 +953,7 @@ async function rebuildFromDOM(dom, snapshotId, size = 'pc', route = '/') {
 
   // 字体准备
   await figma.loadFontAsync({ family: 'Inter', style: 'Regular' });
+  rebuildState.loadedFonts.add(JSON.stringify(['Inter', 'Regular']));
   rebuildState.fontMap = buildFontMap(await figma.listAvailableFontsAsync());
   reportMissingFonts(dom);
 

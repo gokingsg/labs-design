@@ -59,6 +59,11 @@ public final class WKPageSerializer: PageSerializer {
         var regions = dom["regions"] as? [[String: Any]] ?? []
         try await archiveRegions(&regions, webView: webView, files: &files, warnings: &warnings)
         dom["regions"] = regions
+        if let root = dom["root"] as? [String: Any] {
+            var backgrounds = CaptureBackgroundArchive()
+            dom["root"] = try await backgrounds.archive(root, in: webView, files: &files)
+            if backgrounds.missed > 0 { warnings.append("\(backgrounds.missed) 个复杂背景无法保留纹理，使用简化样式。") }
+        }
         dom["warnings"] = warnings
         let bytes = try JSONSerialization.data(withJSONObject: dom, options: [.sortedKeys, .withoutEscapingSlashes])
         return SerializedView(dom: bytes, assets: files.assets,
