@@ -49,6 +49,8 @@ test('清单仅开放开发版回环端口，页面不加载外部脚本或字�
     'Figma 清单不接受 IP 地址');
   assert.equal(scripts.length, 2);
   assert.doesNotMatch(html, /<script[^>]+src=|<link\b|@font-face|@import/i);
+  // Figma 转发的插件消息 event.source 不是 parent，按来源过滤会让导入永远停在「正在导入」。
+  assert.doesNotMatch(html, /event\.source/);
 });
 
 test('按端口顺序过滤独立版和不兼容协议，只连接 Labs Design', async () => {

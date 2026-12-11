@@ -239,7 +239,8 @@ control.onclick = async () => {
   finally { reading = false; updateControls(); }
 };
 window.addEventListener('message', event => {
-  if (event.source !== parent || !rebuild) return;
+  // Figma 经宿主转发插件消息，消息来源窗口不一定是 parent；按来源窗口过滤会丢掉「完成」与日志，界面停在「正在导入」。
+  if (!rebuild) return;
   const msg = event.data?.pluginMessage;
   if (msg?.type === 'log') appendLog(msg.data.text);
   if (msg?.type === 'done' || msg?.type === 'error') {

@@ -36,7 +36,6 @@ control.addEventListener('click',async()=>{
 });
 document.querySelector('#close').addEventListener('click',()=>parent.postMessage({pluginMessage:{type:'cancel'}},'*'));
 window.addEventListener('message',event=>{
-  if(event.source!==parent)return;
   const msg=event.data.pluginMessage;if(!msg)return;
   if(msg.type==='log')status.textContent+='\n'+msg.data.text;
   if(msg.type==='done')status.textContent+='\n已导入 '+msg.results.length+' 个画板、'+msg.results.reduce((sum,frame)=>sum+frame.nodeCount,0)+' 个图层。';
