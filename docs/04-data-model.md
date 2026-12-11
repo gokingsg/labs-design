@@ -396,7 +396,7 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 - 存入素材：截图与页面图片经 `AssetCollection.add`，`origin = {"type":"capture","url":...}`，进 `素材/参考`（§11.3），不改抓取目录。
 - 抓取目录不进 `assets.json`，用户在访达里删除抓取文件夹后，列表在下次重建索引时去掉该条。
 
-## 15. 原生网站画布（WC00，2026-12-11，docs/22，待负责人审）
+## 15. 原生网站画布（WC00，2026-12-11，docs/22，负责人已确认 2026-12-11）
 
 契约：`apps/macos/Sources/LabsWebsiteCore/Contracts.swift`（模型与记录）、`apps/macos/Sources/LabsDesign/Website/WebsiteContracts.swift`（存储协议）。冲突时以代码为准。只影响原生应用；网页版 `workspace.json` 中的 `sections` 不读不写。
 

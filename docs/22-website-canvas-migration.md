@@ -53,7 +53,7 @@
 |---|---|---|
 | W0 | 通用区块：区块 = `BlockLayout` + `[BlockElement]`；模板只决定初始布局与元素 | 负责人决定 2026-12-11 |
 | W1 | 新 target：`LabsWebsiteCore`（模型、模板、编辑命令、校验、风格；只用 Foundation），`LabsWebsiteRender`（HTML / CSS 生成；只用 Foundation）。WebKit 渲染检查、ZIP、存储与页面放 `LabsDesign/Website/` | 集成负责人定 |
-| W2 | 数据存项目文件夹内（§3.6，docs/04 §15）。位置已确认，字段待负责人审 | 位置已确认 |
+| W2 | 数据存项目文件夹内（§3.6，docs/04 §15） | 负责人已确认 2026-12-11 |
 | W3 | 白模与内容阶段的画板用 SwiftUI 原生绘制，元素可点选、可接收拖放；设计阶段显示 WKWebView 的渲染截图与只读互动预览 | 集成负责人定 |
 | W4 | 素材归档用 `AssetRecord.tags`：标签 `网站分组:<分组名>`；分组顺序存在草稿的 `assetGroups`。不新增素材字段 | 集成负责人定 |
 | W5 | ZIP 复用 `LabsWebCapture.ZipWriter`（CP4 已实现、已测），不调用外部命令 | 集成负责人定 |
@@ -165,7 +165,7 @@ ItemsDisplay   cards | list | metrics | steps | logos | faq | gallery
     5. 图片与资源可加载；
     6. 无占位残留（页面里不出现 `data-placeholder`）。
 
-### 3.6 项目文件夹内的文件（docs/04 §15，待审）
+### 3.6 项目文件夹内的文件（docs/04 §15，已确认）
 
 | 路径 | 内容 | 写入 |
 |---|---|---|
