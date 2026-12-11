@@ -67,6 +67,8 @@ tests/fixtures/capture/                 CP2 本地测试页面与网页版对照
 
 契约见 `apps/macos/Sources/LabsWebCapture/Contracts.swift`：`CaptureRequest`、`CaptureURLPolicy`（已实现并测试）、`CaptureStage`、`PageSerializer`（CP2 实现）、`WebCaptureEngine`（CP1 实现）、`CaptureOutput` / `CaptureManifest`、`CaptureStore`（CP3 实现）、`FigmaBundleWriting`（CP4）、`FigmaBridge`（CP5）。
 
+**字体**：抓取只记录网页使用的字体（`CaptureViewSummary.fonts`），无法判断本机或 Figma 是否缺失；缺失字体由 Figma 插件导入时检查并替换（2026-12-11，CP6 提出，负责人采纳）。界面显示「网页使用的字体」并注明「缺失字体由 Figma 插件在导入时检查」。
+
 **抓取目录内容**（docs/04 §14）：`capture.json`（`CaptureManifest`）、`figma-import.json`、`pc.png` / `mobile.png`（整页，高度上限 16384 px，超出截断并警告）、`pc-thumb.png` / `mobile-thumb.png`。
 
 ### 3.1 插件与桥接协议 `labs-figma-bridge/1`（CP4 插件与 CP5 桥接共同遵守）
