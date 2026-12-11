@@ -35,7 +35,7 @@ struct WebsiteBoardItem: View {
             framed {
                 VStack(spacing: 8) {
                     if display == .steps {
-                        line(String(format: "%02d", index + 1), font: Labs.caption.bold(), width: innerWidth, secondary: true)
+                        line(String(format: "%02d", index + 1), font: Labs.siteEyebrow, width: innerWidth, secondary: true)
                     }
                     if hasMedia { media(.natural, width: innerWidth) }
                     copy(width: innerWidth)
@@ -80,19 +80,19 @@ struct WebsiteBoardItem: View {
         VStack(spacing: 8) {
             if display == .metrics {
                 if placeholder { bars([0.44], width: width, tall: true) }
-                else { line(item.meta, font: Labs.pageTitle.monospacedDigit(), width: width) }
+                else { line(item.meta, font: Labs.siteHeading("h2", mobile: geometry.mobile).monospacedDigit(), width: width) }
             }
             if display == .steps {
                 if placeholder { bars([0.35], width: width) }
-                else { line(item.meta, font: Labs.caption, width: width, secondary: true) }
+                else { line(item.meta, font: Labs.siteSmall, width: width, secondary: true) }
             }
             if placeholder {
                 bars([0.56], width: width, tall: true)
                 if display != .metrics { bars([0.86, 0.65], width: width) }
             } else {
-                line(item.title, font: Labs.title, width: width, underlined: !item.href.isEmpty)
-                line(item.text, font: Labs.body, width: width, secondary: true)
-                if display != .metrics && display != .steps { line(item.meta, font: Labs.caption, width: width, secondary: true) }
+                line(item.title, font: Labs.siteHeading("h3", mobile: geometry.mobile), width: width, underlined: !item.href.isEmpty)
+                line(item.text, font: Labs.siteBody, width: width, secondary: true)
+                if display != .metrics && display != .steps { line(item.meta, font: Labs.siteSmall, width: width, secondary: true) }
             }
         }.frame(width: width)
     }
@@ -107,7 +107,7 @@ struct WebsiteBoardItem: View {
         return VStack(spacing: 8) {
             HStack(spacing: Labs.radiusM) {
                 if placeholder { bars([0.38], width: max(0, width - Labs.controlHeight)) }
-                else { line(summary, font: Labs.bodyMedium, width: max(0, width - Labs.controlHeight)) }
+                else { line(summary, font: Labs.siteStrong, width: max(0, width - Labs.controlHeight)) }
                 Spacer(minLength: 0)
                 if canExpand {
                     Button { expanded.toggle() } label: {
@@ -119,9 +119,9 @@ struct WebsiteBoardItem: View {
             }
             if expanded && canExpand {
                 if asset != nil { media(.natural, width: width) }
-                if title != nil, let answer { line(answer, font: Labs.body, width: width, secondary: true) }
-                if (title != nil || answer != nil), let meta { line(meta, font: Labs.caption, width: width, secondary: true) }
-                if !item.href.isEmpty { line("查看详情", font: Labs.body, width: width, underlined: true) }
+                if title != nil, let answer { line(answer, font: Labs.siteBody, width: width, secondary: true) }
+                if (title != nil || answer != nil), let meta { line(meta, font: Labs.siteSmall, width: width, secondary: true) }
+                if !item.href.isEmpty { line("查看详情", font: Labs.siteBody, width: width, underlined: true) }
             }
         }
     }

@@ -101,6 +101,9 @@ enum SiteCSS {
     .layout--bar .links { flex: 1 1 auto; }
     .links ul { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: var(--align); }
     .links a { display: block; padding-block: 4px; }
+    .layout--bar .links ul { gap: 8px 28px; }
+    .layout--bar .links a { font-size: 16px; font-weight: 500; text-decoration: none; }
+    .layout--bar .links a:hover { text-decoration: underline; }
 
     .eyebrow, .text--small, .item__meta { font-size: 14px; color: var(--block-subtle); }
     .eyebrow { font-weight: 700; letter-spacing: .08em; }
@@ -156,7 +159,7 @@ enum SiteCSS {
     :is(.items--cards, .items--list, .items--gallery) img { width: 100%; }
     .items--gallery img { aspect-ratio: 4 / 3; object-fit: cover; }
     .items--logos img {
-      width: 100%; height: 64px; padding: 8px;
+      width: 100%; height: 96px; padding: 12px;
       object-fit: contain; background: var(--surface);
     }
     .items--metrics .item__meta {

@@ -38,15 +38,15 @@ struct WebsiteBoardElement: View {
     private var copyFont: Font {
         switch element.kind {
         case .heading:
-            if geometry.layout.arrangement == .bar || element.variant == "h3" { return Labs.title }
-            return element.variant == "h1" ? Labs.pageTitle.bold() : Labs.pageTitle
-        case .eyebrow: return Labs.caption.bold()
+            let level = geometry.layout.arrangement == .bar ? "h3" : element.variant
+            return Labs.siteHeading(level, mobile: geometry.mobile)
+        case .eyebrow: return Labs.siteEyebrow
         default:
             switch element.variant {
-            case "lead": return Labs.title
-            case "quote": return Labs.pageTitle.italic()
-            case "small": return Labs.caption
-            default: return Labs.body
+            case "lead": return Labs.siteLead
+            case "quote": return Labs.siteQuote(mobile: geometry.mobile)
+            case "small": return Labs.siteSmall
+            default: return Labs.siteBody
             }
         }
     }
@@ -80,7 +80,7 @@ struct WebsiteBoardElement: View {
         let fill = primary ? (showText ? geometry.ink : geometry.strong) : Labs.clear
         return Group {
             if showText {
-                Text(element.text).underline(link).font(Labs.bodyMedium)
+                Text(element.text).underline(link).font(Labs.siteButton)
                     .foregroundStyle(primary ? geometry.surface : geometry.ink)
                     .multilineTextAlignment(.center).fixedSize(horizontal: false, vertical: true)
             } else if link {
@@ -100,12 +100,12 @@ struct WebsiteBoardElement: View {
                 ScrollView(.horizontal) { linkRow }.scrollIndicators(.hidden)
             }
         } else {
-            WebsiteBoardFlow(gap: 16, rowGap: 8, align: geometry.layout.align) { linkEntries }
+            WebsiteBoardFlow(gap: geometry.layout.arrangement == .bar ? 28 : 16, rowGap: 8, align: geometry.layout.align) { linkEntries }
         }
     }
 
     private var linkRow: some View {
-        HStack(spacing: 16) { linkEntries }.fixedSize(horizontal: true, vertical: false)
+        HStack(spacing: 28) { linkEntries }.fixedSize(horizontal: true, vertical: false)
     }
 
     @ViewBuilder private var linkEntries: some View {
@@ -116,7 +116,7 @@ struct WebsiteBoardElement: View {
                 WebsiteBoardHit(model: model, selection: .init(block: blockID, element: element.id, item: item.id), title: "链接") {
                     Group {
                         if !wireframe && !item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                            Text(item.title).font(Labs.bodyMedium).foregroundStyle(geometry.ink)
+                            Text(item.title).font(Labs.siteLink).foregroundStyle(geometry.ink)
                         } else {
                             WebsiteBoardBars(widths: [52], thickness: Labs.radiusS, tone: geometry.fill, align: geometry.layout.align)
                         }

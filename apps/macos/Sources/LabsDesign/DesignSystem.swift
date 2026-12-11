@@ -70,6 +70,22 @@ enum Labs {
     static let body = font(13)
     static let bodyMedium = font(13, .medium)
     static let caption = font(12)
+    /// 网站画布画板按网站实际字号绘制（docs/22a「字号与按钮」，editorial 换算值；画板整体再按缩放显示）。
+    static func siteHeading(_ level: String, mobile: Bool) -> Font {
+        switch level {
+        case "h1": font(mobile ? 40 : 56, .bold)
+        case "h2": font(mobile ? 28 : 36, .bold)
+        default: font(mobile ? 20 : 22, .semibold)
+        }
+    }
+    static let siteLead = font(20)
+    static let siteBody = font(16)
+    static let siteSmall = font(14)
+    static let siteEyebrow = font(14, .bold)
+    static func siteQuote(mobile: Bool) -> Font { font(mobile ? 28 : 36, .semibold).italic() }
+    static let siteButton = font(15, .semibold)
+    static let siteLink = font(16, .medium)
+    static let siteStrong = font(16, .semibold)
     static let micro = font(11)
     static let groupLabel = font(11, .medium)
     /// 节点内多行输入框（AppKit 文本视图）的字号与行高，与 body 一致。
