@@ -6,6 +6,7 @@ import PackageDescription
 //   LabsDesign → LabsGraphRunner → LabsAlpha → LabsGraphCore
 //   LabsDesign → LabsProjectStore → LabsGraphCore（docs/20：项目文件夹与素材，只用 Foundation）
 //   LabsDesign → LabsCalendarCore（docs/21：工作日历排期、存储与布局，只用 Foundation）
+//   LabsDesign → LabsWebCapture（docs/23：网页抓取与 Figma 交付，Foundation + WebKit + Network，不依赖其它 Labs 模块与界面）
 // LabsGraphCore 不依赖 AppKit 与网络；LabsGraphCanvas 不依赖网络与执行。
 let package = Package(
     name: "LabsDesign",
@@ -20,9 +21,11 @@ let package = Package(
         .target(name: "LabsGraphCanvas", dependencies: ["LabsGraphCore"], path: "Sources/LabsGraphCanvas"),
         .target(name: "LabsProjectStore", dependencies: ["LabsGraphCore"], path: "Sources/LabsProjectStore"),
         .target(name: "LabsCalendarCore", path: "Sources/LabsCalendarCore"),
+        // 资源：序列化与页面稳定脚本、Figma 导入插件（docs/23 §3），整目录拷贝；读取同样优先 Bundle.main.resourceURL。
+        .target(name: "LabsWebCapture", path: "Sources/LabsWebCapture", resources: [.copy("Resources")]),
         .executableTarget(
             name: "LabsDesign",
-            dependencies: ["LabsGraphCanvas", "LabsGraphRunner", "LabsProjectStore", "LabsCalendarCore"],
+            dependencies: ["LabsGraphCanvas", "LabsGraphRunner", "LabsProjectStore", "LabsCalendarCore", "LabsWebCapture"],
             path: "Sources/LabsDesign"
         ),
         .testTarget(name: "LabsGraphCoreTests", dependencies: ["LabsGraphCore"], path: "Tests/LabsGraphCoreTests"),
@@ -31,6 +34,7 @@ let package = Package(
         .testTarget(name: "LabsGraphCanvasTests", dependencies: ["LabsGraphCanvas"], path: "Tests/LabsGraphCanvasTests"),
         .testTarget(name: "LabsProjectStoreTests", dependencies: ["LabsProjectStore"], path: "Tests/LabsProjectStoreTests"),
         .testTarget(name: "LabsCalendarCoreTests", dependencies: ["LabsCalendarCore"], path: "Tests/LabsCalendarCoreTests"),
+        .testTarget(name: "LabsWebCaptureTests", dependencies: ["LabsWebCapture"], path: "Tests/LabsWebCaptureTests"),
         .testTarget(name: "LabsDesignTests", dependencies: ["LabsDesign"], path: "Tests/LabsDesignTests")
     ]
 )

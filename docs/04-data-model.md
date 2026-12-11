@@ -380,3 +380,18 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 | `<数据目录>/calendar/google-cache.json` | `{version:1, syncedAt, calendars:[{id,summary,primary,selected}], events: ExternalCalendarEvent[]}` | K4：Google 日程只读缓存。不进 `events.json`、不进团队共享。不存任何令牌。 |
 
 `<数据目录>` 为 `~/Library/Application Support/Labs Design`（与 `CanvasDataDirectory.live` 相同）。旧网页版 `workspace.json` 的 `events` 只读导入，原文件不改。
+
+## 14. 原生网页抓取（CP0，2026-12-11，docs/23，待负责人审）
+
+契约：`apps/macos/Sources/LabsWebCapture/Contracts.swift`。
+
+| 位置 | 内容 | 说明 |
+|---|---|---|
+| `<项目>/抓取/<yyyyMMdd-HHmmss>-<域名>/` | `capture.json`（`CaptureManifest`）、`figma-import.json`、`pc.png` / `mobile.png`、`pc-thumb.png` / `mobile-thumb.png` | 一次抓取一个文件夹；同名时追加 `-2`、`-3`。先写临时目录（`.capture-*`）再整体改名。`figma-import.json` 与网页版同构：`{"format":"labs-figma-capture/1","url","title","headings","views":{"pc":{"dom","assets"}}}`，`assets` 键为 `<sha256>.<ext>`，值 `{sha256,mime,data(base64),bytes}`；DOM 内图片与背景写作 `/web-assets/<sha256>.<ext>`。整页截图高度上限 16384 px，超出截断并在清单警告。 |
+| `<项目>/.labs/captures.json` | `CaptureRecord[]`（`id`、`folder`、`url`、`title`、`capturedAt`、`status`（`ok`/`partial`）、`views`、`mode`（`quick`/`interactive`）） | 列表用索引；索引丢失或损坏时扫描 `抓取/` 下的 `capture.json` 重建。原子写入。 |
+| `<数据目录>/captures/<同上>/`、`<数据目录>/captures/index.json` | 同上 | 不归属项目的抓取。 |
+
+- `CaptureManifest` 字段：`schemaVersion`(1)、`id`、`url`、`finalURL`、`title`、`headings`、`capturedAt`、`mode`、`scripts`、`status`、`views`（键 `pc`/`mobile`，值含页面宽高、截图与缩略图文件名、统计、字体、素材数、警告）、`warnings`、`failures`、`notes`、`engine`。日期 ISO 8601。
+- 移入废纸篓：项目内移到 `.labs/trash/`，不归属时用系统废纸篓。
+- 存入素材：截图与页面图片经 `AssetCollection.add`，`origin = {"type":"capture","url":...}`，进 `素材/参考`（§11.3），不改抓取目录。
+- 抓取目录不进 `assets.json`，用户在访达里删除抓取文件夹后，列表在下次重建索引时去掉该条。

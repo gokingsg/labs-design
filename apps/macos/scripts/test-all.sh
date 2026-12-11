@@ -33,5 +33,7 @@ if grep -rnE 'URLSession' Sources/LabsProjectStore; then fail=1; fi
 # LabsCalendarCore（docs/21）只用 Foundation：不得引用界面、其它 Labs 模块与网络。
 if grep -rnE '^import (AppKit|SwiftUI|WebKit|Labs[A-Za-z]+)' Sources/LabsCalendarCore; then fail=1; fi
 if grep -rnE 'URLSession' Sources/LabsCalendarCore; then fail=1; fi
+# LabsWebCapture（docs/23）：只用 Foundation、WebKit、Network、ImageIO 等系统框架，不得引用界面与其它 Labs 模块。
+if grep -rnE '^import (SwiftUI|Labs[A-Za-z]+)' Sources/LabsWebCapture; then fail=1; fi
 (( fail == 0 )) || { echo '依赖方向违规（见上）' >&2; exit 1; }
 echo '全部通过'
