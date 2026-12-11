@@ -149,3 +149,18 @@ enum WebsiteSourceProgress: Equatable, Sendable {
     func capture(_ url: URL, project: WebsiteProject,
                  progress: @escaping @MainActor (WebsiteSourceProgress) -> Void) async throws -> WebsiteSource
 }
+
+// MARK: - AI 助手（WC18 契约；pi 进程由 WC20 实现，提示词与解析由 WC19 实现；docs/22 §8）
+
+/// pi 的一次回答：最终的助手文字与它报告的模型名。
+struct WebsiteAgentReply: Equatable, Sendable {
+    var text: String
+    var model: String
+}
+
+/// 运行本机 pi（`--print --mode json --no-session --no-tools …`），把系统提示词与用户消息交给它，返回最终回答。
+/// 找不到 pi、没登录、超时、取消、退出非 0 时抛 `WebsiteAgentError`（中文原因）。可被取消（Task 取消即结束进程）。
+protocol WebsiteAgentRunning: Sendable {
+    /// `model` 为空时用 pi 的默认模型；`timeout` 由调用方按任务给（生成 180 秒，填写 120 秒）。
+    func run(_ prompt: WebsiteAgentPrompt, model: String?, timeout: Duration) async throws -> WebsiteAgentReply
+}

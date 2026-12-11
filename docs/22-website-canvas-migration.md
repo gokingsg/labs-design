@@ -368,3 +368,39 @@ v3.2（WC17）：白模区块排序与模块拖入改用工作区手势，显示
 | WC15 集成（集成负责人） | 接线、真实站点联调、打包 | — | WC12–14 |
 
 WC12、WC13、WC14 并行；WC13 与 WC14 用手写的来源替身测试，不等 WC12。
+
+## 8. v4 修订：AI 助手（本机 pi；2026-12-11 负责人决定）
+
+负责人决定把网页版「用 Pi 建议内容」迁入原生 app，并扩展为：
+
+1. **生成白模与内容**：写一句简述（可选一个采集的网页作参考、可写补充要求），pi 生成整页区块并填好文案；预览后采用，替换当前全部区块，一步可撤销，回到白模。
+2. **填写内容**：保留当前区块结构（全部或所选区块），pi 填写 / 改写文字字段；预览逐项改动（原文 → 新文）后采用，一步可撤销，停在内容阶段。
+3. **从采集的网页提取内容**：以上两件事都可指定一个「来源」（§7 的网站来源），pi 从来源文案中提取、改写；图片只能引用来源里已有的图片 / 图标 id，采用时存入项目素材（同「生成白模初稿」）。
+
+### 8.1 决策
+
+| # | 决策 |
+|---|---|
+| A1 | 调用本机已安装、已登录的 `pi` 命令（与网页版 `apps/server/src/website/pi.mjs` 相同）：`--print --mode json --no-session --no-tools --no-extensions --no-skills --no-mcp --no-prompt-templates --no-context-files --no-themes --no-approve --offline --thinking off --system-prompt …`，用户消息经标准输入传入；app 不打包 Node 或 pi，只调用外部命令（不属于「Node 侧车」）。查找顺序：`LABS_PI_BINARY` → PATH → `~/.local/bin` → `/opt/homebrew/bin` → `/usr/local/bin` → `~/.nvm/versions/node/*/bin`（新版本优先）；运行时 PATH 前置 pi 所在目录（pi 依赖同目录的 node）。 |
+| A2 | 系统提示词约束：只返回一个 JSON 对象；不得捏造组织名、评价、数字、联系方式、价格；没有来源依据的链接留空；图片只能引用来源 id；语言跟随简述 / 来源。解析器兜底校验，越界整次失败，不做部分采用。 |
+| A3 | 结果先进入预览（`agentSuggestion`），用户采用才改草稿；采用是一次 `.replaceBlocks`，一步撤销。 |
+| A4 | 超时：生成 180 秒、填写 120 秒；可取消（结束 pi 进程）；输出上限 2 MB；临时工作目录用完即删。 |
+| A5 | 模型：默认用 pi 的默认模型；界面可选填模型名（`agentModel`，只允许 `[A-Za-z0-9_.:/-]`，≤180 字）。不读取 pi 的凭据文件。 |
+| A6 | 不新增数据字段：简述与补充要求不落盘；草稿与 docs/04 §15 不变。 |
+
+### 8.2 契约（WC18，集成负责人，已落地）
+
+- `LabsWebsiteCore/AgentContracts.swift`：`WebsiteAgentTask`（`.generate(brief:)` / `.fill(blocks:)`）、`WebsiteAgentRequest`、`WebsiteAgentSource`、`WebsiteAgentPrompt`、`WebsiteAgentChange`、`WebsiteAgentResult`（含 `pendingImages`，键同 `WebsiteInference`）、`WebsiteAgentError`（中文原因）、`protocol WebsiteAgentPlanning`（`prompt(for:)` / `parse(…)`）、`WebsiteAgentLimits`。
+- `LabsDesign/Website/WebsiteContracts.swift`：`WebsiteAgentReply`、`protocol WebsiteAgentRunning.run(_:model:timeout:)`。
+- `WebsiteCanvasModel`：`canUseAgent`、`agentState`（idle / running(task) / failed）、`agentSuggestion`、`agentModel`、`askAgent(_:instructions:sourceID:)`、`applyAgentSuggestion()`、`discardAgentSuggestion()`、`cancelAgent()`、`clearAgentFailure()`；打开 / 关闭项目时取消并清空。契约测试 `Tests/LabsDesignTests/Website/WC18/`。
+
+### 8.3 任务卡
+
+| 卡 | 内容 | 写作用域 | 依赖 |
+|---|---|---|---|
+| WC19 提示词与解析 | `WebsiteAgentPlanner`：请求校验、提示词（含来源文案裁剪）、回答 JSON 解析与校验、生成区块 / 填写改动 | `LabsWebsiteCore/Agent/**`、`Tests/LabsWebsiteCoreTests/WC19/**`、`docs/evidence/WC19/**` | WC18 |
+| WC20 pi 运行器 | `PiAgentRunner`：查找 pi、启动进程、读 JSON 事件流、超时 / 取消 / 错误归类 | `LabsDesign/Website/Agent/**`、`Tests/LabsDesignTests/Website/WC20/**`、`docs/evidence/WC20/**` | WC18 |
+| WC21 界面 | 开始页「用 AI 生成」、白模「AI 生成白模」、内容阶段「AI 填写内容」、参考卡片「用 AI 提取内容」、运行中 / 失败 / 预览与采用 | `LabsDesign/Website/AgentUI/**`，以及 `Start/**`、`Drawer/WebsiteReferencesPanel.swift`、`Inspector/Content/**`、`Canvas/WebsiteCanvasPage.swift` 的挂载点；`Tests/LabsDesignTests/Website/WC21/**`、`docs/evidence/WC21/**` | WC18 |
+| WC22 集成（集成负责人） | `WebsitePage` 接线、真实 pi 联调、打包 | — | WC19–21 |
+
+WC19、WC20、WC21 并行；WC21 用替身规划器与运行器测试。

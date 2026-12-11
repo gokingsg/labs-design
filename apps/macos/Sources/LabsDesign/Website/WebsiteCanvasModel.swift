@@ -68,6 +68,14 @@ final class WebsiteCanvasModel: ObservableObject {
         var isRunning: Bool { if case .running = self { true } else { false } }
     }
 
+    /// AI 助手（WC18）的运行状态。
+    enum AgentState: Equatable {
+        case idle
+        case running(WebsiteAgentTask)
+        case failed(String)
+        var isRunning: Bool { if case .running = self { true } else { false } }
+    }
+
     enum SourceState: Equatable {
         case idle
         case running(WebsiteSourceProgress)
@@ -114,6 +122,11 @@ final class WebsiteCanvasModel: ObservableObject {
     /// 本项目采集的网页来源（docs/22 §7），新的在前。
     @Published private(set) var sources: [WebsiteSource] = []
     @Published private(set) var sourceState: SourceState = .idle
+    @Published private(set) var agentState: AgentState = .idle
+    /// 等待用户预览、采用或放弃的 AI 结果；采用或放弃后清空。
+    @Published private(set) var agentSuggestion: WebsiteAgentResult?
+    /// 交给 pi 的模型名；空为 pi 默认模型。
+    @Published var agentModel = ""
     /// 最近一次操作的错误，界面显示后调用 `clearError()`。
     @Published private(set) var lastError: String?
 
@@ -131,6 +144,10 @@ final class WebsiteCanvasModel: ObservableObject {
     private lazy var capturer: (any WebsiteSourceCapturing)? = makeCapturer?()
     private let inferrer: (any WebsiteWireframeInferring)?
     private var captureTask: Task<WebsiteSource, Error>?
+    private let agentPlanner: (any WebsiteAgentPlanning)?
+    private let agentRunner: (any WebsiteAgentRunning)?
+    private var agentTask: Task<WebsiteAgentResult, Error>?
+    private var agentSourceID: String?
     /// 自动保存的防抖间隔；测试可设为 0。
     var saveDelay: Duration = .milliseconds(800)
 
@@ -139,9 +156,12 @@ final class WebsiteCanvasModel: ObservableObject {
          exporter: any WebsiteExporting, ids: WebsiteIDGenerator = .random,
          sources: (any WebsiteSourceStoring)? = nil,
          capturer: (@MainActor () -> any WebsiteSourceCapturing)? = nil,
-         inferrer: (any WebsiteWireframeInferring)? = nil) {
+         inferrer: (any WebsiteWireframeInferring)? = nil,
+         agentPlanner: (any WebsiteAgentPlanning)? = nil,
+         agentRunner: (any WebsiteAgentRunning)? = nil) {
         self.store = store; self.makePipeline = pipeline; self.exporter = exporter; self.ids = ids
         self.sourceStore = sources; self.makeCapturer = capturer; self.inferrer = inferrer
+        self.agentPlanner = agentPlanner; self.agentRunner = agentRunner
     }
 
     // MARK: 查询
@@ -177,6 +197,7 @@ final class WebsiteCanvasModel: ObservableObject {
         flushSave()
         cancelSourceCapture()
         sourceState = .idle
+        resetAgent()
         drawer = nil
         self.project = project
         undoStack = []; redoStack = []; selection = WebsiteSelection(); renderState = .idle
@@ -198,6 +219,7 @@ final class WebsiteCanvasModel: ObservableObject {
         canvasDrag.cancel()
         flushSave()
         cancelSourceCapture()
+        resetAgent()
         drawer = nil
         project = nil; draft = WebsiteDraft(); images = []; versions = []; exports = []; issues = []; sources = []
         undoStack = []; redoStack = []; selection = WebsiteSelection(); renderState = .idle
@@ -463,21 +485,103 @@ final class WebsiteCanvasModel: ObservableObject {
         var inference = inferrer.infer(source.kit, ids: &generator)
         ids = generator
         guard !inference.blocks.isEmpty else { lastError = "没有从这个网页推断出区块。"; return false }
-        for (key, itemID) in inference.pendingImages {
-            guard let reference = importSourceImage(source: id, item: itemID) else { continue }
-            let parts = key.split(separator: "/").map(String.init)
-            guard parts.count >= 2, let b = inference.blocks.firstIndex(where: { $0.id == parts[0] }),
-                  let e = inference.blocks[b].elements.firstIndex(where: { $0.id == parts[1] }) else { continue }
-            if parts.count == 3, let i = inference.blocks[b].elements[e].items.firstIndex(where: { $0.id == parts[2] }) {
-                inference.blocks[b].elements[e].items[i].asset = reference
-            } else if parts.count == 2 {
-                inference.blocks[b].elements[e].asset = reference
-            }
-        }
+        fillPendingImages(&inference.blocks, pending: inference.pendingImages, source: id)
         guard apply(.replaceBlocks(inference.blocks)) else { return false }
         selection = WebsiteSelection()
         stage = .wireframe
         return true
+    }
+
+    /// 把 `pendingImages`（`<区块>/<元素>[/<条目>]` → 来源图片 id）导入项目素材并填回区块；导入失败的位置留空。
+    private func fillPendingImages(_ blocks: inout [WebsiteBlock], pending: [String: String], source id: String) {
+        for (key, itemID) in pending.sorted(by: { $0.key < $1.key }) {
+            guard let reference = importSourceImage(source: id, item: itemID) else { continue }
+            let parts = key.split(separator: "/").map(String.init)
+            guard parts.count >= 2, let b = blocks.firstIndex(where: { $0.id == parts[0] }),
+                  let e = blocks[b].elements.firstIndex(where: { $0.id == parts[1] }) else { continue }
+            if parts.count == 3, let i = blocks[b].elements[e].items.firstIndex(where: { $0.id == parts[2] }) {
+                blocks[b].elements[e].items[i].asset = reference
+            } else if parts.count == 2 {
+                blocks[b].elements[e].asset = reference
+            }
+        }
+    }
+
+    // MARK: AI 助手（WC18，docs/22 §8）
+
+    var canUseAgent: Bool { agentPlanner != nil && agentRunner != nil }
+
+    /// 让 pi 生成或填写内容。成功时结果放进 `agentSuggestion` 等用户预览，草稿此时不变；
+    /// 失败时 `agentState = .failed(原因)` 并返回 nil。`sourceID` 为采集的网页（可选），AI 从中提取内容与图片。
+    @discardableResult
+    func askAgent(_ task: WebsiteAgentTask, instructions: String = "", sourceID: String? = nil) async -> WebsiteAgentResult? {
+        guard let project, canEdit, let agentPlanner, let agentRunner else { _ = rejectEdit(); return nil }
+        guard !agentState.isRunning else { return nil }
+        var agentSource: WebsiteAgentSource?
+        if let sourceID {
+            guard let source = source(sourceID) else { agentState = .failed("找不到这个参考网页。"); return nil }
+            agentSource = WebsiteAgentSource(id: source.record.id, title: source.record.title,
+                                             url: source.record.finalURL.isEmpty ? source.record.url : source.record.finalURL,
+                                             kit: source.kit)
+        }
+        let request = WebsiteAgentRequest(task: task, projectName: project.name, instructions: instructions,
+                                          style: style, draft: draft, source: agentSource)
+        let prompt: WebsiteAgentPrompt
+        do { prompt = try agentPlanner.prompt(for: request) } catch {
+            agentState = .failed(error.localizedDescription); return nil
+        }
+        agentSuggestion = nil
+        agentState = .running(task)
+        agentSourceID = sourceID
+        let model = agentModel.trimmingCharacters(in: .whitespaces)
+        let timeout: Duration = if case .generate = task { .seconds(180) } else { .seconds(120) }
+        var generator = ids
+        let task = Task { () throws -> WebsiteAgentResult in
+            let reply = try await agentRunner.run(prompt, model: model.isEmpty ? nil : model, timeout: timeout)
+            try Task.checkCancellation()
+            return try agentPlanner.parse(reply.text, model: reply.model, prompt: prompt, request: request, ids: &generator)
+        }
+        agentTask = task
+        defer { agentTask = nil }
+        do {
+            let result = try await task.value
+            guard self.project == project else { return nil }
+            ids = generator
+            agentSuggestion = result
+            agentState = .idle
+            return result
+        } catch {
+            guard self.project == project else { return nil }
+            if error is CancellationError || (error as? WebsiteAgentError)?.code == .cancelled {
+                agentState = .idle
+            } else {
+                agentState = .failed(error.localizedDescription)
+            }
+            return nil
+        }
+    }
+
+    /// 采用 `agentSuggestion`：导入引用的来源图片，一次可撤销地替换区块。生成后回到白模，填写后停在内容阶段。
+    @discardableResult
+    func applyAgentSuggestion() -> Bool {
+        guard var result = agentSuggestion, canEdit else { return rejectEdit() }
+        if !result.pendingImages.isEmpty, let sourceID = agentSourceID {
+            fillPendingImages(&result.blocks, pending: result.pendingImages, source: sourceID)
+        }
+        guard apply(.replaceBlocks(result.blocks)) else { return false }
+        agentSuggestion = nil
+        selection = WebsiteSelection()
+        if case .generate = result.task { stage = .wireframe } else if stage == .wireframe { stage = .content }
+        return true
+    }
+
+    func discardAgentSuggestion() { agentSuggestion = nil }
+    func cancelAgent() { agentTask?.cancel() }
+    func clearAgentFailure() { if case .failed = agentState { agentState = .idle } }
+
+    private func resetAgent() {
+        agentTask?.cancel(); agentTask = nil
+        agentState = .idle; agentSuggestion = nil; agentSourceID = nil
     }
 
     /// 把来源里的图片或图标存进项目素材（内容去重；SVG 图标转成 PNG），返回 `asset:<项目ID>/<素材ID>`。
