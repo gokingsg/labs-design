@@ -416,6 +416,8 @@ public struct WebsiteVersionRecord: Codable, Equatable, Identifiable, Sendable {
     public var exportBlockers: [String] {
         var reasons: [String] = []
         for width in WebsiteWidths.all where !widths.contains(width) { reasons.append("缺少 \(width) 宽度的渲染") }
+        let unsupported = Set(widths).subtracting(WebsiteWidths.all).sorted()
+        if !unsupported.isEmpty { reasons.append("包含不支持的宽度：" + unsupported.map(String.init).joined(separator: "、")) }
         let present = Set(checks.map(\.id))
         let missing = WebsiteWidths.all.flatMap { width in
             WebsiteCheck.Kind.allCases.filter { !present.contains("\($0.rawValue)-\(width)") }.map { "\(width) · \($0.title)" }
