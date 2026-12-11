@@ -106,10 +106,12 @@ final class WC21AgentUITests: XCTestCase {
         await session.repeatRequest(in: model)
         let calls = await fixture.runner.calls
         XCTAssertEqual(calls.count, 2)
-        XCTAssertEqual(calls.first, calls.last)
+        // 重新生成沿用原任务、补充要求与来源；模型用当前所选（WC22：默认模型失效时可改选后重试）。
+        XCTAssertEqual(calls.first?.input, calls.last?.input)
         XCTAssertEqual(calls.first, .init(input: .init(task: "fill", brief: nil, blocks: [blocks[1].id],
                                                        instructions: "突出展览主题", source: WC21Fixture.sourceID),
                                            model: nil, timeout: .seconds(120)))
+        XCTAssertEqual(calls.last?.model, "another/model")
         session.discard(in: model)
         XCTAssertNil(model.agentSuggestion)
         XCTAssertEqual(model.draft.blocks, blocks)

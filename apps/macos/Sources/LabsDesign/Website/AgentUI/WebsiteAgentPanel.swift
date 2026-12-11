@@ -88,6 +88,7 @@ struct WebsiteAgentToolbarEntry: View {
 struct WebsiteAgentPanel: View {
     @ObservedObject var model: WebsiteCanvasModel
     @Bindable var session: WebsiteAgentSession
+    @State private var modelExpanded = false
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
@@ -123,6 +124,7 @@ struct WebsiteAgentPanel: View {
             rule
             actions.padding(Labs.nodeInset)
         }
+        .task { if model.agentModels.isEmpty { await model.loadAgentModels() } }
         .frame(maxWidth: Labs.sheetWidth * 0.68, maxHeight: Labs.settingsHeight)
         .background(Labs.paper, in: RoundedRectangle(cornerRadius: Labs.radiusL))
         .overlay { RoundedRectangle(cornerRadius: Labs.radiusL).strokeBorder(Labs.hairline, lineWidth: Labs.hairlineWidth).allowsHitTesting(false) }
@@ -161,10 +163,23 @@ struct WebsiteAgentPanel: View {
             sources
             WebsiteAgentTextArea(title: "补充要求（可选）", text: $session.instructions,
                                  limit: WebsiteAgentLimits.instructions, minimumLines: 2)
-            DisclosureGroup {
+            DisclosureGroup(isExpanded: $modelExpanded) {
+                if !model.agentModels.isEmpty {
+                    Picker("模型", selection: $model.agentModel) {
+                        Text("pi 默认模型").tag("")
+                        if !model.agentModel.isEmpty, !model.agentModels.contains(model.agentModel) {
+                            Text(model.agentModel).tag(model.agentModel)
+                        }
+                        ForEach(model.agentModels, id: \.self) { Text($0).tag($0) }
+                    }
+                    .labelsHidden()
+                    .accessibilityLabel("选择模型")
+                    .padding(.top, Labs.radiusS)
+                }
                 LabsTextField(placeholder: "留空使用 pi 默认模型", text: $model.agentModel, symbol: nil)
                     .accessibilityLabel("模型名称")
                     .padding(.top, Labs.radiusS)
+                LabsHint(text: "默认模型不可用（例如登录已失效）时，请在这里改选一个可用模型；选择会被记住。")
                 let name = model.agentModel.trimmingCharacters(in: .whitespacesAndNewlines)
                 if !WebsiteAgentSession.validModelName(name) {
                     LabsHint(text: "模型名最多 \(WebsiteAgentLimits.model) 字，只允许英文字母、数字和 _ . : / -。",
@@ -227,6 +242,21 @@ struct WebsiteAgentPanel: View {
             Text(reason).font(Labs.body).foregroundStyle(Labs.error).padding(.top, Labs.radiusS)
                 .fixedSize(horizontal: false, vertical: true).textSelection(.enabled)
             if let guidance = WebsiteAgentSession.failureGuidance(for: reason) { LabsHint(text: guidance) }
+            if !model.agentModels.isEmpty {
+                VStack(alignment: .leading, spacing: Labs.radiusS) {
+                    Text("改用其他模型后重试").font(Labs.bodyMedium).foregroundStyle(Labs.ink)
+                    Picker("模型", selection: $model.agentModel) {
+                        Text("pi 默认模型").tag("")
+                        if !model.agentModel.isEmpty, !model.agentModels.contains(model.agentModel) {
+                            Text(model.agentModel).tag(model.agentModel)
+                        }
+                        ForEach(model.agentModels, id: \.self) { Text($0).tag($0) }
+                    }
+                    .labelsHidden()
+                    .accessibilityLabel("改用模型")
+                }
+                .padding(.top, Labs.radiusS)
+            }
             if !session.canRepeat(in: model) {
                 LabsHint(text: "无法重试原请求，可返回表单调整参数。")
             }

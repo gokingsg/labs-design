@@ -19,6 +19,7 @@ struct WC21Fixture {
                                          title: "城市设计展参考页", capturedAt: .distantPast, status: .complete,
                                          counts: .init(texts: 1, icons: 0, images: 0, colors: 0))
         let kit = WebsiteSourceKit(texts: [SourceText(id: "txt_1", role: .heading, level: 1, text: "城市设计展")])
+        UserDefaults.standard.removeObject(forKey: WebsiteCanvasModel.agentModelKey)
         model = WebsiteCanvasModel(store: FileWebsiteStore(), pipeline: { NoRender() }, exporter: NoRender(),
                                    ids: .sequential(), sources: SourceStore(source: .init(record: record, kit: kit, folder: temp)),
                                    agentPlanner: connected ? Planner() : nil, agentRunner: connected ? runner : nil)

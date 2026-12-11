@@ -30,7 +30,7 @@ final class WebsiteAgentSession {
         let task: WebsiteAgentTask
         let instructions: String
         let sourceID: String?
-        let modelName: String
+        var modelName: String
     }
 
     private(set) var project: WebsiteProject?
@@ -138,8 +138,11 @@ final class WebsiteAgentSession {
     }
 
     func repeatRequest(in model: WebsiteCanvasModel) async {
-        guard canRepeat(in: model), let lastSubmission else { return }
-        await run(lastSubmission, in: model)
+        guard canRepeat(in: model), var input = lastSubmission else { return }
+        // 失败后用户可能改选了模型（例如默认模型登录失效），重试时用当前所选模型。
+        let name = model.agentModel.trimmingCharacters(in: .whitespacesAndNewlines)
+        if Self.validModelName(name) { input.modelName = name }
+        await run(input, in: model)
     }
 
     private func run(_ input: Submission, in model: WebsiteCanvasModel) async {

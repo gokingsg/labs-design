@@ -34,7 +34,9 @@ struct WebsitePageHost: View {
                                   exporter: WebsiteExporter(store: store),
                                   sources: sources,
                                   capturer: { WKWebsiteSourceCapturer(store: sources) },
-                                  inferrer: WebsiteWireframeInferrer())
+                                  inferrer: WebsiteWireframeInferrer(),
+                                  agentPlanner: WebsiteAgentPlanner(),
+                                  agentRunner: PiAgentRunner())
     }
 
     var body: some View {
