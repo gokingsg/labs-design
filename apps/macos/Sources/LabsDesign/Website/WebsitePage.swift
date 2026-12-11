@@ -15,7 +15,7 @@ struct WebsitePage: View {
 }
 
 @MainActor
-private struct WebsitePageHost: View {
+struct WebsitePageHost: View {
     @StateObject private var model: WebsiteCanvasModel
     let library: ProjectLibrary
     let projectID: String?
@@ -34,6 +34,12 @@ private struct WebsitePageHost: View {
     }
 
     var body: some View {
+        WebsitePageHost.page(model: model, library: library, projectID: projectID)
+            .onDisappear { model.flushSave() }
+    }
+
+    /// 正式接线（应用与 WC10 联调测试共用同一份）。
+    static func page(model: WebsiteCanvasModel, library: ProjectLibrary, projectID: String?) -> WebsiteCanvasPage {
         WebsiteCanvasPage(model: model, library: library, projectID: projectID,
                           drawer: { AnyView(WebsiteDrawer(model: $0)) },
                           inspector: { model in
@@ -43,7 +49,6 @@ private struct WebsitePageHost: View {
                           designBoard: { AnyView(WebsiteDesignStage(model: $0)) },
                           deliveryPage: { AnyView(WebsiteDeliveryView(model: $0)) },
                           stageAction: { AnyView(WebsiteStageAction(model: $0)) })
-            .onDisappear { model.flushSave() }
     }
 }
 
@@ -60,12 +65,9 @@ private struct WebsiteStageAction: View {
                 LabsButton(title: "生成", symbol: "sparkles", kind: .primary) { confirming = true }
                     .disabled(!model.canEdit || model.draft.blocks.isEmpty || model.renderState.isRunning)
             case .design:
-                HStack(spacing: Labs.radiusM) {
-                    LabsButton(title: "重新生成", symbol: "arrow.clockwise") { confirming = true }
-                        .disabled(!model.canEdit || model.draft.blocks.isEmpty || model.renderState.isRunning)
-                    LabsButton(title: "去交付", symbol: "arrow.right", kind: .primary) { model.stage = .delivery }
-                        .disabled(model.versions.isEmpty || model.renderState.isRunning)
-                }
+                // 重新生成在设计画板自带的工具条里，这里只放下一步。
+                LabsButton(title: "去交付", symbol: "arrow.right", kind: .primary) { model.stage = .delivery }
+                    .disabled(model.versions.isEmpty || model.renderState.isRunning)
             default: EmptyView()
             }
         }

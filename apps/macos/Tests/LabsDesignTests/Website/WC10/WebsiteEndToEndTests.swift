@@ -50,7 +50,7 @@ final class WebsiteEndToEndTests: XCTestCase {
 
         // 内容：逐个元素填写。
         for block in model.draft.blocks {
-            for element in block.elements { fill(element, in: block.id, model: model, image: picture.record.id, projectID: project.id) }
+            for element in block.elements { Self.fill(element, in: block.id, model: model, image: picture.record.id, projectID: project.id) }
         }
         XCTAssertEqual(model.blockingIssues, [], "\(model.blockingIssues.map(\.message))")
 
@@ -88,7 +88,7 @@ final class WebsiteEndToEndTests: XCTestCase {
         }
     }
 
-    private func fill(_ element: BlockElement, in block: String, model: WebsiteCanvasModel, image: String, projectID: String) {
+    static func fill(_ element: BlockElement, in block: String, model: WebsiteCanvasModel, image: String, projectID: String) {
         var element = element
         let reference = "asset:\(projectID)/\(image)"
         switch element.kind {

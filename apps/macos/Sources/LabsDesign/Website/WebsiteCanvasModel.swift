@@ -75,7 +75,8 @@ final class WebsiteCanvasModel: ObservableObject {
 
     @Published private(set) var project: WebsiteProject?
     @Published private(set) var draft = WebsiteDraft()
-    @Published var stage: Stage = .wireframe
+    /// 进入设计阶段时收起抽屉，避免浮层遮住双宽截图；回到白模 / 内容可再展开。
+    @Published var stage: Stage = .wireframe { didSet { if stage == .design, oldValue != .design { drawer = nil } } }
     @Published var selection = WebsiteSelection()
     @Published var viewport: Int = WebsiteWidths.desktop
     @Published var zoom: Double = 0.62
