@@ -57,7 +57,8 @@ final class WC05CanvasTests: XCTestCase {
         XCTAssertFalse(WebsiteCanvasDrop.apply("labs-website-preset:", to: .gap(1), model: model))
         XCTAssertFalse(WebsiteCanvasDrop.apply("labs-website-preset:不存在", to: .gap(1), model: model))
         XCTAssertFalse(WebsiteCanvasDrop.apply(WebsiteDragPayload.preset("hero-split").string, to: .block(nav.id), model: model))
-        XCTAssertTrue(WebsiteCanvasDrop.apply(WebsiteDragPayload.preset("hero-split").string, to: .gap(1), model: model))
+        XCTAssertFalse(WebsiteCanvasDrop.apply(WebsiteDragPayload.preset("hero-split").string, to: .gap(1), model: model))
+        XCTAssertTrue(model.apply(.insertBlock(preset: "hero-split", at: 1)))
         let hero = try XCTUnwrap(model.selectedBlock)
         XCTAssertEqual(model.draft.blocks.map(\.id), [nav.id, hero.id, footer.id])
         XCTAssertTrue(WebsiteCanvasDrop.moveBlock(nav.id, toGap: 3, model: model))
@@ -108,23 +109,25 @@ final class WC05CanvasTests: XCTestCase {
     func testItemProviderBridgesTextAndInternalReordering() async throws {
         let fixture = try WC05Fixture(test: self)
         let model = fixture.model
-        let external = NSItemProvider(object: WebsiteDragPayload.preset("nav").string as NSString)
+        let nav = try fixture.insert("nav")
+        let reference = try fixture.asset()
+        let external = NSItemProvider(object: reference as NSString)
         XCTAssertTrue(WebsiteCanvasDrag.receive([external], type: .plainText, model: model) {
-            WebsiteCanvasDrop.apply($0, to: .gap(0), model: model)
+            WebsiteCanvasDrop.apply($0, to: .block(nav.id), model: model)
         })
-        for _ in 0..<80 where model.draft.blocks.isEmpty { try await Task.sleep(for: .milliseconds(25)) }
-        let nav = try XCTUnwrap(model.selectedBlock)
-        XCTAssertEqual(nav.preset, "nav")
-        let footer = try fixture.insert("footer")
-        let local = WebsiteCanvasDrag.provider(footer.id, type: WebsiteCanvasDrag.block)
+        for _ in 0..<80 where model.selectedElement?.asset != reference { try await Task.sleep(for: .milliseconds(25)) }
+        let block = try XCTUnwrap(model.block(nav.id))
+        XCTAssertEqual(model.selectedElement?.asset, reference)
+        let element = try XCTUnwrap(block.elements.last)
+        let local = WebsiteCanvasDrag.provider(element.id, type: WebsiteCanvasDrag.element)
         XCTAssertFalse(WebsiteCanvasDrag.receive([local], type: .plainText, model: model) { _ in
             XCTFail("内部排序载荷不应被识别为公开的文本载荷")
         })
-        XCTAssertTrue(WebsiteCanvasDrag.receive([local], type: WebsiteCanvasDrag.block, model: model) {
-            WebsiteCanvasDrop.moveBlock($0, toGap: 0, model: model)
+        XCTAssertTrue(WebsiteCanvasDrag.receive([local], type: WebsiteCanvasDrag.element, model: model) {
+            WebsiteCanvasDrop.moveElement($0, block: nav.id, toGap: 0, model: model)
         })
-        for _ in 0..<80 where model.draft.blocks.first?.id != footer.id { try await Task.sleep(for: .milliseconds(25)) }
-        XCTAssertEqual(model.draft.blocks.map(\.id), [footer.id, nav.id])
+        for _ in 0..<80 where model.selectedBlock?.elements.first?.id != element.id { try await Task.sleep(for: .milliseconds(25)) }
+        XCTAssertEqual(model.selectedBlock?.elements.first?.id, element.id)
     }
 
     func testReadOnlyDropAndKeyboardDoNotEdit() throws {

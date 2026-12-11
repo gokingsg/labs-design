@@ -155,7 +155,7 @@ final class WC14DrawerTests: XCTestCase {
             XCTAssertEqual(text, "labs-website-source:\(id)/\(kind.rawValue)/\(item)")
             XCTAssertEqual(text.flatMap(WebsiteDragPayload.init), payload)
             XCTAssertTrue(provider.hasItemConformingToTypeIdentifier(WebsiteDrawerDrag.asset.identifier))
-            XCTAssertFalse(provider.hasItemConformingToTypeIdentifier(WebsiteDrawerDrag.preset.identifier))
+            XCTAssertTrue(provider.canLoadObject(ofClass: NSString.self))
         }
     }
 

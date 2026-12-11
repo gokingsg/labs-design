@@ -2,21 +2,15 @@ import Foundation
 import LabsWebsiteCore
 import UniformTypeIdentifiers
 
-/// 模板只提供内部类型，避免被接收素材纯文本的元素拦截。素材保留两种表示。
+/// 素材保留纯文本和分组用的内部表示；模块模板不走系统拖放。
 enum WebsiteDrawerDrag {
-    static let preset = UTType(exportedAs: "design.labs.website-preset")
     static let asset = UTType(exportedAs: "design.labs.website-asset")
 
     static func provider(_ payload: WebsiteDragPayload) -> NSItemProvider {
-        let type: UTType
-        switch payload { case .preset: type = preset; case .asset, .source: type = asset }
+        if case .preset = payload { return NSItemProvider() }
         let text = payload.string
-        let provider: NSItemProvider
-        switch payload {
-        case .preset: provider = NSItemProvider()
-        case .asset, .source: provider = NSItemProvider(object: text as NSString)
-        }
-        provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .ownProcess) { complete in
+        let provider = NSItemProvider(object: text as NSString)
+        provider.registerDataRepresentation(forTypeIdentifier: asset.identifier, visibility: .ownProcess) { complete in
             complete(Data(text.utf8), nil)
             return nil
         }
