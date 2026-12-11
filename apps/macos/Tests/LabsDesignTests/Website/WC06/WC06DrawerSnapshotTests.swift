@@ -27,7 +27,7 @@ final class WC06DrawerSnapshotTests: XCTestCase {
         XCTAssertTrue(model.apply(.updateElement(block: block.id, element)))
         _ = try fixture.capture()
 
-        for (panel, name) in [(WebsiteCanvasModel.DrawerPanel.outline, "01-大纲"), (.blocks, "02-区块"),
+        for (panel, name) in [(WebsiteCanvasModel.DrawerPanel.blocks, "02-区块"),
                               (.assets, "03-素材"), (.references, "04-参考"), (.styles, "05-风格")] {
             model.drawer = panel
             try await snapshot(model: model, name: name)

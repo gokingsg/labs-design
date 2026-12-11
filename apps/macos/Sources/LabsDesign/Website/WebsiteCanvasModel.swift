@@ -29,22 +29,29 @@ final class WebsiteCanvasModel: ObservableObject {
         }
     }
 
-    /// 抽屉面板（docs/22 §0），顺序即图标栏顺序。
+    /// 抽屉面板（docs/22 §7.2）：图标栏随阶段变化，见 `panels(for:)`。
     enum DrawerPanel: String, CaseIterable, Identifiable {
-        case outline, blocks, assets, references, styles
+        case blocks, assets, references, styles
         var id: String { rawValue }
         var title: String {
             switch self {
-            case .outline: "大纲"
-            case .blocks: "区块"
+            case .blocks: "模块"
             case .assets: "素材"
             case .references: "参考"
             case .styles: "风格"
             }
         }
+        /// 各阶段图标栏里的面板，顺序即图标栏顺序；进入阶段时展开第一个。交付阶段没有抽屉。
+        static func panels(for stage: Stage) -> [DrawerPanel] {
+            switch stage {
+            case .wireframe: [.blocks, .references]
+            case .content: [.assets, .references]
+            case .design: [.styles, .assets]
+            case .delivery: []
+            }
+        }
         var symbol: String {
             switch self {
-            case .outline: "list.bullet.indent"
             case .blocks: "square.grid.2x2"
             case .assets: "photo.on.rectangle"
             case .references: "globe"
@@ -58,6 +65,13 @@ final class WebsiteCanvasModel: ObservableObject {
         case running(WebsiteRenderProgress)
         case failed(String)
         case finished(String)     // 版本 id
+        var isRunning: Bool { if case .running = self { true } else { false } }
+    }
+
+    enum SourceState: Equatable {
+        case idle
+        case running(WebsiteSourceProgress)
+        case failed(String)
         var isRunning: Bool { if case .running = self { true } else { false } }
     }
 
@@ -75,12 +89,16 @@ final class WebsiteCanvasModel: ObservableObject {
 
     @Published private(set) var project: WebsiteProject?
     @Published private(set) var draft = WebsiteDraft()
-    /// 进入设计阶段时收起抽屉，避免浮层遮住双宽截图；回到白模 / 内容可再展开。
-    @Published var stage: Stage = .wireframe { didSet { if stage == .design, oldValue != .design { drawer = nil } } }
+    /// 切换阶段时抽屉换成该阶段的面板，并展开第一个（docs/22 §7.2）。
+    @Published var stage: Stage = .wireframe {
+        didSet { if stage != oldValue { drawer = DrawerPanel.panels(for: stage).first } }
+    }
     @Published var selection = WebsiteSelection()
     @Published var viewport: Int = WebsiteWidths.desktop
     @Published var zoom: Double = 0.62
-    @Published var drawer: DrawerPanel? = .outline
+    @Published var drawer: DrawerPanel? = .blocks
+    /// 当前阶段图标栏里的面板。
+    var drawerPanels: [DrawerPanel] { DrawerPanel.panels(for: stage) }
     @Published private(set) var issues: [WebsiteIssue] = []
     @Published private(set) var images: [ProjectImage] = []
     @Published private(set) var versions: [WebsiteVersionRecord] = []
@@ -88,6 +106,9 @@ final class WebsiteCanvasModel: ObservableObject {
     @Published private(set) var renderState: RenderState = .idle
     @Published private(set) var hasUnsavedChanges = false
     @Published private(set) var readOnly = false
+    /// 本项目采集的网页来源（docs/22 §7），新的在前。
+    @Published private(set) var sources: [WebsiteSource] = []
+    @Published private(set) var sourceState: SourceState = .idle
     /// 最近一次操作的错误，界面显示后调用 `clearError()`。
     @Published private(set) var lastError: String?
 
@@ -100,12 +121,22 @@ final class WebsiteCanvasModel: ObservableObject {
     private let makePipeline: @MainActor () -> any WebsitePipelining
     private let exporter: any WebsiteExporting
     private lazy var pipeline: any WebsitePipelining = makePipeline()
+    private let sourceStore: (any WebsiteSourceStoring)?
+    private let makeCapturer: (@MainActor () -> any WebsiteSourceCapturing)?
+    private lazy var capturer: (any WebsiteSourceCapturing)? = makeCapturer?()
+    private let inferrer: (any WebsiteWireframeInferring)?
+    private var captureTask: Task<WebsiteSource, Error>?
     /// 自动保存的防抖间隔；测试可设为 0。
     var saveDelay: Duration = .milliseconds(800)
 
+    /// 来源相关依赖可为空（旧测试与未接线时）：为空时来源功能不可用，`canCaptureSources` 为 false。
     init(store: any WebsiteStoring, pipeline: @escaping @MainActor () -> any WebsitePipelining,
-         exporter: any WebsiteExporting, ids: WebsiteIDGenerator = .random) {
+         exporter: any WebsiteExporting, ids: WebsiteIDGenerator = .random,
+         sources: (any WebsiteSourceStoring)? = nil,
+         capturer: (@MainActor () -> any WebsiteSourceCapturing)? = nil,
+         inferrer: (any WebsiteWireframeInferring)? = nil) {
         self.store = store; self.makePipeline = pipeline; self.exporter = exporter; self.ids = ids
+        self.sourceStore = sources; self.makeCapturer = capturer; self.inferrer = inferrer
     }
 
     // MARK: 查询
@@ -151,11 +182,13 @@ final class WebsiteCanvasModel: ObservableObject {
         }
         reloadRecords()
         refreshImages()
+        reloadSources()
     }
 
     func close() {
         flushSave()
-        project = nil; draft = WebsiteDraft(); images = []; versions = []; exports = []; issues = []
+        cancelSourceCapture()
+        project = nil; draft = WebsiteDraft(); images = []; versions = []; exports = []; issues = []; sources = []
         undoStack = []; redoStack = []; selection = WebsiteSelection(); renderState = .idle
     }
 
@@ -355,6 +388,119 @@ final class WebsiteCanvasModel: ObservableObject {
     func folderURL(for version: WebsiteVersionRecord) -> URL? {
         project?.root.appendingPathComponent(version.folder, isDirectory: true)
     }
+
+    // MARK: 网站来源（docs/22 §7）
+
+    var canCaptureSources: Bool { sourceStore != nil && makeCapturer != nil && canEdit && !sourceState.isRunning }
+    var canInferWireframe: Bool { inferrer != nil && canEdit }
+
+    func source(_ id: String) -> WebsiteSource? { sources.first { $0.record.id == id } }
+
+    func reloadSources() {
+        guard let project, let sourceStore else { sources = []; return }
+        do { sources = try sourceStore.list(project) } catch { sources = []; lastError = error.localizedDescription }
+    }
+
+    /// 采集一个网页为来源（只抓 1440 宽度）。成功后加到 `sources` 最前并返回；失败写 `sourceState = .failed`。
+    @discardableResult
+    func captureSource(_ url: URL) async -> WebsiteSource? {
+        guard let project, canCaptureSources, let capturer else { return nil }
+        sourceState = .running(.loading)
+        let task = Task { @MainActor [weak self] () throws -> WebsiteSource in
+            try await capturer.capture(url, project: project) { step in self?.sourceState = .running(step) }
+        }
+        captureTask = task
+        defer { captureTask = nil }
+        do {
+            let source = try await task.value
+            guard self.project?.id == project.id else { return nil }
+            sources.removeAll { $0.record.id == source.record.id }
+            sources.insert(source, at: 0)
+            sourceState = .idle
+            return source
+        } catch is CancellationError {
+            sourceState = .idle
+            return nil
+        } catch {
+            sourceState = .failed(error.localizedDescription)
+            return nil
+        }
+    }
+
+    func cancelSourceCapture() { captureTask?.cancel() }
+    func clearSourceFailure() { if case .failed = sourceState { sourceState = .idle } }
+
+    /// 删除来源（移到废纸篓）。已经存进项目素材的图片不受影响。
+    @discardableResult
+    func deleteSource(_ id: String) -> Bool {
+        guard let project, let sourceStore, canEdit else { return rejectEdit() }
+        do {
+            try sourceStore.delete(id, project)
+            sources.removeAll { $0.record.id == id }
+            return true
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
+    }
+
+    /// 用来源推断白模初稿并替换当前草稿（一步可撤销）；图片先存进项目素材再填引用。
+    @discardableResult
+    func startFromSource(_ id: String) -> Bool {
+        guard let source = source(id), let inferrer, canEdit else { return rejectEdit() }
+        var generator = ids
+        var inference = inferrer.infer(source.kit, ids: &generator)
+        ids = generator
+        guard !inference.blocks.isEmpty else { lastError = "没有从这个网页推断出区块。"; return false }
+        for (key, itemID) in inference.pendingImages {
+            guard let reference = importSourceImage(source: id, item: itemID) else { continue }
+            let parts = key.split(separator: "/").map(String.init)
+            guard parts.count >= 2, let b = inference.blocks.firstIndex(where: { $0.id == parts[0] }),
+                  let e = inference.blocks[b].elements.firstIndex(where: { $0.id == parts[1] }) else { continue }
+            if parts.count == 3, let i = inference.blocks[b].elements[e].items.firstIndex(where: { $0.id == parts[2] }) {
+                inference.blocks[b].elements[e].items[i].asset = reference
+            } else if parts.count == 2 {
+                inference.blocks[b].elements[e].asset = reference
+            }
+        }
+        guard apply(.replaceBlocks(inference.blocks)) else { return false }
+        selection = WebsiteSelection()
+        stage = .wireframe
+        return true
+    }
+
+    /// 把来源里的图片或图标存进项目素材（内容去重；SVG 图标转成 PNG），返回 `asset:<项目ID>/<素材ID>`。
+    func importSourceImage(source sourceID: String, item: String) -> String? {
+        guard let project, canEdit, let source = source(sourceID) else { _ = rejectEdit(); return nil }
+        let file: String, mime: String, name: String
+        if let image = source.kit.image(item) {
+            file = image.file; mime = image.mime; name = image.alt.isEmpty ? "\(source.record.host) 图片" : image.alt
+        } else if let icon = source.kit.icon(item) {
+            file = icon.file; mime = icon.mime; name = icon.label.isEmpty ? "\(source.record.host) 图标" : icon.label
+        } else { lastError = "来源里没有这张图片。"; return nil }
+        do {
+            var data = try Data(contentsOf: source.fileURL(file))
+            var finalMime = mime
+            if mime == "image/svg+xml" {
+                guard let png = WebsiteSourceRaster.png(fromSVG: data, side: 256) else {
+                    lastError = "这个图标无法转换为图片。"; return nil
+                }
+                data = png; finalMime = "image/png"
+            }
+            let collection = try AssetCollection(root: project.root)
+            let record = try collection.add(AssetDraft(payload: .data(data), mime: finalMime, suggestedName: name,
+                                                       origin: .capture(url: source.record.finalURL.isEmpty ? source.record.url : source.record.finalURL),
+                                                       mock: false)).record
+            refreshImages()
+            return AssetReference(destination: .project(project.id), assetID: record.id).string
+        } catch {
+            lastError = error.localizedDescription
+            return nil
+        }
+    }
+
+    /// 来源文案（拖到画板文字元素上时用）。
+    func sourceText(source sourceID: String, item: String) -> SourceText? { source(sourceID)?.kit.text(item) }
 
     // MARK: 内部
 

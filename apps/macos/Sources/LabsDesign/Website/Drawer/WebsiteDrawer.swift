@@ -5,7 +5,6 @@ import SwiftUI
 struct WebsiteDrawer: View {
     @ObservedObject var model: WebsiteCanvasModel
     @StateObject private var archiveActions = WebsiteArchiveActions()
-    @State private var outlineHover = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
@@ -28,19 +27,7 @@ struct WebsiteDrawer: View {
     // 样式沿用专业画布 Graph/Panels/CanvasSidebar.swift 的图标栏。
     private var rail: some View {
         VStack(spacing: Labs.radiusXS) {
-            ForEach(WebsiteCanvasModel.DrawerPanel.allCases) { panel in
-                if panel == .outline, model.canEdit {
-                    railItem(panel)
-                        .onDrop(of: [WebsiteDrawerDrag.preset], isTargeted: $outlineHover) { _ in false }
-                        .task(id: outlineHover) {
-                            // 模板从同一抽屉拖出时，停在大纲图标即可展开，再移到具体插入位。
-                            guard outlineHover, model.drawer != .outline else { return }
-                            try? await Task.sleep(for: .milliseconds(350))
-                            guard !Task.isCancelled, outlineHover, model.canEdit else { return }
-                            toggle(.outline)
-                        }
-                } else { railItem(panel) }
-            }
+            ForEach(model.drawerPanels) { panel in railItem(panel) }
             Spacer(minLength: 0)
         }
         .padding(.vertical, Labs.radiusM)
@@ -52,7 +39,7 @@ struct WebsiteDrawer: View {
 
     private func railItem(_ panel: WebsiteCanvasModel.DrawerPanel) -> some View {
         let selected = model.drawer == panel
-        let highlighted = selected || (panel == .outline && outlineHover)
+        let highlighted = selected
         return Button { toggle(selected ? nil : panel) } label: {
             VStack(spacing: Labs.radiusXS) {
                 Image(systemName: panel.symbol).font(Labs.canvasRailIcon).foregroundStyle(highlighted ? Labs.link : Labs.ink)
@@ -75,7 +62,6 @@ struct WebsiteDrawer: View {
 
     @ViewBuilder private func panelBody(_ panel: WebsiteCanvasModel.DrawerPanel) -> some View {
         switch panel {
-        case .outline: WebsiteOutlinePanel(model: model)
         case .blocks: WebsiteBlocksPanel(model: model)
         case .assets: WebsiteAssetsPanel(model: model, actions: archiveActions)
         case .references: WebsiteReferencesPanel(model: model, actions: archiveActions)

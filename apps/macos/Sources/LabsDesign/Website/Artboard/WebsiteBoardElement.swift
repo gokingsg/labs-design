@@ -18,6 +18,10 @@ struct WebsiteBoardElement: View {
         if element.kind == .image {
             WebsiteBoardHit(model: model, selection: selection, title: element.kind.title,
                             target: .image(block: blockID, element: element.id)) { content }
+        } else if [.eyebrow, .heading, .text, .button].contains(element.kind) {
+            // 接收来源文案（docs/22 §7.4）。
+            WebsiteBoardHit(model: model, selection: selection, title: element.kind.title,
+                            target: .text(block: blockID, element: element.id)) { content }
         } else {
             WebsiteBoardHit(model: model, selection: selection, title: element.kind.title) { content }
         }
@@ -113,7 +117,8 @@ struct WebsiteBoardElement: View {
             WebsiteBoardBars(widths: [52], thickness: Labs.radiusS, tone: geometry.fill, align: geometry.layout.align)
         } else {
             ForEach(element.items) { item in
-                WebsiteBoardHit(model: model, selection: .init(block: blockID, element: element.id, item: item.id), title: "链接") {
+                WebsiteBoardHit(model: model, selection: .init(block: blockID, element: element.id, item: item.id), title: "链接",
+                                target: .item(block: blockID, element: element.id, item: item.id)) {
                     Group {
                         if !wireframe && !item.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
                             Text(item.title).font(Labs.siteLink).foregroundStyle(geometry.ink)

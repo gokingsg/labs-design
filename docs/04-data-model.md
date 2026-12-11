@@ -419,3 +419,20 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
   - 抽屉拖入的文件经 `AssetCollection.add` 存入，`origin = {"type":"upload","filename":…}`。
 - **保存到素材库**：渲染截图与导出包保存到素材库时，`origin = {"type":"website",projectId,version,artifact}`，进 `素材/选用/`（§11.3）。
 - **兼容**：读到未知字段忽略；`schemaVersion` 高于应用支持的版本时只读打开并提示。
+
+## 16. 网站来源（WC11，2026-12-11，docs/22 §7，负责人已确认位置）
+
+网站画布自己采集的网页，与 §14 网页抓取在产品上独立：不写 `抓取/`，不进网页抓取列表与索引。契约：`apps/macos/Sources/LabsWebsiteCore/SourceContracts.swift`、`apps/macos/Sources/LabsDesign/Website/WebsiteContracts.swift`（来源一节）。冲突时以代码为准。
+
+| 位置 | 内容 | 写入 |
+|---|---|---|
+| `<项目>/.labs/website-sources/<来源id>/source.json` | `{ "record": WebsiteSourceRecord, "kit": WebsiteSourceKit }` | 整个来源目录先写 `.tmp-<来源id>/` 再改名；失败删除临时目录 |
+| 同目录 `screenshot.png`、`thumbnail.png` | 1440 宽度整页截图与首屏缩略（宽 400） | 同上，可缺 |
+| 同目录 `images/<sha256 前 16 位>.<ext>` | 静态图片（png / jpeg / webp / gif） | 同上，同内容只存一份 |
+| 同目录 `icons/<sha256 前 16 位>.<svg\|png>` | 图标：SVG 原文或边长不超过 96 px 的小位图 | 同上 |
+
+- **来源 id**：`src_` + 8 位小写十六进制。`record` 字段：`id`、`url`、`finalURL`、`title`、`capturedAt`（ISO 8601）、`status`（`complete` / `partial`）、`counts`（texts、icons、images、colors、sections）、`warnings`。
+- **kit**：`schemaVersion`(1)、`texts`（`id` txt_、`role` heading/body/button/link/navigation/caption、`level`、`text`、`href`）、`icons`（`id` ico_、`file`、`mime`、`width`、`height`、`label`）、`images`（`id` img_、`file`、`mime`、`width`、`height`、`alt`、`bytes`）、`colors`（`hex` #RRGGBB、`role` background/surface/text/accent/border、`share`）、`sections`（分段结构，见 docs/22 §7.3）。上限：文案 400、图标 120、图片 120、颜色 12、分段 32。
+- **不进素材库**：来源里的图片和图标只在网站画布的素材面板出现。用户把它拖进区块或用「生成白模初稿」时，才经 `AssetCollection.add` 存进项目素材，`origin = {"type":"capture","url":<finalURL>}`；SVG 图标先转成 256 px 的 PNG。按内容哈希去重。
+- **删除来源**：整个来源目录移到系统废纸篓；已存进项目素材的图片不受影响。
+- **兼容**：未知字段忽略；`kit.schemaVersion` 高于支持版本时该来源只读显示。

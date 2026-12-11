@@ -106,3 +106,46 @@ protocol WebsiteExporting: Sendable {
     /// 门禁不过时写一条 blocked 记录并抛错（文案说明缺什么）；通过时写 ZIP 到 `导出/` 并追加 ok 记录。
     func export(_ version: WebsiteVersionRecord, _ project: WebsiteProject) throws -> WebsiteExportRecord
 }
+
+// MARK: - 网站来源（WC11 契约，WC12 实现；docs/22 §7，存储见 docs/04 §16）
+
+/// 一个来源的全部内容：记录 + 素材 + 来源目录。
+struct WebsiteSource: Equatable, Sendable {
+    var record: WebsiteSourceRecord
+    var kit: WebsiteSourceKit
+    /// <项目>/.labs/website-sources/<来源id>/
+    var folder: URL
+    func fileURL(_ relative: String) -> URL { folder.appendingPathComponent(relative) }
+    /// 整页截图（1440 宽度），可能不存在。
+    var screenshot: URL { folder.appendingPathComponent("screenshot.png") }
+    var thumbnail: URL { folder.appendingPathComponent("thumbnail.png") }
+}
+
+protocol WebsiteSourceStoring: Sendable {
+    /// 新的在前；读不了的来源目录跳过（不抛错）。
+    func list(_ project: WebsiteProject) throws -> [WebsiteSource]
+    /// 先写临时目录再整体改名，失败不留半成品；项目只读时抛错。
+    func save(_ extraction: WebsiteSourceExtraction, record: WebsiteSourceRecord, screenshot: Data?, thumbnail: Data?,
+              _ project: WebsiteProject) throws -> WebsiteSource
+    /// 移到系统废纸篓；项目只读时抛错。
+    func delete(_ sourceID: String, _ project: WebsiteProject) throws
+}
+
+enum WebsiteSourceProgress: Equatable, Sendable {
+    case loading, capturing, extracting, saving
+    var title: String {
+        switch self {
+        case .loading: "打开网页"
+        case .capturing: "抓取页面"
+        case .extracting: "提取素材"
+        case .saving: "保存来源"
+        }
+    }
+}
+
+@MainActor protocol WebsiteSourceCapturing {
+    /// 只抓 1440 宽度：抓取引擎（WKWebCaptureEngine，网址规则同网页抓取）→ 提取（WebsiteSourceExtracting）→ 保存。
+    /// 不写 `抓取/`、不进网页抓取列表。可被取消（Task 取消即停）。
+    func capture(_ url: URL, project: WebsiteProject,
+                 progress: @escaping @MainActor (WebsiteSourceProgress) -> Void) async throws -> WebsiteSource
+}

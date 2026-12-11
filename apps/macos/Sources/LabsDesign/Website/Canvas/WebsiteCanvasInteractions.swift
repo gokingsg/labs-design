@@ -104,6 +104,8 @@ enum WebsiteCanvasDrop {
         case block(String)
         case image(block: String, element: String)
         case item(block: String, element: String, item: String)
+        /// 眉题、标题、正文、按钮：只接收来源文案。
+        case text(block: String, element: String)
     }
 
     @MainActor @discardableResult static func apply(_ text: String, to target: Target, model: WebsiteCanvasModel) -> Bool {
@@ -114,14 +116,48 @@ enum WebsiteCanvasDrop {
             return model.apply(.insertBlock(preset: id, at: index))
         case let (.asset(reference), target):
             guard (model.stage == .wireframe || model.stage == .content), model.image(for: reference) != nil else { return false }
+            if case .text = target { return false }
             return assign(reference, to: target, model: model)
+        case let (.source(sourceID, kind, item), target):
+            guard model.stage == .wireframe || model.stage == .content else { return false }
+            switch kind {
+            case .text:
+                guard let text = model.sourceText(source: sourceID, item: item) else { return false }
+                return assignText(text, to: target, model: model)
+            case .image, .icon:
+                if case .text = target { return false }
+                if case .gap = target { return false }
+                guard let reference = model.importSourceImage(source: sourceID, item: item) else { return false }
+                return assign(reference, to: target, model: model)
+            case .color:
+                return false
+            }
+        default: return false
+        }
+    }
+
+    /// 来源文案落到文字元素或条目上：替换文字；按钮 / 链接条目带上来源里的链接（若有）。
+    @MainActor private static func assignText(_ text: SourceText, to target: Target, model: WebsiteCanvasModel) -> Bool {
+        switch target {
+        case let .text(block, id):
+            guard var element = model.block(block)?.elements.first(where: { $0.id == id }) else { return false }
+            element.text = text.text
+            if element.kind == .button, !text.href.isEmpty { element.href = text.href }
+            return model.apply(.updateElement(block: block, element))
+        case let .item(block, element, id):
+            guard let group = model.block(block)?.elements.first(where: { $0.id == element }),
+                  var item = group.items.first(where: { $0.id == id }) else { return false }
+            item.title = text.text
+            if group.kind == .links || text.role == .link || text.role == .navigation || text.role == .button,
+               !text.href.isEmpty { item.href = text.href }
+            return model.apply(.updateItem(block: block, element: element, item))
         default: return false
         }
     }
 
     @MainActor private static func assign(_ reference: String, to target: Target, model: WebsiteCanvasModel) -> Bool {
         switch target {
-        case .gap: return false
+        case .gap, .text: return false
         case .block(let id):
             guard let block = model.block(id), !block.elements.contains(where: { $0.kind == .image }),
                   model.apply(.addElement(block: id, kind: .image, at: nil)),

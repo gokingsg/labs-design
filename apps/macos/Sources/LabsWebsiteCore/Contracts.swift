@@ -332,18 +332,29 @@ public enum WebsiteAssetGroupTag {
 public enum WebsiteDragPayload: Equatable, Sendable {
     case asset(String)       // asset:<项目ID>/<素材ID>
     case preset(String)      // 模板 id
+    /// 网站来源里的一条素材（WC11，docs/22 §7）：labs-website-source:<来源id>/<text|icon|image|color>/<条目id 或 #RRGGBB>
+    case source(sourceID: String, kind: SourceItemKind, item: String)
+
+    public enum SourceItemKind: String, Codable, CaseIterable, Sendable { case text, icon, image, color }
 
     public static let presetPrefix = "labs-website-preset:"
+    public static let sourcePrefix = "labs-website-source:"
 
     public var string: String {
         switch self {
         case .asset(let reference): reference
         case .preset(let id): Self.presetPrefix + id
+        case let .source(sourceID, kind, item): Self.sourcePrefix + sourceID + "/" + kind.rawValue + "/" + item
         }
     }
 
     public init?(_ string: String) {
-        if string.hasPrefix(Self.presetPrefix) {
+        if string.hasPrefix(Self.sourcePrefix) {
+            let parts = string.dropFirst(Self.sourcePrefix.count).split(separator: "/", omittingEmptySubsequences: false)
+            guard parts.count == 3, !parts[0].isEmpty, !parts[2].isEmpty,
+                  let kind = SourceItemKind(rawValue: String(parts[1])) else { return nil }
+            self = .source(sourceID: String(parts[0]), kind: kind, item: String(parts[2]))
+        } else if string.hasPrefix(Self.presetPrefix) {
             let id = String(string.dropFirst(Self.presetPrefix.count))
             guard !id.isEmpty else { return nil }
             self = .preset(id)

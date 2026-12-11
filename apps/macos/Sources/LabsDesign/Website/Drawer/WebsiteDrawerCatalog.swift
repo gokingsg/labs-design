@@ -10,7 +10,7 @@ enum WebsiteDrawerDrag {
 
     static func provider(_ payload: WebsiteDragPayload) -> NSItemProvider {
         let type: UTType
-        switch payload { case .preset: type = preset; case .asset: type = asset }
+        switch payload { case .preset: type = preset; case .asset, .source: type = asset }
         return provider(payload.string, type: type, plainText: true)
     }
 
