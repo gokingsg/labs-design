@@ -10,7 +10,7 @@
 | 抓取 | 输入网址一键抓取（离屏、匿名）；或在内置浏览器里边逛边抓当前页（复用浏览器登录态，可连抓多页）。尺寸：桌面 1440 / 移动 375 / 两者；可关闭网页脚本做静态抓取 |
 | 稳定 | 冻结计时器与动画、展开页面外层滚动区、整页滚动触发懒加载与滚动揭示、固定背景改为随页面滚动、截图与结构取自同一帧 |
 | 产物 | 整页截图与首屏缩略图；`figma-import.json`（`labs-figma-capture/1`，与网页版同构）：文字、图片、SVG、渐变、阴影、模糊、旋转、flex 布局意图、表单、canvas/iframe/video 区域截图；素材按 SHA-256 归档；缺失字体与降级警告 |
-| 降级 | 某个宽度失败时保留成功的宽度并标记 `partial`；截图到高度上限、素材无法下载时给出警告；全部失败时报具体原因，不留半成品 |
+| 降级 | 某个宽度失败时保留成功的宽度并标记 `partial`（首期 `partial` 只表示有宽度失败）；截图到高度上限、素材无法下载只给警告，不改变状态；全部失败时报具体原因，不留半成品 |
 | 存储 | 抓取存入项目文件夹 `抓取/`，或不归属项目时存入应用数据目录；历史列表、详情、移入废纸篓 |
 | 素材 | 截图或页面图片「存入项目素材」（`AssetOrigin.capture(url:)`，进 `素材/参考`） |
 | Figma | ① 导出图层包 ZIP（离线插件从文件导入，网页版已有路径）；② 发送到 Figma：插件连接本机桥接端口自动取图层（web-to-figma 的路径） |
@@ -67,11 +67,13 @@ tests/fixtures/capture/                 CP2 本地测试页面与网页版对照
 
 契约见 `apps/macos/Sources/LabsWebCapture/Contracts.swift`：`CaptureRequest`、`CaptureURLPolicy`（已实现并测试）、`CaptureStage`、`PageSerializer`（CP2 实现）、`WebCaptureEngine`（CP1 实现）、`CaptureOutput` / `CaptureManifest`、`CaptureStore`（CP3 实现）、`FigmaBundleWriting`（CP4）、`FigmaBridge`（CP5）。
 
+**字体**：抓取只记录网页使用的字体（`CaptureViewSummary.fonts`），无法判断本机或 Figma 是否缺失；缺失字体由 Figma 插件导入时检查并替换（2026-12-11，CP6 提出，负责人采纳）。界面显示「网页使用的字体」并注明「缺失字体由 Figma 插件在导入时检查」。
+
 **抓取目录内容**（docs/04 §14）：`capture.json`（`CaptureManifest`）、`figma-import.json`、`pc.png` / `mobile.png`（整页，高度上限 16384 px，超出截断并警告）、`pc-thumb.png` / `mobile-thumb.png`。
 
 ### 3.1 插件与桥接协议 `labs-figma-bridge/1`（CP4 插件与 CP5 桥接共同遵守）
 
-只监听 `127.0.0.1`，端口 9537 起顺延到 9546。所有响应带 `Access-Control-Allow-Origin: *`、`Cache-Control: no-store`，`OPTIONS` 回 204。插件在 UI iframe 里依次探测各端口，`server-info` 的 `appId` 为 `labs-design` 才算连上（独立版 web-to-figma 的 `appId` 是 `web-to-figma`，跳过）。
+只监听 `127.0.0.1`，端口 9537 起顺延到 9546。所有响应带 `Access-Control-Allow-Origin: *`、`Cache-Control: no-store`，`OPTIONS` 回 204，预检另加 `Access-Control-Allow-Private-Network: true`（Figma 桌面端为 Chromium 内核）；只接受 `Host` 为 `127.0.0.1:<端口>` 或 `localhost:<端口>` 的请求（防 DNS 重绑定），否则 403。插件在 UI iframe 里依次探测各端口，`server-info` 的 `appId` 为 `labs-design` 才算连上（独立版 web-to-figma 的 `appId` 是 `web-to-figma`，跳过）。
 
 | 方法与路径 | 请求 | 响应 |
 |---|---|---|

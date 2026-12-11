@@ -174,8 +174,8 @@ public struct SerializedView: Sendable {
 // MARK: - 抓取输出（CP1 产出，CP3 落盘）
 
 public enum CaptureStatus: String, Codable, Sendable {
-    case ok        // 所有请求的宽度都完成
-    case partial   // 部分宽度失败，或截图被截断、素材缺失较多
+    case ok        // 所有请求的宽度都完成（截图截断、素材缺失只写警告，不影响状态）
+    case partial   // 至少一个请求的宽度失败，失败原因写在 failures
 }
 
 public struct CaptureViewSummary: Codable, Equatable, Sendable {

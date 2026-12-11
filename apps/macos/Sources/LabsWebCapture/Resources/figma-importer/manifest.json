@@ -1,0 +1,25 @@
+{
+  "name": "Labs Design · 网页图层导入",
+  "id": "labs-design-web-layer-importer",
+  "api": "1.0.0",
+  "main": "code.js",
+  "ui": "ui.html",
+  "editorType": ["figma"],
+  "documentAccess": "dynamic-page",
+  "networkAccess": {
+    "allowedDomains": ["none"],
+    "devAllowedDomains": [
+      "http://localhost:9537", "http://127.0.0.1:9537",
+      "http://localhost:9538", "http://127.0.0.1:9538",
+      "http://localhost:9539", "http://127.0.0.1:9539",
+      "http://localhost:9540", "http://127.0.0.1:9540",
+      "http://localhost:9541", "http://127.0.0.1:9541",
+      "http://localhost:9542", "http://127.0.0.1:9542",
+      "http://localhost:9543", "http://127.0.0.1:9543",
+      "http://localhost:9544", "http://127.0.0.1:9544",
+      "http://localhost:9545", "http://127.0.0.1:9545",
+      "http://localhost:9546", "http://127.0.0.1:9546"
+    ],
+    "reasoning": "只连接本机 Labs Design，将抓取的网页导入为可编辑图层。"
+  }
+}
