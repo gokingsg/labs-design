@@ -1065,9 +1065,10 @@ function validateTree(root) {
     if(Array.isArray(node.children))for(const child of node.children)queue.push(child);
   }
 }
-figma.showUI(__html__,{width:390,height:360,title:'Labs Design · 导入网页图层'});
+figma.showUI(__html__,{width:360,height:360,title:'Labs Design · 导入网页图层',themeColors:true});
 figma.ui.onmessage=async event=>{
   if(event.type==='cancel')return figma.closePlugin();
+  if(event.type==='resize'){const height=Number(event.height);if(Number.isFinite(height))figma.ui.resize(360,Math.round(Math.min(640,Math.max(200,height))));return;}
   if(event.type!=='import'||busy)return;
   busy=true;
   try {
