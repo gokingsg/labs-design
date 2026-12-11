@@ -66,6 +66,7 @@ struct WebsiteReferencesPanel: View {
             .disabled(!model.canInferWireframe)
             .help(model.canInferWireframe ? "按网页结构生成区块并填入文案。" :
                     WebsiteSourceFlow.editingUnavailable(model) ?? "白模初稿推断尚未接入。")
+            WebsiteAgentEntryButton(model: model, entry: .reference(record.id))
             HStack(spacing: Labs.radiusS) {
                 LabsButton(title: "查看素材") { viewAssets(record.id) }
                 Spacer(minLength: 0)

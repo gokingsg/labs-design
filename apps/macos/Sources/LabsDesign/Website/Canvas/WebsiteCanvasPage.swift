@@ -51,6 +51,7 @@ struct WebsiteCanvasPage: View {
                     LabsToolbar(title: "网站画布", subtitle: model.project?.name ?? "尚未选择项目") {
                         projectPicker
                         historyControls
+                        WebsiteAgentToolbarEntry(model: model)
                         primaryAction
                     }
                 } content: {
@@ -70,6 +71,7 @@ struct WebsiteCanvasPage: View {
                 }
             }
         }
+        .modifier(WebsiteAgentPresentation(model: model))
         .background { WebsiteCanvasKeyMonitor(model: model).allowsHitTesting(false) }
         .overlay(alignment: .bottom) {
             if let error = model.lastError ?? projectError {
