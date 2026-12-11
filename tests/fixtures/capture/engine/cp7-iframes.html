@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>子框架本地验收</title>
+<style>
+  body { margin: 0; color: black; background: white; }
+  h1 { margin: 0; height: 60px; }
+  iframe { display: block; width: 240px; height: 100px; border: 0; }
+</style>
+<script>
+  function paintBlank(frame) {
+    if (!frame.contentDocument?.body) return;
+    frame.contentDocument.body.style.background = '#20a060';
+    frame.contentDocument.body.textContent = '空白子框架写入后的内容';
+  }
+</script>
+<h1>主页面仍可抓取</h1>
+<iframe title="内联子框架" srcdoc="<body style='margin:0;background:#df2030'>内联子框架</body>"></iframe>
+<iframe title="空白子框架" src="about:blank" onload="paintBlank(this)"></iframe>
+</html>

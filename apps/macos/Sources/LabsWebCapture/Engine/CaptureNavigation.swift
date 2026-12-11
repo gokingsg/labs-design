@@ -100,6 +100,10 @@ enum CaptureDNS {
             if frame.isMainFrame { finish(.failure(CaptureError.blocked("网址没有返回 HTML 页面。"))) }
             decisionHandler(.cancel); return
         }
+        if Self.isInlineFrame(url, isMainFrame: frame.isMainFrame) {
+            decisionHandler(.allow)
+            return
+        }
         if let fixture {
             decisionHandler(url == fixture ? .allow : .cancel)
             return
@@ -127,6 +131,11 @@ enum CaptureDNS {
                 decisionHandler(.cancel)
             }
         }
+    }
+
+    /// WebKit 的空白和 srcdoc 子框架没有外部请求；主框架仍走公开网址规则。
+    nonisolated static func isInlineFrame(_ url: URL, isMainFrame: Bool) -> Bool {
+        !isMainFrame && ["about:blank", "about:srcdoc"].contains(url.absoluteString)
     }
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,

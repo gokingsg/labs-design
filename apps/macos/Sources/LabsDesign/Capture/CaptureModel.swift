@@ -1,15 +1,18 @@
 import AppKit
+import Combine
 import LabsProjectStore
 import LabsWebCapture
 import SwiftUI
 import WebKit
 
-/// CP7 在窗口根视图注入；正式入口未接线时不运行示意服务。
+/// 正式入口与离线验收共用同一注入点。
 struct CaptureServices {
     let engine: any WebCaptureEngine
     let store: any CaptureStore
     let bundleWriter: any FigmaBundleWriting
     var bridge: (any FigmaBridge)? = nil
+    var delivery: CaptureFigmaDelivery? = nil
+    var pluginDirectory: URL? = nil
     var isPreview = false
     /// 返回 true 表示已存在；应用适配器可转发 ProjectLibrary.save 的结果。
     let saveAsset: @MainActor (AssetDraft, AssetDestination) async throws -> Bool
@@ -66,7 +69,7 @@ struct CaptureDetail: Sendable {
 @MainActor
 final class CaptureModel: ObservableObject {
     static let exampleURL = "https://example.com"
-    static let bridgeUnavailable = "实时投递将在下一版提供，可先导出图层包"
+    static let bridgeUnavailable = "实时投递服务不可用，可先导出图层包。"
 
     @Published var address = ""
     @Published var sizes: CaptureSizes = .all
@@ -85,6 +88,8 @@ final class CaptureModel: ObservableObject {
     @Published private(set) var interactiveRecords: [CaptureRecord] = []
     @Published private(set) var bridgeState: FigmaBridgeState?
     @Published private(set) var queuedID: String?
+    @Published private var deliverySnapshot: CaptureFigmaDelivery.Snapshot?
+    private var deliverySubscription: AnyCancellable?
 
     let services: CaptureServices?
     private var operation: Task<Void, Never>?
@@ -102,6 +107,10 @@ final class CaptureModel: ObservableObject {
     init(services: CaptureServices?) {
         self.services = services
         self.bridgeState = services?.bridge?.state
+        deliverySubscription = services?.delivery?.$snapshot.sink { [weak self] snapshot in
+            self?.bridgeState = snapshot.state
+            self?.deliverySnapshot = snapshot
+        }
     }
 
     var running: Bool { stage != nil }
@@ -287,7 +296,13 @@ final class CaptureModel: ObservableObject {
         if state != bridgeState { bridgeState = state }
     }
 
+    func deliveryResult(for detail: CaptureDetail) -> CaptureFigmaDelivery.Result? {
+        guard deliverySnapshot?.captureID == detail.manifest.id else { return nil }
+        return deliverySnapshot?.result
+    }
+
     func sendToFigma(_ detail: CaptureDetail) throws {
+        if let delivery = services?.delivery { try delivery.send(detail); return }
         guard let bridge = services?.bridge else { throw CaptureError.io(Self.bridgeUnavailable) }
         defer { refreshBridge() }
         switch bridge.state {

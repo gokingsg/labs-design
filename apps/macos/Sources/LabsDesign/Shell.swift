@@ -4,6 +4,7 @@ struct RootView: View {
     @EnvironmentObject private var store: WorkspaceStore
     @EnvironmentObject private var model: AppModel
     @EnvironmentObject private var library: ProjectLibrary
+    @Environment(\.captureServices) private var captureServices
     @Environment(\.accessibilityReduceMotion) private var reduced
     /// 专业画布的图与运行状态随窗口存活：切换侧栏不丢图，运行中离开页面结果仍会落回（集成修正，2026-12-08）。
     /// 草稿落盘仍归 PC08，退出应用后不保留。
@@ -29,6 +30,7 @@ struct RootView: View {
             }
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
+        .environment(\.captureServices, captureServices ?? (CanvasDataDirectory.isTesting ? nil : CaptureLiveServices.make(library: library)))
         .onAppear {
             canvasModel.attach(library: library)
             if onCanvas { canvasResident = true }
@@ -91,7 +93,8 @@ struct SidebarView: View {
         Group(title: "设计", items: [
             Item(title: "专业画布", symbol: "point.3.connected.trianglepath.dotted", route: .canvas),
             Item(title: "应用库", symbol: "square.grid.2x2", route: .apps),
-            Item(title: "网站画布", symbol: "rectangle.3.group", route: .website)]),
+            Item(title: "网站画布", symbol: "rectangle.3.group", route: .website),
+            Item(title: "网页抓取", symbol: "globe", route: .capture)]),
         Group(title: "资产", items: [
             Item(title: "素材", symbol: "photo.on.rectangle", route: .assets),
             Item(title: "风格", symbol: "swatchpalette", route: .styles),
@@ -110,7 +113,7 @@ struct SidebarView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     ForEach(groups, id: \.title) { group in
                         LabsSidebarGroupLabel(title: group.title)
-                        ForEach(group.items + (group.items.last?.route == .website ? [Item(title: "网页抓取", symbol: "globe", route: .capture)] : []), id: \.route) { item in
+                        ForEach(group.items, id: \.route) { item in
                             LabsSidebarRow(title: item.title, symbol: item.symbol, selected: isSelected(item.route),
                                            badge: item.route == .projects ? "\(store.projects.count)" : nil) { model.route = item.route }
                                 .padding(.horizontal, 10)

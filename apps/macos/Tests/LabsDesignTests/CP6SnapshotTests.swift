@@ -10,7 +10,15 @@ import XCTest
 @MainActor
 final class CP6SnapshotTests: XCTestCase {
     func testSixCaptureWindowStates() async throws {
-        let fixture = try CP6Fixture()
+        let alias = CP6Fixture.scratch.appendingPathComponent("cp6-snapshot-link-\(UUID().uuidString)")
+        let real = alias.appendingPathExtension("real")
+        try FileManager.default.createDirectory(at: real, withIntermediateDirectories: true)
+        defer {
+            try? FileManager.default.removeItem(at: alias)
+            try? FileManager.default.removeItem(at: real)
+        }
+        try FileManager.default.createSymbolicLink(at: alias, withDestinationURL: real)
+        let fixture = try CP6Fixture(scratch: alias)
         defer { fixture.cleanup() }
         let library = ProjectLibrary(locations: .scratch(fixture.root.appendingPathComponent("library-fixture")))
         _ = try library.create(name: "设计资料", id: "cp6-preview-project")
