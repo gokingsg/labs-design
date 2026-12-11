@@ -67,6 +67,7 @@ struct RootView: View {
         case .styleguide: StyleGuidePage()
         case .canvas: EmptyView()  // 由常驻层显示
         case .apps: AppsLibraryPage(projectID: canvasModel.projectID)
+        case .capture: CapturePage(projectID: canvasModel.projectID)
         case .website:
             PlaceholderPage(title: "网站画布", subtitle: "从结构到双宽交付", items: [
                 ("rectangle.split.2x1", "双宽检查", "1440 与 375 两个宽度通过检查后再导出。"),
@@ -109,7 +110,7 @@ struct SidebarView: View {
                 VStack(alignment: .leading, spacing: 1) {
                     ForEach(groups, id: \.title) { group in
                         LabsSidebarGroupLabel(title: group.title)
-                        ForEach(group.items, id: \.route) { item in
+                        ForEach(group.items + (group.items.last?.route == .website ? [Item(title: "网页抓取", symbol: "globe", route: .capture)] : []), id: \.route) { item in
                             LabsSidebarRow(title: item.title, symbol: item.symbol, selected: isSelected(item.route),
                                            badge: item.route == .projects ? "\(store.projects.count)" : nil) { model.route = item.route }
                                 .padding(.horizontal, 10)
