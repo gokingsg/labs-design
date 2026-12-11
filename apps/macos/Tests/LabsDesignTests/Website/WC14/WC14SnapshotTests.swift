@@ -9,6 +9,7 @@ final class WC14SnapshotTests: XCTestCase {
         let fixture = try WC14Fixture()
         defer { fixture.base.clean() }
         let model = fixture.model
+        model.drawer = .blocks
         try await snapshot("01-白模-模块", stage: "白模") { WebsiteDrawer(model: model) }
         try await snapshot("10-开始页", stage: "白模") { WebsiteStartView(model: model) }
 
@@ -32,11 +33,13 @@ final class WC14SnapshotTests: XCTestCase {
         try archive.importFile(fixture.base.image("活动配图", seed: 226), group: nil)
         model.refreshImages()
         model.stage = .content
+        model.drawer = .assets
         try await snapshot("04-内容-素材文案", stage: "内容") { WebsiteDrawer(model: model) }
         for (page, name) in [(WebsiteAssetsPanel.Page.icon, "05-内容-素材图标"), (.image, "06-内容-素材图片"), (.color, "07-内容-素材配色")] {
             try await assetsSnapshot(name, model: model, page: page, source: source.record.id)
         }
         model.stage = .design
+        model.drawer = .styles
         try await snapshot("08-设计-风格", stage: "设计") { WebsiteDrawer(model: model) }
         model.drawer = .assets
         try await assetsSnapshot("09-设计-素材配色", model: model, page: .color, source: source.record.id)

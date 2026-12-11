@@ -2,7 +2,7 @@ import Foundation
 import LabsWebsiteCore
 import UniformTypeIdentifiers
 
-/// 模板、素材另带内部类型，用于让不接收该载荷的落点不亮起。画板仍读标准纯文本。
+/// 模板只提供内部类型，避免被接收素材纯文本的元素拦截。素材保留两种表示。
 enum WebsiteDrawerDrag {
     static let preset = UTType(exportedAs: "design.labs.website-preset")
     static let asset = UTType(exportedAs: "design.labs.website-asset")
@@ -11,7 +11,11 @@ enum WebsiteDrawerDrag {
         let type: UTType
         switch payload { case .preset: type = preset; case .asset, .source: type = asset }
         let text = payload.string
-        let provider = NSItemProvider(object: text as NSString)
+        let provider: NSItemProvider
+        switch payload {
+        case .preset: provider = NSItemProvider()
+        case .asset, .source: provider = NSItemProvider(object: text as NSString)
+        }
         provider.registerDataRepresentation(forTypeIdentifier: type.identifier, visibility: .ownProcess) { complete in
             complete(Data(text.utf8), nil)
             return nil
