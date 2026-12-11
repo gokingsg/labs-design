@@ -1,6 +1,5 @@
 import AppKit
 import LabsProjectStore
-import LabsWebCapture
 import LabsWebsiteCore
 import UniformTypeIdentifiers
 import XCTest
@@ -106,24 +105,6 @@ final class WC06ArchiveTests: XCTestCase {
         XCTAssertTrue(try fixture.folder.assets.records().isEmpty)
     }
 
-    func testCaptureSaveUsesProjectScreenshotsWithCaptureOrigin() throws {
-        let fixture = try WC06Fixture()
-        defer { fixture.clean() }
-        let capture = try fixture.capture()
-        let root = fixture.project.root
-        XCTAssertEqual(try FileCaptureStore().list(.project(root: root)), [capture])
-        let reference = try WebsiteCaptureReference.load(capture, root: root)
-        let archive = WebsiteAssetArchive(project: fixture.project, enabled: true)
-        for viewport in CaptureViewport.allCases {
-            let item = try XCTUnwrap(reference.screenshots[viewport])
-            let record = try archive.saveCapture(item, group: "其它")
-            XCTAssertEqual(record.origin, .capture(url: capture.url))
-            XCTAssertTrue(record.mock)
-            XCTAssertEqual(record.tags, ["网站分组:其它"])
-        }
-        fixture.model.refreshImages()
-        XCTAssertEqual(fixture.model.images.count, 2)
-    }
 }
 
 private final class WC06GroupWrites: @unchecked Sendable {
@@ -164,7 +145,7 @@ final class WC06CatalogTests: XCTestCase {
         XCTAssertTrue(WebsiteDrawerCatalog.styles("不存在的风格").isEmpty)
     }
 
-    func testPayloadProviderKeepsPlainTextAndOutlineDoesNotAcceptAssetType() async throws {
+    func testPayloadProviderKeepsPlainTextAndSeparateTypes() async throws {
         let asset = "asset:p1/ast_0123456789abcdef"
         for (payload, type, expected) in [
             (WebsiteDragPayload.asset(asset), WebsiteDrawerDrag.asset, asset),
@@ -177,13 +158,8 @@ final class WC06CatalogTests: XCTestCase {
             XCTAssertEqual(text, expected)
             XCTAssertEqual(WebsiteDragPayload(expected), payload)
             XCTAssertTrue(provider.hasItemConformingToTypeIdentifier(type.identifier))
-            if payload == .asset(asset) {
-                XCTAssertFalse(provider.hasItemConformingToTypeIdentifier(WebsiteDrawerDrag.preset.identifier))
-                XCTAssertFalse(provider.hasItemConformingToTypeIdentifier(WebsiteDrawerDrag.outline.identifier))
-            }
+            let otherType = type == WebsiteDrawerDrag.asset ? WebsiteDrawerDrag.preset : WebsiteDrawerDrag.asset
+            XCTAssertFalse(provider.hasItemConformingToTypeIdentifier(otherType.identifier))
         }
-        XCTAssertEqual(WebsiteOutlinePanel.moveIndex(from: 0, gap: 3), 2)
-        XCTAssertEqual(WebsiteOutlinePanel.moveIndex(from: 2, gap: 0), 0)
-        XCTAssertEqual(WebsiteOutlinePanel.moveIndex(from: 2, gap: 3), 2)
     }
 }

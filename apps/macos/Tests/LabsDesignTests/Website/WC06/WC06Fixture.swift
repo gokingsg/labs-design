@@ -1,6 +1,5 @@
 import AppKit
 import LabsProjectStore
-import LabsWebCapture
 import LabsWebsiteCore
 import XCTest
 @testable import LabsDesign
@@ -12,7 +11,9 @@ struct WC06Fixture {
     let project: WebsiteProject
     let model: WebsiteCanvasModel
 
-    init(store: FileWebsiteStore = FileWebsiteStore(), writable: Bool = true) throws {
+    init(store: FileWebsiteStore = FileWebsiteStore(), writable: Bool = true,
+         sources: (any WebsiteSourceStoring)? = nil, capturer: (@MainActor () -> any WebsiteSourceCapturing)? = nil,
+         inferrer: (any WebsiteWireframeInferring)? = nil) throws {
         var package = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
         while package.lastPathComponent != "macos" { package.deleteLastPathComponent() }
         directory = package.appendingPathComponent(".build/wc06-tmp/\(UUID().uuidString)")
@@ -20,7 +21,8 @@ struct WC06Fixture {
                                           id: "00000000-0000-4000-8000-000000000006")
         project = WebsiteProject(id: folder.manifest.id, name: folder.manifest.name, root: folder.root,
                                  style: folder.manifest.style, writable: writable)
-        model = WebsiteCanvasModel(store: store, pipeline: { WC06Pipeline() }, exporter: WC06Exporter(), ids: .sequential())
+        model = WebsiteCanvasModel(store: store, pipeline: { WC06Pipeline() }, exporter: WC06Exporter(), ids: .sequential(),
+                                   sources: sources, capturer: capturer, inferrer: inferrer)
         model.saveDelay = .zero
         model.open(project)
     }
@@ -52,21 +54,6 @@ struct WC06Fixture {
             }
         }
         return try XCTUnwrap(bitmap.representation(using: .png, properties: [:]))
-    }
-
-    func capture() throws -> CaptureRecord {
-        let summary = CaptureViewSummary(width: 64, height: 124, screenshot: CaptureViewport.pc.screenshotName,
-                                         thumbnail: CaptureViewport.pc.thumbnailName, stats: [:], fonts: [], assetCount: 0, warnings: [])
-        var mobile = summary
-        mobile.screenshot = CaptureViewport.mobile.screenshotName
-        mobile.thumbnail = CaptureViewport.mobile.thumbnailName
-        let manifest = CaptureManifest(id: "wc06-capture", url: "https://example.com/design", finalURL: "https://example.com/design",
-                                       title: "设计开放日参考", headings: [], capturedAt: Date(timeIntervalSince1970: 1_800_000_000),
-                                       mode: .quick, scripts: false, status: .ok, views: ["pc": summary, "mobile": mobile],
-                                       warnings: [], failures: [], notes: "示意数据：离屏测试夹具", engine: "测试夹具")
-        let output = try CaptureOutput(manifest: manifest, figmaImport: Data(),
-                                       screenshots: [.pc: Self.png(seed: 95, height: 124), .mobile: Self.png(seed: 165, height: 124)], thumbnails: [:])
-        return try FileCaptureStore().save(output, in: .project(root: project.root))
     }
 }
 

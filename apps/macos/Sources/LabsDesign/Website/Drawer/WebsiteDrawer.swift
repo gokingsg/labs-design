@@ -5,13 +5,25 @@ import SwiftUI
 struct WebsiteDrawer: View {
     @ObservedObject var model: WebsiteCanvasModel
     @StateObject private var archiveActions = WebsiteArchiveActions()
+    @State private var sourceID: String?
+    @State private var assetPage: WebsiteAssetsPanel.Page = .text
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     var body: some View {
+        Group {
+            if !model.drawerPanels.isEmpty { drawer }
+        }
+        .onChange(of: model.project) { sourceID = nil; assetPage = .text }
+        .onChange(of: model.sources.map(\.record.id)) { _, ids in
+            if let sourceID, !ids.contains(sourceID) { self.sourceID = nil }
+        }
+    }
+
+    private var drawer: some View {
         HStack(spacing: 0) {
             rail
             Rectangle().fill(Labs.hairline).frame(width: Labs.hairlineWidth)
-            if let panel = model.drawer {
+            if let panel = model.drawer, model.drawerPanels.contains(panel) {
                 panelBody(panel)
                     .id(model.project?.root)
                     .frame(width: Labs.canvasPanelWidth)
@@ -63,8 +75,12 @@ struct WebsiteDrawer: View {
     @ViewBuilder private func panelBody(_ panel: WebsiteCanvasModel.DrawerPanel) -> some View {
         switch panel {
         case .blocks: WebsiteBlocksPanel(model: model)
-        case .assets: WebsiteAssetsPanel(model: model, actions: archiveActions)
-        case .references: WebsiteReferencesPanel(model: model, actions: archiveActions)
+        case .assets: WebsiteAssetsPanel(model: model, actions: archiveActions, sourceID: $sourceID, page: $assetPage)
+        case .references:
+            WebsiteReferencesPanel(model: model) { id in
+                sourceID = id
+                WebsiteSourceFlow.showAssets(model)
+            }
         case .styles: WebsiteStylesPanel(model: model)
         }
     }

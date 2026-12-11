@@ -6,7 +6,7 @@ import XCTest
 
 @MainActor
 final class WC06DrawerSnapshotTests: XCTestCase {
-    func testSixDrawerStates() async throws {
+    func testModuleStyleAndProjectImageArchiveStates() async throws {
         let fixture = try WC06Fixture()
         defer { fixture.clean() }
         let model = fixture.model
@@ -25,18 +25,20 @@ final class WC06DrawerSnapshotTests: XCTestCase {
         element.asset = model.images.first { $0.id == lead.id }?.reference
         XCTAssertNotNil(element.asset)
         XCTAssertTrue(model.apply(.updateElement(block: block.id, element)))
-        _ = try fixture.capture()
-
-        for (panel, name) in [(WebsiteCanvasModel.DrawerPanel.blocks, "02-区块"),
-                              (.assets, "03-素材"), (.references, "04-参考"), (.styles, "05-风格")] {
-            model.drawer = panel
-            try await snapshot(model: model, name: name)
+        try await snapshot(model: model, name: "02-模块") { WebsiteDrawer(model: model) }
+        model.stage = .design
+        try await snapshot(model: model, name: "05-风格") { WebsiteDrawer(model: model) }
+        model.stage = .content
+        for highlighted in [false, true] {
+            try await snapshot(model: model, name: highlighted ? "06-素材拖入高亮" : "03-项目图片", highlighted: highlighted) {
+                WebsiteAssetsPanel(model: model, actions: WebsiteArchiveActions(), sourceID: .constant(nil), page: .constant(.image))
+                    .frame(width: Labs.canvasPanelWidth).background(Labs.paper)
+            }
         }
-        model.drawer = .assets
-        try await snapshot(model: model, name: "06-素材拖入高亮", highlighted: true)
     }
 
-    private func snapshot(model: WebsiteCanvasModel, name: String, highlighted: Bool = false) async throws {
+    private func snapshot<Panel: View>(model: WebsiteCanvasModel, name: String, highlighted: Bool = false,
+                                       @ViewBuilder panel: () -> Panel) async throws {
         let size = CGSize(width: 840, height: 945)
         let view = ZStack(alignment: .topLeading) {
             // 测试背景展示画板位置；真正的画板由集成阶段挂载。
@@ -57,7 +59,7 @@ final class WC06DrawerSnapshotTests: XCTestCase {
             .padding(.leading, Labs.canvasRailWidth + Labs.canvasPanelWidth)
             .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
             .background(Labs.wash)
-            WebsiteDrawer(model: model)
+            panel()
         }
         .environment(\.colorScheme, .light)
         .environment(\.locale, Locale(identifier: "zh_CN"))
