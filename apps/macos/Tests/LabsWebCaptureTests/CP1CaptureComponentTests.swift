@@ -19,7 +19,7 @@ final class CP1CaptureComponentTests: XCTestCase {
 
     @MainActor private func load(_ surface: CaptureSurface) async throws {
         let url = try await CaptureDeadline<URL>().run(for: .seconds(15), failure: URLError(.timedOut), abort: { surface.close() }) {
-            try await surface.navigation.load(Self.fixture, in: surface.web)
+            try await surface.navigation.loadValidated(Self.fixture, host: "example.com", in: surface.web)
         }
         XCTAssertEqual(url, Self.fixture)
     }
@@ -117,24 +117,7 @@ final class CP1CaptureComponentTests: XCTestCase {
         XCTAssertFalse(NSApplication.shared.windows.contains { $0.identifier?.rawValue == "LabsWebCapture.CP1" })
     }
 
-    @MainActor func testNetworkRuleRejectsAnyReservedAddress() async throws {
-        _ = NSApplication.shared
-        let surface = CaptureSurface(viewport: .mobile, scripts: false, source: "", dataStore: nil,
-                                     resolver: { _ in ["93.184.216.34", "10.0.0.5"] }, fixture: nil)
-        defer { surface.close() }
-        let literal = try XCTUnwrap(URL(string: "http://192.168.1.10"))
-        do {
-            _ = try await surface.navigation.load(literal, in: surface.web)
-            XCTFail("应先拒绝内网 IP 字面量")
-        } catch {
-            guard case .invalidURL = error as? CaptureError else { return XCTFail("收到意外错误：\(error)") }
-        }
-        let domain = try XCTUnwrap(URL(string: "https://example.com"))
-        do {
-            _ = try await surface.navigation.load(domain, in: surface.web)
-            XCTFail("任一内网解析结果都应拦截")
-        } catch { XCTAssertEqual(error as? CaptureError, .blocked("网页解析到非公开网络。")) }
-        XCTAssertNil(surface.web.url)
+    func testRetryableTransportErrors() {
         XCTAssertTrue(CaptureNavigation.retryable(URLError(.cannotFindHost)))
         XCTAssertTrue(CaptureNavigation.retryable(URLError(.networkConnectionLost)))
         XCTAssertFalse(CaptureNavigation.retryable(URLError(.serverCertificateUntrusted)))

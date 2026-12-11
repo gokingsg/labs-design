@@ -62,19 +62,11 @@ enum CaptureDNS {
         self.fixture = fixture
     }
 
-    func load(_ url: URL, in web: WKWebView) async throws -> URL {
+    /// 入口的 DNS 预检已通过。重定向到新主机时仍由导航委托检查。
+    func loadValidated(_ target: URL, host: String, in web: WKWebView) async throws -> URL {
         try Task.checkCancellation()
-        let target: URL
-        if let fixture {
-            target = fixture
-            checkedHosts = []
-        } else {
-            target = try CaptureURLPolicy.normalize(url.absoluteString)
-            guard let host = target.host else { throw CaptureError.invalidURL("请输入有效的网页地址。") }
-            try await CaptureDNS.check(host, using: resolver)
-            checkedHosts = [host]
-        }
         guard !closed, pending == nil else { throw CaptureError.cancelled }
+        checkedHosts = [host]
         return try await withCheckedThrowingContinuation { continuation in
             pending = continuation
             if let fixture {
@@ -139,24 +131,32 @@ enum CaptureDNS {
 
     func webView(_ webView: WKWebView, decidePolicyFor response: WKNavigationResponse,
                  decisionHandler: @escaping @MainActor (WKNavigationResponsePolicy) -> Void) {
-        let attachment = (response.response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition")?
-            .split(separator: ";").first?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "attachment"
+        let attachment = Self.isAttachment(response.response)
         if response.isForMainFrame {
             guard pending != nil else { decisionHandler(.cancel); return }
-            if let http = response.response as? HTTPURLResponse,
-               !(200..<300).contains(http.statusCode), http.statusCode != 304 {
-                finish(.failure(CaptureError.loadFailed("网页无法读取（HTTP \(http.statusCode)）。")))
-                decisionHandler(.cancel); return
+            if let error = Self.mainResponseError(response.response, canShow: response.canShowMIMEType) {
+                finish(.failure(error))
+                decisionHandler(.cancel)
+            } else {
+                decisionHandler(.allow)
             }
-            if let mime = response.response.mimeType?.lowercased(), ["text/html", "application/xhtml+xml"].contains(mime),
-               response.canShowMIMEType, !attachment {
-                decisionHandler(.allow); return
-            }
-            finish(.failure(CaptureError.blocked("网址没有返回 HTML 页面。")))
-            decisionHandler(.cancel)
         } else {
             decisionHandler(response.canShowMIMEType && !attachment ? .allow : .cancel)
         }
+    }
+
+    nonisolated static func mainResponseError(_ response: URLResponse, canShow: Bool) -> CaptureError? {
+        if let http = response as? HTTPURLResponse, !(200..<300).contains(http.statusCode), http.statusCode != 304 {
+            return .loadFailed("网页无法读取（HTTP \(http.statusCode)）。")
+        }
+        guard let mime = response.mimeType?.lowercased(), ["text/html", "application/xhtml+xml"].contains(mime),
+              canShow, !isAttachment(response) else { return .blocked("网址没有返回 HTML 页面。") }
+        return nil
+    }
+
+    nonisolated private static func isAttachment(_ response: URLResponse) -> Bool {
+        (response as? HTTPURLResponse)?.value(forHTTPHeaderField: "Content-Disposition")?
+            .split(separator: ";").first?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == "attachment"
     }
 
     func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
