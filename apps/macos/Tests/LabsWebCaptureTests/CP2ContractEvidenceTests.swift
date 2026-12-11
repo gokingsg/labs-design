@@ -1,3 +1,4 @@
+@testable import LabsWebCapture
 import AppKit
 import WebKit
 import XCTest
@@ -12,6 +13,7 @@ final class CP2ContractEvidenceTests: XCTestCase {
         let upstream = root.appendingPathComponent("packages/capture/upstream/dom-serializer.cjs")
         let source = try String(contentsOf: upstream, encoding: .utf8)
         let export = try XCTUnwrap(source.range(of: "module.exports = { serializeDOM };"))
+        XCTAssertEqual(try CaptureScript.serializerSource(), source.replacingOccurrences(of: "module.exports = { serializeDOM };\n", with: ""))
         let script = String(source[..<export.lowerBound]) + """
 
         const dom = await serializeDOM({externalAssets: true, mode: 'absolute'});

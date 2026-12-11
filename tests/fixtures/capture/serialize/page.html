@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>  网页归档测试  </title>
+<style>
+  body { margin: 0; background: #edf0ec; color: #171b22; font: 16px/24px sans-serif; }
+  main { padding: 20px; }
+  h1, h2, h3, p { margin: 0 0 8px; }
+  .empty { display: none; }
+  #type { width: 116px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 700 18px/26px monospace; }
+  #layout { display: flex; align-items: center; gap: 9px; padding: 6px; }
+  #gradient { padding: 8px; background: linear-gradient(90deg, #fa8, #97c); box-shadow: 2px 3px 5px rgba(0,0,0,.3); }
+  #rotated { margin-left: 10px; transform: rotate(15deg); }
+  .images { display: flex; gap: 10px; margin-block: 12px; }
+  .images img, #background { width: 48px; height: 32px; object-fit: contain; }
+  #background { background: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAKCAIAAAALu/iQAAAAF0lEQVQY02NkytnLQBxgIlLdqFKaKQUABcEBP71thYMAAAAASUVORK5CYII=") center/contain no-repeat; }
+  #area { position: relative; width: 120px; height: 56px; margin: 12px 0; }
+  #cover { position: absolute; inset: 0; visibility: visible !important; background: #00ff00; }
+  #lower { height: 740px; }
+  iframe { display: block; width: 120px; height: 56px; border: 0; }
+</style>
+<main>
+  <h1>主标题</h1>
+  <h2>段落标题</h2>
+  <h2 class="empty"> </h2>
+  <h3>三级标题</h3>
+  <p id="type">截断示例abcdefghijklmnop</p>
+  <div id="layout">
+    <div id="gradient">渐变与阴影</div>
+    <div id="rotated">旋转文字</div>
+  </div>
+  <div class="images">
+    <img alt="PNG" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAKCAIAAAALu/iQAAAAF0lEQVQY02NkytnLQBxgIlLdqFKaKQUABcEBP71thYMAAAAASUVORK5CYII=">
+    <img alt="重复 PNG" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA4AAAAKCAIAAAALu/iQAAAAF0lEQVQY02NkytnLQBxgIlLdqFKaKQUABcEBP71thYMAAAAASUVORK5CYII=">
+    <img alt="JPEG" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgICAgMCAgIDAwMDBAYEBAQEBAgGBgUGCQgKCgkICQkKDA8MCgsOCwkJDRENDg8QEBEQCgwSExIQEw8QEBD/2wBDAQMDAwQDBAgEBAgQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/wAARCAALAA8DAREAAhEBAxEB/8QAFQABAQAAAAAAAAAAAAAAAAAAAAf/xAAUEAEAAAAAAAAAAAAAAAAAAAAA/8QAFgEBAQEAAAAAAAAAAAAAAAAAAAcI/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8Ah6KNKgAAP//Z">
+    <img alt="GIF" src="data:image/gif;base64,R0lGODlhDAAJAPAAAC+rcAAAACH5BAAAAAAALAAAAAAMAAkAAAIJhI+py+0PozwFADs=">
+    <img alt="WebP" src="data:image/webp;base64,UklGRiQBAABXRUJQVlA4IBgBAACQDgCdASqADAwAPpFIoU0lpCMiICgAsBIJaW7hdrBmRniAxvAAT2Ae+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32xwAAD+/zav/6u/dr8wx7/1E5E5D93tfTU/rFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qsVvtqrFb7aqxW+2qnwAAA">
+    <img alt="SVG 图片" src="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2221%22%20height%3D%2213%22%3E%3Crect%20width%3D%2221%22%20height%3D%2213%22%20fill%3D%22gold%22%2F%3E%3C%2Fsvg%3E">
+    <img id="oversize" alt="超限图片">
+    <div id="background"></div>
+  </div>
+  <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" onclick="void 0">
+    <script>void 0;</script>
+    <rect width="24" height="24" fill="red" onmouseover="void 0"/>
+  </svg>
+  <div><input value="可编辑输入"><select><option>选项甲</option></select></div>
+  <div id="area" style="margin-left: 3px"><canvas width="120" height="56"></canvas><div id="cover" data-dw-region="0"></div></div>
+  <div id="lower"></div>
+  <iframe srcdoc="&lt;style&gt;body{margin:0;background:#0044ff}&lt;/style&gt;"></iframe>
+</main>
+<script>
+  const ctx = document.querySelector('canvas').getContext('2d');
+  ctx.fillStyle = '#f02020';
+  ctx.fillRect(8, 8, 32, 24);
+  document.getElementById('oversize').src = 'data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%221%22%20height%3D%221%22%3E%3C!--' + 'x'.repeat(6 * 1024 * 1024) + '--%3E%3C%2Fsvg%3E';
+</script>
+</html>
