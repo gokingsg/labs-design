@@ -73,7 +73,7 @@ tests/fixtures/capture/                 CP2 本地测试页面与网页版对照
 
 ### 3.1 插件与桥接协议 `labs-figma-bridge/1`（CP4 插件与 CP5 桥接共同遵守）
 
-只监听 `127.0.0.1`，端口 9537 起顺延到 9546。所有响应带 `Access-Control-Allow-Origin: *`、`Cache-Control: no-store`，`OPTIONS` 回 204。插件在 UI iframe 里依次探测各端口，`server-info` 的 `appId` 为 `labs-design` 才算连上（独立版 web-to-figma 的 `appId` 是 `web-to-figma`，跳过）。
+只监听 `127.0.0.1`，端口 9537 起顺延到 9546。所有响应带 `Access-Control-Allow-Origin: *`、`Cache-Control: no-store`，`OPTIONS` 回 204，预检另加 `Access-Control-Allow-Private-Network: true`（Figma 桌面端为 Chromium 内核）；只接受 `Host` 为 `127.0.0.1:<端口>` 或 `localhost:<端口>` 的请求（防 DNS 重绑定），否则 403。插件在 UI iframe 里依次探测各端口，`server-info` 的 `appId` 为 `labs-design` 才算连上（独立版 web-to-figma 的 `appId` 是 `web-to-figma`，跳过）。
 
 | 方法与路径 | 请求 | 响应 |
 |---|---|---|
