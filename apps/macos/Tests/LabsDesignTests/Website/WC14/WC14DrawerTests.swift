@@ -12,7 +12,7 @@ final class WC14DrawerTests: XCTestCase {
         let model = fixture.model
         XCTAssertEqual(model.drawerPanels, [.blocks, .references])
         XCTAssertEqual(model.drawerPanels.map(\.title), ["模块", "参考"])
-        XCTAssertEqual(model.drawer, .blocks)
+        XCTAssertNil(model.drawer)
         model.drawer = .references
         WebsiteSourceFlow.showAssets(model)
         XCTAssertEqual(model.stage, .content)
@@ -20,7 +20,7 @@ final class WC14DrawerTests: XCTestCase {
         XCTAssertEqual(model.drawer, .assets)
         model.stage = .design
         XCTAssertEqual(model.drawerPanels, [.styles, .assets])
-        XCTAssertEqual(model.drawer, .styles)
+        XCTAssertEqual(model.drawer, .assets)
         WebsiteSourceFlow.showReferences(model)
         XCTAssertEqual(model.stage, .content)
         XCTAssertEqual(model.drawer, .references)

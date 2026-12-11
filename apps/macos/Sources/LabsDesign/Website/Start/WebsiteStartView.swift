@@ -4,15 +4,29 @@ import SwiftUI
 @MainActor
 struct WebsiteStartView: View {
     @ObservedObject var model: WebsiteCanvasModel
+    @State private var dropHover: WebsiteBoardDropRegion.Hover?
+
+    static func isVisible(for model: WebsiteCanvasModel) -> Bool {
+        model.project != nil && model.stage == .wireframe && model.draft.blocks.isEmpty
+    }
 
     var body: some View {
-        if model.draft.blocks.isEmpty {
+        if Self.isVisible(for: model) {
             ViewThatFits(in: .vertical) {
                 card
                 ScrollView { card }.defaultScrollAnchor(.top)
             }
             .padding(Labs.gridGap)
             .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .contentShape(Rectangle())
+            .modifier(WebsiteBoardDrop(model: model, region: .end, hover: $dropHover))
+            .overlay(alignment: .top) {
+                if dropHover != nil, model.canEdit {
+                    WebsiteBoardInsertionIndicator(zoom: 1).padding(Labs.pagePadding)
+                }
+            }
+            .onChange(of: model.project) { dropHover = nil }
+            .onChange(of: model.canEdit) { dropHover = nil }
         }
     }
 

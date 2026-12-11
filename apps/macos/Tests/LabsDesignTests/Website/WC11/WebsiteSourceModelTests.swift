@@ -100,14 +100,27 @@ final class WebsiteSourceModelTests: XCTestCase {
     func testDrawerPanelsFollowStage() throws {
         let (model, _, _, _) = try setUp()
         XCTAssertEqual(model.drawerPanels, [.blocks, .references])
-        XCTAssertEqual(model.drawer, .blocks)
+        XCTAssertNil(model.drawer)
+
         model.stage = .content
         XCTAssertEqual(model.drawerPanels, [.assets, .references])
-        XCTAssertEqual(model.drawer, .assets)
+        XCTAssertNil(model.drawer, "收起时切换阶段不展开")
+
+        model.drawer = .references
+        model.stage = .wireframe
+        XCTAssertEqual(model.drawer, .references, "仍可用时保留")
+
+        model.drawer = .blocks
+        model.stage = .content
+        XCTAssertEqual(model.drawer, .assets, "不可用时切到第一个面板")
         model.stage = .design
-        XCTAssertEqual(model.drawer, .styles)
+        XCTAssertEqual(model.drawerPanels, [.styles, .assets])
+        XCTAssertEqual(model.drawer, .assets)
         model.stage = .delivery
-        XCTAssertNil(model.drawer)
+        XCTAssertTrue(model.drawerPanels.isEmpty)
+        XCTAssertNil(model.drawer, "没有面板时收起")
+        model.stage = .wireframe
+        XCTAssertNil(model.drawer, "离开交付阶段不自动展开")
         XCTAssertFalse(WebsiteCanvasModel.DrawerPanel.allCases.map(\.title).contains("大纲"))
     }
 
@@ -166,6 +179,12 @@ final class WebsiteSourceModelTests: XCTestCase {
         XCTAssertEqual(updated?.href, "https://example.com/start")
         XCTAssertTrue(WebsiteCanvasDrop.apply(payload(.image, "img_1"), to: .image(block: block.id, element: image.id), model: model))
         XCTAssertNotNil(model.image(for: model.block(block.id)?.elements.first { $0.id == image.id }?.asset))
+        XCTAssertTrue(model.apply(.insertBlock(preset: "text", at: 1)))
+        let textBlock = try XCTUnwrap(model.selectedBlock)
+        XCTAssertFalse(WebsiteCanvasDrop.apply(payload(.icon, "ico_1"), to: .blockEdge(textBlock.id, after: true), model: model))
+        XCTAssertEqual(model.images.count, 1, "结构插入位不导入素材")
+        XCTAssertTrue(WebsiteCanvasDrop.apply(payload(.icon, "ico_1"), to: .block(textBlock.id), model: model))
+        XCTAssertNotNil(model.image(for: model.block(textBlock.id)?.elements.first { $0.kind == .image }?.asset))
         // 图片不能落到文字上，配色不能拖到画板，设计阶段不接收。
         XCTAssertFalse(WebsiteCanvasDrop.apply(payload(.image, "img_1"), to: .text(block: block.id, element: heading.id), model: model))
         XCTAssertFalse(WebsiteCanvasDrop.apply(payload(.color, "#1A73E8"), to: .image(block: block.id, element: image.id), model: model))

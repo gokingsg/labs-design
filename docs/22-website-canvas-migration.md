@@ -345,6 +345,8 @@ WC03 在 WC02 合入前用手写的 HTML 夹具测试，不等 WC02。WC05、WC0
   - 配色：每个来源一组色块（角色、HEX、占比），点击复制 HEX。设计阶段另有「找最接近的风格」：按色差列出 3 套最接近的站点风格，点击即 `.setStyle`。
 - **风格**：同 WC06。
 
+v3.1（WC16）：抽屉默认收起，打开或切换项目时也收起；切换阶段时保留收起状态或仍可用的已展开面板，不可用时改为新阶段的第一个面板，交付阶段收起。用户主动打开面板的操作不变。
+
 ### 7.3 分段结构（提取器给出，推断器使用）
 
 `SourceSection`：`index`、`tag`、`hint`（navigation / hero / footer / content）、`top`、`height`、`background`、本段内按阅读顺序的 `headings`、`texts`、`buttons`、`links`、`images`、`icons`（均为素材 id）、`repeats`（一行内结构相同的兄弟节点数，如 3 张卡片记 3）、`align`、`mediaSide`。

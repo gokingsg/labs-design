@@ -41,7 +41,7 @@ final class WebsiteCanvasModel: ObservableObject {
             case .styles: "风格"
             }
         }
-        /// 各阶段图标栏里的面板，顺序即图标栏顺序；进入阶段时展开第一个。交付阶段没有抽屉。
+        /// 各阶段图标栏里的面板，顺序即图标栏顺序。交付阶段没有抽屉。
         static func panels(for stage: Stage) -> [DrawerPanel] {
             switch stage {
             case .wireframe: [.blocks, .references]
@@ -89,14 +89,16 @@ final class WebsiteCanvasModel: ObservableObject {
 
     @Published private(set) var project: WebsiteProject?
     @Published private(set) var draft = WebsiteDraft()
-    /// 切换阶段时抽屉换成该阶段的面板，并展开第一个（docs/22 §7.2）。
+    /// 收起时保持收起；已展开的面板不可用时才切到新阶段的第一个面板。
     @Published var stage: Stage = .wireframe {
-        didSet { if stage != oldValue { drawer = DrawerPanel.panels(for: stage).first } }
+        didSet {
+            if stage != oldValue, let drawer, !drawerPanels.contains(drawer) { self.drawer = drawerPanels.first }
+        }
     }
     @Published var selection = WebsiteSelection()
     @Published var viewport: Int = WebsiteWidths.desktop
     @Published var zoom: Double = 0.62
-    @Published var drawer: DrawerPanel? = .blocks
+    @Published var drawer: DrawerPanel? = nil
     /// 当前阶段图标栏里的面板。
     var drawerPanels: [DrawerPanel] { DrawerPanel.panels(for: stage) }
     @Published private(set) var issues: [WebsiteIssue] = []
@@ -171,6 +173,7 @@ final class WebsiteCanvasModel: ObservableObject {
         flushSave()
         cancelSourceCapture()
         sourceState = .idle
+        drawer = nil
         self.project = project
         undoStack = []; redoStack = []; selection = WebsiteSelection(); renderState = .idle
         hasUnsavedChanges = false; lastError = nil
@@ -190,6 +193,7 @@ final class WebsiteCanvasModel: ObservableObject {
     func close() {
         flushSave()
         cancelSourceCapture()
+        drawer = nil
         project = nil; draft = WebsiteDraft(); images = []; versions = []; exports = []; issues = []; sources = []
         undoStack = []; redoStack = []; selection = WebsiteSelection(); renderState = .idle
     }

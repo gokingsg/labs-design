@@ -1,31 +1,41 @@
 import SwiftUI
 import LabsWebsiteCore
-import UniformTypeIdentifiers
 
 @MainActor
 struct WebsiteArtboard: View {
     @ObservedObject var model: WebsiteCanvasModel
     var highlightedGap: Int? = nil
+    @State private var hover: WebsiteBoardDropRegion.Hover?
 
     var body: some View {
         GeometryReader { geometry in
             VStack(spacing: 0) {
                 toolbar(available: geometry.size.width)
-                ScrollViewReader { scroll in
-                    ScrollView([.horizontal, .vertical]) {
-                        WebsiteScaledBoard(width: CGFloat(model.viewport), zoom: model.zoom) {
-                            page.scaleEffect(model.zoom, anchor: .topLeading)
+                GeometryReader { viewport in
+                    ScrollViewReader { scroll in
+                        ScrollView([.horizontal, .vertical]) {
+                            WebsiteScaledBoard(width: CGFloat(model.viewport), zoom: model.zoom) {
+                                page.scaleEffect(model.zoom, anchor: .topLeading)
+                            }
+                            .padding(Labs.pagePadding)
+                            .frame(minWidth: viewport.size.width, minHeight: viewport.size.height, alignment: .top)
+                            .background {
+                                // 只接收未被区块、间隙覆盖的画板留白，统一追加到末尾。
+                                Rectangle().fill(Labs.clear).contentShape(Rectangle())
+                                    .modifier(WebsiteBoardDrop(model: model, region: .end, hover: $hover))
+                            }
                         }
-                        .padding(Labs.pagePadding)
-                        .frame(minWidth: geometry.size.width, alignment: .top)
+                        .onChange(of: model.selection.block) { _, id in
+                            if let id { scroll.scrollTo(id) }
+                        }
                     }
-                    .onChange(of: model.selection.block) { _, id in
-                        if let id { scroll.scrollTo(id) }
-                    }
+                    .background(Labs.wash)
                 }
-                .background(Labs.wash)
             }
         }
+        .onChange(of: model.stage) { hover = nil }
+        .onChange(of: model.project) { hover = nil }
+        .onChange(of: model.canEdit) { hover = nil }
     }
 
     private func fitting(_ available: CGFloat, viewport: Int) -> Double {
@@ -69,64 +79,26 @@ struct WebsiteArtboard: View {
             if model.draft.blocks.isEmpty {
                 LabsEmpty(symbol: "square.grid.2x2", title: "画板还没有区块", detail: "拖入模板，或在检查器使用基础白模。")
             }
-            WebsiteBoardGap(model: model, index: 0, preview: highlightedGap == 0)
+            gap(0)
             ForEach(Array(model.draft.blocks.enumerated()), id: \.element.id) { index, block in
-                WebsiteBoardBlock(model: model, block: block).id(block.id)
-                WebsiteBoardGap(model: model, index: index + 1, preview: highlightedGap == index + 1)
+                WebsiteBoardBlock(model: model, block: block, insertionHover: $hover).id(block.id)
+                gap(index + 1)
             }
         }.frame(width: CGFloat(model.viewport))
     }
-}
 
-private struct WebsiteBoardGap: View {
-    @ObservedObject var model: WebsiteCanvasModel
-    let index: Int
-    let preview: Bool
-    @State private var targeted = false
-
-    var body: some View {
-        let active = targeted || preview
-        let height = Labs.controlHeight / model.zoom
-        if model.stage == .wireframe {
-            ZStack {
-                Rectangle().fill(active ? Labs.accentSoft : Labs.clear)
-                if active {
-                    Capsule().fill(Labs.link).frame(height: 2 / model.zoom)
-                    Text("松开插入到这里").font(Labs.caption).foregroundStyle(Labs.link)
-                        .padding(.horizontal, Labs.radiusM).padding(.vertical, Labs.radiusXS)
-                        .background(Labs.paper, in: Capsule()).scaleEffect(1 / model.zoom)
-                }
-            }
-            .frame(height: active || model.draft.blocks.isEmpty ? height : height / 2)
+    private func gap(_ index: Int) -> some View {
+        Rectangle().fill(Labs.clear)
+            .frame(height: Labs.controlHeight / model.zoom / (model.draft.blocks.isEmpty ? 1 : 2))
             .contentShape(Rectangle())
             .onTapGesture { model.select(block: nil) }
-            .onDrop(of: [WebsiteCanvasDrag.block, .plainText],
-                    delegate: WebsiteGapDrop(model: model, index: index, targeted: $targeted))
-        } else {
-            Labs.clear.frame(height: height / 2).contentShape(Rectangle()).onTapGesture { model.select(block: nil) }
-        }
-    }
-}
-
-private struct WebsiteGapDrop: DropDelegate {
-    let model: WebsiteCanvasModel
-    let index: Int
-    @Binding var targeted: Bool
-
-    func validateDrop(info: DropInfo) -> Bool { model.canEdit && model.stage == .wireframe }
-    func dropEntered(info: DropInfo) { targeted = validateDrop(info: info) }
-    func dropExited(info: DropInfo) { targeted = false }
-    func dropUpdated(info: DropInfo) -> DropProposal? {
-        DropProposal(operation: info.hasItemsConforming(to: [WebsiteCanvasDrag.block]) ? .move : .copy)
-    }
-    func performDrop(info: DropInfo) -> Bool {
-        targeted = false
-        guard validateDrop(info: info) else { return false }
-        let type = info.hasItemsConforming(to: [WebsiteCanvasDrag.block]) ? WebsiteCanvasDrag.block : .plainText
-        return WebsiteCanvasDrag.receive(info.itemProviders(for: [type]), type: type, model: model) { value in
-            if type == WebsiteCanvasDrag.block { WebsiteCanvasDrop.moveBlock(value, toGap: index, model: model) }
-            else { WebsiteCanvasDrop.apply(value, to: .gap(index), model: model) }
-        }
+            .modifier(WebsiteBoardDrop(model: model, region: .gap(index), hover: $hover))
+            .overlay {
+                if model.stage == .wireframe, (hover?.index ?? highlightedGap) == index {
+                    WebsiteBoardInsertionIndicator(zoom: model.zoom)
+                }
+            }
+            .zIndex(1)
     }
 }
 
@@ -134,6 +106,7 @@ private struct WebsiteGapDrop: DropDelegate {
 struct WebsiteBoardBlock: View {
     @ObservedObject var model: WebsiteCanvasModel
     let block: WebsiteBlock
+    @Binding var insertionHover: WebsiteBoardDropRegion.Hover?
     @State private var hovering = false
     @State private var targeted = false
 
@@ -143,16 +116,10 @@ struct WebsiteBoardBlock: View {
 
     var body: some View {
         let issues = model.issues(forBlock: block.id).count
-        Group {
-            if model.canEdit && !block.elements.contains(where: { $0.kind == .image }) {
-                blockContent.onDrop(of: [.plainText], isTargeted: $targeted) { providers in
-                    let model = model
-                    return WebsiteCanvasDrag.receive(providers, type: .plainText, model: model) {
-                        WebsiteCanvasDrop.apply($0, to: .block(block.id), model: model)
-                    }
-                }
-            } else { blockContent }
-        }
+        blockContent
+        .modifier(WebsiteBoardBlockHandle(active: reorder, id: block.id))
+        .modifier(WebsiteBoardDrop(model: model, region: .block(block.id), hover: $insertionHover,
+                                   acceptsBlockMedia: !block.elements.contains { $0.kind == .image }, mediaTargeted: $targeted))
         .overlay {
             Rectangle().strokeBorder(selected || targeted ? Labs.link : hovering ? Labs.quiet : Labs.hairline,
                                      lineWidth: (selected || targeted ? 2 : 1) / model.zoom)

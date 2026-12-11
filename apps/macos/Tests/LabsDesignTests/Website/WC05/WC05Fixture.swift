@@ -10,14 +10,14 @@ struct WC05Fixture {
     let model: WebsiteCanvasModel
     let library: ProjectLibrary
 
-    init(test: XCTestCase, writable: Bool = true) throws {
+    init(test: XCTestCase, writable: Bool = true, projectID: String = "00000000-0000-0000-0000-000000000005") throws {
         let package = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         let scratch = package.appendingPathComponent(".build/wc05-tmp/\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: scratch, withIntermediateDirectories: true)
         test.addTeardownBlock { try FileManager.default.removeItem(at: scratch) }
         let folder = try ProjectFolder.create(at: scratch.appendingPathComponent("项目"), name: "设计开放日（验收项目）",
-                                              id: "00000000-0000-0000-0000-000000000005")
+                                              id: projectID)
         library = ProjectLibrary(locations: .scratch(scratch))
         if writable { try library.open(folder: folder.root) }
         project = WebsiteProject(id: folder.manifest.id, name: folder.manifest.name, root: folder.root,

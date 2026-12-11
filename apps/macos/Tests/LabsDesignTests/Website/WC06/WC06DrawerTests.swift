@@ -145,15 +145,24 @@ final class WC06CatalogTests: XCTestCase {
         XCTAssertTrue(WebsiteDrawerCatalog.styles("不存在的风格").isEmpty)
     }
 
-    func testPayloadProviderKeepsPlainTextAndSeparateTypes() async throws {
+    func testPayloadProviderKeepsAssetPlainTextAndIsolatesPreset() async throws {
         let asset = "asset:p1/ast_0123456789abcdef"
         for (payload, type, expected) in [
             (WebsiteDragPayload.asset(asset), WebsiteDrawerDrag.asset, asset),
             (.preset("hero-split"), WebsiteDrawerDrag.preset, "labs-website-preset:hero-split"),
         ] {
             let provider = WebsiteDrawerDrag.provider(payload)
-            let text = await withCheckedContinuation { continuation in
-                _ = provider.loadObject(ofClass: NSString.self) { value, _ in continuation.resume(returning: value as? String) }
+            let text: String? = await withCheckedContinuation { continuation in
+                if type == WebsiteDrawerDrag.asset {
+                    XCTAssertTrue(provider.canLoadObject(ofClass: NSString.self))
+                    _ = provider.loadObject(ofClass: NSString.self) { value, _ in continuation.resume(returning: value as? String) }
+                } else {
+                    XCTAssertFalse(provider.canLoadObject(ofClass: NSString.self))
+                    XCTAssertFalse(provider.hasItemConformingToTypeIdentifier(UTType.plainText.identifier))
+                    _ = provider.loadDataRepresentation(forTypeIdentifier: type.identifier) { data, _ in
+                        continuation.resume(returning: data.flatMap { String(data: $0, encoding: .utf8) })
+                    }
+                }
             }
             XCTAssertEqual(text, expected)
             XCTAssertEqual(WebsiteDragPayload(expected), payload)

@@ -90,7 +90,10 @@ struct WebsiteCanvasPage: View {
                !projects.contains(where: { $0.id == id }) { return }
             switchProject(to: choice.project)
         }
-        .onDisappear { model.flushSave() }
+        .onDisappear {
+            model.drawer = nil
+            model.flushSave()
+        }
     }
 
     private func switchProject(to project: WebsiteProject?) {
@@ -186,7 +189,7 @@ struct WebsiteCanvasPage: View {
                         ZStack {
                             WebsiteArtboard(model: model, highlightedGap: highlightedGap)
                             // 空草稿的开始页（docs/22 §7.2）；抽屉展开时避开浮动面板。
-                            if model.stage == .wireframe, model.draft.blocks.isEmpty, model.project != nil {
+                            if WebsiteStartView.isVisible(for: model) {
                                 WebsiteStartView(model: model)
                                     .padding(.leading, drawer != nil && model.drawer != nil ? Labs.canvasPanelWidth : 0)
                                     .background(Labs.wash)

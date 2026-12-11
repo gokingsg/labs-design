@@ -101,6 +101,8 @@ struct WebsiteCanvasKeyMonitor: NSViewRepresentable {
 enum WebsiteCanvasDrop {
     enum Target {
         case gap(Int)
+        case blockEdge(String, after: Bool)
+        case end
         case block(String)
         case image(block: String, element: String)
         case item(block: String, element: String, item: String)
@@ -108,11 +110,25 @@ enum WebsiteCanvasDrop {
         case text(block: String, element: String)
     }
 
+    /// 落点与高度须在同一个局部坐标系内；中线归下半区。
+    static func insertionIndex(blockIndex: Int, dropY: CGFloat, blockHeight: CGFloat) -> Int {
+        blockIndex + (dropY >= blockHeight / 2 ? 1 : 0)
+    }
+
+    static func insertionIndex(for target: Target, in blocks: [WebsiteBlock]) -> Int? {
+        switch target {
+        case .gap(let index): (0...blocks.count).contains(index) ? index : nil
+        case .blockEdge(let id, let after): blocks.firstIndex { $0.id == id }.map { $0 + (after ? 1 : 0) }
+        case .end: blocks.count
+        default: nil
+        }
+    }
+
     @MainActor @discardableResult static func apply(_ text: String, to target: Target, model: WebsiteCanvasModel) -> Bool {
         guard model.canEdit, let payload = WebsiteDragPayload(text) else { return false }
         switch (payload, target) {
-        case let (.preset(id), .gap(index)):
-            guard model.stage == .wireframe else { return false }
+        case let (.preset(id), target):
+            guard model.stage == .wireframe, let index = insertionIndex(for: target, in: model.draft.blocks) else { return false }
             return model.apply(.insertBlock(preset: id, at: index))
         case let (.asset(reference), target):
             guard (model.stage == .wireframe || model.stage == .content), model.image(for: reference) != nil else { return false }
@@ -125,14 +141,15 @@ enum WebsiteCanvasDrop {
                 guard let text = model.sourceText(source: sourceID, item: item) else { return false }
                 return assignText(text, to: target, model: model)
             case .image, .icon:
-                if case .text = target { return false }
-                if case .gap = target { return false }
+                switch target {
+                case .gap, .blockEdge, .end, .text: return false
+                default: break
+                }
                 guard let reference = model.importSourceImage(source: sourceID, item: item) else { return false }
                 return assign(reference, to: target, model: model)
             case .color:
                 return false
             }
-        default: return false
         }
     }
 
@@ -157,7 +174,7 @@ enum WebsiteCanvasDrop {
 
     @MainActor private static func assign(_ reference: String, to target: Target, model: WebsiteCanvasModel) -> Bool {
         switch target {
-        case .gap, .text: return false
+        case .gap, .blockEdge, .end, .text: return false
         case .block(let id):
             guard let block = model.block(id), !block.elements.contains(where: { $0.kind == .image }),
                   model.apply(.addElement(block: id, kind: .image, at: nil)),
@@ -176,9 +193,14 @@ enum WebsiteCanvasDrop {
     }
 
     @MainActor @discardableResult static func moveBlock(_ id: String, toGap gap: Int, model: WebsiteCanvasModel) -> Bool {
+        moveBlock(id, to: .gap(gap), model: model)
+    }
+
+    @MainActor @discardableResult static func moveBlock(_ id: String, to target: Target, model: WebsiteCanvasModel) -> Bool {
         let blocks = model.draft.blocks
-        guard model.canEdit, model.stage == .wireframe, let from = blocks.firstIndex(where: { $0.id == id }),
-              let to = WebsiteCanvasEdits.movedIndex(from: from, gap: gap, count: blocks.count) else { return false }
+        guard model.canEdit, model.stage == .wireframe,
+              let gap = insertionIndex(for: target, in: blocks), let from = blocks.firstIndex(where: { $0.id == id }),
+              let to = WebsiteCanvasEdits.movedIndex(from: from, gap: gap, count: blocks.count), from != to else { return false }
         return model.apply(.moveBlock(id, to: to))
     }
 

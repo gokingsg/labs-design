@@ -44,6 +44,7 @@ final class WebsiteSourceLiveTests: XCTestCase {
         model.drawer = .references
         try await shot(model, library, project.id, "来源-03-参考")
         model.stage = .content
+        model.drawer = .assets
         try await shot(model, library, project.id, "来源-04-内容素材")
         model.stage = .design
         model.drawer = .assets
