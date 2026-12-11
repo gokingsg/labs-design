@@ -98,6 +98,7 @@ tests/fixtures/capture/                 CP2 本地测试页面与网页版对照
 | CP5 实时投递桥接 | `FigmaBridge` 实现：Network.framework 只监听 127.0.0.1，9537–9546 顺延；协议 `labs-figma-bridge/1`（§3.1）；改 docs/03 §3 端口说明 | `Bridge/**`、`Tests/LabsWebCaptureTests/CP5*`、docs/03 §3 一行 | CP4（第 2 批） |
 | CP6 抓取页面 | 侧栏入口与路由；网址输入、尺寸、脚本开关、一键抓取；内置浏览器（地址栏、前进后退、刷新、抓取当前页）；进度与取消；历史列表；详情（双宽截图、统计、字体与警告、partial 标记）；存入项目素材；导出图层包；发送到 Figma（桥接状态）。依赖只经协议，测试用假实现 | `LabsDesign/Capture/**`、`Shell.swift` 与 `Store.swift`/`App.swift` 中路由几行、`Tests/LabsDesignTests/CP6*` | CP0 |
 | CP7 集成与验收 | 集成负责人：接线、3 个公开站点成功、1 个强反爬站点降级、Figma 两条路径实测、证据与 STATUS | — | 全部 |
+| CP8 导入保真度对齐 | 负责人 Figma 实测 example.com 字形被压窄、行宽与换行不符（2026-12-11）。用源项目 web-to-figma 的抓取（Chromium）与 Labs（WKWebView）对拍同一批网址的图层数据，逐项对照源项目抓取端处理并移植；插件字体选择不再挑宽度变体、系统字体按候选链回退；图片格式保证 Figma 可接受 | 插件 `code.js` 三份、`Engine/`、`Serialize/`、`Archive/`、`Figma/`、`Resources/scripts/`、`Tests/LabsWebCaptureTests/CP8*`、`apps/macos/scripts/cp8-compare/` | CP7 |
 
 ## 5. 并行编排
 
@@ -106,6 +107,7 @@ CP0（已完成，集成负责人）
 第 1 批（并行）  CP1 · CP2 · CP3 · CP4 · CP6
 第 2 批          CP5（需 CP4 插件协议）
 第 3 批          CP7（集成负责人）
+第 4 批          CP8（负责人 Figma 实测后追加）
 ```
 
 ## 6. 风险
