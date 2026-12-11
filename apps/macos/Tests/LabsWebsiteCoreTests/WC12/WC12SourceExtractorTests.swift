@@ -24,7 +24,9 @@ final class WC12SourceExtractorTests: XCTestCase {
         let long = try XCTUnwrap(texts.first { $0.text.hasSuffix("…") })
         XCTAssertEqual(long.text, String(repeating: "长", count: WebsiteSourceLimits.textLength - 1) + "…")
 
-        let many = (0..<405).map { text("文字 \($0)", y: Double($0 * 20)) }
+        let many = (0..<405).map { i in
+            element("p", y: Double(i * 20), h: 16, children: [text("文字 \(i)", y: Double(i * 20))])
+        }
         let sections = (0..<35).map { element("section", y: Double($0 * 100), h: 90, children: $0 == 0 ? many : []) }
         let output = try extract(element("body", y: 0, h: 8100, children: sections))
         XCTAssertEqual(output.kit.texts.count, WebsiteSourceLimits.texts)
@@ -32,6 +34,89 @@ final class WC12SourceExtractorTests: XCTestCase {
         XCTAssertEqual(output.kit.sections.count, WebsiteSourceLimits.sections)
         XCTAssertEqual(output.kit.sections.last?.top, 3100)
         XCTAssertTrue(output.warnings.contains { $0.contains("上限") })
+    }
+
+    func testMultilineParagraphMergesBeforeDeduplicationAndSectionIDs() throws {
+        let paragraph = "第一段 starts here and ends on the next line."
+        let lines = element("p", y: 20, h: 55, children: [
+            text("  on the next line.  ", x: 190, y: 56, w: 120),
+            text("第一段 starts", x: 170, y: 20, w: 160),
+            text("here and ends", x: 160, y: 38, w: 180, size: 16.25, weight: "410", color: paint(35, 35, 35)),
+        ])
+        let copy = element("p", y: 102, h: 18, children: [text(paragraph, y: 102)])
+        let body = element("body", y: 0, h: 170, children: [
+            element("section", y: 0, h: 80, children: [lines]),
+            element("section", y: 90, h: 80, children: [copy]),
+        ])
+        let kit = try extract(body).kit
+        XCTAssertEqual(kit.texts, [.init(id: "txt_1", role: .body, text: paragraph)])
+        XCTAssertEqual(kit.sections.map(\.texts), [["txt_1"], ["txt_1"]])
+    }
+
+    func testCJKLinesJoinWithoutSpacesAndKeepSingleCharacterLine() throws {
+        let paragraph = element("p", y: 0, h: 64, children: [
+            text("中", y: 0, w: 16), text("文换行。", y: 20, w: 64), text("日かな한글", y: 40, w: 80),
+        ])
+        XCTAssertEqual(try extract(paragraph).kit.texts.map(\.text), ["中文换行。日かな한글"])
+    }
+
+    func testLatinHyphenatedLineBreaksRejoinTheWord() throws {
+        let paragraph = element("p", y: 0, h: 64, children: [
+            text("Inter-", y: 0), text("national docu\u{00AD}", y: 20), text("mentation", y: 40),
+        ])
+        XCTAssertEqual(try extract(paragraph).kit.texts.map(\.text), ["International documentation"])
+    }
+
+    func testMultilineControlsMergeNestedTextWithoutCrossingControlBoundaries() throws {
+        let link = element("a", x: 100, y: 0, w: 145, h: 42, children: [
+            text("English", x: 140, y: 0, w: 56, weight: "700"),
+            element("small", x: 114, y: 22, w: 118, h: 15, children: [
+                text("articles", x: 188, y: 22, w: 44, size: 13), text("7,275,000+", x: 114, y: 22, w: 68, size: 13),
+            ]),
+        ])
+        let otherLink = element("a", x: 100, y: 44, w: 145, h: 18, children: [text("Deutsch", x: 140, y: 44, w: 56)])
+        let button = element("button", x: 100, y: 74, w: 145, h: 42, children: [
+            text("开始", x: 130, y: 74), text("采集", x: 130, y: 94),
+        ])
+        let kit = try extract(element("nav", y: 0, h: 120, children: [link, otherLink, button])).kit
+        XCTAssertEqual(kit.texts.map(\.text), ["English 7,275,000+ articles", "Deutsch", "开始采集"])
+        XCTAssertEqual(kit.texts.map(\.role), [.navigation, .navigation, .button])
+        XCTAssertEqual(kit.sections.first?.links, ["txt_1", "txt_2"])
+        XCTAssertEqual(kit.sections.first?.buttons, ["txt_3"])
+    }
+
+    func testDifferentFontSizesWeightsColorsAndLargeGapsStaySeparate() throws {
+        let lines = element("div", y: 0, h: 155, children: [
+            text("默认字号", y: 0), text("不同字号", y: 22, size: 20),
+            text("不同字重", y: 44, size: 20, weight: "700"),
+            text("不同颜色", y: 66, size: 20, weight: "700", color: paint(204, 54, 0)),
+            text("间距较大", y: 130, size: 20, weight: "700", color: paint(204, 54, 0)),
+        ])
+        XCTAssertEqual(try extract(lines).kit.texts.map(\.text), ["默认字号", "不同字号", "不同字重", "不同颜色", "间距较大"])
+    }
+
+    func testSideBySideColumnsStaySeparate() throws {
+        let columns = element("div", y: 0, h: 80, children: [
+            text("右栏第一行", x: 410, y: 0), text("左栏第一行", x: 100, y: 0),
+            text("左栏第二行", x: 100, y: 20), text("右栏第二行", x: 410, y: 20),
+        ])
+        XCTAssertEqual(try extract(columns).kit.texts.map(\.text), ["左栏第一行", "右栏第一行", "左栏第二行", "右栏第二行"])
+    }
+
+    func testTextDoesNotCrossParentOrInterveningElement() throws {
+        let first = element("p", x: 100, y: 0, h: 16, children: [text("上一段", y: 0)])
+        let separator = element("span", x: 100, y: 38, h: 2)
+        let second = element("p", x: 100, y: 20, h: 45, children: [text("下一段", y: 20), separator, text("另起一段", y: 42)])
+        let body = element("body", y: 0, h: 80, children: [first, second])
+        XCTAssertEqual(try extract(body).kit.texts.map(\.text), ["上一段", "下一段", "另起一段"])
+    }
+
+    func testMergedParagraphIsTruncatedOnce() throws {
+        let half = String(repeating: "长", count: WebsiteSourceLimits.textLength / 2 + 5)
+        let body = element("p", y: 0, h: 40, children: [text(half, y: 0), text(half, y: 20)])
+        let kit = try extract(body).kit
+        XCTAssertEqual(kit.texts.map(\.text), [String(repeating: "长", count: WebsiteSourceLimits.textLength - 1) + "…"])
+        XCTAssertEqual(kit.sections.first?.texts, ["txt_1"])
     }
 
     func testMediaPCAssetsOnlyHashDimensionsAndWarnings() throws {
