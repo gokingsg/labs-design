@@ -35,6 +35,11 @@ private struct ExtractionRun {
         var link: Node?
         var opacity = 1.0
     }
+    private struct PendingText {
+        var run: WebsiteCaptureTextRun
+        let context: TextContext
+        let segment: Int?
+    }
 
     let assets: [String: WebsiteCaptureDocument.View.Asset]
     private var kit = WebsiteSourceKit()
@@ -52,10 +57,13 @@ private struct ExtractionRun {
             segmentIndices[ObjectIdentifier(node)] = segments.count
             segments.append(.init(node: node))
         }
-        try visit(root, context: .init(), segment: nil)
+        var text: PendingText?
+        try visit(root, context: .init(), segment: nil, text: &text, inControl: false)
+        flushText(&text)
     }
 
-    private mutating func visit(_ node: Node, context parent: TextContext, segment: Int?) throws {
+    private mutating func visit(_ node: Node, context parent: TextContext, segment: Int?,
+                                text: inout PendingText?, inControl: Bool) throws {
         try Task.checkCancellation()
         var context = parent
         context.heading = node.headingLevel ?? context.heading
@@ -81,22 +89,56 @@ private struct ExtractionRun {
             }
         }
 
-        if node.type == "text", let raw = node.text { addText(raw, node: node, context: context, segment: index) }
+        if node.type == "text" {
+            let line = (node.text ?? "").split(whereSeparator: \.isWhitespace).joined(separator: " ")
+            if !line.isEmpty {
+                if let color = node.styles?.color?.visible(opacity: context.opacity), Self.isCopy(line) {
+                    palette.text[color, default: 0] += Double(line.count)
+                    if context.link != nil, color.isAccent { palette.accent[color, default: 0] += Double(line.count) }
+                }
+                if let pending = text, pending.segment != index { flushText(&text) }
+                if text == nil { text = .init(run: .init(line, node: node), context: context, segment: index) }
+                else { text?.run.append(line, node: node) }
+            } else if !inControl { flushText(&text) }
+        }
         for occurrence in try media.visit(node, assets: assets) {
             if let index { segments[index].addMedia(occurrence) }
         }
-        for child in node.readingChildren { try visit(child, context: context, segment: index) }
+        let isControl = node.type == "element" && (node.kind == "a" || node.kind == "button")
+        if inControl && !isControl {
+            // 链接与按钮的标签可能由不同样式的嵌套元素组成，以同一个控件为边界。
+            for child in node.readingChildren {
+                try visit(child, context: context, segment: index, text: &text, inControl: true)
+            }
+        } else {
+            if isControl { flushText(&text) }
+            var childrenText: PendingText?
+            for child in node.readingChildren {
+                if !isControl, let pending = childrenText,
+                   node.type != "element" || !pending.run.canAppendLine(child) {
+                    flushText(&childrenText)
+                }
+                try visit(child, context: context, segment: index, text: &childrenText, inControl: isControl)
+            }
+            flushText(&childrenText)
+        }
     }
 
-    private mutating func addText(_ raw: String, node: Node, context: TextContext, segment: Int?) {
-        let text = raw.split(whereSeparator: \.isWhitespace).joined(separator: " ")
-        guard text.contains(where: { $0.isLetter || $0.isNumber }),
-              text.count >= 2 || text.allSatisfy(\.isNumber) else { return }
+    private static func isCopy(_ text: String) -> Bool {
+        text.contains { $0.isLetter || $0.isNumber } && (text.count >= 2 || text.allSatisfy(\.isNumber))
+    }
+
+    private mutating func flushText(_ pending: inout PendingText?) {
+        guard let group = pending else { return }
+        pending = nil
+        let text = group.run.text, node = group.run.first, box = group.run.box
+        let context = group.context, segment = group.segment
+        guard Self.isCopy(text) else { return }
         let length = text.count
         let fontSize = node.styles?.fontSize ?? 16
         let weight = node.styles?.fontWeight?.lowercased() ?? ""
         let bold = weight == "bold" || weight == "bolder" || (Double(weight) ?? 0) >= 700
-        let buttonLink = context.link.map { Self.looksLikeButton($0, text: node.box, length: length, opacity: context.opacity) } ?? false
+        let buttonLink = context.link.map { Self.looksLikeButton($0, text: box, length: length, opacity: context.opacity) } ?? false
         let role: SourceText.Role
         let level: Int?
         if let explicit = context.heading {
@@ -111,12 +153,8 @@ private struct ExtractionRun {
             (role, level) = (fontSize < 13 ? .caption : .body, nil)
         }
 
-        if let color = node.styles?.color?.visible(opacity: context.opacity) {
-            palette.text[color, default: 0] += Double(length)
-            if context.link != nil, color.isAccent { palette.accent[color, default: 0] += Double(length) }
-        }
         if buttonLink, let link = context.link, let color = link.styles?.background?.visible(opacity: context.opacity), color.isAccent {
-            palette.accent[color, default: 0] += max(1, node.box.area)
+            palette.accent[color, default: 0] += max(1, box.area)
         }
         if let segment, context.inNavigation, context.link != nil { segments[segment].hasNavigationLink = true }
 
@@ -131,7 +169,7 @@ private struct ExtractionRun {
             kit.texts.append(.init(id: id, role: role, level: level, text: display))
         }
         if let segment {
-            segments[segment].addText(id, role: role, level: level, fontSize: fontSize, box: node.box,
+            segments[segment].addText(id, role: role, level: level, fontSize: fontSize, box: box,
                                       weight: Double(length))
         }
     }
