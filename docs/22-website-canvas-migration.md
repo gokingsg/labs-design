@@ -192,7 +192,11 @@ ItemsDisplay   cards | list | metrics | steps | logos | faq | gallery
 **拖放约定**：
 - 素材拖出时载荷是纯文本 `asset:<项目ID>/<素材ID>`；
 - 模板拖出时载荷是 `labs-website-preset:<模板id>`；
-- 画板与大纲接收这两种载荷。
+- 画板接收这两种载荷；大纲只接收模板载荷（插入到落点）和大纲内部的区块排序，不接收素材（2026-12-11 修订，WC06 提出）。
+
+**素材分组不进撤销历史**（2026-12-11 修订，WC06 提出）：分组改名、删除会改磁盘上的素材标签，撤销无法同步恢复。
+- 分组只经模型的 `addAssetGroup`、`setAssetGroups`、`renameAssetGroup`、`removeAssetGroup` 修改，不用 `apply(.setAssetGroups)`；
+- 撤销、重做和恢复版本都保留当前分组。
 
 ## 4. 任务卡
 

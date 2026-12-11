@@ -188,10 +188,7 @@ final class WebsiteCanvasModel: ObservableObject {
     /// 执行一个编辑命令：成功时记入撤销栈、更新选中项并安排自动保存；失败时设置 `lastError`，草稿不变。
     @discardableResult
     func apply(_ edit: WebsiteEdit) -> Bool {
-        guard canEdit else {
-            lastError = readOnly ? "项目为只读，无法编辑网站。" : (project == nil ? "请先选择项目。" : "正在生成，请稍候再编辑。")
-            return false
-        }
+        guard canEdit else { return rejectEdit() }
         var next = draft
         do {
             let suggested = try WebsiteEditor.apply(edit, to: &next, ids: &ids)
@@ -208,18 +205,70 @@ final class WebsiteCanvasModel: ObservableObject {
         }
     }
 
+    /// 素材分组不进撤销历史（分组改名、删除会改磁盘上的素材标签，撤销无法同步恢复）：撤销、重做、恢复版本都保留当前分组。
     func undo() {
-        guard canEdit, let previous = undoStack.popLast() else { return }
+        guard canEdit, var previous = undoStack.popLast() else { return }
         redoStack.append(draft)
+        previous.assetGroups = draft.assetGroups
         commit(previous)
         repairSelection()
     }
 
     func redo() {
-        guard canEdit, let next = redoStack.popLast() else { return }
+        guard canEdit, var next = redoStack.popLast() else { return }
         undoStack.append(draft)
+        next.assetGroups = draft.assetGroups
         commit(next)
         repairSelection()
+    }
+
+    // MARK: 素材分组（不进撤销历史）
+
+    /// 新建分组，加在末尾。
+    @discardableResult
+    func addAssetGroup(_ name: String) -> Bool {
+        setAssetGroups(draft.assetGroups + [name])
+    }
+
+    /// 调整分组顺序或整体替换分组名单（不改素材标签）。
+    @discardableResult
+    func setAssetGroups(_ groups: [String]) -> Bool {
+        applyUntracked(.setAssetGroups(groups))
+    }
+
+    /// 分组改名：先批量改素材的 `网站分组:` 标签，再改草稿里的分组名；目标已存在时合并。
+    @discardableResult
+    func renameAssetGroup(_ name: String, to newName: String) -> Bool {
+        guard let project, canEdit else { return rejectEdit() }
+        let target = newName.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !target.isEmpty, target != name else { return false }
+        do {
+            try store.renameAssetGroup(from: name, to: target, project)
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
+        var groups = draft.assetGroups.map { $0 == name ? target : $0 }
+        var seen = Set<String>()
+        groups = groups.filter { seen.insert($0).inserted }
+        let ok = applyUntracked(.setAssetGroups(groups))
+        refreshImages()
+        return ok
+    }
+
+    /// 删除分组：去掉素材上的这个分组标签（不删素材），再从草稿里移除分组名。
+    @discardableResult
+    func removeAssetGroup(_ name: String) -> Bool {
+        guard let project, canEdit else { return rejectEdit() }
+        do {
+            try store.removeAssetGroup(name, project)
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
+        let ok = applyUntracked(.setAssetGroups(draft.assetGroups.filter { $0 != name }))
+        refreshImages()
+        return ok
     }
 
     func select(block: String?, element: String? = nil, item: String? = nil) {
@@ -274,10 +323,13 @@ final class WebsiteCanvasModel: ObservableObject {
         guard let project, canEdit else { return }
         flushSave()
         do {
-            let restored = try store.restore(versionID: versionID, project)
+            var restored = try store.restore(versionID: versionID, project)
             undoStack.append(draft); redoStack = []
+            let keepGroups = restored.assetGroups != draft.assetGroups
+            restored.assetGroups = draft.assetGroups
             draft = restored
-            hasUnsavedChanges = false
+            hasUnsavedChanges = keepGroups
+            if keepGroups { scheduleSave() }
             repairSelection()
             revalidate()
         } catch {
@@ -304,6 +356,26 @@ final class WebsiteCanvasModel: ObservableObject {
     }
 
     // MARK: 内部
+
+    private func rejectEdit() -> Bool {
+        lastError = readOnly ? "项目为只读，无法编辑网站。" : (project == nil ? "请先选择项目。" : "正在生成，请稍候再编辑。")
+        return false
+    }
+
+    /// 执行编辑但不记入撤销历史（素材分组）。
+    private func applyUntracked(_ edit: WebsiteEdit) -> Bool {
+        guard canEdit else { return rejectEdit() }
+        var next = draft
+        do {
+            _ = try WebsiteEditor.apply(edit, to: &next, ids: &ids)
+            guard next != draft else { return true }
+            commit(next)
+            return true
+        } catch {
+            lastError = error.localizedDescription
+            return false
+        }
+    }
 
     private func commit(_ next: WebsiteDraft) {
         draft = next

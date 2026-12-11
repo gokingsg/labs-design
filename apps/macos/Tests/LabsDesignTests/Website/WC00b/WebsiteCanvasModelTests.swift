@@ -171,4 +171,36 @@ final class WebsiteCanvasModelTests: XCTestCase {
         model.undo()
         XCTAssertEqual(model.draft.blocks.map(\.preset), ["faq", "cta"])
     }
+
+    func testAssetGroupsStayOutOfUndoHistory() throws {
+        let project = try project()
+        let folder = try ProjectFolder.open(project.root)
+        let model = model()
+        model.open(project)
+        let image = try folder.assets.add(AssetDraft(payload: .data(Self.onePixelPNG), mime: "image/png", suggestedName: "图",
+                                                     origin: .upload(filename: nil), mock: false))
+        try folder.assets.setTags(id: image.record.id, ["网站分组:人物", "其它标签"])
+        model.refreshImages()
+
+        model.apply(.insertBlock(preset: "text", at: 0))
+        XCTAssertTrue(model.renameAssetGroup("人物", to: "嘉宾"))
+        XCTAssertEqual(model.draft.assetGroups, ["主视觉", "图标与标识", "嘉宾", "产品", "其它"])
+        XCTAssertEqual(model.images.first?.groups, ["嘉宾"])
+        XCTAssertEqual(Set(model.images.first?.record.tags ?? []), ["网站分组:嘉宾", "其它标签"])
+
+        model.undo()
+        XCTAssertTrue(model.draft.blocks.isEmpty, "撤销的是插入区块")
+        XCTAssertEqual(model.draft.assetGroups, ["主视觉", "图标与标识", "嘉宾", "产品", "其它"], "分组不随撤销回退")
+        XCTAssertFalse(model.canUndo)
+
+        XCTAssertTrue(model.removeAssetGroup("嘉宾"))
+        XCTAssertFalse(model.draft.assetGroups.contains("嘉宾"))
+        XCTAssertEqual(model.images.first?.groups, [])
+        XCTAssertTrue(model.addAssetGroup("场地"))
+        XCTAssertEqual(model.draft.assetGroups.last, "场地")
+        XCTAssertFalse(model.canUndo, "分组操作不进撤销历史")
+    }
+
+    private static let onePixelPNG = Data(base64Encoded:
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==")!
 }
