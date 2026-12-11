@@ -1041,7 +1041,7 @@ function validateTree(root) {
   const queue=[root];let total=0;
   while(queue.length) {
     const node=queue.pop();
-    if(!node||typeof node!=='object'||!['element','text','svg','image','region'].includes(node.type)||++total>12000)throw new Error('图层结构无效');
+    if(!node||typeof node!=='object'||!['element','text','svg','image','region','transform'].includes(node.type)||++total>12000)throw new Error('图层结构无效');
     if(node.type==='svg' && (typeof node.svg!=='string'||node.svg.length>500000
       ||/<(?:script|foreignObject|iframe|object|embed)\b|\bon[a-z]+\s*=|(?:href|src)\s*=\s*['"](?!#)/i.test(node.svg))) {
       node.type='element';delete node.svg;
