@@ -5,7 +5,8 @@ import LabsWebsiteCore
 struct WebsiteArtboard: View {
     @ObservedObject var model: WebsiteCanvasModel
     var highlightedGap: Int? = nil
-    @State private var hover: WebsiteBoardDropRegion.Hover?
+    @State private var scrollDriver = WebsiteBoardScrollDriver()
+    private var session: WebsiteCanvasDragSession { model.canvasDrag }
 
     var body: some View {
         GeometryReader { geometry in
@@ -19,10 +20,19 @@ struct WebsiteArtboard: View {
                             }
                             .padding(Labs.pagePadding)
                             .frame(minWidth: viewport.size.width, minHeight: viewport.size.height, alignment: .top)
-                            .background {
-                                // 只接收未被区块、间隙覆盖的画板留白，统一追加到末尾。
-                                Rectangle().fill(Labs.clear).contentShape(Rectangle())
-                                    .modifier(WebsiteBoardDrop(model: model, region: .end, hover: $hover))
+                            .background { WebsiteBoardScrollProbe(driver: scrollDriver).allowsHitTesting(false) }
+                        }
+                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WebsiteCanvasDragSession.coordinateSpace)) } action: {
+                            session.viewport = $0
+                        }
+                        .task(id: session.scrollDirection) {
+                            let direction = session.scrollDirection
+                            guard direction != 0 else { return }
+                            while !Task.isCancelled, session.scrollDirection == direction {
+                                // 几何回报在滚动后的布局周期更新，下一次循环重新计算静止指针下的落点。
+                                session.refreshTarget(model: model)
+                                scrollDriver.step(direction)
+                                do { try await Task.sleep(for: .milliseconds(25)) } catch { return }
                             }
                         }
                         .onChange(of: model.selection.block) { _, id in
@@ -33,9 +43,10 @@ struct WebsiteArtboard: View {
                 }
             }
         }
-        .onChange(of: model.stage) { hover = nil }
-        .onChange(of: model.project) { hover = nil }
-        .onChange(of: model.canEdit) { hover = nil }
+        .onDisappear {
+            session.viewport = .null
+            session.blockFrames.removeAll()
+        }
     }
 
     private func fitting(_ available: CGFloat, viewport: Int) -> Double {
@@ -81,7 +92,12 @@ struct WebsiteArtboard: View {
             }
             gap(0)
             ForEach(Array(model.draft.blocks.enumerated()), id: \.element.id) { index, block in
-                WebsiteBoardBlock(model: model, block: block, insertionHover: $hover).id(block.id)
+                WebsiteBoardBlock(model: model, block: block)
+                    .id(block.id)
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WebsiteCanvasDragSession.coordinateSpace)) } action: {
+                        session.blockFrames[block.id] = $0
+                    }
+                    .onDisappear { session.blockFrames.removeValue(forKey: block.id) }
                 gap(index + 1)
             }
         }.frame(width: CGFloat(model.viewport))
@@ -92,9 +108,8 @@ struct WebsiteArtboard: View {
             .frame(height: Labs.controlHeight / model.zoom / (model.draft.blocks.isEmpty ? 1 : 2))
             .contentShape(Rectangle())
             .onTapGesture { model.select(block: nil) }
-            .modifier(WebsiteBoardDrop(model: model, region: .gap(index), hover: $hover))
             .overlay {
-                if model.stage == .wireframe, (hover?.index ?? highlightedGap) == index {
+                if model.stage == .wireframe, (session.insertionIndex ?? highlightedGap) == index {
                     WebsiteBoardInsertionIndicator(zoom: model.zoom)
                 }
             }
@@ -106,7 +121,6 @@ struct WebsiteArtboard: View {
 struct WebsiteBoardBlock: View {
     @ObservedObject var model: WebsiteCanvasModel
     let block: WebsiteBlock
-    @Binding var insertionHover: WebsiteBoardDropRegion.Hover?
     @State private var hovering = false
     @State private var targeted = false
 
@@ -117,8 +131,7 @@ struct WebsiteBoardBlock: View {
     var body: some View {
         let issues = model.issues(forBlock: block.id).count
         blockContent
-        .modifier(WebsiteBoardBlockHandle(active: reorder, id: block.id))
-        .modifier(WebsiteBoardDrop(model: model, region: .block(block.id), hover: $insertionHover,
+        .modifier(WebsiteBoardDrop(model: model, blockID: block.id,
                                    acceptsBlockMedia: !block.elements.contains { $0.kind == .image }, mediaTargeted: $targeted))
         .overlay {
             Rectangle().strokeBorder(selected || targeted ? Labs.link : hovering ? Labs.quiet : Labs.hairline,
@@ -133,6 +146,8 @@ struct WebsiteBoardBlock: View {
                     .allowsHitTesting(false)
             }
         }
+        .modifier(WebsiteCanvasDragSource(model: model, payload: .block(block.id),
+                                          preview: .init(name: block.name, symbol: "line.3.horizontal")))
         .onHover { hovering = $0 }
     }
 
@@ -157,7 +172,6 @@ struct WebsiteBoardBlock: View {
         .background(selected ? Labs.link : Labs.subtle, in: RoundedRectangle(cornerRadius: Labs.radiusS))
         .contentShape(Rectangle())
         .onTapGesture { model.select(block: block.id) }
-        .modifier(WebsiteBoardBlockHandle(active: reorder, id: block.id))
         .padding(Labs.radiusS).scaleEffect(1 / model.zoom, anchor: .topLeading)
     }
 
@@ -240,14 +254,5 @@ struct WebsiteBoardBlock: View {
 
     private func element(_ element: BlockElement, width: CGFloat) -> some View {
         WebsiteBoardElement(model: model, blockID: block.id, element: element, geometry: geometry, width: width)
-    }
-}
-
-private struct WebsiteBoardBlockHandle: ViewModifier {
-    var active: Bool
-    var id: String
-    func body(content: Content) -> some View {
-        if active { content.onDrag { WebsiteCanvasDrag.provider(id, type: WebsiteCanvasDrag.block) }.help("拖动区块排序") }
-        else { content }
     }
 }

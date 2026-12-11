@@ -15,7 +15,7 @@ struct WebsiteBlocksPanel: View {
             LabsButton(title: "使用基础白模") {
                 if model.draft.blocks.isEmpty { basicWireframe() } else { replace = true }
             }
-            .disabled(!model.canEdit)
+            .disabled(!WebsiteCanvasDragSession.isEnabled(for: model))
         } content: {
             let sections = WebsiteDrawerCatalog.presets(query)
             if sections.isEmpty { LabsHint(text: "没有匹配的模板。") }
@@ -49,8 +49,9 @@ struct WebsiteBlocksPanel: View {
             .modifier(WebsiteDrawerRow())
         }
         .buttonStyle(LabsPlainPressStyle())
-        .disabled(!model.canEdit)
-        .onDrag { WebsiteDrawerDrag.provider(.preset(preset.id)) }
+        .disabled(!WebsiteCanvasDragSession.isEnabled(for: model))
+        .modifier(WebsiteCanvasDragSource(model: model, payload: .preset(preset.id),
+                                          preview: .init(name: preset.name, symbol: symbol), takesPriority: true))
         .help("\(preset.summary) 可拖到画板插入位。")
     }
 }

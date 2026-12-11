@@ -87,12 +87,15 @@ final class WebsiteCanvasModel: ObservableObject {
 
     // MARK: 状态
 
+    let canvasDrag = WebsiteCanvasDragSession()
     @Published private(set) var project: WebsiteProject?
     @Published private(set) var draft = WebsiteDraft()
     /// 收起时保持收起；已展开的面板不可用时才切到新阶段的第一个面板。
     @Published var stage: Stage = .wireframe {
         didSet {
-            if stage != oldValue, let drawer, !drawerPanels.contains(drawer) { self.drawer = drawerPanels.first }
+            guard stage != oldValue else { return }
+            canvasDrag.cancel()
+            if let drawer, !drawerPanels.contains(drawer) { self.drawer = drawerPanels.first }
         }
     }
     @Published var selection = WebsiteSelection()
@@ -170,6 +173,7 @@ final class WebsiteCanvasModel: ObservableObject {
 
     /// 打开项目：读草稿（没有时为空草稿）、版本、导出记录与图片素材。读失败时只读打开并提示。
     func open(_ project: WebsiteProject) {
+        canvasDrag.cancel()
         flushSave()
         cancelSourceCapture()
         sourceState = .idle
@@ -191,6 +195,7 @@ final class WebsiteCanvasModel: ObservableObject {
     }
 
     func close() {
+        canvasDrag.cancel()
         flushSave()
         cancelSourceCapture()
         drawer = nil

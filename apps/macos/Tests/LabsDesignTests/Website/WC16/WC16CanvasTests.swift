@@ -13,33 +13,6 @@ final class WC16CanvasTests: XCTestCase {
         XCTAssertEqual(WebsiteCanvasDrop.insertionIndex(blockIndex: 2, dropY: 100, blockHeight: 100), 3)
     }
 
-    func testPresetInsertionOnBlockHalvesAndBlankBoardWithUndo() throws {
-        let fixture = try WC05Fixture(test: self)
-        let model = fixture.model
-        let preset = WebsiteDragPayload.preset("faq").string
-        XCTAssertTrue(WebsiteCanvasDrop.apply(preset, to: .end, model: model))
-        XCTAssertEqual(model.draft.blocks.map(\.preset), ["faq"])
-        model.undo()
-        XCTAssertTrue(model.draft.blocks.isEmpty)
-
-        let hero = try fixture.insert("hero-split")
-        XCTAssertTrue(hero.elements.contains { $0.kind == .image })
-        let original = model.draft.blocks
-        for (target, expected) in [
-            (WebsiteBoardDropRegion.block(hero.id).target(y: 30, height: 100), ["faq", "hero-split"]),
-            (WebsiteBoardDropRegion.block(hero.id).target(y: 70, height: 100), ["hero-split", "faq"]),
-            (.end, ["hero-split", "faq"]),
-            (.gap(0), ["faq", "hero-split"]),
-        ] {
-            XCTAssertTrue(WebsiteCanvasDrop.apply(preset, to: target, model: model))
-            XCTAssertEqual(model.draft.blocks.map(\.preset), expected)
-            model.undo()
-            XCTAssertEqual(model.draft.blocks, original)
-        }
-        XCTAssertFalse(WebsiteCanvasDrop.apply(preset, to: .blockEdge("不存在", after: true), model: model))
-        XCTAssertEqual(model.draft.blocks, original)
-    }
-
     func testReorderOnBlockHalvesAndRejectStructuralDropsOutsideWireframe() throws {
         let fixture = try WC05Fixture(test: self)
         let model = fixture.model
@@ -104,7 +77,7 @@ final class WC16CanvasTests: XCTestCase {
         try await snapshot("01-白模默认收起", fixture: fixture)
         model.drawer = .blocks
         try await snapshot("02-展开模块", fixture: fixture)
-        let target = WebsiteBoardDropRegion.block(hero.id).target(y: 75, height: 100)
+        let target = WebsiteCanvasDrop.Target.blockEdge(hero.id, after: true)
         let index = try XCTUnwrap(WebsiteCanvasDrop.insertionIndex(for: target, in: model.draft.blocks))
         model.drawer = .blocks
         try await snapshot("03-首屏下半悬停", fixture: fixture, highlightedGap: index)

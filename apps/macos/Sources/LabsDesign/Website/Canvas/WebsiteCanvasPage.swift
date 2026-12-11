@@ -91,6 +91,7 @@ struct WebsiteCanvasPage: View {
             switchProject(to: choice.project)
         }
         .onDisappear {
+            model.canvasDrag.cancel()
             model.drawer = nil
             model.flushSave()
         }
@@ -193,12 +194,21 @@ struct WebsiteCanvasPage: View {
                                 WebsiteStartView(model: model)
                                     .padding(.leading, drawer != nil && model.drawer != nil ? Labs.canvasPanelWidth : 0)
                                     .background(Labs.wash)
+                                    .overlay(alignment: .top) {
+                                        if model.canvasDrag.insertionIndex == 0 {
+                                            WebsiteBoardInsertionIndicator(zoom: 1).padding(Labs.pagePadding)
+                                                .padding(.leading, drawer != nil && model.drawer != nil ? Labs.canvasPanelWidth : 0)
+                                        }
+                                    }
                             }
                         }
                     }
                 }
                 if let drawer { drawer(model).frame(maxHeight: .infinity, alignment: .topLeading) }
             }
+            .overlay { WebsiteCanvasDragLabel(session: model.canvasDrag) }
+            .coordinateSpace(name: WebsiteCanvasDragSession.coordinateSpace)
+            .onChange(of: model.canEdit) { _, editable in if !editable { model.canvasDrag.cancel() } }
             Labs.hairline.frame(width: Labs.hairlineWidth)
             Group {
                 if model.stage == .wireframe { WebsiteStructureInspector(model: model) }

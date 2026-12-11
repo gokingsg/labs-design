@@ -127,9 +127,8 @@ enum WebsiteCanvasDrop {
     @MainActor @discardableResult static func apply(_ text: String, to target: Target, model: WebsiteCanvasModel) -> Bool {
         guard model.canEdit, let payload = WebsiteDragPayload(text) else { return false }
         switch (payload, target) {
-        case let (.preset(id), target):
-            guard model.stage == .wireframe, let index = insertionIndex(for: target, in: model.draft.blocks) else { return false }
-            return model.apply(.insertBlock(preset: id, at: index))
+        case (.preset, _):
+            return false // 结构编辑只接受工作区内手势。
         case let (.asset(reference), target):
             guard (model.stage == .wireframe || model.stage == .content), model.image(for: reference) != nil else { return false }
             if case .text = target { return false }
@@ -213,10 +212,9 @@ enum WebsiteCanvasDrop {
     }
 }
 
-/// 排序载荷只在本进程可见，与 WC06 的公开文本载荷隔离。
+/// 检查器排序载荷只在本进程可见；画板只通过此处接收素材纯文本。
 enum WebsiteCanvasDrag {
-    static let block = UTType(exportedAs: "labs.design.website.block-order")
-    static let element = UTType(exportedAs: "labs.design.website.element-order")
+    static let element = UTType(exportedAs: "labs.design.website.element-order", conformingTo: .data)
 
     static func provider(_ id: String, type: UTType) -> NSItemProvider {
         let provider = NSItemProvider()

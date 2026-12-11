@@ -34,6 +34,10 @@ struct WebsiteDrawer: View {
             }
         }
         .clipped()
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(WebsiteCanvasDragSession.coordinateSpace)) } action: {
+            model.canvasDrag.drawer = $0
+        }
+        .onDisappear { model.canvasDrag.drawer = .null }
     }
 
     // 样式沿用专业画布 Graph/Panels/CanvasSidebar.swift 的图标栏。
