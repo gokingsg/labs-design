@@ -28,9 +28,12 @@ struct WebsitePageHost: View {
 
     static func makeModel() -> WebsiteCanvasModel {
         let store = FileWebsiteStore()
+        let sources = FileWebsiteSourceStore()
         return WebsiteCanvasModel(store: store,
                                   pipeline: { WebsitePipeline(store: store, renderer: WKWebsiteRenderer()) },
                                   exporter: WebsiteExporter(store: store),
+                                  sources: sources,
+                                  capturer: { WKWebsiteSourceCapturer(store: sources) },
                                   inferrer: WebsiteWireframeInferrer())
     }
 
