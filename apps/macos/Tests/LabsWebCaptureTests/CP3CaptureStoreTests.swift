@@ -16,7 +16,8 @@ final class CP3CaptureStoreTests: XCTestCase {
             XCTAssertEqual(try index(at: root.appendingPathComponent(".labs/captures.json")), [record])
             let folder = try store.folderURL(for: record, in: location)
             XCTAssertTrue(folder.isFileURL)
-            XCTAssertEqual(folder.deletingLastPathComponent().path, root.appendingPathComponent("抓取").path)
+            XCTAssertEqual(folder.deletingLastPathComponent().resolvingSymlinksInPath().path,
+                           root.appendingPathComponent("抓取").resolvingSymlinksInPath().path)
             try assertContents(folder, match: output)
             XCTAssertEqual(try store.manifest(for: record, in: location), output.manifest)
 
@@ -49,7 +50,8 @@ final class CP3CaptureStoreTests: XCTestCase {
             XCTAssertEqual(record.status, .partial)
             XCTAssertEqual(try store.list(location), [record])
             let folder = try store.folderURL(for: record, in: location)
-            XCTAssertEqual(folder.deletingLastPathComponent().path, dataRoot.appendingPathComponent("captures").path)
+            XCTAssertEqual(folder.deletingLastPathComponent().resolvingSymlinksInPath().path,
+                           dataRoot.appendingPathComponent("captures").resolvingSymlinksInPath().path)
             try assertContents(folder, match: output)
             XCTAssertEqual(try store.manifest(for: record, in: location), output.manifest)
             try store.trash(record, in: location)
@@ -297,9 +299,14 @@ final class CP3CaptureStoreTests: XCTestCase {
 
     private func inScratch(_ body: (URL) throws -> Void) throws {
         let package = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
-        let root = package.appendingPathComponent(".build/cp3-tmp/\(UUID().uuidString)", isDirectory: true)
-        try fm.createDirectory(at: root, withIntermediateDirectories: true)
-        defer { try? fm.removeItem(at: root) }
+        let scratch = package.appendingPathComponent(".build/cp7-tmp/cp3-\(UUID().uuidString)", isDirectory: true)
+        let real = scratch.appendingPathComponent("真实路径", isDirectory: true)
+        let alias = scratch.appendingPathComponent("临时目录链接", isDirectory: true)
+        try fm.createDirectory(at: real, withIntermediateDirectories: true)
+        defer { try? fm.removeItem(at: scratch) }
+        try fm.createSymbolicLink(at: alias, withDestinationURL: real)
+        let root = alias.appendingPathComponent("数据", isDirectory: true)
+        try fm.createDirectory(at: root, withIntermediateDirectories: false)
         try body(root)
     }
 

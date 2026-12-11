@@ -7,6 +7,8 @@ struct CaptureDetailPane: View {
     let detail: CaptureDetail
     let bridgeState: FigmaBridgeState?
     let queuedID: String?
+    let deliveryResult: CaptureFigmaDelivery.Result?
+    let pluginDirectory: URL?
     let canSend: Bool
     let busy: Bool
     let openSource: () -> Void
@@ -21,11 +23,14 @@ struct CaptureDetailPane: View {
         var title: String { self == .preview ? "截图预览" : "检查与交付" }
     }
 
-    init(detail: CaptureDetail, bridgeState: FigmaBridgeState?, queuedID: String?, canSend: Bool, busy: Bool,
+    init(detail: CaptureDetail, bridgeState: FigmaBridgeState?, queuedID: String?,
+         deliveryResult: CaptureFigmaDelivery.Result? = nil, initialViewport: CaptureViewport? = nil,
+         pluginDirectory: URL? = nil, canSend: Bool, busy: Bool,
          openSource: @escaping () -> Void, chooseAssets: @escaping () -> Void, export: @escaping () -> Void, send: @escaping () -> Void) {
         self.detail = detail; self.bridgeState = bridgeState; self.queuedID = queuedID; self.canSend = canSend; self.busy = busy
         self.openSource = openSource; self.chooseAssets = chooseAssets; self.export = export; self.send = send
-        _viewport = State(initialValue: detail.viewports.first ?? .pc)
+        self.deliveryResult = deliveryResult; self.pluginDirectory = pluginDirectory
+        _viewport = State(initialValue: initialViewport ?? detail.viewports.first ?? .pc)
     }
 
     private var source: String { detail.manifest.finalURL.isEmpty ? detail.manifest.url : detail.manifest.finalURL }
@@ -143,21 +148,39 @@ struct CaptureDetailPane: View {
                         .disabled(!canSend)
                         .help(bridgeState == nil ? CaptureModel.bridgeUnavailable : "将当前抓取排队，等待插件接收")
                     LabsHint(text: bridgeText, symbol: "link")
-                    if let queuedID {
-                        Text("已排队 · \(queuedID)").font(Labs.caption).foregroundStyle(Labs.success).textSelection(.enabled)
+                    if let deliveryResult {
+                        Text(deliveryResult.text).font(Labs.caption).foregroundStyle(deliveryTone(deliveryResult)).textSelection(.enabled)
+                    } else if queuedID != nil {
+                        Text("已排队，等待插件取走。").font(Labs.caption).foregroundStyle(Labs.muted)
                     }
+                    if showPluginInstallation { CapturePluginInstallation(folder: pluginDirectory) }
                 }.disabled(busy)
             }
         }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var showPluginInstallation: Bool {
+        switch bridgeState {
+        case nil, .connected: return false
+        default: return true
+        }
     }
 
     private var bridgeText: String {
         switch bridgeState {
         case nil: return CaptureModel.bridgeUnavailable
         case .stopped: return "未启动连接，发送时会启动本机桥接。"
-        case .listening: return "等待 Figma 插件连接。"
-        case let .connected(_, version): return version.map { "已连接 Figma 插件 · \($0)" } ?? "已连接 Figma 插件"
-        case let .failed(reason): return "连接失败：\(reason)"
+        case let .listening(port): return "等待插件连接，端口 \(port)。"
+        case let .connected(port, _): return "已连接 Figma 插件，端口 \(port)。"
+        case let .failed(reason): return reason
+        }
+    }
+
+    private func deliveryTone(_ result: CaptureFigmaDelivery.Result) -> Color {
+        switch result {
+        case .queued, .taken: return Labs.muted
+        case .succeeded: return Labs.success
+        case .failed: return Labs.error
         }
     }
 
@@ -264,12 +287,28 @@ struct CaptureAssetPicker: View {
     }
 }
 
+struct CapturePluginInstallation: View {
+    let folder: URL?
+    var body: some View {
+        if let folder {
+            LabsHint(text: "在 Figma 桌面端选择「插件 → 开发 → 从 manifest 导入插件」，打开 manifest.json。")
+            LabsButton(title: "在访达中显示插件文件夹", symbol: "folder", kind: .quiet) {
+                NSWorkspace.shared.activateFileViewerSelecting([folder])
+            }
+        } else {
+            LabsHint(text: "找不到内置插件文件夹，请从导出的图层包中导入 manifest.json。")
+        }
+    }
+}
+
 struct CaptureHelp: View {
+    let pluginDirectory: URL?
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         VStack(alignment: .leading, spacing: Labs.gridGap) {
             LabsSectionHeader("首次使用", subtitle: "将网页图层导入 Figma")
-            Text("1. 导出 Figma 图层包并解压。\n2. 在 Figma 桌面端选择「插件 → 开发 → 从 manifest 导入插件」，打开 figma-importer/manifest.json。\n3. 在目标设计文件运行插件，选择包内的 figma-import.json。")
+            CapturePluginInstallation(folder: pluginDirectory)
+            Text("离线导入：解压 Figma 图层包，在插件内选择包中的 figma-import.json。\n实时投递：打开插件的「连接 Labs Design」页签，再在此点「发送到 Figma」。")
                 .font(Labs.body).foregroundStyle(Labs.ink).textSelection(.enabled)
             LabsHint(text: "缺失字体由 Figma 插件在导入时检查。")
             HStack { Spacer(); LabsButton(title: "完成", kind: .primary) { dismiss() } }

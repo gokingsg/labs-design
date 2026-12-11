@@ -7,7 +7,7 @@ final class CP4FigmaBundleTests: XCTestCase {
     private let fm = FileManager.default
 
     private func withFixture(_ body: (URL) throws -> Void) throws {
-        let directory = repo.appendingPathComponent("apps/macos/.build/cp4-tmp/" + UUID().uuidString, isDirectory: true)
+        let directory = repo.appendingPathComponent("apps/macos/.build/cp7-tmp/cp4-" + UUID().uuidString, isDirectory: true)
         try fm.createDirectory(at: directory, withIntermediateDirectories: true)
         defer { try? fm.removeItem(at: directory) }
         try body(directory)

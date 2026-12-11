@@ -30,10 +30,11 @@ struct CaptureWorkspace: View {
     @State private var problem: String?
     private let projectID: String?
     private let dataRoot: URL?
+    private let initialViewport: CaptureViewport?
 
     init(projectID: String?, library: ProjectLibrary, services: CaptureServices?, dataRoot: URL?,
-         model: CaptureModel? = nil, browser: CaptureBrowser? = nil) {
-        self.projectID = projectID; self.library = library; self.dataRoot = dataRoot
+         model: CaptureModel? = nil, browser: CaptureBrowser? = nil, initialViewport: CaptureViewport? = nil) {
+        self.projectID = projectID; self.library = library; self.dataRoot = dataRoot; self.initialViewport = initialViewport
         _model = StateObject(wrappedValue: model ?? CaptureModel(services: services))
         _projectSelection = State(initialValue: projectID)
         _browser = State(initialValue: browser)
@@ -97,7 +98,7 @@ struct CaptureWorkspace: View {
             if projectSelection == old { projectSelection = new }
         }
         .task {
-            guard model.services?.bridge != nil else { return }
+            guard model.services?.bridge != nil, model.services?.delivery == nil else { return }
             while !Task.isCancelled {
                 model.refreshBridge()
                 do { try await Task.sleep(for: .seconds(1)) } catch { break }
@@ -108,7 +109,7 @@ struct CaptureWorkspace: View {
                 notice = text
             }
         }
-        .sheet(isPresented: $showHelp) { CaptureHelp() }
+        .sheet(isPresented: $showHelp) { CaptureHelp(pluginDirectory: model.services?.pluginDirectory) }
         .alert(item: $confirmation) { item in
             let primary: Alert.Button = item.destructive ? .destructive(Text(item.button), action: item.action) : .default(Text(item.button), action: item.action)
             return Alert(title: Text(item.title), message: Text(item.message), primaryButton: primary, secondaryButton: .cancel(Text("取消")))
@@ -132,6 +133,8 @@ struct CaptureWorkspace: View {
                     Divider()
                     if let detail = model.detail {
                         CaptureDetailPane(detail: detail, bridgeState: model.bridgeState, queuedID: model.queuedID,
+                                          deliveryResult: model.deliveryResult(for: detail), initialViewport: initialViewport,
+                                          pluginDirectory: model.services?.pluginDirectory,
                                           canSend: model.canSendToFigma, busy: delivering, openSource: { confirmOpen(detail) },
                                           chooseAssets: { chooseAssets(detail) }, export: { export(detail) }, send: { send(detail) })
                             .id(detail.manifest.id)

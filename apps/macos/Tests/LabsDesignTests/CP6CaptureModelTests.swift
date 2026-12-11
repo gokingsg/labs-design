@@ -143,7 +143,7 @@ final class CP6CaptureModelTests: XCTestCase {
         XCTAssertFalse(fixture.model.canSendToFigma)
         XCTAssertNil(fixture.model.bridgeState)
         XCTAssertThrowsError(try fixture.model.sendToFigma(detail)) { error in
-            XCTAssertEqual(error.localizedDescription, "实时投递将在下一版提供，可先导出图层包")
+            XCTAssertEqual(error.localizedDescription, "实时投递服务不可用，可先导出图层包。")
         }
     }
 
@@ -244,13 +244,19 @@ final class CP6Fixture {
     })
     lazy var model = CaptureModel(services: services)
 
-    init(bridge: (any FigmaBridge)? = nil) throws {
+    nonisolated static var scratch: URL {
+        (0..<3).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
+            .appendingPathComponent(".build/cp7-tmp", isDirectory: true)
+    }
+
+    init(bridge: (any FigmaBridge)? = nil, scratch: URL = CP6Fixture.scratch) throws {
         self.bridge = bridge
-        root = (0..<3).reduce(URL(fileURLWithPath: #filePath)) { url, _ in url.deletingLastPathComponent() }
-            .appendingPathComponent(".build/cp6-tmp/test-\(UUID().uuidString)", isDirectory: true)
+        let folder = scratch.appendingPathComponent("cp6-\(UUID().uuidString)", isDirectory: true)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        // 项目存储以真实路径为根；夹具不把别名路径传给项目索引。
+        root = folder.resolvingSymlinksInPath().standardizedFileURL
         scope = .init(location: .unassigned(root: root), projectID: nil, writable: true)
         store = CapturePreviewStore(root: root)
-        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
     }
 
     func capture(address: String = "example.com/notes", partial: Bool = false) async throws {

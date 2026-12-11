@@ -66,7 +66,7 @@ final class CP5FigmaBridgeTests: XCTestCase {
     }
 
     private func folder() throws -> URL {
-        let url = Self.root.appendingPathComponent("apps/macos/.build/cp5-tmp/\(UUID().uuidString)", isDirectory: true)
+        let url = Self.root.appendingPathComponent("apps/macos/.build/cp7-tmp/cp5-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
@@ -240,9 +240,12 @@ final class CP5FigmaBridgeTests: XCTestCase {
                                       body: Data("{}".utf8) + Data(repeating: 32, count: bodyLimit - 2))
         XCTAssertEqual(exact.status, 200)
         XCTAssertEqual(try exact.json()["ok"] as? Bool, false)
-        let tooLarge = try await request(port, "/api/sync-start", method: "POST", body: Data(repeating: 32, count: bodyLimit + 1))
-        try tooLarge.expectError(413, "请求头或请求体超出大小限制")
         let host = "Host: 127.0.0.1:\(port)\r\n"
+        // 超量在收到头时即拒绝。不要边读响应边持续写超限请求体，否则提前关闭会和客户端写入竞争，
+        // CFNetwork 可能先报断链而不返回已发出的 413。
+        let tooLarge = try await raw(port, "POST /api/sync-start HTTP/1.1\r\n\(host)Content-Length: \(bodyLimit + 1)\r\n\r\n")
+        XCTAssertTrue(tooLarge.hasPrefix("HTTP/1.1 413 "), tooLarge)
+        XCTAssertTrue(tooLarge.contains("请求头或请求体超出大小限制"), tooLarge)
         let headerPrefix = "GET /api/server-info HTTP/1.1\r\n\(host)X-Test: "
         let exactHeader = headerPrefix + String(repeating: "x", count: 16 * 1024 - headerPrefix.utf8.count - 4) + "\r\n\r\n"
         let exactResponse = try await raw(port, exactHeader)
@@ -257,7 +260,7 @@ final class CP5FigmaBridgeTests: XCTestCase {
             ("POST /api/sync-start HTTP/1.1\r\n\(host)Content-Length: 0\r\nContent-Length: 0\r\n\r\n", 400),
             ("POST /api/sync-start HTTP/1.1\r\n\(host)\r\n", 411),
             ("POST /api/sync-start HTTP/1.1\r\n\(host)Content-Length: 999999999999999999999\r\n\r\n", 413),
-            ("GET /api/pending HTTP/1.1\r\n\(host)X-Test: \(String(repeating: "x", count: 16 * 1024))\r\n\r\n", 413)
+            (headerPrefix + String(repeating: "x", count: 16 * 1024 - headerPrefix.utf8.count), 413)
         ] {
             let text = try await raw(port, request)
             XCTAssertTrue(text.hasPrefix("HTTP/1.1 \(status) "), "实际响应：\(text)")
