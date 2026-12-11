@@ -70,8 +70,7 @@ struct RootView: View {
         case .canvas: EmptyView()  // 由常驻层显示
         case .apps: AppsLibraryPage(projectID: canvasModel.projectID)
         case .capture: CapturePage(projectID: canvasModel.projectID)
-        // 界面预览（docs/22），示意数据、不接功能；WC07–WC10 落地后替换为正式页面。
-        case .website: WebsitePreviewPage()
+        case .website: WebsitePage(projectID: canvasModel.projectID)
         }
     }
 }
