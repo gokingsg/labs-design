@@ -24,9 +24,8 @@ final class WC14DrawerTests: XCTestCase {
         WebsiteSourceFlow.showReferences(model)
         XCTAssertEqual(model.stage, .content)
         XCTAssertEqual(model.drawer, .references)
-        model.stage = .delivery
-        XCTAssertTrue(model.drawerPanels.isEmpty)
-        XCTAssertNil(model.drawer)
+        model.stage = .design
+        XCTAssertEqual(model.drawer, .styles)
     }
 
     func testURLNormalizationAndCaptureGates() throws {

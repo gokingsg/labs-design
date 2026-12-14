@@ -98,18 +98,7 @@ struct WebsiteBoardElement: View {
     }
 
     @ViewBuilder private var links: some View {
-        if geometry.mobile && geometry.layout.arrangement == .bar {
-            ViewThatFits(in: .horizontal) {
-                linkRow.frame(maxWidth: .infinity, alignment: geometry.alignment)
-                ScrollView(.horizontal) { linkRow }.scrollIndicators(.hidden)
-            }
-        } else {
-            WebsiteBoardFlow(gap: geometry.layout.arrangement == .bar ? 28 : 16, rowGap: 8, align: geometry.layout.align) { linkEntries }
-        }
-    }
-
-    private var linkRow: some View {
-        HStack(spacing: 28) { linkEntries }.fixedSize(horizontal: true, vertical: false)
+        WebsiteBoardFlow(gap: 16, rowGap: 8, align: geometry.layout.align) { linkEntries }
     }
 
     @ViewBuilder private var linkEntries: some View {
@@ -143,7 +132,7 @@ struct WebsiteBoardElement: View {
             ForEach(Array(element.items.enumerated()), id: \.element.id) { index, item in
                 WebsiteBoardHit(model: model, selection: .init(block: blockID, element: element.id, item: item.id), title: "条目 \(index + 1)",
                                 target: .item(block: blockID, element: element.id, item: item.id)) {
-                    WebsiteBoardItem(model: model, item: item, display: display, index: index, width: cellWidth, geometry: geometry)
+                    WebsiteBoardItem(model: model, item: element.visibleItem(item), display: display, index: index, width: cellWidth, geometry: geometry)
                 }
             }
         }.frame(width: width)
@@ -216,13 +205,22 @@ struct WebsiteBoardMedia: View {
 
     var body: some View {
         let ratio = Double(max(1, reference?.record.width ?? 16)) / Double(max(1, reference?.record.height ?? 10))
-        let height = mode == .logo ? 64 : width / (mode == .gallery ? (4.0 / 3.0) : ratio)
+        let crop = geometry.layout.crop
+        let height: CGFloat = switch crop {
+        case .landscape: width * 9 / 16
+        case .portrait: width * 5 / 4
+        case .square: width
+        case .contain: width * 3 / 4
+        case .natural: width / ratio
+        case nil: mode == .logo ? 64 : width / (mode == .gallery ? (4.0 / 3.0) : ratio)
+        }
+        let fill = crop.map { $0 != .contain && $0 != .natural } ?? (mode == .gallery)
         RoundedRectangle(cornerRadius: Labs.radiusL).fill(geometry.fill)
             .frame(width: width, height: height)
             .overlay {
                 if let image {
-                    let inset = mode == .logo ? Labs.radiusM : 0
-                    Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: mode == .gallery ? .fill : .fit)
+                    let inset = mode == .logo && crop == nil ? Labs.radiusM : 0
+                    Image(decorative: image, scale: 1).resizable().aspectRatio(contentMode: fill ? .fill : .fit)
                         .frame(width: max(0, width - 2 * inset), height: height - 2 * inset)
                 } else {
                     Image(systemName: "photo").font(Labs.canvasRailIcon).foregroundStyle(geometry.secondary)

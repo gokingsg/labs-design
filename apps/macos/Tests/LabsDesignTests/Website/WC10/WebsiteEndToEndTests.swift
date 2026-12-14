@@ -100,7 +100,11 @@ final class WebsiteEndToEndTests: XCTestCase {
         case .divider: break
         case .links:
             element.items = element.items.enumerated().map { index, item in
-                var item = item; item.title = ["议程", "作品", "嘉宾", "问答"][index % 4]; item.href = "#section-\(index)"; return item
+                var item = item
+                let target = model.draft.blocks[[3, 2, 5, 4][index % 4]]
+                item.title = ["议程", "数据", "报名", "问答"][index % 4]
+                item.href = "#" + target.id
+                return item
             }
         case .items:
             element.items = element.items.enumerated().map { index, item in

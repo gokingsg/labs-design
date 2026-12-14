@@ -104,10 +104,16 @@ struct WC21Fixture {
             let model: String?
             let timeout: Duration
         }
-        enum Outcome { case success, waitForCancellation, failure(WebsiteAgentError) }
+        enum Outcome { case success, paused, waitForCancellation, failure(WebsiteAgentError) }
         private(set) var calls: [Call] = []
         private(set) var cancellations = 0
         private var outcome: Outcome = .success
+
+        private var pending: CheckedContinuation<Void, Never>?
+        func finishPausedRequest() {
+            pending?.resume()
+            pending = nil
+        }
 
         func setOutcome(_ outcome: Outcome) { self.outcome = outcome }
 
@@ -115,6 +121,8 @@ struct WC21Fixture {
             calls.append(.init(input: try JSONDecoder().decode(Input.self, from: Data(prompt.user.utf8)), model: model, timeout: timeout))
             switch outcome {
             case .success: break
+            case .paused:
+                await withCheckedContinuation { pending = $0 }
             case .failure(let error): throw error
             case .waitForCancellation:
                 do { try await Task.sleep(for: .seconds(10)) }

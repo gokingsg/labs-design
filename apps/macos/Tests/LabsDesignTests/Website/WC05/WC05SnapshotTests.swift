@@ -95,7 +95,15 @@ final class WC05SnapshotTests: XCTestCase {
         XCTAssertEqual(shot.size, size)
         XCTAssertEqual(fixture.model.stage, expectedStage, "挂载画布不能重置已打开项目的阶段")
         XCTAssertEqual(fixture.model.selection, expectedSelection, "挂载画布不能清空同一项目的选择")
-        if highlightedGap != nil { XCTAssertTrue(containsInsertionStripe(shot), "插入位应在区块之间显示高亮线") }
+        if let gap = highlightedGap {
+            let session = fixture.model.canvasDrag
+            let blocks = fixture.model.draft.blocks
+            let above = try XCTUnwrap(session.blockFrames[blocks[gap - 1].id])
+            let below = try XCTUnwrap(session.blockFrames[blocks[gap].id])
+            let offset = size.height - session.viewport.maxY
+            XCTAssertTrue(containsInsertionStripe(shot, from: offset + above.maxY, to: offset + below.minY),
+                          "插入位应在区块之间显示高亮线")
+        }
         if expectThumbnail { XCTAssertTrue(thumbnailFound, "内容画板应解码并显示项目素材缩略图") }
         if let folder = ProcessInfo.processInfo.environment["LABS_WC05_EVIDENCE"] {
             let png = try XCTUnwrap(shot.representation(using: .png, properties: [:]))
@@ -103,9 +111,11 @@ final class WC05SnapshotTests: XCTestCase {
         }
     }
 
-    private func containsInsertionStripe(_ shot: NSBitmapImageRep) -> Bool {
-        // 桌面快照左侧 1/4 与右侧 3/5 同行都被连续的强调色线覆盖。
-        for y in (shot.pixelsHigh * 2 / 5)..<(shot.pixelsHigh * 3 / 4) {
+    private func containsInsertionStripe(_ shot: NSBitmapImageRep, from top: CGFloat, to bottom: CGFloat) -> Bool {
+        // 只在实际插入间隙查找横跨画板的同一条强调色线。
+        guard top.isFinite, bottom.isFinite, top >= 0, bottom > top, bottom <= shot.size.height else { return false }
+        let scale = CGFloat(shot.pixelsHigh) / shot.size.height
+        for y in Int(top * scale)..<Int(ceil(bottom * scale)) {
             let xs = [shot.pixelsWide / 4, shot.pixelsWide * 3 / 5]
             if xs.allSatisfy({ x in
                 guard let color = shot.colorAt(x: x, y: y)?.usingColorSpace(.deviceRGB) else { return false }

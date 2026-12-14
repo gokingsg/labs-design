@@ -13,7 +13,7 @@ final class WC16CanvasTests: XCTestCase {
         XCTAssertEqual(WebsiteCanvasDrop.insertionIndex(blockIndex: 2, dropY: 100, blockHeight: 100), 3)
     }
 
-    func testReorderOnBlockHalvesAndRejectStructuralDropsOutsideWireframe() throws {
+    func testReorderBlocksInContentButRejectNewPresets() throws {
         let fixture = try WC05Fixture(test: self)
         let model = fixture.model
         let nav = try fixture.insert("nav")
@@ -36,7 +36,9 @@ final class WC16CanvasTests: XCTestCase {
             model.stage = stage
             for target in [WebsiteCanvasDrop.Target.blockEdge(hero.id, after: true), .end, .gap(1)] {
                 XCTAssertFalse(WebsiteCanvasDrop.apply(preset, to: target, model: model))
-                XCTAssertFalse(WebsiteCanvasDrop.moveBlock(nav.id, to: target, model: model))
+                let moved = WebsiteCanvasDrop.moveBlock(nav.id, to: target, model: model)
+                XCTAssertEqual(moved, stage == .content && target != .gap(1))
+                if moved { model.undo() }
             }
             XCTAssertEqual(model.draft.blocks, original)
         }

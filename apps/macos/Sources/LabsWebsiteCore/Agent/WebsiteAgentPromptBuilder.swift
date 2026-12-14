@@ -99,7 +99,7 @@ extension WebsiteAgentPlanner {
          "elements": block.elements.map { element -> [String: Any] in
             ["id": element.id, "kind": element.kind.rawValue, "variant": element.variant,
              "text": element.text, "href": element.href, "alt": element.alt,
-             "items": element.items.map { ["id": $0.id, "title": $0.title, "text": $0.text,
+             "display": element.display?.rawValue ?? "", "items": element.items.map(element.visibleItem).map { ["id": $0.id, "title": $0.title, "text": $0.text,
                                            "meta": $0.meta, "href": $0.href, "alt": $0.alt] }]
          }]
     }

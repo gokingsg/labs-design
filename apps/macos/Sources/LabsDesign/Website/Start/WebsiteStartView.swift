@@ -1,3 +1,4 @@
+import LabsWebsiteCore
 import SwiftUI
 
 /// 集成方挂在空草稿的画板区域；有区块时不覆盖画板。
@@ -57,6 +58,8 @@ struct WebsiteStartView: View {
                 entry("使用基础白模", detail: "添加导航、首屏等常用区块。", symbol: "rectangle.stack") {
                     WebsiteSourceFlow.startBasic(model)
                 }
+                entry("活动报名页", detail: "活动介绍、议程、问答与报名入口。", symbol: "calendar") { start(.event) }
+                entry("作品展示页", detail: "精选作品、创作过程与联系入口。", symbol: "photo.on.rectangle") { start(.portfolio) }
                 entry("从空白开始", detail: "在模块抽屉中挑选第一个区块。", symbol: "square.grid.2x2") {
                     WebsiteSourceFlow.startBlank(model)
                 }
@@ -68,6 +71,12 @@ struct WebsiteStartView: View {
         .background(Labs.paper, in: RoundedRectangle(cornerRadius: Labs.radiusL))
         .overlay { RoundedRectangle(cornerRadius: Labs.radiusL).strokeBorder(Labs.hairline, lineWidth: Labs.hairlineWidth) }
         .fixedSize(horizontal: false, vertical: true)
+    }
+
+    private func start(_ starter: WebsiteStarter) {
+        guard Self.isVisible(for: model), model.canEdit, !model.sourceState.isRunning else { return }
+        var ids = WebsiteIDGenerator.random
+        model.apply(.replaceBlocks(starter.blocks(ids: &ids)))
     }
 
     private func entry(_ title: String, detail: String, symbol: String, action: @escaping () -> Void) -> some View {

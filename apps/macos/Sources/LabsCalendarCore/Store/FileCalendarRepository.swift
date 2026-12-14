@@ -107,20 +107,22 @@ public final class FileCalendarRepository: CalendarRepository, Sendable {
 
     private func transaction<T>(skipIfMissing: (() -> T?)? = nil,
                                 _ change: (inout CalendarFile) throws -> (result: T, changed: Bool)) throws -> T {
-        try lock.withLock {
-            var directory = try disk.openDirectory(create: false)
-            if directory == nil {
-                if let result = skipIfMissing?() { return result }
-                directory = try disk.openDirectory(create: true)
-            }
-            guard let directory else { throw CalendarDisk.writeError }
-            defer { _ = close(directory) }
-            return try disk.withWriteLock(in: directory) {
-                var state = try disk.read(in: directory)
-                let outcome = try change(&state)
-                if outcome.changed { try disk.write(state, in: directory) }
-                return outcome.result
-            }
+        guard lock.lock(before: Date(timeIntervalSinceNow: Thread.isMainThread ? 0.06 : 5)) else {
+            throw CalendarStoreError.io("日历存储繁忙，请稍后重试。")
+        }
+        defer { lock.unlock() }
+        var directory = try disk.openDirectory(create: false)
+        if directory == nil {
+            if let result = skipIfMissing?() { return result }
+            directory = try disk.openDirectory(create: true)
+        }
+        guard let directory else { throw CalendarDisk.writeError }
+        defer { _ = close(directory) }
+        return try disk.withWriteLock(in: directory) {
+            var state = try disk.read(in: directory)
+            let outcome = try change(&state)
+            if outcome.changed { try disk.write(state, in: directory) }
+            return outcome.result
         }
     }
 

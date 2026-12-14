@@ -60,6 +60,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) { UIStallMonitor.shared.setActive(true) }
+    func applicationDidResignActive(_ notification: Notification) { UIStallMonitor.shared.setActive(false) }
+
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     // 离屏渲染模式:用于视觉回归与无法截屏的环境验证界面。

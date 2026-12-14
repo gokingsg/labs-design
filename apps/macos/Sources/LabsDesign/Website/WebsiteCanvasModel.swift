@@ -9,22 +9,20 @@ import SwiftUI
 @MainActor
 final class WebsiteCanvasModel: ObservableObject {
     enum Stage: String, CaseIterable, Identifiable {
-        case wireframe, content, design, delivery
+        case wireframe, content, design
         var id: String { rawValue }
         var title: String {
             switch self {
             case .wireframe: "白模"
             case .content: "内容"
             case .design: "设计"
-            case .delivery: "交付"
             }
         }
         var hint: String {
             switch self {
             case .wireframe: "插入区块，调整布局、对齐与元素"
             case .content: "按元素填写文案、链接与图片"
-            case .design: "选择风格，生成双宽渲染并检查"
-            case .delivery: "检查通过后导出站点"
+            case .design: "实时预览，保存版本时检查双宽"
             }
         }
     }
@@ -41,13 +39,12 @@ final class WebsiteCanvasModel: ObservableObject {
             case .styles: "风格"
             }
         }
-        /// 各阶段图标栏里的面板，顺序即图标栏顺序。交付阶段没有抽屉。
+        /// 各阶段图标栏里的面板，顺序即图标栏顺序。发布弹窗保留设计阶段的抽屉。
         static func panels(for stage: Stage) -> [DrawerPanel] {
             switch stage {
             case .wireframe: [.blocks, .references]
             case .content: [.assets, .references]
             case .design: [.styles, .assets]
-            case .delivery: []
             }
         }
         var symbol: String {
@@ -95,6 +92,24 @@ final class WebsiteCanvasModel: ObservableObject {
 
     // MARK: 状态
 
+    let contentEdits = WebsiteContentEdits()
+    @Published var pendingRemoval: WebsiteBlock?
+
+    func incomingLinks(to id: String) -> [String] {
+        draft.displayed.blocks.filter { block in
+            block.id != id && block.elements.contains { element in
+                (element.kind == .button && element.href == "#" + id) ||
+                element.items.contains { $0.href == "#" + id }
+            }
+        }.map(\.name)
+    }
+
+    func requestRemoval(_ block: WebsiteBlock) {
+        if !incomingLinks(to: block.id).isEmpty { pendingRemoval = block }
+        else { apply(.removeBlock(block.id)) }
+    }
+
+    let designChat = WebsiteDesignChat()
     let canvasDrag = WebsiteCanvasDragSession()
     @Published private(set) var project: WebsiteProject?
     @Published private(set) var draft = WebsiteDraft()
@@ -102,6 +117,8 @@ final class WebsiteCanvasModel: ObservableObject {
     @Published var stage: Stage = .wireframe {
         didSet {
             guard stage != oldValue else { return }
+            if oldValue == .content { contentEdits.flush(self) }
+            if oldValue == .design { invalidateFill(); designChat.cancel() }
             canvasDrag.cancel()
             if let drawer, !drawerPanels.contains(drawer) { self.drawer = drawerPanels.first }
         }
@@ -153,6 +170,7 @@ final class WebsiteCanvasModel: ObservableObject {
     private let agentRunner: (any WebsiteAgentRunning)?
     private var agentTask: Task<WebsiteAgentResult, Error>?
     private var agentSourceID: String?
+    private var agentBaseBlocks: [WebsiteBlock]?
     /// 自动保存的防抖间隔；测试可设为 0。
     var saveDelay: Duration = .milliseconds(800)
 
@@ -178,7 +196,12 @@ final class WebsiteCanvasModel: ObservableObject {
     var blockingIssues: [WebsiteIssue] { issues.blocking }
     var availableAssets: Set<String> { Set(images.map(\.reference)) }
     var currentVersion: WebsiteVersionRecord? {
-        versions.first { $0.snapshot.map { $0.sameDesign(as: draft) } ?? false }
+        let effectiveStyle = style?.id
+        return versions.first { version in
+            guard version.style == effectiveStyle, let snapshot = version.snapshot,
+                  snapshot.schemaVersion == WebsiteDraft.currentSchemaVersion else { return false }
+            return snapshot.blocks == draft.blocks && snapshot.appearance == draft.appearance
+        }
     }
 
     var selectedBlock: WebsiteBlock? { selection.block.flatMap(block) }
@@ -202,6 +225,8 @@ final class WebsiteCanvasModel: ObservableObject {
         flushSave()
         cancelSourceCapture()
         sourceState = .idle
+        pendingRemoval = nil
+        contentEdits.reset()
         resetAgent()
         drawer = nil
         self.project = project
@@ -224,6 +249,8 @@ final class WebsiteCanvasModel: ObservableObject {
         canvasDrag.cancel()
         flushSave()
         cancelSourceCapture()
+        pendingRemoval = nil
+        contentEdits.reset()
         resetAgent()
         drawer = nil
         project = nil; draft = WebsiteDraft(); images = []; versions = []; exports = []; issues = []; sources = []
@@ -236,11 +263,11 @@ final class WebsiteCanvasModel: ObservableObject {
         do {
             let collection = try AssetCollection(root: project.root, readOnly: true)
             let allowed: Set<String> = ["image/png", "image/jpeg", "image/webp", "image/gif"]
-            images = try collection.records().filter { $0.kind == .image && $0.trashedAt == nil && allowed.contains($0.mime) }
-                .map { record in
+            images = try collection.previewImages().filter { allowed.contains($0.record.mime) }
+                .map { record, url in
                     ProjectImage(record: record,
                                  reference: AssetReference(destination: .project(project.id), assetID: record.id).string,
-                                 fileURL: try collection.fileURL(for: record))
+                                 fileURL: url)
                 }
         } catch {
             images = []
@@ -270,6 +297,7 @@ final class WebsiteCanvasModel: ObservableObject {
             redoStack = []
             commit(next)
             if suggested != WebsiteSelection() { selection = suggested }
+            else { repairSelection() }
             return true
         } catch {
             lastError = error.localizedDescription
@@ -280,6 +308,7 @@ final class WebsiteCanvasModel: ObservableObject {
     /// 素材分组不进撤销历史（分组改名、删除会改磁盘上的素材标签，撤销无法同步恢复）：撤销、重做、恢复版本都保留当前分组。
     func undo() {
         guard canEdit, var previous = undoStack.popLast() else { return }
+        fillMessage = nil
         redoStack.append(draft)
         previous.assetGroups = draft.assetGroups
         commit(previous)
@@ -350,7 +379,56 @@ final class WebsiteCanvasModel: ObservableObject {
     /// 选中某个问题对应的位置，并切到内容阶段（白模阶段的问题仍留在白模）。
     func focus(_ issue: WebsiteIssue) {
         selection = WebsiteSelection(block: issue.block, element: issue.element, item: issue.item)
-        if stage == .design || stage == .delivery { stage = .content }
+        if stage == .design { stage = .content }
+    }
+
+    @discardableResult
+    func finishContentEditing() -> Bool {
+        contentEdits.flush(self)
+        if let issue = contentEdits.pendingIssue {
+            lastError = "还有未提交的输入，预览仅显示已保存的字段。请返回内容修正。"
+            selection = WebsiteSelection(block: issue.block, element: issue.element, item: issue.item)
+            return false
+        }
+        return true
+    }
+
+    /// 设计方案只改布局与视觉，沿用当前所有内容和素材，一次撤销。
+    @discardableResult
+    func applyDesign(_ proposal: WebsiteDraft, only blockID: String? = nil) -> Bool {
+        guard canEdit, proposal.blocks.map(\.id) == draft.blocks.map(\.id) else { return false }
+        var next = draft
+        if blockID == nil {
+            next.style = proposal.style
+            next.appearance = proposal.appearance
+        }
+        for i in next.blocks.indices where blockID == nil || blockID == next.blocks[i].id {
+            next.blocks[i].layout = proposal.blocks[i].layout
+        }
+        return commitDesignChange(next)
+    }
+
+    func beginChatEdit() { invalidateFill() }
+
+    func commitChatEdit(_ next: WebsiteDraft, from base: WebsiteDraft) -> Bool {
+        guard stage == .design, canEdit, draft == base, agentSuggestion == nil,
+              !agentState.isRunning, !contentEdits.conflicts(with: next) else { return false }
+        return commitDesignChange(next)
+    }
+
+    private func commitDesignChange(_ next: WebsiteDraft) -> Bool {
+        guard next != draft else { return true }
+        undoStack.append(draft)
+        if undoStack.count > WebsiteLimits.undoSteps { undoStack.removeFirst() }
+        redoStack = []
+        commit(next)
+        repairSelection()
+        return true
+    }
+
+    func designReply(_ prompt: WebsiteAgentPrompt) async throws -> WebsiteAgentReply {
+        guard let agentRunner, !agentState.isRunning else { throw WebsiteError("请先结束当前 AI 请求。") }
+        return try await agentRunner.run(prompt, model: agentModel.isEmpty ? nil : agentModel, timeout: .seconds(120))
     }
 
     func clearError() { lastError = nil }
@@ -370,35 +448,41 @@ final class WebsiteCanvasModel: ObservableObject {
     // MARK: 生成、恢复与导出
 
     /// 校验通过后双宽渲染并形成新版本；成功后切到设计阶段显示结果。
-    func generate() async {
+    func generate(designDraft: Bool = false) async {
         guard let project, canEdit else { return }
+        if designDraft { contentEdits.flush(self) }
+        else if !finishContentEditing() { renderState = .failed("请先修正未提交的输入。"); return }
         flushSave()
-        if !blockingIssues.isEmpty {
+        guard !hasUnsavedChanges else { renderState = .failed("保存草稿失败，请重试。"); return }
+        if !designDraft && !blockingIssues.isEmpty {
             renderState = .failed("还有 \(blockingIssues.count) 项内容需要补全，补全后再生成。")
             return
         }
         renderState = .running(.validating)
         do {
-            let record = try await pipeline.generate(draft, project: project) { [weak self] step in
+            let record = try await pipeline.generate(draft, project: project, allowIncomplete: designDraft) { [weak self] step in
                 self?.renderState = .running(step)
             }
             reloadRecords()
             renderState = .finished(record.id)
             stage = .design
         } catch {
-            renderState = .failed(error.localizedDescription)
+            renderState = Task.isCancelled ? .idle : .failed(error.localizedDescription)
         }
     }
 
     /// 把版本快照恢复为当前草稿（可撤销）。
     func restore(_ versionID: String) {
         guard let project, canEdit else { return }
+        guard finishContentEditing() else { return }
         flushSave()
+        guard !hasUnsavedChanges else { return }
         do {
             var restored = try store.restore(versionID: versionID, project)
             undoStack.append(draft); redoStack = []
             let keepGroups = restored.assetGroups != draft.assetGroups
             restored.assetGroups = draft.assetGroups
+            invalidateFill()
             draft = restored
             hasUnsavedChanges = keepGroups
             if keepGroups { scheduleSave() }
@@ -413,6 +497,10 @@ final class WebsiteCanvasModel: ObservableObject {
     @discardableResult
     func export(_ version: WebsiteVersionRecord) -> URL? {
         guard let project else { return nil }
+        guard finishContentEditing(), version == currentVersion, blockingIssues.isEmpty else {
+            lastError = "请修正当前草稿并保存匹配的设计版本。"
+            return nil
+        }
         defer { reloadRecords() }
         do {
             let record = try exporter.export(version, project)
@@ -421,6 +509,15 @@ final class WebsiteCanvasModel: ObservableObject {
             lastError = error.localizedDescription
             return nil
         }
+    }
+
+    func exportCurrentVersion() async throws -> URL {
+        guard let project, canEdit, finishContentEditing(), let version = currentVersion,
+              version.exportable, blockingIssues.isEmpty else { throw WebsiteError("当前版本不满足导出条件。") }
+        let writer = exporter
+        defer { if self.project == project { reloadRecords() } }
+        let record = try await Task.detached(priority: .userInitiated) { try writer.export(version, project) }.value
+        return project.root.appendingPathComponent(record.file)
     }
 
     func folderURL(for version: WebsiteVersionRecord) -> URL? {
@@ -521,7 +618,7 @@ final class WebsiteCanvasModel: ObservableObject {
     @discardableResult
     func askAgent(_ task: WebsiteAgentTask, instructions: String = "", sourceID: String? = nil) async -> WebsiteAgentResult? {
         guard let project, canEdit, let agentPlanner, let agentRunner else { _ = rejectEdit(); return nil }
-        guard !agentState.isRunning else { return nil }
+        guard !agentState.isRunning, finishContentEditing() else { return nil }
         var agentSource: WebsiteAgentSource?
         if let sourceID {
             guard let source = source(sourceID) else { agentState = .failed("找不到这个参考网页。"); return nil }
@@ -535,9 +632,8 @@ final class WebsiteCanvasModel: ObservableObject {
         do { prompt = try agentPlanner.prompt(for: request) } catch {
             agentState = .failed(error.localizedDescription); return nil
         }
-        agentSuggestion = nil
+        discardAgentSuggestion()
         agentState = .running(task)
-        agentSourceID = sourceID
         let model = agentModel.trimmingCharacters(in: .whitespaces)
         let timeout: Duration = if case .generate = task { .seconds(180) } else { .seconds(120) }
         var generator = ids
@@ -547,17 +643,20 @@ final class WebsiteCanvasModel: ObservableObject {
             return try agentPlanner.parse(reply.text, model: reply.model, prompt: prompt, request: request, ids: &generator)
         }
         agentTask = task
-        defer { agentTask = nil }
+        defer { if agentTask == task { agentTask = nil } }
         do {
             let result = try await task.value
-            guard self.project == project else { return nil }
+            guard agentTask == task else { return nil }
+            if task.isCancelled { agentState = .idle; return nil }
             ids = generator
+            agentBaseBlocks = request.draft.blocks
+            agentSourceID = sourceID
             agentSuggestion = result
             agentState = .idle
             return result
         } catch {
-            guard self.project == project else { return nil }
-            if error is CancellationError || (error as? WebsiteAgentError)?.code == .cancelled {
+            guard agentTask == task else { return nil }
+            if task.isCancelled || error is CancellationError || (error as? WebsiteAgentError)?.code == .cancelled {
                 agentState = .idle
             } else {
                 agentState = .failed(error.localizedDescription)
@@ -566,15 +665,29 @@ final class WebsiteCanvasModel: ObservableObject {
         }
     }
 
+    /// 生成和填写都会替换整组区块。预览期间仍可编辑，恢复原内容后允许采用。
+    var agentAdoptionIssue: String? {
+        guard let result = agentSuggestion else { return "没有可采用的建议。" }
+        guard agentBaseBlocks == draft.blocks else {
+            return "区块已有改动。请重新生成建议，避免覆盖编辑。"
+        }
+        if !result.pendingImages.isEmpty, agentSourceID.flatMap({ source($0) }) == nil {
+            return "参考网页已删除，无法采用其中的图片。请放弃建议并重新选择来源。"
+        }
+        return nil
+    }
+
     /// 采用 `agentSuggestion`：导入引用的来源图片，一次可撤销地替换区块。生成后回到白模，填写后停在内容阶段。
     @discardableResult
     func applyAgentSuggestion() -> Bool {
         guard var result = agentSuggestion, canEdit else { return rejectEdit() }
+        guard finishContentEditing() else { return false }
+        guard agentAdoptionIssue == nil else { return false }
         if !result.pendingImages.isEmpty, let sourceID = agentSourceID {
             fillPendingImages(&result.blocks, pending: result.pendingImages, source: sourceID)
         }
         guard apply(.replaceBlocks(result.blocks)) else { return false }
-        agentSuggestion = nil
+        discardAgentSuggestion()
         selection = WebsiteSelection()
         if case .generate = result.task { stage = .wireframe } else if stage == .wireframe { stage = .content }
         return true
@@ -586,13 +699,62 @@ final class WebsiteCanvasModel: ObservableObject {
         agentModels = await lister.listModels()
     }
 
-    func discardAgentSuggestion() { agentSuggestion = nil }
+    func discardAgentSuggestion() {
+        agentSuggestion = nil
+        agentBaseBlocks = nil
+        agentSourceID = nil
+    }
     func cancelAgent() { agentTask?.cancel() }
     func clearAgentFailure() { if case .failed = agentState { agentState = .idle } }
 
+    @Published private(set) var fillingDesign = false
+    @Published private(set) var fillMessage: String?
+    private var fillID = UUID()
+    private var lastFillPrompt: String?
+
+    private func invalidateFill() {
+        fillID = UUID()
+        fillingDesign = false
+        fillMessage = nil
+    }
+
+    func autoFillDesign(retry: Bool = false) async {
+        guard stage == .design, canEdit, let project, let agentRunner, !fillingDesign, !designChat.running,
+              !agentState.isRunning, agentSuggestion == nil else { return }
+        let plan = WebsiteAutoFill(draft: draft, project: project.name)
+        guard !plan.slots.isEmpty, retry || lastFillPrompt != plan.prompt.user else { return }
+        let id = UUID()
+        fillID = id
+        fillingDesign = true
+        fillMessage = nil
+        defer { if fillID == id { fillingDesign = false } }
+        do {
+            let reply = try await agentRunner.run(plan.prompt, model: agentModel.isEmpty ? nil : agentModel,
+                                                  timeout: .seconds(120))
+            while renderState.isRunning && fillID == id { try await Task.sleep(for: .milliseconds(100)) }
+            try Task.checkCancellation()
+            guard fillID == id, self.project == project, stage == .design, canEdit,
+                  !agentState.isRunning, agentSuggestion == nil else { return }
+            let result = try plan.merge(reply.text, into: draft, excluding: contentEdits.hasInput)
+            guard result.count > 0 else { return }
+            lastFillPrompt = plan.prompt.user
+            let previous = selection
+            if apply(.replaceBlocks(result.blocks)) {
+                selection = previous
+                fillMessage = "AI 已补写 \(result.count) 项，可撤销"
+            }
+        } catch {
+            if fillID == id && !Task.isCancelled { fillMessage = "AI 暂未补写，可继续设计" }
+        }
+    }
+
     private func resetAgent() {
+        designChat.reset()
+        invalidateFill()
+        lastFillPrompt = nil
         agentTask?.cancel(); agentTask = nil
-        agentState = .idle; agentSuggestion = nil; agentSourceID = nil
+        agentState = .idle
+        discardAgentSuggestion()
     }
 
     /// 把来源里的图片或图标存进项目素材（内容去重；SVG 图标转成 PNG），返回 `asset:<项目ID>/<素材ID>`。
@@ -659,7 +821,7 @@ final class WebsiteCanvasModel: ObservableObject {
     }
 
     private func revalidate() {
-        issues = WebsiteValidation.issues(draft, availableAssets: availableAssets)
+        issues = WebsiteValidation.issues(draft, availableAssets: availableAssets) + draft.deliveryIssues
     }
 
     private func scheduleSave() {

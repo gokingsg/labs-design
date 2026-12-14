@@ -28,7 +28,36 @@ struct WebsiteExporter: WebsiteExporting {
             let files = WebsiteLocalFiles(root: folder)
             var archive = ZipWriter()
             let paths = try [SiteFiles.htmlPath, SiteFiles.cssPath] + assetPaths(in: folder)
-            for path in paths { try archive.append(path: path, data: files.read(path)) }
+            // 用审核时的草稿重新计算应交付的文件，只打包与其完全一致的字节。
+            var expected: SiteFiles?
+            if let snapshot = version.snapshot {
+                guard snapshot.deliveryIssues.isEmpty, let style = SiteStyles.style(version.style) else {
+                    throw WebsiteError("该版本有未修正的内容或风格问题，请重新保存版本。")
+                }
+                let assets = try WebsitePipeline.assets(in: project)
+                let site = SiteBuilder.files(draft: snapshot, style: style, projectName: project.name) { assets[$0] }
+                guard site.notes.isEmpty, Set(paths.dropFirst(2)) == Set(site.assets.map(\.path)) else {
+                    throw WebsiteError("图片清单与已审阅版本不一致，请重新保存版本。")
+                }
+                expected = site
+            }
+            for path in paths {
+                let bytes = try files.read(path)
+                if let expected {
+                    let matches: Bool
+                    switch path {
+                    case SiteFiles.htmlPath: matches = bytes.elementsEqual(expected.html.utf8)
+                    case SiteFiles.cssPath: matches = bytes.elementsEqual(expected.css.utf8)
+                    default:
+                        guard let source = expected.assets.first(where: { $0.path == path })?.source.fileURL else {
+                            throw WebsiteError("图片不属于当前版本。")
+                        }
+                        matches = try bytes == Data(contentsOf: source, options: .mappedIfSafe)
+                    }
+                    guard matches else { throw WebsiteError("文件与已审阅版本不一致，请重新保存版本。") }
+                }
+                try archive.append(path: path, data: bytes)
+            }
 
             try fs.createDirectory(at: destination, withIntermediateDirectories: true)
             guard try fileType(destination) == .typeDirectory else { throw WebsiteError("导出目录无效。") }

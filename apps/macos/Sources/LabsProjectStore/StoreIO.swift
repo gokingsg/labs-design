@@ -71,8 +71,15 @@ struct StorePath {
         let fd = open(root.path, O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC)
         guard fd >= 0 else { throw StoreIO.ioError(root, "无法打开目录") }
         defer { _ = close(fd) }
-        while flock(fd, LOCK_EX) != 0 {
-            if errno != EINTR { throw StoreIO.ioError(root, "无法协调目录访问") }
+        // 文件描述符上的 O_NONBLOCK 不限制 flock。只在持有独占锁后执行事务。
+        let deadline = ContinuousClock.now + (Thread.isMainThread ? .milliseconds(60) : .seconds(5))
+        while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+            if errno == EWOULDBLOCK || errno == EINTR {
+                guard ContinuousClock.now < deadline else { throw ProjectStoreError(.locked, "项目正在读写，请稍后重试。") }
+                usleep(2_000)
+                continue
+            }
+            throw StoreIO.ioError(root, "无法协调目录访问")
         }
         try checkRoot()
         return try body()
@@ -80,8 +87,10 @@ struct StorePath {
 }
 
 extension NSLock {
-    func storing<T>(_ body: () throws -> T) rethrows -> T {
-        lock()
+    func storing<T>(_ body: () throws -> T) throws -> T {
+        guard lock(before: Date(timeIntervalSinceNow: Thread.isMainThread ? 0.06 : 5)) else {
+            throw ProjectStoreError(.locked, "项目存储繁忙，请稍后重试。")
+        }
         defer { unlock() }
         return try body()
     }

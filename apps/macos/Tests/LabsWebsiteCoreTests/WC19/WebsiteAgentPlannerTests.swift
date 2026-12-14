@@ -134,7 +134,7 @@ final class WC19WebsiteAgentPlannerTests: XCTestCase {
         XCTAssertEqual(elements[1]["kind"] as? String, "items")
         let items = try XCTUnwrap(elements[1]["items"] as? [[String: String]])
         XCTAssertEqual(items[0], ["id": first.elements[1].items[0].id, "title": "原有条目", "text": "原有正文",
-                                  "meta": "原有附注", "href": "https://example.com/old", "alt": "原图说明"])
+                                  "meta": "", "href": "https://example.com/old", "alt": "原图说明"])
         XCTAssertTrue(prompt.system.contains("省略的字段表示不改"))
         XCTAssertTrue(prompt.system.contains("{\"blocks\":[{\"id\":"))
         request.task = .fill(blocks: [])
@@ -282,7 +282,7 @@ final class WC19WebsiteAgentPlannerTests: XCTestCase {
         var expected = request.draft.blocks
         expected[0].name = "展览看点"
         expected[0].elements[0].text = "城市与建筑"
-        expected[0].elements[1].items[0] = ElementItem(id: item.id, title: "地图", text: "", meta: "参观提示", href: "",
+        expected[0].elements[1].items[0] = ElementItem(id: item.id, title: "地图", text: "", meta: item.meta, href: "",
                                                       asset: item.asset, alt: "街道地图")
         XCTAssertEqual(result.blocks, expected)
         XCTAssertEqual(Set(result.changes), [
@@ -290,11 +290,10 @@ final class WC19WebsiteAgentPlannerTests: XCTestCase {
             .init(block: first.id, element: heading.id, field: "text", before: heading.text, after: "城市与建筑"),
             .init(block: first.id, element: group.id, item: item.id, field: "title", before: item.title, after: "地图"),
             .init(block: first.id, element: group.id, item: item.id, field: "text", before: item.text, after: ""),
-            .init(block: first.id, element: group.id, item: item.id, field: "meta", before: item.meta, after: "参观提示"),
             .init(block: first.id, element: group.id, item: item.id, field: "href", before: item.href, after: ""),
             .init(block: first.id, element: group.id, item: item.id, field: "alt", before: item.alt, after: "街道地图")
         ])
-        XCTAssertEqual(result.changes.count, 7)
+        XCTAssertEqual(result.changes.count, 6)
         XCTAssertTrue(result.pendingImages.isEmpty)
         for reason in ["不在请求范围", "元素 id", "条目 id", "清空不符合规则的链接"] {
             XCTAssertTrue(result.notes.contains { $0.contains(reason) }, reason)

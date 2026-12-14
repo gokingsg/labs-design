@@ -68,8 +68,10 @@ final class ProjectLibrary: ObservableObject {
     func reload() {
         guard let index else { items = []; return }
         do {
-            folders = folders.filter { id, _ in (try? index.entries())?.contains { $0.id == id } == true }
-            items = try index.entries().map { entry in
+            let entries = try index.entries()
+            let ids = Set(entries.map(\.id))
+            folders = folders.filter { id, _ in ids.contains(id) }
+            items = entries.map { entry in
                 switch try? index.resolve(id: entry.id) {
                 case .found(let url)?, .moved(let url)?:
                     let folder = try? folders[entry.id] ?? ProjectFolder.open(url)

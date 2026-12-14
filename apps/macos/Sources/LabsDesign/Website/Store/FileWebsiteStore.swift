@@ -33,7 +33,9 @@ final class FileWebsiteStore: WebsiteStoring {
     private func decodeDraft(_ data: Data) throws -> WebsiteDraft {
         // 先读版本号：即使新版修改了必填字段，也不能将它当作损坏的旧文件。
         try checkSchema(WebsiteJSON.decoder().decode(DraftHeader.self, from: data).schemaVersion)
-        return try WebsiteJSON.decoder().decode(WebsiteDraft.self, from: data)
+        var draft = try WebsiteJSON.decoder().decode(WebsiteDraft.self, from: data)
+        draft.schemaVersion = WebsiteDraft.currentSchemaVersion
+        return draft
     }
 
     private func loadDraft(_ disk: WebsiteDisk, repair: Bool) throws -> WebsiteDraft? {
@@ -168,7 +170,11 @@ final class FileWebsiteStore: WebsiteStoring {
             guard let record = index.records.first(where: { $0.id == versionID }) else {
                 throw WebsiteError("找不到要恢复的网站版本。")
             }
-            guard let snapshot = record.snapshot else { throw WebsiteError("该版本没有保存草稿快照，无法恢复。") }
+            guard var snapshot = record.snapshot else { throw WebsiteError("该版本没有保存草稿快照，无法恢复。") }
+            try checkSchema(snapshot.schemaVersion)
+            snapshot.schemaVersion = WebsiteDraft.currentSchemaVersion
+            if SiteStyles.resolve(draft: snapshot.style, project: project.style)?.id != record.style,
+               SiteStyles.style(record.style) != nil { snapshot.style = record.style }
             try saveDraft(snapshot, disk)
             return snapshot
         }
@@ -208,14 +214,16 @@ final class FileWebsiteStore: WebsiteStoring {
 
     private func access<T>(_ project: WebsiteProject, writing: Bool = false, action: String,
                            _ body: (WebsiteDisk, Bool) throws -> T) throws -> T {
-        try Self.mutex.withLock {
-            do {
-                let disk = try WebsiteDisk(root: project.root, writable: project.writable)
-                return try disk.coordinated(writing: writing) { try body(disk, $0) }
-            } catch let error as WebsiteError { throw error }
-            catch let error as ProjectStoreError { throw WebsiteError(error.message) }
-            catch { throw WebsiteError("无法\(action)，请检查项目文件与访问权限。") }
+        guard Self.mutex.lock(before: Date(timeIntervalSinceNow: Thread.isMainThread ? 0.06 : 5)) else {
+            throw WebsiteError("网站存储繁忙，请稍后重试。")
         }
+        defer { Self.mutex.unlock() }
+        do {
+            let disk = try WebsiteDisk(root: project.root, writable: project.writable)
+            return try disk.coordinated(writing: writing) { try body(disk, $0) }
+        } catch let error as WebsiteError { throw error }
+        catch let error as ProjectStoreError { throw WebsiteError(error.message) }
+        catch { throw WebsiteError("无法\(action)，请检查项目文件与访问权限。") }
     }
 
     private func changeAssetGroup(from: String, to: String?, _ project: WebsiteProject) throws {

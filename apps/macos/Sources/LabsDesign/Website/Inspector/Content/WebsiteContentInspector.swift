@@ -3,7 +3,12 @@ import SwiftUI
 
 struct WebsiteContentInspector: View {
     @ObservedObject var model: WebsiteCanvasModel
-    @StateObject private var edits = WebsiteContentEdits()
+    @ObservedObject private var edits: WebsiteContentEdits
+
+    init(model: WebsiteCanvasModel) {
+        self.model = model
+        edits = model.contentEdits
+    }
     @State private var imageTarget: WebsiteContentTarget?
     @State private var showIssues = false
     private enum ScrollAnchor: Hashable { case top }
@@ -14,14 +19,11 @@ struct WebsiteContentInspector: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 12) {
                         if let block = model.selectedBlock {
-                            let issues = model.issues(forBlock: block.id)
-                            LabsSectionHeader("内容检查器", subtitle: block.name) {
-                                LabsBadge(text: "\(issues.count) 项问题", tone: issues.isEmpty ? .neutral : .warning)
-                            }.id(ScrollAnchor.top)
-                            ForEach(issues) { issue in
-                                WebsiteIssueRow(issue: issue) { focus(issue) }
-                            }
+                            LabsSectionHeader("内容检查器", subtitle: block.name).id(ScrollAnchor.top)
                             if block.elements.isEmpty { LabsHint(text: "此区块没有元素，请在白模阶段添加。") }
+                            DisclosureGroup("区块位置与布局") {
+                                WebsiteLayoutControls(model: model, block: block)
+                            }.disabled(!model.canEdit)
                             ForEach(block.elements) { element in
                                 elementCard(element, block: block.id).id(element.id)
                             }
@@ -36,7 +38,7 @@ struct WebsiteContentInspector: View {
                 }
             }
             Divider()
-            LabsButton(title: "全页问题 · \(model.issues.count) 项", symbol: "list.bullet", fullWidth: true) {
+            LabsButton(title: "全页检查", symbol: "list.bullet", fullWidth: true) {
                 edits.flush(model)
                 showIssues = true
             }.padding(8)
@@ -54,11 +56,6 @@ struct WebsiteContentInspector: View {
         .onChange(of: model.selection.element) { _, _ in edits.flush(model) }
         .onChange(of: model.selection.block) { _, _ in edits.flush(model) }
         .onDisappear { edits.flush(model) }
-    }
-
-    private func focus(_ issue: WebsiteIssue) {
-        edits.flush(model)
-        model.focus(issue)
     }
 
     private func elementCard(_ element: BlockElement, block: String) -> some View {
@@ -129,6 +126,16 @@ struct WebsiteContentInspector: View {
             imageField(reference, target: target)
         } else {
             textField(field, target: target)
+            if field.id == .href {
+                Menu("链接到本页区块") {
+                    ForEach(Array(model.draft.blocks.enumerated()), id: \.element.id) { index, block in
+                        Button("\(index + 1) · \(block.name)") {
+                            edits.input("#" + block.id, field: field, at: target, model: model)
+                            edits.flush(model)
+                        }
+                    }
+                }.controlSize(.small)
+            }
         }
     }
 

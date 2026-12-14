@@ -14,9 +14,7 @@ enum WebsiteCanvasEdits {
         guard let block = model.selectedBlock else { return }
         if let element = model.selectedElement {
             model.apply(.removeElement(block: block.id, element: element.id))
-        } else if model.apply(.removeBlock(block.id)), model.selectedBlock == nil {
-            model.select(block: nil)
-        }
+        } else { model.requestRemoval(block) }
     }
 }
 
@@ -39,7 +37,8 @@ enum WebsiteCanvasKey: Equatable {
     }
 
     @MainActor @discardableResult func perform(on model: WebsiteCanvasModel) -> Bool {
-        guard model.stage == .wireframe || model.stage == .content else { return false }
+        guard model.stage == .wireframe || model.stage == .content ||
+                (model.stage == .design && (self == .undo || self == .redo)) else { return false }
         switch self {
         case .previous, .next:
             let blocks = model.draft.blocks
@@ -99,7 +98,7 @@ struct WebsiteCanvasKeyMonitor: NSViewRepresentable {
 }
 
 enum WebsiteCanvasDrop {
-    enum Target {
+    enum Target: Equatable {
         case gap(Int)
         case blockEdge(String, after: Bool)
         case end
@@ -197,7 +196,7 @@ enum WebsiteCanvasDrop {
 
     @MainActor @discardableResult static func moveBlock(_ id: String, to target: Target, model: WebsiteCanvasModel) -> Bool {
         let blocks = model.draft.blocks
-        guard model.canEdit, model.stage == .wireframe,
+        guard WebsiteCanvasDragSession.isEnabled(for: model),
               let gap = insertionIndex(for: target, in: blocks), let from = blocks.firstIndex(where: { $0.id == id }),
               let to = WebsiteCanvasEdits.movedIndex(from: from, gap: gap, count: blocks.count), from != to else { return false }
         return model.apply(.moveBlock(id, to: to))

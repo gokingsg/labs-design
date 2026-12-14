@@ -4,25 +4,17 @@ import SwiftUI
 struct WebsiteGenerateSheet: View {
     @ObservedObject var model: WebsiteCanvasModel
     @Environment(\.dismiss) private var dismiss
-    @State private var submitted = false
-    @State private var showIssues = false
-    @State private var locatedIssue = false
-
+    @State private var saveTask: Task<Void, Never>?
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            LabsSectionHeader("确认网站生成计划", subtitle: "双宽渲染并检查；结果将保存为新版本。")
+            LabsSectionHeader("保存设计版本", subtitle: "双宽渲染并检查；结果将保存为新版本。")
             LabsPanel(tinted: true, padding: 12) {
                 VStack(alignment: .leading, spacing: 8) {
                     WebsiteStyleSummary(style: model.style)
                     Divider()
                     Text("\(model.draft.blocks.count) 个区块 · 桌面 \(WebsiteWidths.desktop) px · 移动 \(WebsiteWidths.mobile) px")
                         .font(Labs.body).foregroundStyle(Labs.ink)
-                    let warnings = model.issues.filter { $0.severity == .warning }.count
-                    LabsBadge(text: warnings == 0 ? "无内容提醒" : "\(warnings) 项内容提醒", tone: warnings == 0 ? .neutral : .warning)
                 }
-            }
-            if !model.blockingIssues.isEmpty {
-                LabsHint(text: "有 \(model.blockingIssues.count) 项内容问题需要修正。")
             }
             switch model.renderState {
             case .running(let progress):
@@ -36,41 +28,48 @@ struct WebsiteGenerateSheet: View {
             default: EmptyView()
             }
             HStack {
-                if !model.issues.isEmpty || failed {
-                    LabsButton(title: "查看问题", symbol: "list.bullet") { showIssues = true }
-                }
                 Spacer()
-                LabsButton(title: "返回") { dismiss() }
-                LabsButton(title: "生成并检查", kind: .primary) {
-                    submitted = true
-                    Task {
-                        await model.generate()
-                        submitted = false
-                        if case .finished = model.renderState { dismiss() }
-                    }
-                }.disabled(!model.canEdit || submitted || !model.blockingIssues.isEmpty || model.draft.blocks.isEmpty)
-            }.disabled(model.renderState.isRunning || submitted)
+                if let saveTask {
+                    LabsButton(title: "取消保存") { saveTask.cancel() }
+                        .keyboardShortcut(.cancelAction)
+                } else {
+                    LabsButton(title: "返回") { dismiss() }
+                    LabsButton(title: "保存设计稿", kind: .primary) {
+                        saveTask = Task {
+                            await model.generate(designDraft: true)
+                            saveTask = nil
+                            if case .finished = model.renderState { dismiss() }
+                        }
+                    }.disabled(!model.canEdit || model.draft.blocks.isEmpty)
+                }
+            }
         }
         .padding(Labs.pagePadding).frame(width: 520).background(Labs.paper)
-        .interactiveDismissDisabled(model.renderState.isRunning || submitted)
-        .sheet(isPresented: $showIssues, onDismiss: {
-            if locatedIssue { dismiss() }
-        }) {
-            WebsiteIssuesSheet(model: model) { locatedIssue = true }
-        }
-    }
-
-    private var failed: Bool {
-        if case .failed = model.renderState { return true }
-        return false
+        .interactiveDismissDisabled(saveTask != nil)
+        .onDisappear { saveTask?.cancel() }
     }
 }
 
 struct WebsiteDesignStage: View {
     enum State: Equatable { case noVersion, stale, current }
     @ObservedObject var model: WebsiteCanvasModel
+    @State private var retry = 0
     @State private var showGenerate = false
-    @State private var showPreview = false
+    // 只有拿到完整输入才呈现弹窗，避免首次点击时 sheet 捕获到空草稿。
+    private struct Comparison: Identifiable {
+        let id = UUID()
+        let project: WebsiteProject
+        let draft: WebsiteDraft
+        let width: Int
+    }
+    private struct Preview: Identifiable {
+        let id = UUID()
+        let folder: URL
+        let width: Int
+    }
+    @State private var comparison: Comparison?
+    @State private var preview: Preview?
+    @State private var width = WebsiteWidths.desktop
 
     static func state(current: WebsiteVersionRecord?, versions: [WebsiteVersionRecord]) -> State {
         if current != nil { return .current }
@@ -82,44 +81,54 @@ struct WebsiteDesignStage: View {
         let version = model.currentVersion
         let files = project.flatMap { project in version.map { WebsiteVersionFiles(project: project, version: $0) } }
         VStack(spacing: 0) {
-            HStack(spacing: 8) {
-                LabsSegmented(items: WebsiteWidths.all, label: { "\($0) px" }, selection: $model.viewport)
-                if version != nil {
-                    Slider(value: $model.zoom, in: 0.15...1.5).frame(width: 96).accessibilityLabel("截图缩放")
-                    Text("\(Int(model.zoom * 100))%").font(Labs.micro).monospacedDigit().foregroundStyle(Labs.muted)
-                }
+            HStack(spacing: Labs.radiusS) {
+                LabsSegmented(items: [1440, 768, 375], label: { "\($0)" }, selection: $width)
                 Spacer(minLength: 0)
-                if files?.folder != nil {
-                    LabsButton(title: "互动预览", symbol: "globe") { showPreview = true }
+                if model.fillingDesign {
+                    ProgressView().controlSize(.small)
+                    Text("AI 正在补写").font(Labs.caption)
                 }
-                if version != nil {
-                    LabsButton(title: "重新生成", symbol: "arrow.clockwise") { showGenerate = true }
-                        .disabled(!model.canEdit)
+                if let folder = files?.folder {
+                    LabsButton(title: "", symbol: "globe", kind: .icon) { preview = Preview(folder: folder, width: width) }
+                        .accessibilityLabel("预览已存版本").help("预览已存版本")
                 }
-            }.padding(8).background(Labs.paper)
+                LabsButton(title: "", symbol: "wand.and.stars", kind: .icon) { retry += 1 }
+                    .accessibilityLabel("AI 补写空白").help("AI 补写空白")
+                    .disabled(model.fillingDesign || !model.canEdit || model.draft.blocks.isEmpty)
+                LabsButton(title: "方案对比", symbol: "rectangle.split.2x1") {
+                    guard let project else { return }
+                    comparison = Comparison(project: project, draft: model.draft, width: width)
+                }.disabled(project == nil || model.draft.blocks.isEmpty)
+                LabsButton(title: "保存版本", kind: .primary) { showGenerate = true }
+                    .disabled(!model.canEdit || model.draft.blocks.isEmpty)
+            }.padding(Labs.radiusS).background(Labs.paper)
             Divider()
-            switch Self.state(current: version, versions: model.versions) {
-            case .current:
-                ScrollView([.horizontal, .vertical]) {
-                    WebsiteArtifactImage(url: files?.screenshotURL(model.viewport), maxPixels: 0, label: "\(model.viewport) 像素的网站截图")
-                        .frame(width: max(1, Double(model.viewport) * model.zoom))
-                        .background(Labs.paper).padding(Labs.pagePadding)
-                }
-            case .stale, .noVersion:
-                VStack(spacing: 10) {
-                    Image(systemName: "rectangle.on.rectangle").font(Labs.pageTitle).foregroundStyle(Labs.muted)
-                    Text("草稿已修改，需重新生成").font(Labs.title).foregroundStyle(Labs.ink)
-                    if model.versions.isEmpty { Text("还没有设计版本。生成后可预览双宽截图。").font(Labs.caption).foregroundStyle(Labs.muted) }
-                    LabsButton(title: "生成", symbol: "play", kind: .primary) { showGenerate = true }.disabled(!model.canEdit)
-                }.frame(maxWidth: .infinity, maxHeight: .infinity)
+            if model.draft.blocks.isEmpty {
+                LabsButton(title: "返回白模添加区块") { model.stage = .wireframe }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+            } else if let project {
+                WebsiteLivePreview(input: .init(project: project, draft: model.draft), width: width,
+                                   focus: model.selection.block) { id in
+                    if model.block(id) != nil { model.select(block: id) }
+                }.padding(Labs.radiusS)
             }
         }
         .background(Labs.wash)
-        .sheet(isPresented: $showGenerate) { WebsiteGenerateSheet(model: model) }
-        .sheet(isPresented: $showPreview) {
-            if let folder = files?.folder { WebsiteInteractivePreview(folder: folder, width: model.viewport) }
+        .task(id: [model.project?.id ?? "", String(retry)]) {
+            await model.autoFillDesign(retry: retry > 0)
         }
-        .onChange(of: model.project) { _, _ in showPreview = false }
-        .onChange(of: version?.id) { _, _ in showPreview = false }
+        .onAppear { width = model.viewport }
+        .onChange(of: width) { _, next in
+            if WebsiteWidths.all.contains(next) { model.viewport = next }
+        }
+        .sheet(item: $comparison) { input in
+            WebsiteDesignComparison(model: model, project: input.project, original: input.draft, width: input.width)
+        }
+        .sheet(isPresented: $showGenerate) { WebsiteGenerateSheet(model: model) }
+        .sheet(item: $preview) { input in
+            WebsiteInteractivePreview(folder: input.folder, width: input.width)
+        }
+        .onChange(of: model.project) { _, _ in comparison = nil; preview = nil }
+        .onChange(of: version?.id) { _, _ in preview = nil }
     }
 }

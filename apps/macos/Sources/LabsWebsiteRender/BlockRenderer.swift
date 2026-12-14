@@ -2,6 +2,8 @@ import Foundation
 import LabsWebsiteCore
 
 struct BlockRenderer {
+    var preview = false
+    private(set) var hasCoverArt = false
     private(set) var assets: [SiteAssetFile] = []
     private(set) var notes: [String] = []
     private var filesByPath: [String: SiteAssetSource] = [:]
@@ -9,12 +11,23 @@ struct BlockRenderer {
     mutating func section(_ block: WebsiteBlock, resolveAsset: (String) -> SiteAssetSource?) -> HTMLNode {
         let layout = block.layout
         let columns = min(max(layout.columns, WebsiteLimits.columns.lowerBound), WebsiteLimits.columns.upperBound)
-        let classes = ["block", "layout--\(layout.arrangement.rawValue)", "align--\(layout.align.rawValue)",
+        var classes = ["block", "layout--\(layout.arrangement.rawValue)", "align--\(layout.align.rawValue)",
                        "media--\(layout.mediaSide.rawValue)", "width--\(layout.width.rawValue)",
                        "spacing--\(layout.spacing.rawValue)", "surface--\(layout.surface.rawValue)", "columns--\(columns)"]
+        if let crop = layout.crop { classes.append("crop--" + crop.rawValue) }
         // 先按草稿顺序解析，再分栏；视觉位置不影响素材顺序和说明顺序。
-        let rendered = block.elements.compactMap { element in
-            render(element, resolveAsset: resolveAsset).map { (kind: element.kind, node: $0) }
+        var rendered: [(kind: ElementKind, node: HTMLNode)] = block.elements.compactMap { element in
+            if block.preset == "hero-split", layout.arrangement == .split, element.kind == .image,
+               element.asset == nil, !block.elements.contains(where: { $0.kind == .image && $0.asset != nil }) {
+                hasCoverArt = true
+                return (kind: element.kind, node: HTMLNode.tag("div", [("class", "cover-art"), ("aria-hidden", "true")], []))
+            }
+            let node = render(element, resolveAsset: resolveAsset)
+            return node.map { (kind: element.kind, node: $0) }
+        }
+        // 只有整个区块没有内容时才保留可点选的区域，空按钮和空链接不占版面。
+        if preview && rendered.isEmpty {
+            rendered.append((.text, .copy("div", [("data-placeholder", "true"), ("class", "draft-slot")], "")))
         }
         let content: [HTMLNode]
         if layout.arrangement == .split {
@@ -57,7 +70,10 @@ struct BlockRenderer {
         case .text:
             return text.map { .copy(variant == "quote" ? "blockquote" : "p", [("class", "text--\(variant)")], $0) }
         case .button:
-            guard let text, let href = Self.link(element.href) else { return nil }
+            guard let text else { return nil }
+            guard let href = Self.link(element.href) else {
+                return preview ? .copy("span", [("class", "button button--\(variant)"), ("data-placeholder", "true")], text) : nil
+            }
             return .copy("a", [("class", "button button--\(variant)"), ("href", href)], text)
         case .image:
             return image(element.asset, alt: element.alt, resolveAsset: resolveAsset)
@@ -69,7 +85,10 @@ struct BlockRenderer {
             return .tag(tag, [("class", "items items--\(display.rawValue)")], children)
         case .links:
             let links: [HTMLNode] = element.items.compactMap { item in
-                guard let title = item.title.siteContent, let href = Self.link(item.href) else { return nil }
+                guard let title = item.title.siteContent else { return nil }
+                guard let href = Self.link(item.href) else {
+                    return preview ? .tag("li", [], [.copy("span", [("data-placeholder", "true")], title)]) : nil
+                }
                 return .tag("li", [], [.copy("a", [("href", href)], title)])
             }
             return links.isEmpty ? nil : .tag("nav", [("class", "links")], [.tag("ul", [], links)])

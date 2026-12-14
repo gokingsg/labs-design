@@ -3,19 +3,33 @@ import SwiftUI
 
 struct WebsiteDesignInspector: View {
     @ObservedObject var model: WebsiteCanvasModel
-    @State private var showReport = false
+    @State private var report: WebsiteVersionRecord?
     @State private var showVersions = false
 
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 14) {
                 LabsSectionHeader("设计检查器", subtitle: "双宽证据与历史版本")
+                if let message = model.fillMessage { LabsHint(text: message) }
                 LabsPanel(tinted: true, padding: 10) {
                     VStack(alignment: .leading, spacing: 6) {
                         WebsiteStyleSummary(style: model.style)
                         LabsButton(title: "选择风格", symbol: "paintpalette", fullWidth: true) { model.drawer = .styles }
                     }
                 }
+                WebsiteAppearanceControls(model: model).disabled(!model.canEdit)
+                Divider()
+                Picker("当前区块", selection: Binding(get: { model.selection.block }, set: { model.select(block: $0) })) {
+                    Text("在预览中点选").tag(nil as String?)
+                    ForEach(Array(model.draft.blocks.enumerated()), id: \.element.id) { i, block in
+                        Text("\(i + 1) · " + block.name).tag(Optional(block.id))
+                    }
+                }.font(Labs.caption)
+                if let block = model.selectedBlock {
+                    WebsiteLayoutControls(model: model, block: block).disabled(!model.canEdit)
+                    LabsButton(title: "编辑此区块内容", symbol: "pencil", fullWidth: true) { model.stage = .content }
+                }
+                Divider()
                 if let version = model.currentVersion ?? model.versions.first {
                     LabsSectionHeader("本机检查", subtitle: "v\(version.version) · \(model.currentVersion == nil ? "历史版本" : "当前版本")")
                     ForEach(WebsiteWidths.all, id: \.self) { width in
@@ -26,18 +40,16 @@ struct WebsiteDesignInspector: View {
                                       tone: version.widths.contains(width) ? .success : .warning)
                         }
                     }
-                    LabsButton(title: "查看检查报告", symbol: "doc.text.magnifyingglass", fullWidth: true) { showReport = true }
+                    LabsButton(title: "查看检查报告", symbol: "doc.text.magnifyingglass", fullWidth: true) { report = version }
                 } else {
-                    LabsHint(text: "尚无检查报告，请先生成设计。")
+                    LabsHint(text: "保存版本后将显示双宽检查报告。")
                 }
                 LabsButton(title: "设计版本 · \(model.versions.count)", symbol: "clock", fullWidth: true) { showVersions = true }
-                LabsHint(text: "草稿或风格改动后，需要重新生成或恢复对应版本才能导出。")
             }.padding(12)
         }
         .background(Labs.paper)
-        .sheet(isPresented: $showReport) {
-            if let version = model.currentVersion ?? model.versions.first { WebsiteCheckReport(version: version) }
-        }
+        .sheet(item: $report) { version in WebsiteCheckReport(version: version) }
+        .onChange(of: model.project) { _, _ in report = nil }
         .sheet(isPresented: $showVersions) { WebsiteVersionsSheet(model: model) }
     }
 }
@@ -130,6 +142,13 @@ struct WebsiteVersionsSheet: View {
                                         .font(Labs.caption).foregroundStyle(Labs.muted)
                                 }
                                 Spacer()
+                                if let project = model.project {
+                                    let files = WebsiteVersionFiles(project: project, version: version)
+                                    LabsButton(title: "查看截图") {
+                                        let urls = WebsiteWidths.all.compactMap { files.screenshotURL($0) }
+                                        if !urls.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(urls) }
+                                    }.disabled(version.widths.isEmpty)
+                                }
                                 if model.currentVersion?.id == version.id {
                                     LabsBadge(text: "当前", tone: .accent)
                                 } else {

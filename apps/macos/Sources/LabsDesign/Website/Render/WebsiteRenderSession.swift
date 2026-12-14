@@ -10,6 +10,7 @@ import WebKit
          {"trigger":{"url-filter":"^labs-site://preview/"},"action":{"type":"ignore-previous-rules"}}]
         """
 
+    let reader = WebsiteResourceReader()
     private let files: WebsiteLocalFiles
     private let fixtureScripts: Bool
     private var initial = true
@@ -70,26 +71,31 @@ import WebKit
 
     func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
         guard let url = task.request.url else { return task.didFailWithError(URLError(.badURL)) }
-        guard task.request.httpMethod == "GET", let path = Self.localPath(url), let mime = Self.mime(path),
-              let data = try? files.read(path) else {
+        guard task.request.httpMethod == "GET", let path = Self.localPath(url), let mime = Self.mime(path) else {
             rejected.insert(Self.label(url.absoluteString))
             return task.didFailWithError(URLError(.resourceUnavailable))
         }
-        // 响应头在 HTML 解析前生效；明确列出自定义源，不依赖 sandbox 中的 'self'。
-        let scripts = fixtureScripts ? "'unsafe-inline'" : "'none'"
-        let policy = "sandbox allow-scripts; default-src 'none'; img-src labs-site://preview; " +
-            "style-src labs-site://preview 'unsafe-inline'; script-src \(scripts); base-uri 'none'; form-action 'none'"
-        guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
-            "Content-Type": mime, "Content-Length": String(data.count), "Content-Security-Policy": policy,
-            "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-DNS-Prefetch-Control": "off"
-        ]) else { return task.didFailWithError(URLError(.badServerResponse)) }
-        task.didReceive(response)
-        task.didReceive(data)
-        task.didFinish()
+        reader.read(files, path: path, for: task) { [weak self] data in
+            guard let self else { return }
+            guard let data else {
+                self.rejected.insert(Self.label(url.absoluteString))
+                return task.didFailWithError(URLError(.resourceUnavailable))
+            }
+            // 响应头在 HTML 解析前生效；明确列出自定义源，不依赖 sandbox 中的 'self'。
+            let scripts = self.fixtureScripts ? "'unsafe-inline'" : "'none'"
+            let policy = "sandbox allow-scripts; default-src 'none'; img-src labs-site://preview; " +
+                "style-src labs-site://preview 'unsafe-inline'; script-src \(scripts); base-uri 'none'; form-action 'none'"
+            guard let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
+                "Content-Type": mime, "Content-Length": String(data.count), "Content-Security-Policy": policy,
+                "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-DNS-Prefetch-Control": "off"
+            ]) else { return task.didFailWithError(URLError(.badServerResponse)) }
+            task.didReceive(response)
+            task.didReceive(data)
+            task.didFinish()
+        }
     }
 
-    // 开始回调内同步完成请求，没有需要在停止回调中取消的后台任务。
-    func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {}
+    func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) { reader.stop(task) }
 
     static func localPath(_ url: URL) -> String? {
         guard let parts = URLComponents(url: url, resolvingAgainstBaseURL: false),

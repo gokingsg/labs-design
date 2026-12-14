@@ -145,13 +145,24 @@ extension WebsiteAgentPlanner {
                         note("回答重复填写同一条目，已保留第一次填写。", in: &result)
                         continue
                     }
+                    let links = element.kind == .links, display = element.display ?? .cards
                     var item = element.items[i]
                     let at = FieldLocation(block: block.id, element: element.id, item: item.id)
-                    at.patch(&item.title, with: proposed.title, field: "title", result: &result)
-                    at.patch(&item.text, with: proposed.text, field: "text", result: &result)
-                    at.patch(&item.meta, with: proposed.meta, field: "meta", result: &result)
-                    at.patch(&item.alt, with: proposed.alt, field: "alt", result: &result)
-                    try at.patch(&item.href, with: proposed.href.map { try cleanHref($0, result: &result) }, field: "href", result: &result)
+                    if links || ![.gallery, .logos].contains(display) {
+                        at.patch(&item.title, with: proposed.title, field: "title", result: &result)
+                    }
+                    if !links && [.cards, .list, .steps, .faq].contains(display) {
+                        at.patch(&item.text, with: proposed.text, field: "text", result: &result)
+                    }
+                    if !links && [.metrics, .steps].contains(display) {
+                        at.patch(&item.meta, with: proposed.meta, field: "meta", result: &result)
+                    }
+                    if !links && [.cards, .list, .gallery, .logos].contains(display) {
+                        at.patch(&item.alt, with: proposed.alt, field: "alt", result: &result)
+                    }
+                    if links || display == .cards {
+                        try at.patch(&item.href, with: proposed.href.map { try cleanHref($0, result: &result) }, field: "href", result: &result)
+                    }
                     element.items[i] = item
                 }
                 block.elements[e] = element

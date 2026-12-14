@@ -57,8 +57,8 @@ final class WebsiteWiredPageTests: XCTestCase {
         // 交付：门禁放行并真实导出。
         let version = try XCTUnwrap(model.currentVersion)
         XCTAssertTrue(version.exportable, "\(version.exportBlockers)")
-        model.stage = .delivery
-        try await shot(model, library, project.id, "联调-04-交付")
+        XCTAssertEqual(model.stage, .design)
+        try await shot(model, library, project.id, "联调-04-发布", publish: true)
         let zip = try XCTUnwrap(model.export(version))
         XCTAssertTrue(FileManager.default.fileExists(atPath: zip.path))
     }
@@ -76,9 +76,10 @@ final class WebsiteWiredPageTests: XCTestCase {
     }
 
     private func shot(_ model: WebsiteCanvasModel, _ library: ProjectLibrary, _ projectID: String, _ name: String,
-                      settle: Int = 700) async throws {
+                      settle: Int = 700, publish: Bool = false) async throws {
         let size = CGSize(width: 1600, height: 1000)
-        let page = WebsitePageHost.page(model: model, library: library, projectID: projectID)
+        let page = (publish ? AnyView(WebsiteDeliveryView(model: model)) :
+            AnyView(WebsitePageHost.page(model: model, library: library, projectID: projectID)))
             .environmentObject(library)
             .environment(\.colorScheme, .light).environment(\.locale, Locale(identifier: "zh_CN"))
         let host = NSHostingView(rootView: page)

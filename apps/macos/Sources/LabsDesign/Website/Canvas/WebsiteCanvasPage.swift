@@ -12,7 +12,6 @@ struct WebsiteCanvasPage: View {
     private let drawer: ((WebsiteCanvasModel) -> AnyView)?
     private let inspector: ((WebsiteCanvasModel) -> AnyView)?
     private let designBoard: ((WebsiteCanvasModel) -> AnyView)?
-    private let deliveryPage: ((WebsiteCanvasModel) -> AnyView)?
     private let stageAction: ((WebsiteCanvasModel) -> AnyView)?
     private let highlightedGap: Int?
 
@@ -20,7 +19,6 @@ struct WebsiteCanvasPage: View {
          drawer: ((WebsiteCanvasModel) -> AnyView)? = nil,
          inspector: ((WebsiteCanvasModel) -> AnyView)? = nil,
          designBoard: ((WebsiteCanvasModel) -> AnyView)? = nil,
-         deliveryPage: ((WebsiteCanvasModel) -> AnyView)? = nil,
          stageAction: ((WebsiteCanvasModel) -> AnyView)? = nil,
          highlightedGap: Int? = nil) {
         _model = StateObject(wrappedValue: model)
@@ -28,7 +26,7 @@ struct WebsiteCanvasPage: View {
         requestedProjectID = projectID
         _projectID = State(initialValue: projectID ?? model.project?.id)
         self.drawer = drawer; self.inspector = inspector; self.designBoard = designBoard
-        self.deliveryPage = deliveryPage; self.stageAction = stageAction; self.highlightedGap = highlightedGap
+        self.stageAction = stageAction; self.highlightedGap = highlightedGap
     }
 
     private struct ProjectChoice: Equatable {
@@ -44,34 +42,34 @@ struct WebsiteCanvasPage: View {
     }
 
     var body: some View {
-        Group {
-            if model.stage == .delivery, model.project != nil, let deliveryPage { deliveryPage(model) }
-            else {
-                PageScaffold {
-                    LabsToolbar(title: "网站画布", subtitle: model.project?.name ?? "尚未选择项目") {
-                        projectPicker
-                        historyControls
-                        WebsiteAgentToolbarEntry(model: model)
-                        primaryAction
-                    }
-                } content: {
-                    VStack(spacing: 0) {
-                        stageBar
-                        if model.project != nil, model.readOnly {
-                            LabsHint(text: "当前项目为只读，可以查看草稿，不能修改网站。", symbol: "lock")
-                                .frame(maxWidth: .infinity).background(Labs.warningSoft)
-                        }
-                        if model.project == nil {
-                            LabsEmpty(symbol: "folder", title: "选择网站项目", detail: "从页头选择已绑定本地文件夹的项目。")
-                                .frame(maxHeight: .infinity)
-                        } else if model.stage == .delivery {
-                            pending("交付页面待接入")
-                        } else { workspace }
-                    }
+        PageScaffold {
+            LabsToolbar(title: "网站画布", subtitle: model.project?.name ?? "尚未选择项目") {
+                projectPicker
+                historyControls
+                WebsiteAgentToolbarEntry(model: model)
+                primaryAction
+            }
+        } content: {
+            VStack(spacing: 0) {
+                stageBar
+                if model.project != nil, model.readOnly {
+                    LabsHint(text: "当前项目为只读，可以查看草稿，不能修改网站。", symbol: "lock")
+                        .frame(maxWidth: .infinity).background(Labs.warningSoft)
                 }
+                if model.project == nil {
+                    LabsEmpty(symbol: "folder", title: "选择网站项目", detail: "从页头选择已绑定本地文件夹的项目。")
+                        .frame(maxHeight: .infinity)
+                } else { workspace }
             }
         }
         .modifier(WebsiteAgentPresentation(model: model))
+        .alert("移除被引用的区块？", isPresented: Binding(get: { model.pendingRemoval != nil },
+                set: { if !$0 { model.pendingRemoval = nil } }), presenting: model.pendingRemoval) { block in
+            Button("取消", role: .cancel) {}
+            Button("移除并稍后修正", role: .destructive) { model.apply(.removeBlock(block.id)) }
+        } message: { block in
+            Text("「" + model.incomingLinks(to: block.id).joined(separator: "、") + "」含有指向此区块的链接。移除后需在内容阶段重新选择目标。")
+        }
         .background { WebsiteCanvasKeyMonitor(model: model).allowsHitTesting(false) }
         .overlay(alignment: .bottom) {
             if let error = model.lastError ?? projectError {
@@ -95,6 +93,7 @@ struct WebsiteCanvasPage: View {
         .onDisappear {
             model.canvasDrag.cancel()
             model.drawer = nil
+            model.finishContentEditing()
             model.flushSave()
         }
     }
@@ -111,6 +110,7 @@ struct WebsiteCanvasPage: View {
             projectError = project == nil && projectID != nil ? "找不到项目文件夹，请到「我的项目」重新定位。" : nil
             return
         }
+        guard model.finishContentEditing() else { projectID = model.project?.id; return }
         model.flushSave()
         guard !model.hasUnsavedChanges else { projectID = model.project?.id; return }
         projectError = nil
@@ -148,7 +148,7 @@ struct WebsiteCanvasPage: View {
         case .wireframe:
             LabsButton(title: "确认白模，填写内容", kind: .primary) { model.stage = .content }
                 .disabled(model.draft.blocks.isEmpty)
-        case .content, .design, .delivery:
+        case .content, .design:
             if let stageAction { stageAction(model) }
             else if model.stage == .content {
                 LabsButton(title: "生成", kind: .primary) {}.disabled(true).help("生成确认待接入")

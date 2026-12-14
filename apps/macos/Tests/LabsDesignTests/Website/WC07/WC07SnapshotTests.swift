@@ -31,9 +31,9 @@ import XCTest
         XCTAssertTrue(model.apply(.setStyle("green")))
         await model.generate()
         try await capture(WebsiteVersionsSheet(model: model), "05-设计版本", size: CGSize(width: 520, height: 415))
-        model.stage = .delivery
+        XCTAssertEqual(model.stage, .design)
         XCTAssertNotNil(WebsiteDeliveryActions.export(model: model))
-        try await capture(WebsiteDeliveryView(model: model), "06-交付页", size: CGSize(width: 1080, height: 870))
+        try await capture(WebsiteDeliveryView(model: model), "06-发布弹窗", size: CGSize(width: 1080, height: 870))
     }
 
     // 离屏宿主写法沿用 WebsitePreviewSnapshotTests，不启动应用壳或访问工作区。

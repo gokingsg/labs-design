@@ -29,8 +29,10 @@ public enum WebsiteEditor: WebsiteEditing {
             block.id = ids.make("blk")
             for e in block.elements.indices {
                 block.elements[e].id = ids.make("el")
+                if block.elements[e].href == "#" + id { block.elements[e].href = "#" + block.id }
                 for i in block.elements[e].items.indices {
                     block.elements[e].items[i].id = ids.make("itm")
+                    if block.elements[e].items[i].href == "#" + id { block.elements[e].items[i].href = "#" + block.id }
                 }
             }
             try registerNew(block, in: draft)

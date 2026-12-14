@@ -52,7 +52,7 @@ final class WC01ValidationTests: XCTestCase {
             .init(name: "项目图片完整", elements: [element(.image, asset: asset, alt: "主视觉")], expected: [], available: [asset]),
             .init(name: "空条目组", elements: [element(.items)], expected: [blankBlock, emptyItems]),
             .init(name: "有条目但全空", elements: [element(.items, items: [ElementItem(id: itemID, title: "　")])], expected: [blankBlock, emptyItems]),
-            .init(name: "带附注的条目", elements: [element(.items, items: [ElementItem(id: itemID, meta: "48")])], expected: []),
+            .init(name: "卡片隐藏附注不算内容", elements: [element(.items, items: [ElementItem(id: itemID, meta: "48")])], expected: [blankBlock, emptyItems]),
             .init(name: "条目图片缺替代文字", elements: [element(.items, items: [ElementItem(id: itemID, asset: asset)])],
                   expected: ["warning:el_00000001:\(itemID):alt:图片缺少替代文字"], available: [asset]),
             .init(name: "条目图片不在项目中", elements: [element(.items, items: [ElementItem(id: itemID, asset: foreign, alt: "产品")])],
@@ -88,7 +88,7 @@ final class WC01ValidationTests: XCTestCase {
         }
     }
 
-    func testIssueOrderAndAllItemLengthFields() {
+    func testIssueOrderAndVisibleListFields() {
         let long = String(repeating: "字", count: 401)
         let group = BlockElement(id: "el_00000002", kind: .items, display: .list, items: [
             ElementItem(id: "itm_00000003", title: long, text: long, meta: long, href: "#" + String(repeating: "a", count: 2048), alt: long),
@@ -99,11 +99,11 @@ final class WC01ValidationTests: XCTestCase {
         ])
         let second = WebsiteBlock(id: "blk_00000001", preset: "split", name: "图片", layout: .init(arrangement: .split), elements: [])
         let issues = WebsiteValidation.issues(.init(blocks: [first, second]), availableAssets: [])
-        XCTAssertEqual(issues.map(\.block), Array(repeating: first.id, count: 7) + [second.id, second.id])
-        XCTAssertEqual(issues.map(\.element), ["el_00000006"] + Array(repeating: group.id, count: 6) + [nil, nil])
-        XCTAssertEqual(issues.map(\.item), [nil] + Array(repeating: "itm_00000003", count: 5) + ["itm_00000004", nil, nil])
-        XCTAssertEqual(issues.map(\.field), ["text", "title", "text", "meta", "href", "alt", "href", nil, "layout"])
-        XCTAssertEqual(issues.blocking.count, 8)
+        XCTAssertEqual(issues.map(\.block), Array(repeating: first.id, count: 4) + [second.id, second.id])
+        XCTAssertEqual(issues.map(\.element), ["el_00000006"] + Array(repeating: group.id, count: 3) + [nil, nil])
+        XCTAssertEqual(issues.map(\.item), [nil] + Array(repeating: "itm_00000003", count: 3) + [nil, nil])
+        XCTAssertEqual(issues.map(\.field), ["text", "title", "text", "alt", nil, "layout"])
+        XCTAssertEqual(issues.blocking.count, 5)
         XCTAssertEqual(Set(issues.map(\.id)).count, issues.count)
     }
 

@@ -402,14 +402,14 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
 
 | 位置 | 内容 | 写入 |
 |---|---|---|
-| `<项目>/.labs/website.json` | `WebsiteDraft`：`schemaVersion`(1)、`style`（站点风格 id，可空）、`blocks`、`assetGroups`、`updatedAt` | 原子写入；写前把旧文件留作 `website.json.bak`；主文件损坏时读 `.bak` |
-| `<项目>/.labs/website-versions.json` | `WebsiteVersionRecord[]`：`id`（`v<N>-<runID>`）、`version`、`runID`、`createdAt`、`style`、`blockCount`、`widths`、`checks`（`kind`、`width`、`passed`、`detail`）、`folder`、`snapshot`（当时的草稿） | 渲染成功后追加；「当前版本」不落盘，由快照与当前草稿的 `blocks`、`style` 是否相同算出 |
+| `<项目>/.labs/website.json` | `WebsiteDraft`：`schemaVersion`(2)、`appearance`（可空）、`style`（站点风格 id，可空）、`blocks`、`assetGroups`、`updatedAt` | 原子写入；写前把旧文件留作 `website.json.bak`；主文件损坏时读 `.bak` |
+| `<项目>/.labs/website-versions.json` | `WebsiteVersionRecord[]`：`id`（`v<N>-<runID>`）、`version`、`runID`、`createdAt`、`style`、`blockCount`、`widths`、`checks`（`kind`、`width`、`passed`、`detail`）、`folder`、`snapshot`（当时的草稿） | 渲染成功后追加；「当前版本」不落盘，核对 v2 快照的区块、可选设计参数和解析后的有效风格 |
 | `<项目>/产出/网站/v<N>-<runID>/` | `index.html`、`css/site.css`、`assets/<素材ID>.<ext>`、`preview-1440.png`、`preview-375.png`、`manifest.json`（版本记录，不含 `snapshot`） | 先写 `.render-<runID>/`，完成后整体改名；失败删除临时目录 |
 | `<项目>/导出/<项目名>-网站-v<N>.zip` | `index.html`、`css/site.css`、`assets/…` | 先写 `.` 开头的临时文件再改名；重名追加「 2」「 3」 |
 | `<项目>/.labs/website-exports.json` | `WebsiteExportRecord[]`：`id`、`version`、`at`、`file`、`status`（`ok`/`blocked`）、`error` | 每次导出追加 |
 
 - **区块**：`WebsiteBlock` 的字段为 `id`（`blk_` + 8 位十六进制）、`preset`、`name`、`layout`、`elements`。
-  - `layout` 的字段为 `arrangement`、`align`、`mediaSide`、`columns`、`width`、`spacing`、`surface`。
+  - `layout` 的字段为 `arrangement`、`align`、`mediaSide`、`columns`、`width`、`spacing`、`surface`、`crop`（可空）。
   - 元素 `BlockElement` 的字段为 `id`（`el_`）、`kind`、`variant`、`text`、`href`、`asset`、`alt`、`display`、`items`。
   - 条目 `ElementItem` 的字段为 `id`（`itm_`）、`title`、`text`、`meta`、`href`、`asset`、`alt`。
   - 取值与上限见 docs/22 §3.1。
@@ -419,6 +419,13 @@ X04 按 `id` 幂等迁入项目存储，处理未归属项和状态映射，并�
   - 抽屉拖入的文件经 `AssetCollection.add` 存入，`origin = {"type":"upload","filename":…}`。
 - **保存到素材库**：渲染截图与导出包保存到素材库时，`origin = {"type":"website",projectId,version,artifact}`，进 `素材/选用/`（§11.3）。
 - **兼容**：读到未知字段忽略；`schemaVersion` 高于应用支持的版本时只读打开并提示。
+
+### 15.1 设计参数与兼容（WC25，2026-12-13 已批准）
+
+- 草稿与版本快照使用相同的 v2 结构。`appearance` 下所有字段均可省略。`accent` 是 #RRGGBB 强调色，`titleSize` 为主标题字号 32–108，`bodySize` 为正文字号 14–24，`spacing` 为基础间距 10–32，单位为 CSS 像素。`serif` 为布尔值，开启时标题使用衬线字体。无覆盖值时由站点风格决定。
+- 区块的 `layout.crop` 可用 natural、landscape、portrait、square、contain，分别表示原比例、16∶9、4∶5、方形和完整显示。缺省沿用元素原有规则。
+- v1 草稿打开后在内存中升级，不因读取改写磁盘。下次修改保存写 v2 并保留备份。旧版本可查看截图和恢复，恢复时升级草稿，必要时固定原来的有效项目风格。未经过新校验的 v1 快照不能直接当作当前交付版本。高于支持版本的草稿继续只读保护。
+- 页内链接沿用 `href` 保存 `#blk_…`。条目切换展示方式保留原值，仅按当前展示方式读取可见字段。临时预览与 AI 候选不写入版本记录。
 
 ## 16. 网站来源（WC11，2026-12-11，docs/22 §7，负责人已确认位置）
 

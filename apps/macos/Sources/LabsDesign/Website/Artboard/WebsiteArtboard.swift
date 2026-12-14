@@ -5,6 +5,7 @@ import LabsWebsiteCore
 struct WebsiteArtboard: View {
     @ObservedObject var model: WebsiteCanvasModel
     var highlightedGap: Int? = nil
+    @State private var autoFit = true
     @State private var scrollDriver = WebsiteBoardScrollDriver()
     private var session: WebsiteCanvasDragSession { model.canvasDrag }
 
@@ -42,6 +43,13 @@ struct WebsiteArtboard: View {
                     .background(Labs.wash)
                 }
             }
+            .onAppear { fit(geometry.size.width) }
+            .onChange(of: geometry.size.width) { _, width in
+                if autoFit { fit(width) }
+            }
+            .onChange(of: model.viewport) { _, _ in fit(geometry.size.width) }
+            .onChange(of: model.stage) { _, _ in fit(geometry.size.width) }
+            .onChange(of: model.project) { _, _ in fit(geometry.size.width) }
         }
         .onDisappear {
             session.viewport = .null
@@ -49,18 +57,23 @@ struct WebsiteArtboard: View {
         }
     }
 
-    private func fitting(_ available: CGFloat, viewport: Int) -> Double {
-        min(1, max(0.15, (available - 2 * Labs.pagePadding) / CGFloat(viewport)))
+    private func fit(_ available: CGFloat) {
+        autoFit = true
+        let width = available - 2 * Labs.pagePadding
+        guard width.isFinite, width > 0, model.viewport > 0 else { return }
+        let zoom = min(1, max(0.15, width / CGFloat(model.viewport)))
+        if model.zoom != zoom { model.zoom = zoom }
+    }
+
+    private func zoomBy(_ delta: Double) {
+        autoFit = false
+        model.zoom = min(2, max(0.15, model.zoom + delta))
     }
 
     private func toolbar(available: CGFloat) -> some View {
-        let viewport = Binding(get: { model.viewport }, set: {
-            model.viewport = $0
-            model.zoom = fitting(available, viewport: $0)
-        })
         return ViewThatFits(in: .horizontal) {
-            HStack { widths(viewport); Spacer(minLength: Labs.radiusM); zoomControls(available) }
-            VStack(alignment: .leading, spacing: Labs.radiusXS) { widths(viewport); zoomControls(available) }
+            HStack { widths($model.viewport); Spacer(minLength: Labs.radiusM); zoomControls(available) }
+            VStack(alignment: .leading, spacing: Labs.radiusXS) { widths($model.viewport); zoomControls(available) }
         }
         .padding(.horizontal, Labs.nodeInset).padding(.vertical, Labs.radiusM)
         .frame(maxWidth: .infinity, minHeight: Labs.listRowHeight, alignment: .leading)
@@ -75,13 +88,13 @@ struct WebsiteArtboard: View {
 
     private func zoomControls(_ available: CGFloat) -> some View {
         HStack(spacing: Labs.radiusXS) {
-            LabsButton(title: "", symbol: "minus", kind: .icon) { model.zoom = max(0.15, model.zoom - 0.1) }
+            LabsButton(title: "", symbol: "minus", kind: .icon) { zoomBy(-0.1) }
                 .accessibilityLabel("缩小").help("缩小").disabled(model.zoom <= 0.15)
             Text(model.zoom.formatted(.percent.precision(.fractionLength(0)))).font(Labs.caption)
                 .foregroundStyle(Labs.muted).monospacedDigit().fixedSize()
-            LabsButton(title: "", symbol: "plus", kind: .icon) { model.zoom = min(2, model.zoom + 0.1) }
+            LabsButton(title: "", symbol: "plus", kind: .icon) { zoomBy(0.1) }
                 .accessibilityLabel("放大").help("放大").disabled(model.zoom >= 2)
-            LabsButton(title: "适应窗口") { model.zoom = fitting(available, viewport: model.viewport) }
+            LabsButton(title: "适应窗口") { fit(available) }
         }.fixedSize()
     }
 
@@ -109,7 +122,7 @@ struct WebsiteArtboard: View {
             .contentShape(Rectangle())
             .onTapGesture { model.select(block: nil) }
             .overlay {
-                if model.stage == .wireframe, (session.insertionIndex ?? highlightedGap) == index {
+                if WebsiteCanvasDragSession.isEnabled(for: model), (session.insertionIndex ?? highlightedGap) == index {
                     WebsiteBoardInsertionIndicator(zoom: model.zoom)
                 }
             }
@@ -126,10 +139,9 @@ struct WebsiteBoardBlock: View {
 
     private var geometry: WebsiteBoardLayout { .init(layout: block.layout, viewport: model.viewport, style: model.style) }
     private var selected: Bool { model.selection.block == block.id }
-    private var reorder: Bool { model.stage == .wireframe && model.canEdit }
+    private var reorder: Bool { WebsiteCanvasDragSession.isEnabled(for: model) }
 
     var body: some View {
-        let issues = model.issues(forBlock: block.id).count
         blockContent
         .modifier(WebsiteBoardDrop(model: model, blockID: block.id,
                                    acceptsBlockMedia: !block.elements.contains { $0.kind == .image }, mediaTargeted: $targeted))
@@ -139,13 +151,6 @@ struct WebsiteBoardBlock: View {
                 .allowsHitTesting(false)
         }
         .overlay(alignment: .topLeading) { badge }
-        .overlay(alignment: .topTrailing) {
-            if issues > 0 {
-                LabsBadge(text: "\(issues) 项待补", tone: .warning)
-                    .padding(Labs.radiusS).scaleEffect(1 / model.zoom, anchor: .topTrailing)
-                    .allowsHitTesting(false)
-            }
-        }
         .modifier(WebsiteCanvasDragSource(model: model, payload: .block(block.id),
                                           preview: .init(name: block.name, symbol: "line.3.horizontal")))
         .onHover { hovering = $0 }

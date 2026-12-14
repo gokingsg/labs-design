@@ -27,6 +27,28 @@ public final class AssetCollection: @unchecked Sendable {
         } }
     }
 
+    /// 批量预览仅解析一次素材表，丢失的图片最多合并查找一次，不修改登记表。
+    public func previewImages() throws -> [(record: AssetRecord, url: URL)] {
+        try access {
+            let items = try load().filter { $0.trashedAt == nil && $0.kind == .image }
+            var missing: [AssetRecord] = []
+            var resolved: [(record: AssetRecord, url: URL)] = []
+            for item in items {
+                try Task.checkCancellation()
+                let url = try location(item)
+                if try StoreIO.type(url) == .typeRegular { resolved.append((item, url)) }
+                else { missing.append(item) }
+            }
+            let found = try search(for: missing)
+            for item in missing {
+                if let path = found[item.id] { resolved.append((item, try paths.url(path))) }
+            }
+            return resolved.sorted {
+                $0.record.createdAt == $1.record.createdAt ? $0.record.id < $1.record.id : $0.record.createdAt > $1.record.createdAt
+            }
+        }
+    }
+
     public func record(id: String) throws -> AssetRecord? { try access { try load().first { $0.id == id } } }
 
     public func fileURL(for record: AssetRecord) throws -> URL {

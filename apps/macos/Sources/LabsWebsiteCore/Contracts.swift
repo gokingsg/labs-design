@@ -30,10 +30,11 @@ public enum WebsiteLimits {
 // MARK: - 草稿
 
 public struct WebsiteDraft: Codable, Equatable, Sendable {
-    public static let currentSchemaVersion = 1
+    public static let currentSchemaVersion = 2
     /// 默认素材分组（docs/22 §0 抽屉「素材」）。
     public static let defaultAssetGroups = ["主视觉", "图标与标识", "人物", "产品", "其它"]
 
+    public var appearance: WebsiteAppearance?
     public var schemaVersion: Int
     /// 站点风格 id（`SiteStyles`）。为空时跟随项目风格；项目风格不在 53 套里时用 `editorial`。
     public var style: String?
@@ -48,8 +49,8 @@ public struct WebsiteDraft: Codable, Equatable, Sendable {
         self.assetGroups = assetGroups; self.updatedAt = updatedAt
     }
 
-    /// 两份草稿的「设计内容」是否相同：只比区块与风格（版本是否为当前版本据此判断，docs/22 §3.6）。
-    public func sameDesign(as other: WebsiteDraft) -> Bool { blocks == other.blocks && style == other.style }
+    /// 两份草稿的「设计内容」是否相同：比较区块、显式风格与设计参数。版本匹配另核对解析后的项目风格。
+    public func sameDesign(as other: WebsiteDraft) -> Bool { blocks == other.blocks && style == other.style && appearance == other.appearance }
 }
 
 public struct WebsiteBlock: Codable, Equatable, Identifiable, Sendable {
@@ -90,6 +91,7 @@ public struct BlockLayout: Codable, Equatable, Hashable, Sendable {
         public var title: String { switch self { case .plain: "无"; case .muted: "浅底"; case .inverse: "深底"; case .accent: "强调色" } }
     }
 
+    public var crop: WebsiteCrop?
     public var arrangement: Arrangement
     public var align: Align
     public var mediaSide: MediaSide   // 只在 split 时生效

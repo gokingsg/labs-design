@@ -4,6 +4,30 @@ import XCTest
 
 @MainActor
 final class WC21AgentUITests: XCTestCase {
+    func testLateCancellationAfterReopeningSameProject() async throws {
+        let fixture = try WC21Fixture()
+        defer { fixture.clean() }
+        let model = fixture.model
+        let project = try XCTUnwrap(model.project)
+        await fixture.runner.setOutcome(.paused)
+        let first = Task { await model.askAgent(.generate(brief: "旧请求")) }
+        try await fixture.waitForCalls(1)
+        model.close()
+        model.open(project)
+        await fixture.runner.setOutcome(.waitForCancellation)
+        let second = Task { await model.askAgent(.generate(brief: "新请求")) }
+        try await fixture.waitForCalls(2)
+        await fixture.runner.finishPausedRequest()
+        _ = await first.value
+        XCTAssertEqual(model.agentState, .running(.generate(brief: "新请求")))
+        model.cancelAgent()
+        _ = await second.value
+        XCTAssertEqual(model.agentState, .idle)
+        XCTAssertNil(model.agentSuggestion)
+        let cancellations = await fixture.runner.cancellations
+        XCTAssertEqual(cancellations, 1)
+    }
+
     func testEntriesAndPreselectedSource() throws {
         let fixture = try WC21Fixture()
         defer { fixture.clean() }

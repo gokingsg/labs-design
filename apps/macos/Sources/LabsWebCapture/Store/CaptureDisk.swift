@@ -70,8 +70,15 @@ struct CaptureDisk {
         // 锁文件不可替换或删除；所有进程协调的是同一个 inode。
         defer { _ = close(fd) }
         guard Self.isRegular(fd) else { throw error }
-        while flock(fd, LOCK_EX) != 0 {
-            guard errno == EINTR else { throw error }
+        // 文件描述符上的 O_NONBLOCK 不限制 flock。只在持有独占锁后执行事务。
+        let deadline = ContinuousClock.now + (Thread.isMainThread ? .milliseconds(60) : .seconds(5))
+        while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+            if errno == EWOULDBLOCK || errno == EINTR {
+                guard ContinuousClock.now < deadline else { throw error }
+                usleep(2_000)
+                continue
+            }
+            throw error
         }
         return try body()
     }

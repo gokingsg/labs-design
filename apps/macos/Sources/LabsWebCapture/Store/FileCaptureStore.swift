@@ -109,11 +109,13 @@ public final class FileCaptureStore: CaptureStore {
     }
 
     private func access<T>(_ location: CaptureLocation, error message: String, _ body: (CaptureDisk) throws -> T) throws -> T {
-        try Self.mutex.withLock {
-            do { return try body(CaptureDisk(location)) }
-            catch let captureError as CaptureError { throw captureError }
-            catch { throw CaptureError.io(message) }
+        guard Self.mutex.lock(before: Date(timeIntervalSinceNow: Thread.isMainThread ? 0.06 : 5)) else {
+            throw CaptureError.io("抓取存储繁忙，请稍后重试。")
         }
+        defer { Self.mutex.unlock() }
+        do { return try body(CaptureDisk(location)) }
+        catch let captureError as CaptureError { throw captureError }
+        catch { throw CaptureError.io(message) }
     }
 
     private struct Index {

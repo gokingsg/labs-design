@@ -99,7 +99,8 @@ final class WC17DragSessionTests: XCTestCase {
             model.stage = stage
             for source in [payload, .preset("faq")] {
                 session.update(source, preview: preview, start: start, at: end, model: model)
-                XCTAssertNil(session.payload)
+                XCTAssertEqual(session.payload, stage == .content && source == payload ? payload : nil)
+                session.cancel()
             }
         }
         let readOnly = try WC05Fixture(test: self, writable: false).model

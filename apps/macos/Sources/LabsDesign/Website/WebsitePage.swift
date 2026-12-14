@@ -49,36 +49,33 @@ struct WebsitePageHost: View {
         WebsiteCanvasPage(model: model, library: library, projectID: projectID,
                           drawer: { AnyView(WebsiteDrawer(model: $0)) },
                           inspector: { model in
-                              model.stage == .design ? AnyView(WebsiteDesignInspector(model: model))
+                              model.stage == .design ? AnyView(WebsiteChatSidebar(model: model, chat: model.designChat))
                                                      : AnyView(WebsiteContentInspector(model: model))
                           },
                           designBoard: { AnyView(WebsiteDesignStage(model: $0)) },
-                          deliveryPage: { AnyView(WebsiteDeliveryView(model: $0)) },
                           stageAction: { AnyView(WebsiteStageAction(model: $0)) })
     }
 }
 
-/// 页头主按钮：内容阶段「生成」（弹生成确认，成功后进入设计）；设计阶段「去交付」。
+/// 发布在设计阶段内完成，关闭后保留画布状态。
 @MainActor
 private struct WebsiteStageAction: View {
     @ObservedObject var model: WebsiteCanvasModel
-    @State private var confirming = false
+    @State private var publishing = false
 
     var body: some View {
-        Group {
-            switch model.stage {
-            case .content:
-                LabsButton(title: "生成", symbol: "sparkles", kind: .primary) { confirming = true }
-                    .disabled(!model.canEdit || model.draft.blocks.isEmpty || model.renderState.isRunning)
-            case .design:
-                // 重新生成在设计画板自带的工具条里，这里只放下一步。
-                LabsButton(title: "去交付", symbol: "arrow.right", kind: .primary) { model.stage = .delivery }
-                    .disabled(model.versions.isEmpty || model.renderState.isRunning)
-            default: EmptyView()
-            }
+        switch model.stage {
+        case .content:
+            LabsButton(title: "预览设计", symbol: "rectangle", kind: .primary) { model.stage = .design }
+                .disabled(model.draft.blocks.isEmpty || model.renderState.isRunning)
+        case .design:
+            LabsButton(title: "发布", kind: .primary) { publishing = true }
+                .disabled(model.project == nil || model.renderState.isRunning)
+                .sheet(isPresented: $publishing) {
+                    WebsiteDeliveryView(model: model)
+                }
+                .onChange(of: model.project) { _, _ in publishing = false }
+        case .wireframe: EmptyView()
         }
-        .sheet(isPresented: $confirming, onDismiss: {
-            if case .finished = model.renderState, model.stage == .content { model.stage = .design }
-        }) { WebsiteGenerateSheet(model: model) }
     }
 }

@@ -14,8 +14,9 @@ public final class ProjectFolder: @unchecked Sendable {
     public let assets: AssetCollection
     private let paths: StorePath
     private let mutex = NSLock()
+    private let snapshotLock = NSLock()
     private var snapshot: ProjectManifest
-    public var manifest: ProjectManifest { mutex.storing { snapshot } }
+    public var manifest: ProjectManifest { snapshotLock.withLock { snapshot } }
 
     private init(paths: StorePath, manifest: ProjectManifest) throws {
         self.paths = paths
@@ -103,7 +104,7 @@ public final class ProjectFolder: @unchecked Sendable {
             change(&next)
             next.updatedAt = now
             try StoreIO.encode(next, to: paths.url(ProjectLayout.projectFile))
-            snapshot = next
+            snapshotLock.withLock { snapshot = next }
         }
     }
 

@@ -96,8 +96,15 @@ struct WebsiteDisk {
         let fd = open(url.path, flags | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK, mode_t(0o600))
         guard fd >= 0 else { throw WebsiteError("无法打开网站存储锁。") }
         defer { _ = close(fd) }
-        while flock(fd, LOCK_EX) != 0 {
-            guard errno == EINTR else { throw WebsiteError("无法锁定网站存储。") }
+        // 文件描述符上的 O_NONBLOCK 不限制 flock。只在持有独占锁后执行事务。
+        let deadline = ContinuousClock.now + (Thread.isMainThread ? .milliseconds(60) : .seconds(5))
+        while flock(fd, LOCK_EX | LOCK_NB) != 0 {
+            if errno == EWOULDBLOCK || errno == EINTR {
+                guard ContinuousClock.now < deadline else { throw WebsiteError("网站文件正在读写，请稍后重试。") }
+                usleep(2_000)
+                continue
+            }
+            throw WebsiteError("无法锁定网站存储。")
         }
         return try body()
     }

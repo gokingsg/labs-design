@@ -68,7 +68,8 @@ final class WC05CanvasTests: XCTestCase {
         XCTAssertFalse(WebsiteCanvasDrop.moveBlock(hero.id, toGap: 4, model: model))
         model.stage = .content
         XCTAssertFalse(WebsiteCanvasDrop.apply(WebsiteDragPayload.preset("text").string, to: .gap(3), model: model))
-        XCTAssertFalse(WebsiteCanvasDrop.moveBlock(footer.id, toGap: 0, model: model))
+        XCTAssertTrue(WebsiteCanvasDrop.moveBlock(footer.id, toGap: 0, model: model))
+        XCTAssertEqual(model.draft.blocks.first?.id, footer.id)
     }
 
     func testDropAssets() throws {

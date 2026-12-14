@@ -134,10 +134,17 @@ final class CanvasPageModel: ObservableObject, @preconcurrency GraphCanvasDelega
         observeSession()
         restoreWorkflowOutputs()
         NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
-            .merge(with: NotificationCenter.default.publisher(for: NSWindow.willCloseNotification))
+            .merge(with: NotificationCenter.default.publisher(for: NSWindow.willCloseNotification)
+                .filter { Self.shouldFlushOnClose($0.object as? NSWindow) })
             .sink { [weak self] _ in self?.flushDrafts() }.store(in: &bag)
         NotificationCenter.default.publisher(for: NSApplication.willTerminateNotification)
             .sink { [weak self] _ in self?.sessions.releaseLocks() }.store(in: &bag)
+    }
+
+    /// 不在关闭 WebKit 离屏窗口、工具面板或弹窗时同步保存所有工作流。
+    static func shouldFlushOnClose(_ window: NSWindow?) -> Bool {
+        guard let window, !(window is NSPanel), window.sheetParent == nil else { return false }
+        return window.styleMask.contains(.titled)
     }
 
     func activate(_ next: CanvasProjectSession) {

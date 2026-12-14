@@ -3,7 +3,7 @@ import Foundation
 public enum WebsiteValidation: WebsiteValidating {
     public static func issues(_ draft: WebsiteDraft, availableAssets: Set<String>) -> [WebsiteIssue] {
         var issues: [WebsiteIssue] = []
-        for block in draft.blocks {
+        for block in draft.displayed.blocks {
             func report(_ message: String, _ severity: WebsiteIssue.Severity = .error,
                         element: String? = nil, item: String? = nil, field: String? = nil) {
                 issues.append(WebsiteIssue(block: block.id, element: element, item: item, field: field,

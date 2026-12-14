@@ -285,3 +285,56 @@
 - 移除：编辑器、封装为前端应用、交给 Alpha 搭建在线前端、应用版本记录、运行表单、旧应用库列表；接口 `/api/graphs/*`、`/api/studio`、`/api/runs`、`/api/handoff`、`/api/alpha/workflow-check`；本机 Studio 运行时；「服务连接」里只服务旧交接的「Alpha 项目编号」。
 - 保留：旧地址 `#canvas?workflow=…`、`#canvas/presentation` 自动进入专业工作台；已有数据里的 `graphs`、`studio` 字段原样留在 `workspace.json`，不再读写；历史矢量素材的下载地址仍可用。
 - 打包：桌面打包清单补入 `apps/node-canvas` 与 `packages/schema`（T37、T36 遗漏），去掉 `packages/graph`。桌面包本轮未重新打包验证。
+
+### WC23 · 网站画布 AI 预览保护
+
+- write: `apps/macos/Sources/LabsDesign/Website/WebsiteCanvasModel.swift`、`apps/macos/Sources/LabsDesign/Website/AgentUI/WebsiteAgentSession.swift`、`apps/macos/Tests/LabsDesignTests/Website/WC21/`、`apps/macos/build/`、本卡、`docs/STATUS.md`、`docs/evidence/WC23/`。
+- 验收：整页生成与填写均阻止旧建议覆盖后续编辑，重新生成后可以采用并一步撤销。取消、重开项目后旧请求不影响新请求。运行 pnpm typecheck、原生网站测试与本机打包。
+
+### WC24 · 网站画布全流程审查与改进提案
+
+- write: 本卡、`docs/STATUS.md`、`docs/evidence/WC24/`。
+- 验收：复测原生网站流程，解压检查真实流水线的测试产物，验证布局切换与多宽表现，按影响列出问题、方案及后续验收条件。仅审查，不改业务实现与契约。
+
+### WC25 · 网站画布联动、设计与交付
+
+- write: `apps/macos/Sources/LabsWebsiteCore/`、`apps/macos/Sources/LabsWebsiteRender/`、`apps/macos/Sources/LabsDesign/Website/`、`apps/macos/Tests/LabsWebsiteCoreTests/`、`apps/macos/Tests/LabsWebsiteRenderTests/`、`apps/macos/Tests/LabsDesignTests/Website/`、`apps/macos/build/`、本卡、`docs/22-website-canvas-migration.md`、`docs/STATUS.md`、`docs/evidence/WC25/`。
+- 范围：依据 WC24 审查和用户确认，开放内容整块拖动，统一显示字段和链接，实时预览、设计方案、版本比较和交付验收。覆盖 docs/22 §7.4 原内容阶段禁拖规则。持久化字段扩展另待授权。
+- 验收：pnpm typecheck、网站测试、Release、校验静态包与多宽截图。覆盖失效链接、切换布局、草稿预览不建版本、设计方案保留内容和一步撤销。
+- 追加授权：用户批准兼容迁移原生草稿与快照的可选设计参数。write: `docs/04-data-model.md`。
+
+### WC26 · 快速出设计稿
+
+- write: `apps/macos/Sources/LabsDesign/Website/`、`apps/macos/Sources/LabsWebsiteRender/`、`apps/macos/Tests/LabsDesignTests/Website/WC26/`、`apps/macos/build/`、本卡、`docs/22-website-canvas-migration.md`、`docs/STATUS.md`、`docs/evidence/WC26/`。
+- 用户要求进入设计后自动补全空白，忽略缺内容警告。验收覆盖后台补写、已有内容保护、撤销、离开和失败、缺项保存截图、交付校验。保留手动 AI 操作的预览确认。
+
+### WC27 · 跨页面卡顿排查和恢复
+
+- write: `apps/macos/Sources/LabsDesign/{App.swift,Shell.swift,UIStallMonitor.swift,Graph/CanvasPage.swift,Projects/,Website/}`、`apps/macos/Sources/LabsProjectStore/`、`apps/macos/Sources/LabsCalendarCore/Store/`、`apps/macos/Sources/LabsWebCapture/Store/`、`apps/macos/Tests/LabsDesignTests/Website/WC27/`、`apps/macos/build/`、本卡、`docs/STATUS.md`、`docs/evidence/WC27/`。
+- 用户确认多个页面均有卡顿。排查共享存储等待、素材重复读取、窗口关闭回调和网站保存阻塞。仅输出本地停顿时长与页面类别。验收包括竞争锁释放与超时、临时窗口、取消保存、回归与打包。
+
+### WC28 · 方案对比空白模态窗口
+
+- write: `apps/macos/Sources/LabsDesign/Website/Design/`、`apps/macos/Tests/LabsDesignTests/Website/WC28/`、`apps/macos/build/`、本卡、`docs/STATUS.md`、`docs/evidence/WC28/`。
+- 现场观察到主线程空闲、主窗上方有零面积窗口。验证从设计按钮打开比较、关闭、重新打开、采用和撤销。保留运行中用户进程与工作区。
+
+### WC29 · 设计页发布弹窗
+
+- write: `apps/macos/Sources/LabsDesign/Website/`、`apps/macos/Tests/LabsDesignTests/Website/{WC07,WC10,WC11,WC14,WC29}/`、`apps/macos/build/`、本卡、`docs/22-website-canvas-migration.md`、`docs/STATUS.md`、`docs/evidence/WC29/`。
+- 将交付从独立阶段移到设计页「发布」弹窗。保留截图、双宽检查、ZIP 与历史。验收包含真实按钮打开、关闭、再次打开、未存版与可导出状态。
+
+### WC30 · 网站画布自动适应窗口
+
+- write: `apps/macos/Sources/LabsDesign/Website/Artboard/WebsiteArtboard.swift`、`apps/macos/Tests/LabsDesignTests/Website/WC30/`、`apps/macos/build/WC30/`、本卡、`docs/STATUS.md`、`docs/evidence/WC30/`。
+- 进入白模和内容时按画板可用宽度适配。验证窗口尺寸变化、桌面与移动切换、手动缩放及恢复自动适配。
+- 补充 write: `apps/macos/Tests/LabsDesignTests/Website/WC05/WC05SnapshotTests.swift`。自动适配后宽窗口插入线已超出固定截图采样带，按真实区块间隙检查。
+
+### WC31 · 设计页 Pi 对话编辑
+
+- write: `apps/macos/Sources/LabsDesign/Website/`、`apps/macos/Tests/LabsDesignTests/Website/WC31/`、`apps/macos/build/WC31/`、本卡、`docs/22-website-canvas-migration.md`、`docs/STATUS.md`、`docs/evidence/WC31/`。
+- 设计右栏默认多轮对话，整页与选区联动，手动检查器可切换。通过本机 pi 产生受校验的页面修改，保留统一草稿、预览和撤销，验证隔离、取消、发布与旧流程。
+
+### WC32 · 收紧 Pi 模型选择器与固定打包位置
+
+- write: `apps/macos/Sources/LabsDesign/Website/Design/WebsiteChatSidebar.swift`、`apps/macos/Tests/LabsDesignTests/Website/WC31/`、`apps/macos/build/Labs Design.app`、本卡、`docs/STATUS.md`、`docs/evidence/WC32/`。
+- 检查短模型名、超长名称和完整标识保留。按用户要求，本次及后续本地打包统一用 scripts/build-app.sh 覆盖 build/Labs Design.app，不再按任务号创建应用副本。

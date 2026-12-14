@@ -3,7 +3,7 @@ import LabsWebsiteCore
 
 // 只序列化已约束的 CSS 值，不将风格数据作为可执行的样式表片段。
 enum StyleTokens {
-    static func declarations(_ style: SiteStyle) -> String {
+    static func declarations(_ style: SiteStyle, appearance: WebsiteAppearance? = nil) -> String {
         let typography = style.typography
         func color(_ key: String, _ index: Int, _ fallback: String) -> String {
             let representative = style.colors.indices.contains(index) ? hex(style.colors[index]) : nil
@@ -13,13 +13,14 @@ enum StyleTokens {
         let subtle = color("textSecondary", 1, "#62655c")
         let line = color("border", 2, "#d7d9d0")
         let paper = color("background", 3, "#f6f6f1")
-        let accent = hex(style.palette?["primary"]) ?? subtle
+        let accent = hex(appearance?.accent) ?? hex(style.palette?["primary"]) ?? subtle
         let primaryText = hex(style.palette?["primaryText"])
         let inverse = luminance(ink) < 0.15 ? ink : "#222320"
-        let h1 = max(number(typography?.h1, 24, in: 1...100) * 2.4, 44)
-        let h2 = max(number(typography?.h2, 20, in: 1...100) * 1.8, 30)
-        let body = max(number(typography?.body, 16, in: 1...48), 16)
+        let h1 = appearance?.titleSize.map { Double(min(108, max(32, $0))) } ?? max(number(typography?.h1, 24, in: 1...100) * 2.4, 44)
+        let h2 = appearance?.titleSize != nil ? max(24, h1 * 0.64) : max(number(typography?.h2, 20, in: 1...100) * 1.8, 30)
+        let body = appearance?.bodySize.map { Double(min(24, max(14, $0))) } ?? max(number(typography?.body, 16, in: 1...48), 16)
         let family = font(typography?.family)
+        let space = appearance?.spacing.map { Double(min(32, max(10, $0))) } ?? number(second(typography?.spacing), 16, in: 12...24)
         let tokens: [(String, String)] = [
             ("ink", ink), ("subtle", subtle), ("line", line), ("paper", paper),
             ("surface", hex(style.palette?["surface"]) ?? paper),
@@ -27,14 +28,14 @@ enum StyleTokens {
             ("inverse", inverse), ("on-inverse", foreground(on: inverse, preferred: paper)),
             ("accent", accent), ("on-accent", foreground(on: accent, preferred: primaryText)),
             ("font-body", family ?? systemFonts),
-            ("font-title", font(typography?.titleFamily) ?? family ?? systemFonts),
+            ("font-title", appearance?.serif == true ? "Georgia, Songti SC, serif" : font(typography?.titleFamily) ?? family ?? systemFonts),
             ("h1", px(h1)), ("h2", px(h2)), ("h3", px(max(h2 * 0.66, 20))),
-            ("h1-mobile", px(max(h1 * 0.72, 32))), ("h2-mobile", px(max(h2 * 0.8, 24))),
+            ("h1-mobile", px(min(52, max(h1 * 0.72, 32)))), ("h2-mobile", px(max(h2 * 0.8, 24))),
             ("body", px(body)),
             ("body-weight", String(weight(typography?.bodyWeight, 400))),
             ("title-weight", String(weight(typography?.headingWeight, 700))),
             ("leading", decimal(number(typography?.lineHeight, 1.6, in: 1.3...2))),
-            ("space", px(number(second(typography?.spacing), 16, in: 12...24))),
+            ("space", px(space)),
             ("radius", px(number(second(typography?.radii), 12, in: 0...1000))),
             ("button-radius", px(number(typography?.buttonRadius, 8, in: 0...1000))),
         ]

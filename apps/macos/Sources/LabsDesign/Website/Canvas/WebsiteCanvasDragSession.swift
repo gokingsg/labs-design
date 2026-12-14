@@ -29,11 +29,12 @@ final class WebsiteCanvasDragSession {
     @ObservationIgnored private var project: WebsiteProject?
 
     static func isEnabled(for model: WebsiteCanvasModel) -> Bool {
-        model.stage == .wireframe && model.canEdit
+        (model.stage == .wireframe || model.stage == .content) && model.canEdit
     }
 
     func update(_ payload: Payload, preview: Preview, start: CGPoint, at pointer: CGPoint, model: WebsiteCanvasModel) {
         guard Self.isEnabled(for: model) else { cancel(); return }
+        if case .preset = payload, model.stage != .wireframe { cancel(); return }
         if self.payload == nil {
             guard hypot(pointer.x - start.x, pointer.y - start.y) >= Self.minimumDistance else { return }
             self.payload = payload

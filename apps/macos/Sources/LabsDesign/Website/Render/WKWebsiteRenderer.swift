@@ -43,7 +43,9 @@ import WebKit
                 }
                 try Task.checkCancellation()
                 let name = WebsiteVersionRecord.screenshotName(width: width)
-                try result.png.write(to: folder.appendingPathComponent(name), options: .atomic)
+                try await Task.detached(priority: .userInitiated) {
+                    try result.png.write(to: folder.appendingPathComponent(name), options: .atomic)
+                }.value
                 output.screenshots[width] = name
                 output.pageHeights[width] = result.height
                 output.checks += result.checks
@@ -111,6 +113,7 @@ import WebKit
     func close() {
         guard let web else { return }
         self.web = nil
+        session.reader.cancelAll()
         session.finish(CancellationError())
         web.navigationDelegate = nil
         web.uiDelegate = nil
@@ -139,6 +142,8 @@ import WebKit
             const blocks = [...document.querySelectorAll('[data-block]')];
             return {
               zero: blocks.flatMap((block, i) => block.getBoundingClientRect().height > 0 ? [] : [i + 1]),
+              broken: [...document.querySelectorAll('a[href^="#"]')].filter(a =>
+                blocks.filter(b => b.id === a.getAttribute('href').slice(1)).length !== 1).length,
               blocks: blocks.length,
               overflow: document.documentElement.scrollWidth - innerWidth,
               images: [...document.images].filter(image => !image.naturalWidth)
@@ -146,7 +151,7 @@ import WebKit
               placeholders: document.querySelectorAll('[data-placeholder]').length
             };
             """)
-        guard let info = raw as? [String: Any], let zero = info["zero"] as? [Int], let blocks = info["blocks"] as? Int,
+        guard let info = raw as? [String: Any], let broken = info["broken"] as? Int, let zero = info["zero"] as? [Int], let blocks = info["blocks"] as? Int,
               let overflow = info["overflow"] as? Int, let images = info["images"] as? [String],
               let placeholders = info["placeholders"] as? Int else { throw WebsiteError("无法读取页面检查结果。") }
         func check(_ kind: WebsiteCheck.Kind, _ passed: Bool, _ detail: String) -> WebsiteCheck {
@@ -157,7 +162,7 @@ import WebKit
         let imageFailures = images.isEmpty ? [] : ["\(images.count) 张图片无法加载：\(images.prefix(5).map(WebsiteRenderSession.label).joined(separator: "、"))"]
         let resourceFailures = rejected.isEmpty ? [] : ["\(rejected.count) 个资源请求失败：\(rejected.prefix(5).joined(separator: "、"))"]
         let checks = [
-            check(.sections, zero.isEmpty, zero.isEmpty ? "已渲染 \(blocks) 个区块。" : "第 \(zero.map(String.init).joined(separator: "、")) 个区块高度为 0。"),
+            check(.sections, zero.isEmpty && broken == 0, broken > 0 ? "有 \(broken) 个页内链接目标无效。" : zero.isEmpty ? "已渲染 \(blocks) 个区块。" : "第 \(zero.map(String.init).joined(separator: "、")) 个区块高度为 0。"),
             check(.runtime, runtime.isEmpty, runtime.isEmpty ? "未发现运行错误。" : "发现运行错误：\(runtime.prefix(5).joined(separator: "；"))"),
             check(.overflow, overflow <= 1, overflow <= 1 ? "页面未横向溢出。" : "页面横向溢出 \(overflow) 像素。"),
             check(.resources, images.isEmpty && rejected.isEmpty, images.isEmpty && rejected.isEmpty ? "图片与资源均可加载。" : (imageFailures + resourceFailures).joined(separator: "；")),

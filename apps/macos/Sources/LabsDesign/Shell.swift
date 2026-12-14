@@ -32,10 +32,12 @@ struct RootView: View {
         }
         .environment(\.captureServices, captureServices ?? (CanvasDataDirectory.isTesting ? nil : CaptureLiveServices.make(library: library)))
         .onAppear {
+            UIStallMonitor.shared.show(model.route)
             canvasModel.attach(library: library)
             if onCanvas { canvasResident = true }
         }
         .onChange(of: model.route) { old, new in
+            UIStallMonitor.shared.show(new)
             if new == .canvas { canvasResident = true }
             // 隐藏的画布不能留着键盘焦点，否则在别的页面按删除键会删节点。
             if old == .canvas, new != .canvas { canvasModel.resignKeyboard() }

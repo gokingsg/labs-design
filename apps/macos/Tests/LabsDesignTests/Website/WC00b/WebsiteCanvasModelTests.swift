@@ -143,6 +143,16 @@ final class WebsiteCanvasModelTests: XCTestCase {
                                           blockCount: 1, widths: [1440], checks: [], folder: "产出/网站/v1-0000abcd",
                                           snapshot: nil)
         XCTAssertNil(model.export(record))
+        XCTAssertEqual(model.lastError, "请修正当前草稿并保存匹配的设计版本。")
+        let store = FileWebsiteStore()
+        let project = try XCTUnwrap(model.project)
+        let slot = try store.reserveRender(project)
+        let current = WebsiteVersionRecord(id: slot.finalURL.lastPathComponent, version: slot.version, runID: slot.runID,
+                                           createdAt: Date(), style: "green", blockCount: 0, widths: [1440],
+                                           checks: [], folder: slot.folder, snapshot: model.draft)
+        _ = try store.commitRender(slot, record: current, project)
+        model.reloadRecords()
+        XCTAssertNil(model.export(try XCTUnwrap(model.currentVersion)))
         XCTAssertEqual(model.lastError, "有 1 项检查未通过")
     }
 

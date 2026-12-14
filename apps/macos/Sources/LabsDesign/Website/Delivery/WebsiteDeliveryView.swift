@@ -7,14 +7,15 @@ struct WebsiteDeliveryGate {
     let version: WebsiteVersionRecord?
     let matchesDraft: Bool
     let writable: Bool
+    var contentIssues: [String] = []
 
-    var canExport: Bool { writable && matchesDraft && version?.exportable == true }
+    var canExport: Bool { writable && matchesDraft && version?.exportable == true && contentIssues.isEmpty }
 
     var blockers: [String] {
         var reasons = version?.exportBlockers ?? ["尚未生成设计版本。"]
         if version != nil && !matchesDraft { reasons.append("草稿已修改，需重新生成或恢复相应版本。") }
         if !writable { reasons.append("项目不可写，不能导出 ZIP。") }
-        return reasons
+        return reasons + contentIssues
     }
 
     func rendered(_ width: Int) -> Bool { version?.widths.contains(width) == true }
@@ -50,23 +51,45 @@ struct WebsiteDeliveryGate {
 
 struct WebsiteDeliveryView: View {
     @ObservedObject var model: WebsiteCanvasModel
+    @Environment(\.dismiss) private var dismiss
+    @State private var renderTask: Task<Void, Never>?
     @State private var exported: URL?
     @State private var exportFailure: String?
     @State private var saveMessage: String?
     @State private var saving = false
+    @State private var exporting = false
 
     var body: some View {
         let current = model.currentVersion
-        let gate = WebsiteDeliveryGate(version: current ?? model.versions.first, matchesDraft: current != nil, writable: model.project != nil && !model.readOnly)
-        PageScaffold {
-            LabsToolbar(title: "交付与导出", subtitle: "导出已通过桌面与移动端检查的静态网站") {
-                LabsButton(title: "返回设计", symbol: "chevron.left") { model.stage = .design }
-                LabsButton(title: "导出 ZIP", symbol: "arrow.down.doc", kind: .primary) { export() }
-                    .disabled(!gate.canExport || !model.canEdit)
+        let gate = WebsiteDeliveryGate(version: current ?? model.versions.first, matchesDraft: current != nil, writable: model.project != nil && !model.readOnly,
+                                       contentIssues: Array(Set(model.blockingIssues.map(\.message) + [model.contentEdits.pendingIssue?.message].compactMap { $0 })).sorted())
+        VStack(spacing: 0) {
+            LabsToolbar(title: "发布", subtitle: "将静态网站导出为 ZIP 文件") {
+                LabsButton(title: "关闭") { dismiss() }.keyboardShortcut(.cancelAction)
+                if let renderTask {
+                    LabsButton(title: "取消保存") { renderTask.cancel() }
+                } else if current == nil && !model.draft.blocks.isEmpty && model.canEdit {
+                    LabsButton(title: "保存当前版本", kind: .primary) {
+                        renderTask = Task {
+                            await model.generate(designDraft: true)
+                            renderTask = nil
+                        }
+                    }
+                } else {
+                    LabsButton(title: exporting ? "正在核对文件" : "导出 ZIP", symbol: "arrow.down.doc", kind: .primary) { export() }
+                        .disabled(!gate.canExport || !model.canEdit || exporting)
+                }
             }
-        } content: {
             ScrollView {
                 VStack(alignment: .leading, spacing: Labs.gridGap) {
+                    if let renderTask, !renderTask.isCancelled, case .running(let progress) = model.renderState {
+                        HStack {
+                            ProgressView().controlSize(.small)
+                            Text(progress.title).font(Labs.body)
+                        }
+                    } else if case .failed(let reason) = model.renderState, current == nil {
+                        LabsHint(text: reason)
+                    }
                     if let exported {
                         LabsPanel(tinted: true, padding: 12) {
                             LabsSectionHeader("已导出 · \(exported.lastPathComponent)") { finderButton(exported) }
@@ -86,30 +109,45 @@ struct WebsiteDeliveryView: View {
                     }
                     if let project = model.project, let current {
                         screenshots(current, project: project)
-                    } else { LabsHint(text: "没有与当前草稿对应的双宽截图。请前往设计阶段生成。") }
+                    }
                     exportHistory
                 }
                 .frame(maxWidth: Labs.contentMaxWidth, alignment: .leading)
                 .padding(Labs.pagePadding).padding(.bottom, Labs.pageBottom)
             }
         }
+        .frame(width: Labs.sheetWidth, height: Labs.settingsHeight)
+        .background(Labs.paper)
+        .onDisappear { renderTask?.cancel() }
         .onChange(of: model.project) { _, _ in exported = nil; exportFailure = nil; saveMessage = nil }
-        .onChange(of: current?.id) { _, _ in saveMessage = nil }
+        .onChange(of: current?.id) { _, _ in saveMessage = nil; exported = nil; exportFailure = nil }
     }
 
     private func gatePanel(_ gate: WebsiteDeliveryGate) -> some View {
         LabsPanel(padding: 14) {
             VStack(alignment: .leading, spacing: 8) {
-                LabsSectionHeader("导出门禁", subtitle: gate.version.map { "v\($0.version)" }) {
-                    LabsBadge(text: gate.canExport ? "可以导出" : "暂不可导出", tone: gate.canExport ? .success : .warning)
-                }
-                ForEach(WebsiteWidths.all, id: \.self) { width in
-                    gateRow("\(width) px 已渲染", ok: gate.rendered(width))
-                    gateRow("\(width) px 的 6 项检查齐全且通过", ok: gate.checksPass(width))
-                }
-                gateRow("草稿与版本一致", ok: gate.matchesDraft)
-                ForEach(gate.blockers, id: \.self) { reason in
-                    Text(reason).font(Labs.caption).foregroundStyle(Labs.error).fixedSize(horizontal: false, vertical: true)
+                if !gate.matchesDraft {
+                    LabsSectionHeader("发布检查", subtitle: gate.version == nil ? "尚未保存版本" : "当前草稿有改动")
+                    if model.draft.blocks.isEmpty {
+                        LabsHint(text: "请先在白模中添加区块。")
+                    } else if !gate.writable {
+                        LabsHint(text: "项目为只读，无法保存版本或导出。")
+                    } else {
+                        LabsHint(text: "保存当前版本后，将自动检查桌面和手机布局，并生成两张截图。")
+                    }
+                } else {
+                    LabsSectionHeader("发布检查", subtitle: gate.version.map { "v\($0.version)" }) {
+                        LabsBadge(text: gate.canExport ? "可以导出" : "暂不可导出", tone: gate.canExport ? .success : .warning)
+                    }
+                    ForEach(WebsiteWidths.all, id: \.self) { width in
+                        gateRow("\(width) px 已渲染", ok: gate.rendered(width))
+                        gateRow("\(width) px 的 6 项检查齐全且通过", ok: gate.checksPass(width))
+                    }
+                    gateRow("内容与页内链接已核对", ok: gate.contentIssues.isEmpty)
+                    LabsHint(text: "导出时会核对网页、样式和图片。请在互动预览中确认外部链接及实际业务流程。")
+                    ForEach(gate.blockers, id: \.self) { reason in
+                        Text(reason).font(Labs.caption).foregroundStyle(Labs.error).fixedSize(horizontal: false, vertical: true)
+                    }
                 }
             }
         }
@@ -185,8 +223,21 @@ struct WebsiteDeliveryView: View {
 
     private func export() {
         model.clearError()
-        exported = WebsiteDeliveryActions.export(model: model)
-        exportFailure = exported == nil ? model.lastError ?? "当前版本不满足导出条件。" : nil
+        guard !exporting else { return }
+        exporting = true
+        exported = nil
+        exportFailure = nil
+        let project = model.project
+        let version = model.currentVersion?.id
+        Task {
+            defer { exporting = false }
+            do {
+                let url = try await model.exportCurrentVersion()
+                if project == model.project && version == model.currentVersion?.id { exported = url }
+            } catch {
+                if project == model.project { exportFailure = error.localizedDescription }
+            }
+        }
     }
 
     private func saveScreenshots(_ project: WebsiteProject, version: WebsiteVersionRecord) {

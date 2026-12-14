@@ -63,7 +63,7 @@ private struct WebsiteBlockStructure: View {
             }
             WebsiteBlockName(model: model, block: block).disabled(!model.canEdit)
             Divider()
-            layoutControls.disabled(!model.canEdit)
+            WebsiteLayoutControls(model: model, block: block).disabled(!model.canEdit)
             Divider()
             elements
             if let selected = model.selectedElement {
@@ -73,79 +73,6 @@ private struct WebsiteBlockStructure: View {
             Divider()
             blockActions.disabled(!model.canEdit)
         }
-    }
-
-    private var layoutControls: some View {
-        VStack(alignment: .leading, spacing: Labs.radiusM) {
-            Text("布局").font(Labs.title).foregroundStyle(Labs.ink)
-            field("排列") {
-                LabsSegmented(items: BlockLayout.Arrangement.allCases, label: { $0.title }, selection: binding(\.arrangement))
-            }
-            field("对齐") { alignment }
-            if block.layout.arrangement == .split {
-                field("媒体位置") { choices(BlockLayout.MediaSide.allCases, \.mediaSide, title: { $0.title }) }
-            }
-            field("列数") {
-                Stepper(value: binding(\.columns), in: WebsiteLimits.columns) {
-                    Text("\(block.layout.columns) 列").monospacedDigit()
-                }.accessibilityLabel("列数")
-            }
-            HStack(spacing: Labs.radiusM) {
-                VStack(alignment: .leading, spacing: Labs.radiusXS) {
-                    Text("宽度")
-                    choices(BlockLayout.Width.allCases, \.width, title: { $0.title }).accessibilityLabel("宽度")
-                }
-                VStack(alignment: .leading, spacing: Labs.radiusXS) {
-                    Text("间距")
-                    choices(BlockLayout.Spacing.allCases, \.spacing, title: { $0.title }).accessibilityLabel("间距")
-                }
-                VStack(alignment: .leading, spacing: Labs.radiusXS) {
-                    Text("背景")
-                    choices(BlockLayout.Surface.allCases, \.surface, title: { $0.title }).accessibilityLabel("背景")
-                }
-            }.font(Labs.caption).foregroundStyle(Labs.muted)
-        }
-    }
-
-    private var alignment: some View {
-        HStack(spacing: 2) {
-            ForEach(BlockLayout.Align.allCases, id: \.self) { align in
-                let active = block.layout.align == align
-                Button { binding(\.align).wrappedValue = align } label: {
-                    Image(systemName: align == .leading ? "text.alignleft" : align == .center ? "text.aligncenter" : "text.alignright")
-                        .font(Labs.bodyMedium).foregroundStyle(active ? Labs.ink : Labs.muted)
-                        .frame(width: Labs.controlHeight, height: Labs.controlHeight - Labs.radiusXS)
-                        .contentShape(Rectangle())
-                }
-                .buttonStyle(LabsTabStyle()).labsSelectionAnchor(active)
-                .help(align.title).accessibilityLabel(align.title).accessibilityAddTraits(active ? .isSelected : [])
-            }
-        }
-        .labsSlidingIndicator { RoundedRectangle(cornerRadius: Labs.radiusS).fill(Labs.paper) }
-        .padding(2).background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusM))
-        .accessibilityElement(children: .contain).accessibilityLabel("对齐")
-    }
-
-    private func field<V: View>(_ title: String, @ViewBuilder control: () -> V) -> some View {
-        HStack {
-            Text(title).font(Labs.caption).foregroundStyle(Labs.muted)
-            Spacer(minLength: Labs.radiusM)
-            control().font(Labs.caption)
-        }
-    }
-
-    private func choices<T: Hashable>(_ values: [T], _ key: WritableKeyPath<BlockLayout, T>, title: @escaping (T) -> String) -> some View {
-        Picker("", selection: binding(key)) {
-            ForEach(values, id: \.self) { Text(title($0)).tag($0) }
-        }.labelsHidden().pickerStyle(.menu).controlSize(.small)
-    }
-
-    private func binding<T>(_ key: WritableKeyPath<BlockLayout, T>) -> Binding<T> {
-        Binding(get: { block.layout[keyPath: key] }, set: { value in
-            guard var latest = model.block(block.id)?.layout else { return }
-            latest[keyPath: key] = value
-            model.apply(.setLayout(block.id, latest))
-        })
     }
 
     private var elements: some View {
@@ -206,20 +133,13 @@ private struct WebsiteBlockStructure: View {
     }
 
     private var blockActions: some View {
-        let index = model.draft.blocks.firstIndex { $0.id == block.id } ?? 0
-        return VStack(alignment: .leading, spacing: Labs.radiusM) {
+        VStack(alignment: .leading, spacing: Labs.radiusM) {
             Text("区块操作").font(Labs.bodyMedium).foregroundStyle(Labs.ink)
-            HStack(spacing: Labs.radiusM) {
-                LabsButton(title: "上移", symbol: "arrow.up", fullWidth: true) { model.apply(.moveBlock(block.id, to: index - 1)) }
-                    .disabled(index == 0)
-                LabsButton(title: "下移", symbol: "arrow.down", fullWidth: true) { model.apply(.moveBlock(block.id, to: index + 1)) }
-                    .disabled(index + 1 >= model.draft.blocks.count)
-            }
             HStack(spacing: Labs.radiusM) {
                 LabsButton(title: "复制", symbol: "plus.square.on.square", fullWidth: true) { model.apply(.duplicateBlock(block.id)) }
                     .disabled(model.draft.blocks.count >= WebsiteLimits.blocks)
                 LabsButton(title: "移除", symbol: "trash", fullWidth: true) {
-                    if model.apply(.removeBlock(block.id)), model.selectedBlock == nil { model.select(block: nil) }
+                    model.requestRemoval(block)
                 }
             }
         }
@@ -289,6 +209,7 @@ private struct WebsiteElementStructure: View {
                 }
             }
             if element.kind == .items {
+                LabsHint(text: "切换后只显示适用字段，隐藏内容会在切回时恢复。")
                 Picker("展示方式", selection: Binding(get: { element.display ?? .cards }, set: { binding(\.display).wrappedValue = $0 })) {
                     ForEach(ItemsDisplay.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
@@ -334,4 +255,99 @@ private extension LabsWebsiteCore.ElementKind {
         case .divider: "minus"
         }
     }
+}
+
+
+struct WebsiteLayoutControls: View {
+    @ObservedObject var model: WebsiteCanvasModel
+    let block: WebsiteBlock
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Labs.radiusM) {
+            if let i = model.draft.blocks.firstIndex(where: { $0.id == block.id }) {
+                HStack {
+                    Text("区块 \(i + 1)").font(Labs.caption)
+                    Spacer()
+                    LabsButton(title: "上移", symbol: "arrow.up") { model.apply(.moveBlock(block.id, to: i - 1)) }.disabled(i == 0)
+                    LabsButton(title: "下移", symbol: "arrow.down") { model.apply(.moveBlock(block.id, to: i + 1)) }
+                        .disabled(i + 1 == model.draft.blocks.count)
+                }
+            }
+            Text("布局").font(Labs.title).foregroundStyle(Labs.ink)
+            field("排列") {
+                LabsSegmented(items: BlockLayout.Arrangement.allCases, label: { $0.title }, selection: binding(\.arrangement))
+            }
+            field("对齐") { alignment }
+            if block.layout.arrangement == .split {
+                field("媒体位置") { choices(BlockLayout.MediaSide.allCases, \.mediaSide, title: { $0.title }) }
+            }
+            field("图片裁切") {
+                Picker("图片裁切", selection: binding(\.crop)) {
+                    Text("默认").tag(nil as WebsiteCrop?)
+                    ForEach(WebsiteCrop.allCases, id: \.self) { Text($0.title).tag(Optional($0)) }
+                }.labelsHidden().controlSize(.small)
+            }
+            field("列数") {
+                Stepper(value: binding(\.columns), in: WebsiteLimits.columns) {
+                    Text("\(block.layout.columns) 列").monospacedDigit()
+                }.accessibilityLabel("列数")
+            }
+            HStack(spacing: Labs.radiusM) {
+                VStack(alignment: .leading, spacing: Labs.radiusXS) {
+                    Text("宽度")
+                    choices(BlockLayout.Width.allCases, \.width, title: { $0.title }).accessibilityLabel("宽度")
+                }
+                VStack(alignment: .leading, spacing: Labs.radiusXS) {
+                    Text("间距")
+                    choices(BlockLayout.Spacing.allCases, \.spacing, title: { $0.title }).accessibilityLabel("间距")
+                }
+                VStack(alignment: .leading, spacing: Labs.radiusXS) {
+                    Text("背景")
+                    choices(BlockLayout.Surface.allCases, \.surface, title: { $0.title }).accessibilityLabel("背景")
+                }
+            }.font(Labs.caption).foregroundStyle(Labs.muted)
+        }
+    }
+
+    private var alignment: some View {
+        HStack(spacing: 2) {
+            ForEach(BlockLayout.Align.allCases, id: \.self) { align in
+                let active = block.layout.align == align
+                Button { binding(\.align).wrappedValue = align } label: {
+                    Image(systemName: align == .leading ? "text.alignleft" : align == .center ? "text.aligncenter" : "text.alignright")
+                        .font(Labs.bodyMedium).foregroundStyle(active ? Labs.ink : Labs.muted)
+                        .frame(width: Labs.controlHeight, height: Labs.controlHeight - Labs.radiusXS)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(LabsTabStyle()).labsSelectionAnchor(active)
+                .help(align.title).accessibilityLabel(align.title).accessibilityAddTraits(active ? .isSelected : [])
+            }
+        }
+        .labsSlidingIndicator { RoundedRectangle(cornerRadius: Labs.radiusS).fill(Labs.paper) }
+        .padding(2).background(Labs.wash, in: RoundedRectangle(cornerRadius: Labs.radiusM))
+        .accessibilityElement(children: .contain).accessibilityLabel("对齐")
+    }
+
+    private func field<V: View>(_ title: String, @ViewBuilder control: () -> V) -> some View {
+        HStack {
+            Text(title).font(Labs.caption).foregroundStyle(Labs.muted)
+            Spacer(minLength: Labs.radiusM)
+            control().font(Labs.caption)
+        }
+    }
+
+    private func choices<T: Hashable>(_ values: [T], _ key: WritableKeyPath<BlockLayout, T>, title: @escaping (T) -> String) -> some View {
+        Picker("", selection: binding(key)) {
+            ForEach(values, id: \.self) { Text(title($0)).tag($0) }
+        }.labelsHidden().pickerStyle(.menu).controlSize(.small)
+    }
+
+    private func binding<T>(_ key: WritableKeyPath<BlockLayout, T>) -> Binding<T> {
+        Binding(get: { block.layout[keyPath: key] }, set: { value in
+            guard var latest = model.block(block.id)?.layout else { return }
+            latest[keyPath: key] = value
+            model.apply(.setLayout(block.id, latest))
+        })
+    }
+
 }

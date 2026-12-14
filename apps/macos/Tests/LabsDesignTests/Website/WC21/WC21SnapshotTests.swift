@@ -6,6 +6,34 @@ import XCTest
 
 @MainActor
 final class WC21SnapshotTests: XCTestCase {
+    func testGeneratedPreviewProtectsLaterEdits() async throws {
+        let fixture = try WC21Fixture()
+        defer { fixture.clean() }
+        let (model, session) = (fixture.model, fixture.session)
+        XCTAssertTrue(session.open(.start, in: model))
+        session.brief = "城市设计展"
+        await fixture.runner.setOutcome(.paused)
+        let request = Task { await session.submit(in: model) }
+        try await fixture.waitForCalls(1)
+        session.hide()
+        XCTAssertTrue(model.apply(.insertBlock(preset: "text", at: 0)))
+        let edits = model.draft.blocks
+        await fixture.runner.finishPausedRequest()
+        await request.value
+        session.resume(in: model)
+        XCTAssertNotNil(session.adoptionUnavailable(in: model))
+        XCTAssertFalse(session.adopt(in: model))
+        XCTAssertFalse(model.applyAgentSuggestion())
+        XCTAssertEqual(model.draft.blocks, edits)
+        try await snapshot("09-保护手动编辑") { WebsiteAgentPanel(model: model, session: session) }
+
+        await fixture.runner.setOutcome(.success)
+        await session.repeatRequest(in: model)
+        XCTAssertTrue(session.adopt(in: model))
+        model.undo()
+        XCTAssertEqual(model.draft.blocks, edits)
+    }
+
     func testAgentSurfaces() async throws {
         let fixture = try WC21Fixture()
         defer { fixture.clean() }

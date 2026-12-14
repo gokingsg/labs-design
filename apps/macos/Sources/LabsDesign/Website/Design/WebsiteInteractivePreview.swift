@@ -71,10 +71,14 @@ struct WebsiteInteractivePreview: View {
     }
 }
 
-private struct WebsitePreviewWebView: NSViewRepresentable {
+struct WebsitePreviewWebView: NSViewRepresentable {
     let folder: URL
     let external: (URL) -> Void
     let failure: (String) -> Void
+
+    var zoom: CGFloat = 1
+    var focus: String?
+    var select: ((String) -> Void)?
 
     func makeCoordinator() -> Session { Session(folder: folder, external: external, failure: failure) }
 
@@ -85,23 +89,69 @@ private struct WebsitePreviewWebView: NSViewRepresentable {
         configuration.setURLSchemeHandler(context.coordinator, forURLScheme: WebsitePreviewNavigation.scheme)
         let web = WKWebView(frame: .zero, configuration: configuration)
         web.navigationDelegate = context.coordinator
+        web.pageZoom = zoom
+        context.coordinator.focus = focus
+        context.coordinator.select = select
+        if select != nil {
+            let click = NSClickGestureRecognizer(target: context.coordinator, action: #selector(Session.clicked(_:)))
+            click.delaysPrimaryMouseButtonEvents = false
+            web.addGestureRecognizer(click)
+        }
         context.coordinator.start(web)
         return web
     }
 
-    func updateNSView(_ web: WKWebView, context: Context) {}
+    func updateNSView(_ web: WKWebView, context: Context) {
+        if web.pageZoom != zoom { web.pageZoom = zoom }
+        context.coordinator.select = select
+        if context.coordinator.focus != focus {
+            context.coordinator.focus = focus
+            context.coordinator.scroll(web)
+        }
+    }
 
     static func dismantleNSView(_ web: WKWebView, coordinator: Session) {
         coordinator.setup?.cancel()
+        coordinator.reader.cancelAll()
         web.stopLoading()
         web.navigationDelegate = nil
     }
 
     @MainActor final class Session: NSObject, WKNavigationDelegate, WKURLSchemeHandler {
+        let reader = WebsiteResourceReader()
         private let files: WebsiteLocalFiles
         private let external: (URL) -> Void
         private let failure: (String) -> Void
         var setup: Task<Void, Never>?
+        var focus: String?
+        var select: ((String) -> Void)?
+
+        // 只在隔离世界读取区块坐标。站点脚本保持关闭。
+        @objc func clicked(_ gesture: NSClickGestureRecognizer) {
+            guard let web = gesture.view as? WKWebView else { return }
+            let point = gesture.location(in: web)
+            let y = web.isFlipped ? point.y : web.bounds.height - point.y
+            web.callAsyncJavaScript("""
+                const target = document.elementFromPoint(x, y);
+                if (!target || target.closest('a,summary')) return null;
+                return target.closest('[data-block]')?.id;
+                """, arguments: ["x": point.x / web.pageZoom, "y": y / web.pageZoom],
+                in: nil, in: .defaultClient) { [weak self] result in
+                if case .success(let value) = result, let id = value as? String {
+                    self?.focus = id
+                    self?.select?(id)
+                }
+            }
+        }
+
+        func scroll(_ web: WKWebView) {
+            guard let focus else { return }
+            web.callAsyncJavaScript("document.getElementById(id)?.scrollIntoView({block:'nearest'})",
+                                    arguments: ["id": focus], in: nil, in: .defaultClient, completionHandler: nil)
+        }
+
+        func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) { scroll(webView) }
+
 
         init(folder: URL, external: @escaping (URL) -> Void, failure: @escaping (String) -> Void) {
             files = WebsiteLocalFiles(root: folder)
@@ -150,17 +200,29 @@ private struct WebsitePreviewWebView: NSViewRepresentable {
         func webView(_ webView: WKWebView, start task: any WKURLSchemeTask) {
             guard let url = task.request.url, task.request.httpMethod == "GET",
                   case .local(let path) = WebsitePreviewNavigation.decision(for: url, userLink: false),
-                  let mime = WebsitePreviewNavigation.mime(path), let data = try? files.read(path),
+                  let mime = WebsitePreviewNavigation.mime(path),
                   let response = HTTPURLResponse(url: url, statusCode: 200, httpVersion: "HTTP/1.1", headerFields: [
                       "Content-Type": mime,
                       "Content-Security-Policy": "sandbox; default-src 'none'; img-src labs-site-preview://site; style-src labs-site-preview://site 'unsafe-inline'; base-uri 'none'; form-action 'none'",
                       "X-Content-Type-Options": "nosniff", "Referrer-Policy": "no-referrer", "X-DNS-Prefetch-Control": "off"
                   ]) else { return task.didFailWithError(URLError(.resourceUnavailable)) }
-            task.didReceive(response)
-            task.didReceive(data)
-            task.didFinish()
+            reader.read(files, path: path, for: task) { data in
+                guard let data else { return task.didFailWithError(URLError(.resourceUnavailable)) }
+                task.didReceive(response)
+                task.didReceive(data)
+                task.didFinish()
+            }
         }
 
-        func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) {}
+        func webView(_ webView: WKWebView, stop task: any WKURLSchemeTask) { reader.stop(task) }
+
+        func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+            reader.cancelAll()
+            failure("预览进程已退出，请重新加载预览。")
+        }
+
+        func webView(_ webView: WKWebView, didFail navigation: WKNavigation!, withError error: Error) {
+            if (error as? URLError)?.code != .cancelled { failure("预览加载中断，请重试。") }
+        }
     }
 }

@@ -39,7 +39,6 @@ final class WebsiteAgentSession {
     private(set) var isPresented = false
     private(set) var startedAt: ContinuousClock.Instant?
     private(set) var lastSubmission: Submission?
-    private var submittedBlocks: [WebsiteBlock] = []
     var brief = ""
     var instructions = ""
     var scope: Scope = .all
@@ -88,7 +87,7 @@ final class WebsiteAgentSession {
         hide()
         project = nil
         brief = ""; instructions = ""; scope = .all; sourceID = nil
-        lastSubmission = nil; submittedBlocks = []
+        lastSubmission = nil
     }
 
     func resume(in model: WebsiteCanvasModel) {
@@ -133,7 +132,7 @@ final class WebsiteAgentSession {
     }
 
     func submit(in model: WebsiteCanvasModel) async {
-        guard let input = submission(in: model) else { return }
+        guard model.finishContentEditing(), let input = submission(in: model) else { return }
         await run(input, in: model)
     }
 
@@ -149,7 +148,6 @@ final class WebsiteAgentSession {
         startedAt = .now
         defer { startedAt = nil }
         lastSubmission = input
-        submittedBlocks = model.draft.blocks
         model.clearAgentFailure()
         model.discardAgentSuggestion()
         model.agentModel = input.modelName
@@ -165,15 +163,8 @@ final class WebsiteAgentSession {
     }
 
     func adoptionUnavailable(in model: WebsiteCanvasModel) -> String? {
-        guard project == model.project, let result = model.agentSuggestion else { return "没有可采用的建议。" }
-        if let reason = WebsiteSourceFlow.editingUnavailable(model) { return reason }
-        if case .fill = result.task, model.draft.blocks != submittedBlocks {
-            return "运行后区块已有改动。请重新生成建议，避免覆盖编辑。"
-        }
-        if !result.pendingImages.isEmpty, !hasSource(lastSubmission?.sourceID, in: model) {
-            return "参考网页已删除，无法采用其中的图片。请放弃建议并重新选择来源。"
-        }
-        return nil
+        guard project == model.project else { return "没有可采用的建议。" }
+        return WebsiteSourceFlow.editingUnavailable(model) ?? model.agentAdoptionIssue
     }
 
     @discardableResult

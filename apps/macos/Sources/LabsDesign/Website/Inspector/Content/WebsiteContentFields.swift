@@ -164,6 +164,23 @@ struct WebsiteContentTarget: Hashable {
         _ = apply(next, at: target, model: model)
     }
 
+    func hasInput(_ target: WebsiteContentTarget, field: WebsiteContentField.Key) -> Bool {
+        patches.contains { $0.target == target && $0.field.id == field }
+    }
+
+    func conflicts(with draft: WebsiteDraft) -> Bool {
+        patches.contains { patch in
+            let element = draft.blocks.first { $0.id == patch.target.block }?.elements.first { $0.id == patch.target.element }
+            return element.flatMap { patch.target.read(patch.field.id, from: $0) } != patch.original
+        }
+    }
+
+    var pendingIssue: WebsiteIssue? {
+        guard let patch = patches.first else { return nil }
+        return WebsiteIssue(block: patch.target.block, element: patch.target.element, item: patch.target.item,
+                            field: nil, severity: .error, message: patch.field.problem(patch.value) ?? "字段尚未保存")
+    }
+
     func reset() {
         task?.cancel(); task = nil
         patches = []; project = nil

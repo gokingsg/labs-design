@@ -35,7 +35,7 @@ import XCTest
         let elements = [
             BlockElement(id: headingID, kind: .heading, variant: "h1", text: "设计开放日"),
             BlockElement(id: "el_00000003", kind: .text, variant: "lead", text: "一天时间，看见团队这一年的设计、工具与方法。"),
-            BlockElement(id: buttonID, kind: .button, variant: "primary", text: "查看安排", href: "#安排"),
+            BlockElement(id: buttonID, kind: .button, variant: "primary", text: "查看安排", href: "#" + blockID),
             BlockElement(id: imageID, kind: .image, asset: imageReference, alt: includeWarning ? "" : "开放日展览主视觉"),
             BlockElement(id: groupID, kind: .items, display: .metrics,
                          items: [ElementItem(id: "itm_00000008", title: "展出作品", meta: "48")])

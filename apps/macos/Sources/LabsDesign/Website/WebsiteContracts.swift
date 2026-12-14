@@ -98,6 +98,15 @@ enum WebsiteRenderProgress: Equatable, Sendable {
     /// 同一项目同时只允许一次，重复调用抛错。
     func generate(_ draft: WebsiteDraft, project: WebsiteProject,
                   progress: @escaping @MainActor (WebsiteRenderProgress) -> Void) async throws -> WebsiteVersionRecord
+    func generate(_ draft: WebsiteDraft, project: WebsiteProject, allowIncomplete: Bool,
+                  progress: @escaping @MainActor (WebsiteRenderProgress) -> Void) async throws -> WebsiteVersionRecord
+}
+
+extension WebsitePipelining {
+    func generate(_ draft: WebsiteDraft, project: WebsiteProject, allowIncomplete: Bool,
+                  progress: @escaping @MainActor (WebsiteRenderProgress) -> Void) async throws -> WebsiteVersionRecord {
+        try await generate(draft, project: project, progress: progress)
+    }
 }
 
 // MARK: - 导出（WC03）

@@ -116,11 +116,10 @@ final class WebsiteSourceModelTests: XCTestCase {
         model.stage = .design
         XCTAssertEqual(model.drawerPanels, [.styles, .assets])
         XCTAssertEqual(model.drawer, .assets)
-        model.stage = .delivery
-        XCTAssertTrue(model.drawerPanels.isEmpty)
-        XCTAssertNil(model.drawer, "没有面板时收起")
+        XCTAssertEqual(WebsiteCanvasModel.Stage.allCases, [.wireframe, .content, .design])
+        model.drawer = nil
         model.stage = .wireframe
-        XCTAssertNil(model.drawer, "离开交付阶段不自动展开")
+        XCTAssertNil(model.drawer, "切换阶段不自动展开")
         XCTAssertFalse(WebsiteCanvasModel.DrawerPanel.allCases.map(\.title).contains("大纲"))
     }
 
